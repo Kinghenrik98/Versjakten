@@ -387,10 +387,12 @@ body.focus #s-play .iconbtn{border-color:transparent;color:var(--muted)}
 body.focus .verse{line-height:1.35}
 
 /* beta: större rutor, mindre text, vändanimation, jämför-karusell */
-body.vb{--tile:clamp(32px,4.7dvh,42px)}
-body.vb #s-play .c{font-size:19px}body.vb #s-play .c.book{font-size:14px}
-body.vb #s-play .grid{gap:6px}body.vb #s-play #grid .row{gap:5px;grid-template-columns:1fr repeat(2,calc(var(--tile)*.74)) 6px repeat(2,calc(var(--tile)*.74))}
-body.vb #s-play .c.book{padding:0 8px}body.vb #s-play .c.book .bx{font-size:0;padding:2px 5px}body.vb #s-play .c.book .bx:before{content:'✗';font-size:11px}
+body.vb{--tile:clamp(36px,5.9dvh,50px)}
+body.vb #s-play .c{font-size:22px;font-weight:500;border-radius:3px}body.vb #s-play .c.book{font-size:17px;font-weight:500;padding:0 12px}
+body.vb #s-play .c.g,body.vb #s-play .c.y,body.vb #s-play .c.x{border-color:transparent}
+body.vb #s-play #grid .c:not(.g):not(.y):not(.x){background:#1b1714;border-color:#2c2622}
+body.vb #s-play #grid{gap:3px}body.vb #s-play #grid .row{gap:3px;grid-template-columns:1fr repeat(2,calc(var(--tile)*.88)) 12px repeat(2,calc(var(--tile)*.88))}
+body.vb #s-play .c.book .bx{font-size:0;padding:2px 5px}body.vb #s-play .c.book .bx:before{content:'✗';font-size:11px}
 .c.flip{animation:flip .5s ease-in-out both}
 @keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}55%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 .c.flip.hold{background:var(--bg)!important;border-color:#6b5e52!important;color:var(--text)!important}
