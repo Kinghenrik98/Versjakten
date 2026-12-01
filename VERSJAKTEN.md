@@ -40,8 +40,8 @@ Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
   Vers-index = (dagnr·3 + runda) mod antal verser (`ROUNDS=3` styr bara indexet). Sverige-/församlingslistor räknar
   bara runda 1 från och med `DAYN_FROM`=2026-12-01 (äldre dagar räknas som förut).
 - Gissa bok + kapitel:vers (4 siffror), 5 försök. Färger som Wordle, pil tidigare/senare.
-- Poäng: 50/35/25/15/10 på försök 1–5. Ej klarat: 8 (rätt bok+kapitel), 5 (rätt bok), annars 0.
-- Gruppens extraverser (vers 2–5): 80/50/40/30/20. Ej klarat: 8 även för rätt kapitel ELLER rätt vers i fel bok (sedan 2026-12-01).
+- Poäng (alla verser sedan 2026-12-01): 80/50/40/30/20 på försök 1–5. Ej klarat: 8 (rätt bok+kapitel, eller rätt kapitel ELLER vers i fel bok), 5 (rätt bok), annars 0.
+  Före 2026-12-01: 50/35/25/15/10.
 - Nytt spelläge (flaggan `NEWUI`, i båda versionerna sedan 2026-12-01): rakt in i gruppens nästa vers när appen öppnas,
   smalare sifferrutor så boknamnet syns, mindre verstext, rutorna vänds en i taget,
   under spelet en rad med en annans färger på samma försök (‹ › byter person). Efter versen: referens, poäng,
@@ -74,7 +74,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `save_profile`, `login_profile`, `submit_score`, `submit_marathon`, `marathon_progress`, `create_group`, `join_group`, `leave_group`,
 `my_groups`, `submit_group_score`, `get_messages`, `send_message`, `react_message`, `delete_message`,
 `my_group_activity`, `admin_*`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer

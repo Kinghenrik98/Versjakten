@@ -651,11 +651,10 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
   </ul>
   <h2>Poäng</h2>
   <table class="ptable">
-    <tr><td>Rätt på försök 1 / 2 / 3 / 4 / 5</td><td class="n">50 / 35 / 25 / 15 / 10 p</td></tr>
+    <tr><td>Rätt på försök 1 / 2 / 3 / 4 / 5</td><td class="n">80 / 50 / 40 / 30 / 20 p</td></tr>
     <tr><td>Ej klarat, men rätt bok och kapitel</td><td class="n">8 p</td></tr>
     <tr><td>Ej klarat, men rätt bok</td><td class="n">5 p</td></tr>
-    <tr><td>Gruppens 4 extra: rätt på försök 1 / 2 / 3 / 4 / 5</td><td class="n">80 / 50 / 40 / 30 / 20 p</td></tr>
-    <tr><td>Gruppens extra, ej klarat men rätt kapitel eller vers</td><td class="n">8 p</td></tr>
+    <tr><td>Ej klarat, men rätt kapitel eller vers (även i fel bok)</td><td class="n">8 p</td></tr>
   </table>
   <h2>🏃 Maraton</h2>
   <p>Slumpade verser, en i taget. Klarar du versen på 5 försök kommer nästa direkt – hur många klarar du i rad? Missar du är loppet slut. Spelläget är <b>Valters</b> idé.</p>
@@ -756,7 +755,7 @@ const BOOKINFO=[
 ["Johannes","Profetia · NT","Syner om Jesu seger och en ny himmel och en ny jord"]];
 const EMOJIS=["🦁","🐑","🕊️","🐟","⛵","🔥","🌿","⭐","🍞","🏔️","👑","🎺","🌈","🐪","🗝️","📯"];
 const GEMOJIS=["☕","🎸","⛪","🙏","📖","🔥","⚽","🎉","🌟","🏠","🎓","❤️","🌍","🍕","🚀","🐑"];
-const PTS_WIN=[50,35,25,15,10], PTS_WIN_G=[80,50,40,30,20], FLIP=260, PTS_BOOKCH=8, PTS_BOOK=5, MAX=5, ROUNDS=3, DAYN=1, DAYN_FROM="2026-12-01", /* ROUNDS styr versindex; DAYN = antal dagsverser (resten blir gruppens) */ STAGGER=230, DROP_MS=550;
+const PTS_WIN=[80,50,40,30,20], PTS_WIN_G=[80,50,40,30,20], FLIP=260, PTS_BOOKCH=8, PTS_BOOK=5, MAX=5, ROUNDS=3, DAYN=1, DAYN_FROM="2026-12-01", /* ROUNDS styr versindex; DAYN = antal dagsverser (resten blir gruppens) */ STAGGER=230, DROP_MS=550;
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const DB_ON=SUPABASE_URL.startsWith("http")&&SUPABASE_KEY.length>20;
@@ -815,7 +814,7 @@ async function loadAll(){
 
 /* ---- lokalt spelläge ---- */
 const skey=(r,day=TODAY)=>"vjb_game_"+day+"_"+r;
-const loadSt=r=>store.get(skey(r))||{guesses:[],done:false,saved:false};
+const loadSt=r=>{const x=store.get(skey(r))||{guesses:[],done:false,saved:false};if(x.done&&x.won&&x.guesses.length)x.points=PTS_WIN[x.guesses.length-1];return x;}; // nya poäng även för de som spelade innan bytet
 let R=0, ANS=ansFor(0), st=loadSt(0), cur={b:null,d:""}, busy=false;
 let MODE="day", RUN=null; // RUN = maraton {n, used:[index], cur:index, st:{guesses,done,won}, over}
 function saveSt(){ if(MODE==="mara"){RUN.st=st;store.set("vjb_mara",RUN);} else if(MODE==="group") store.set(R<ROUNDS?skey(R):gkey(GID,R),st); else store.set(skey(R),st); }
@@ -1015,7 +1014,7 @@ function buildPad(){
 function typeDigit(k){if(busy||st.done)return;if(cur.d.length<4){cur.d+=k;renderGrid();}}
 function back(){if(busy||st.done)return;cur.d=cur.d.slice(0,-1);renderGrid();}
 function shake(){const r=document.querySelector(".row.active");if(r){r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake");}}
-function newPts(){return MODE==="group"&&R>=DAYN}
+function newPts(){return true} // 8 p för rätt kapitel eller vers gäller alla verser
 function calcPoints(){const n=st.guesses.length;
   if(st.guesses.some(g=>cmp(g)===0))return (newPts()?PTS_WIN_G:PTS_WIN)[n-1];
   if(newPts()&&st.guesses.some(g=>g.c===ANS.c||g.v===ANS.v))return PTS_BOOKCH;
