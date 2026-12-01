@@ -45,7 +45,8 @@ Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
 - Nytt spelläge (flaggan `NEWUI`, i båda versionerna sedan 2026-12-01): rakt in i gruppens nästa vers när appen öppnas,
   smalare sifferrutor så boknamnet syns, mindre verstext, rutorna vänds en i taget,
   under spelet en rad med en annans färger på samma försök (‹ › byter person). Efter versen: referens, poäng,
-  kort rad om var versen står (`notes` i data.json; tryck → Ge kontext) och ‹ › som byter ut stora rutnätet mot en annans gissningar.
+  ‹ › som byter ut stora rutnätet mot en annans gissningar. Under rutnätet: kort rad om vem som talar och situationen
+  (`notes` i data.json, t.ex. "Predikaren, troligen Salomo, funderar på livet"; tryck → Ge kontext).
 - "Ge kontext"-knapp efter varje vers (ingen automatisk popup). Länk till kapitlet i YouVersion (SFB15, id 1223).
 - Färgförklaring visas en gång efter första gissningen.
 

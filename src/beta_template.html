@@ -401,6 +401,7 @@ body.vb #s-play .c.book .bx{font-size:0;padding:2px 5px}body.vb #s-play .c.book 
 #peek .pa,.cmpc .pa{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:16px;padding:0;display:grid;place-items:center;color:var(--accent)}
 #peek .pn{flex:none;font-size:12.5px;color:var(--muted);max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #peek .grid{flex:1;--tile:24px}body.vb #peek .c{font-size:0;color:transparent}#peek .c *{display:none}#peek .row{gap:3px}
+.vnote{font-size:15px;line-height:1.35;color:var(--text);cursor:pointer;padding:0 6px}.vnote u{color:var(--accent);text-decoration:none;white-space:nowrap;font-size:13.5px}
 .note{font-size:13.5px;color:var(--text);margin:4px 0 8px;opacity:.9}.note u{color:var(--accent);text-decoration:none;white-space:nowrap}
 .cmpc{display:flex;align-items:center;gap:8px;background:var(--cell);border-radius:10px;padding:8px;margin-bottom:8px;text-align:left}
 .cmpc .mid{flex:1;min-width:0}.cmpc .who{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px}.cmpc .who b{color:var(--accent)}
@@ -408,7 +409,7 @@ body.vb #s-play .c.book .bx{font-size:0;padding:2px 5px}body.vb #s-play .c.book 
 .cmpc .none{font-size:13px;color:var(--muted);padding:6px 0}
 .sw{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.sw .pa{flex:none;width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--accent);font-size:20px;padding:0}
 .sw .who{flex:1;font-size:14px;font-weight:700}.sw .who b{color:var(--accent)}.sw .who small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
-body.vb .donebar{padding:8px 10px}body.vb .donebar .l1{font-size:16px}body.vb .donebar .note{margin:2px 0 6px;font-size:13px}body.vb .donebar .btn{height:42px}
+body.vb .donebar{padding:8px 10px}body.vb .donebar .l1{font-size:16px;margin-bottom:6px}body.vb .donebar .note{margin:2px 0 6px;font-size:13px}body.vb .donebar .btn{height:42px}
 body.vb .cday{font-size:12.5px;font-weight:700;color:var(--accent);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
 body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background:var(--line)}
 </style>
@@ -992,6 +993,7 @@ function renderHint(){
   const last=st.guesses[st.guesses.length-1];
   const h=$("hint"),cb=$("chooseBtn"),bookCell=document.querySelector(".row.active .c.book");
   cb.classList.remove("pulse");bookCell&&bookCell.classList.remove("pulse");
+  if(st.done&&!busy&&NEWUI&&MODE!=="mara"&&ANS.n){h.innerHTML="<span class='vnote'>"+esc(ANS.n)+" <u>Läs mer ›</u></span>";h.querySelector(".vnote").onclick=()=>openCtx(ANS);lastHintKey="";return;}
   if(st.done||busy){h.innerHTML="&nbsp;";lastHintKey="";return;}
   if(last){const earlier=cmp(last)<0,key="d"+MODE+(MODE==="mara"?RUN.n:R)+"_"+st.guesses.length;
     h.innerHTML="<span class='dir"+(key!==lastHintKey?" pop":"")+"'><span class='arr'>"+(earlier?"⬆":"⬇")+"</span>Versen står <b>"+(earlier?"TIDIGARE":"SENARE")+"</b> i Bibeln</span>";lastHintKey=key;return;}
@@ -1787,7 +1789,7 @@ function showGrid(guesses){const g=$("grid");g.innerHTML="";for(let r=0;r<MAX;r+
 function swBar(L){const w=document.createElement("div");w.className="sw";
   const a=document.createElement("button");a.className="pa";a.textContent="‹";const m=document.createElement("div");m.className="who";const b=document.createElement("button");b.className="pa";b.textContent="›";
   const draw=()=>{const n=L.length+1;SHOWP=((SHOWP+1+n)%n)-1;
-    if(SHOWP<0){m.innerHTML=esc((ME&&ME.emoji||"🙂")+" Du")+" · <b>"+st.points+" p</b><small>› visar hur de andra gissade ("+L.length+")</small>";renderGrid();$("hint").innerHTML="&nbsp;";}
+    if(SHOWP<0){m.innerHTML=esc((ME&&ME.emoji||"🙂")+" Du")+" · <b>"+st.points+" p</b><small>› visar hur de andra gissade ("+L.length+")</small>";renderGrid();}
     else{const o=L[SHOWP];m.innerHTML=esc(pEmoji(o.id)+" "+pName(o.id))+" · <b>"+o.points+" p</b><small>"+(SHOWP+1)+" av "+L.length+"</small>";showGrid(o.guesses);}};
   a.onclick=()=>{SHOWP--;draw();};b.onclick=()=>{SHOWP++;draw();};w.append(a,m,b);draw();return w;}
 function doneBeta(fresh){
@@ -1795,7 +1797,6 @@ function doneBeta(fresh){
   const grp=MODE==="group",d=$("donebar");d.style.display="block";
   const last=grp?R===GROUND-1||gDone(GID):allDone();
   d.innerHTML="<div class='l1'>"+esc(BOOKS[ANS.b]+" "+ANS.c+":"+ANS.v)+" · <b>"+st.points+" p</b></div>"+
-    (ANS.n?"<div class='note' id='noteLine'>"+esc(ANS.n)+" <u>Läs mer ›</u></div>":"")+
     (grp&&R===DAYN-1?"<div class='sv3'>✓ <b>"+dayTotal()+" p</b> till Sverigetoppen. Nu "+(GROUND-DAYN)+" extra för gruppen!</div>":"");
   const L=peekList();SHOWP=-1;if(L.length)d.appendChild(swBar(L));
   const nb=document.createElement("button");nb.className="btn";nb.style.marginTop="0";
@@ -1805,7 +1806,7 @@ function doneBeta(fresh){
     else if(done){nb.textContent="Resultat";nb.onclick=openRes;}else{nb.textContent="Nästa vers →";nb.onclick=()=>loadRound(firstOpen());}}
   const row=document.createElement("div");row.className="btnrow";const hb=document.createElement("button");hb.className="btn ghost";hb.style.cssText="margin-top:0;flex:0 0 34%";hb.textContent="🏠 Hem";hb.onclick=()=>go("home");
   row.append(hb,nb);d.appendChild(row);
-  if($("noteLine"))$("noteLine").onclick=()=>openCtx(ANS);
+  renderHint();
   fitVerse();
   if(grp){saveGroupScores(GID);
     if(fresh&&R<DAYN&&allDone())MYGROUPS.forEach(g=>postResult(g.id,"d","klarade dagens vers: "+dayTotal()+" p"));
