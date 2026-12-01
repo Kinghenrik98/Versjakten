@@ -18,7 +18,7 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
   - `beta_template.html` – EN mall för både vanlig och beta. Flaggan `IS_BETA` styr skillnader.
   - `admin_template.html` – adminsidan
   - `build_beta.py` – bygger `beta_index.html`, `main_index.html` och `admin_index.html`
-  - `data.json` – 66 böcker, verser per kapitel, 426 verser (Svenska Folkbibeln 2015, SFB15)
+  - `data.json` – 66 böcker, verser per kapitel, 426 verser (Svenska Folkbibeln 2015, SFB15) + `notes` (kort rad per vers)
   - `*.sql` – alla databasändringar i den ordning de kördes (se nedan)
   - `template.html` / `build.py` – den allra första versionen (används inte längre)
 
@@ -39,6 +39,11 @@ Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
   Vers-index = (dagnr·3 + runda) mod antal verser.
 - Gissa bok + kapitel:vers (4 siffror), 5 försök. Färger som Wordle, pil tidigare/senare.
 - Poäng: 50/35/25/15/10 på försök 1–5. Ej klarat: 8 (rätt bok+kapitel), 5 (rätt bok), annars 0.
+- Gruppens extraverser (runda 4–5): 75/40/25/15/10. Ej klarat: 8 även för rätt kapitel ELLER rätt vers i fel bok (sedan 2026-12-01).
+- Nytt spelläge (flaggan `NEWUI`, i båda versionerna sedan 2026-12-01): rakt in i gruppens nästa vers när appen öppnas,
+  större rutor (smalare sifferrutor så boknamnet syns), mindre verstext, rutorna vänds en i taget,
+  under spelet en rad med en annans färger på samma försök (‹ › byter person), efter versen: referens, poäng,
+  kort rad om var versen står (`notes` i data.json, en per vers; tryck → Ge kontext) och den andres hela gissning med pilar.
 - "Ge kontext"-knapp efter varje vers (ingen automatisk popup). Länk till kapitlet i YouVersion (SFB15, id 1223).
 - Färgförklaring visas en gång efter första gissningen.
 
@@ -48,12 +53,12 @@ Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
 - Meny: Spela, Topplista, (Utbildning – bara beta), Grupper, Jag.
 - Topplistor: Hela Sverige, Min församling, Min ort, Församlingsligan, grupper; Idag/Veckan/Totalt/Maraton.
 - Jämför gissningar med andra.
-- Maraton (Valters idé): slumpade verser i rad tills miss; rekord + topplista.
+- Maraton (Valters idé): slumpade verser i rad tills miss; rekord + topplista. Pågående lopp syns i topplistan ("🏃 på 49") via `marathon_live`.
 - Märken, bibelresa (66 böcker), statistik.
 - Församlingsregister: välj i lista, föreslå ny → admin godkänner.
 - Grupper: inbjudningslänk `?grupp=KOD`. Gruppsida med:
   - 5 verser/dag = dagens 3 + 2 extra för gruppen, en gemensam topplista
-  - Chatt (bara medlemmar), reaktioner, böneämnen, spoilerskydd, automatiska resultatinlägg
+  - Chatt (bara medlemmar), reaktioner, böneämnen, spoilerskydd. Automatiska resultatinlägg sparas men visas inte; tydlig dagsrubrik.
   - 👑 dagens krona (bäst idag, annars gårdagens vinnare), 🔥 gruppens eld
 - Bjud in fler (dela-knapp), versionsbyte Vanlig/Beta/Admin för admin och testare.
 - Utbildning (bara beta): ramsa för Paulus brev, "sätt i ordning"-spel, alla 66 böcker med BibleProject-film, tips (TELOS, Kärnbibeln-appen, BibleProject).
@@ -61,13 +66,13 @@ Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
 
 ## Databas (Supabase)
 Tabeller: `profiles` (koder dolda via kolumnrättigheter; `is_admin`, `is_tester`), `groups`, `group_members`,
-`beta_scores` (dagens verser), `marathon_runs`, `churches`, `group_scores` (gruppens extra verser, runda 4–5),
+`beta_scores` (dagens verser), `marathon_runs`, `marathon_live`, `churches`, `group_scores` (gruppens extra verser, runda 4–5),
 `group_messages`, `message_reactions`. Gamla tabellen `scores` hör till första versionen.
 All skrivning sker via RPC-funktioner (security definer) som kontrollerar personlig kod:
-`save_profile`, `login_profile`, `submit_score`, `submit_marathon`, `create_group`, `join_group`, `leave_group`,
+`save_profile`, `login_profile`, `submit_score`, `submit_marathon`, `marathon_progress`, `create_group`, `join_group`, `leave_group`,
 `my_groups`, `submit_group_score`, `get_messages`, `send_message`, `react_message`, `delete_message`,
 `my_group_activity`, `admin_*`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
@@ -81,4 +86,5 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 ## Idéer som inte är gjorda än
 - Stänga luckan så att gruppnamn/medlemmar/gruppoäng bara syns för medlemmar.
 - Moderering av chatten (ordfilter / anmäl-knapp till admin).
+- 1 dagsvers för alla + 4 extra för gruppen (måste ändras i båda versionerna samtidigt).
 - Fler verser, "lägg till på hemskärmen", Swish-gåva, gratis/reklamfritt under 18.
