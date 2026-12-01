@@ -1082,12 +1082,12 @@ function renderRounds(){
 }
 function setPlayHeader(){
   if($("cmpNow"))$("cmpNow").style.display="none";
-  if(MODE==="group"){const g=grpInfo(GID);$("playTitle").textContent=(g.emoji||"👥")+" "+g.name;$("playTitle").style.fontSize="19px";$("playHome").textContent="←";return;}
+  if(MODE==="group"){const g=grpInfo(GID);$("playTitle").textContent=(g.emoji||"👥")+" "+g.name;$("playTitle").style.fontSize="19px";$("playHome").textContent="🏠";return;}
   $("playTitle").innerHTML=MODE==="mara"?"🏃 Maraton":"Vers<span>jakten</span>"+BADGE;
   $("playTitle").style.fontSize=MODE==="mara"?"21px":"";
   $("playHome").textContent=MODE==="mara"?"✕":"🏠";
 }
-$("playHome").onclick=()=>{if(MODE==="group")openGroup(GID,"verses");else go("home");};
+$("playHome").onclick=()=>go("home");
 function loadRound(r){
   MODE="day";setPlayHeader();
   R=r;ANS=ansFor(r);st=loadSt(r);cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";
@@ -1802,7 +1802,8 @@ function doneBeta(fresh){
   else{const done=allDone(),hg=homeGroup();
     if(done&&hg&&!gDone(hg)){nb.textContent="Fortsätt med gruppen →";nb.onclick=()=>loadGroupRound(hg,gFirstOpen(hg));}
     else if(done){nb.textContent="Resultat";nb.onclick=openRes;}else{nb.textContent="Nästa vers →";nb.onclick=()=>loadRound(firstOpen());}}
-  d.appendChild(nb);
+  const row=document.createElement("div");row.className="btnrow";const hb=document.createElement("button");hb.className="btn ghost";hb.style.cssText="margin-top:0;flex:0 0 34%";hb.textContent="🏠 Hem";hb.onclick=()=>go("home");
+  row.append(hb,nb);d.appendChild(row);
   if($("noteLine"))$("noteLine").onclick=()=>openCtx(ANS);
   fitVerse();
   if(grp){saveGroupScores(GID);
