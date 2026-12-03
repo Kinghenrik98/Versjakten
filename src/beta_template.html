@@ -698,12 +698,13 @@ const AD_HTML = IS_BETA?"<div class='ad' style='margin-top:12px'><span class='al
 const BADGE = IS_BETA?"<i class='beta'>BETA</i>":"";
 if(GROUP_FIRST)document.getElementById("s-home").classList.add("home2");
 document.getElementById("s-home").classList.add("home3");
+const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
 const NEWHOME=true; // klara verser → startsidan, stort maratonkort, maratonlobby, Vers 1–5-knappar – i båda versionerna sedan 2026-12-03
 const NEWCMP=true; // andras gissningar först efter versen, jämför-raden överst, bläddra tillbaka – i båda versionerna sedan 2026-12-03
 const NEWUI=true; // nytt spelläge (bok-rad, jämför-pilar, vändanimation) – i båda versionerna
 if(NEWUI)document.body.classList.add("vb");
-if(IS_BETA)document.body.classList.add("fixv"); // betan: hela sidan ska inte gå att dra i sidled/höjdled
+if(NEWAPP)document.body.classList.add("fixv"); // hela sidan ska inte gå att dra i sidled/höjdled
 if(!IS_BETA){document.title="Versjakten";document.querySelectorAll("h1 .beta").forEach(e=>e.remove());const tn=document.getElementById("testNote");if(tn)tn.remove();}
 /* ========================= */
 const DATA = __DATA__;
@@ -940,13 +941,13 @@ function renderHome(){
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
       mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==$("playCard"))$("playCard").after(mr);
       mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
-    $("moreRow").innerHTML=(IS_BETA?"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
+    $("moreRow").innerHTML=(IS_BETA||NEWAPP?"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
-  if(IS_BETA){const pr=$("pushRow");pr.style.display=pushOn()||!pushSupported()?"none":"";}
+  if(NEWAPP){const pr=$("pushRow");pr.style.display=pushOn()||!pushSupported()?"none":"";}
   if(NEWDUEL&&DB_ON){const dr=$("duelRow");dr.style.display="";const m=$("maraRow");if(m.nextElementSibling!==dr)m.after(dr);renderDuelInv();}
-  if(IS_BETA){const pr=$("pushRow"),dr=$("duelRow");if(dr.nextElementSibling!==pr)dr.after(pr);}
+  if(NEWAPP){const pr=$("pushRow"),dr=$("duelRow");if(dr.nextElementSibling!==pr)dr.after(pr);}
   $("churchRow").style.display=!ME.church_id&&!store.get("vjb_church_ask")?"":"none";
   const pc=$("playCard");pc.classList.remove("grp");delete pc.dataset.gid;
   const hg=homeGroup();
@@ -978,7 +979,7 @@ $("playCard").onclick=e=>{const gid=$("playCard").dataset.gid;
 $("maraRow").onclick=()=>NEWHOME?openMaraLobby():go("mara");
 $("moreRow").onclick=e=>{const b=e.target.closest("button[data-more]");if(!b)return;const k=b.dataset.more;
   if(k==="mara"){NEWHOME?openMaraLobby():go("mara");return;}
-  if(k==="remind"){IS_BETA?openPush():openRemind();return;}
+  if(k==="remind"){NEWAPP?openPush():openRemind();return;}
   if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());return;}
   LEARN.tab=k;go("learn");};
 $("groupRow").onclick=()=>{const sc=$("groupRow").dataset.scope;if(GROUPS_ON&&sc.startsWith("g")){openGroup(+sc.slice(1),unread(+sc.slice(1))?"chat":"verses");return;}BOARD.scope=sc;BOARD.period="day";BOARD.back="home";go("board");};
@@ -2004,7 +2005,7 @@ setInterval(tick,1000);
 /* ===== BETA: webbapp + push-notiser ===== */
 const VAPID_PUB="BJISNc6OVYQ0ZYpXmoVzgcHovXa3b2MX5Asz9EfHovD9bA-7_dSWPxnDa3pdJoHE1BsDmi7Yy8KDYWU1ZdKFba4",PUSH_FN=SUPABASE_URL+"/functions/v1/notify";
 let INSTALL_EVT=null;
-if(IS_BETA&&"serviceWorker" in navigator){
+if(NEWAPP&&"serviceWorker" in navigator){
   [["manifest","manifest.json"],["apple-touch-icon","apple-touch-icon.png"]].forEach(([r,h])=>{const l=document.createElement("link");l.rel=r;l.href=h;document.head.appendChild(l);});
   navigator.serviceWorker.register("sw.js").catch(e=>console.warn("sw",e));
 }
@@ -2051,7 +2052,7 @@ function openPush(){
 }
 $("pushRow").onclick=openPush;
 // håll prenumerationen färsk (t.ex. om webbläsaren bytt nyckel)
-if(IS_BETA&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub){store.del("vjb_push");return;}const j=sub.toJSON();rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true}).catch(()=>{});}).catch(()=>{});
+if(NEWAPP&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub){store.del("vjb_push");return;}const j=sub.toJSON();rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true}).catch(()=>{});}).catch(()=>{});
 
 /* ===== BETA: Duell – utmana någon live, först rätt vinner ===== */
 let DUEL=null,DUEL_LINK=new URLSearchParams(location.search).get("duell"),DUEL_T=null,DUEL_INV=[],DUEL_SEEN={};

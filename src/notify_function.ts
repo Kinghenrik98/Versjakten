@@ -7,7 +7,7 @@
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const BASE = "https://kinghenrik98.github.io/Versjakten/beta/";
+const BASE = "./"; // relativt: service workern öppnar i sin egen version (vanlig eller beta)
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 let sk: Record<string, string> = {};
 try { sk = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); } catch (_) { /* äldre projekt */ }
