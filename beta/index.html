@@ -409,6 +409,9 @@ body.vb #s-play .c.book .bx{font-size:0;padding:2px 5px}body.vb #s-play .c.book 
 .cmpc .none{font-size:13px;color:var(--muted);padding:6px 0}
 .sw{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.sw .pa{flex:none;width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--accent);font-size:20px;padding:0}
 #cmpTop .sw{margin:0 0 6px}#cmpTop .sw .pa{width:46px;height:42px;font-size:22px}#cmpTop .sw .who{text-align:center;font-size:18px}#cmpTop .sw .who small{font-size:11.5px;margin-top:1px}
+.vpick{display:flex;gap:6px;margin:0 0 8px}.vpick button{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.vpick button small{font-size:10.5px;color:var(--muted)}.vpick button b{font-size:15px;color:var(--accent)}
+.vpick button.cur{border-color:var(--accent);background:var(--accent)}.vpick button.cur small,.vpick button.cur b{color:#1c160d}
 .sw .who{flex:1;font-size:14px;font-weight:700}.sw .who b{color:var(--accent)}.sw .who small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
 body.vb .donebar{padding:8px 10px}body.vb .donebar .l1{font-size:16px;margin-bottom:6px}body.vb .donebar .note{margin:2px 0 6px;font-size:13px}body.vb .donebar .btn{height:42px}
 body.vb .cday{font-size:12.5px;font-weight:700;color:var(--accent);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
@@ -1807,7 +1810,10 @@ function doneBeta(fresh){
     (grp&&R===DAYN-1&&(fresh||!NEWCMP)?"<div class='sv3'>✓ <b>"+dayTotal()+" p</b> till Sverigetoppen. Nu "+(GROUND-DAYN)+" extra för gruppen!</div>":"");
   const L=peekList();SHOWP=-1;const top=$("cmpTop");top.innerHTML="";if(L.length)(NEWCMP?top:d).appendChild(swBar(L)); // jämförelsen överst, ovanför rutnätet
   const nb=document.createElement("button");nb.className="btn";nb.style.marginTop="0";
-  if(grp){const all=gDone(GID),rev=NEWCMP&&all&&!fresh&&R<GROUND-1; // betan: titta tillbaka vers för vers
+  if(grp){const all=gDone(GID),pick=IS_BETA&&all,rev=NEWCMP&&!pick&&all&&!fresh&&R<GROUND-1; // betan: knappar för alla 5 verser när gruppen är klar
+    if(pick){const vp=document.createElement("div");vp.className="vpick";
+      for(let r=0;r<GROUND;r++){const x=gLoad(GID,r),b=document.createElement("button");b.className=r===R?"cur":"";b.innerHTML="<small>Vers "+(r+1)+"</small><b>"+x.points+"</b>";b.onclick=()=>{if(!busy&&r!==R)loadGroupRound(GID,r);};vp.appendChild(b);}
+      d.appendChild(vp);}
     nb.textContent=rev?"Vers "+(R+2)+" →":all?"Resultat & chatt":"Nästa vers →";nb.onclick=()=>rev?loadGroupRound(GID,R+1):all?openGroupResult():loadGroupRound(GID,gFirstOpen(GID));}
   else{const done=allDone(),hg=homeGroup();
     if(done&&hg&&!gDone(hg)){nb.textContent="Fortsätt med gruppen →";nb.onclick=()=>loadGroupRound(hg,gFirstOpen(hg));}
