@@ -270,6 +270,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dopp{display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;min-height:30px}.mini{display:flex;gap:3px}.mini i{width:18px;height:22px;border-radius:4px;background:var(--cell);border:1px solid var(--line)}.mini i.bk{width:34px}.mini i.g{background:var(--green);border-color:var(--green)}.mini i.y{background:var(--yellow);border-color:var(--yellow)}
 .dlist .row2{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.dlist .row2 button{margin-left:auto;width:auto;padding:7px 14px;height:auto;font-size:14px}
 .duelres{text-align:center}.duelres .big{font-size:56px;line-height:1}.duelres h2{margin:6px 0 4px}.duelres .vs{display:flex;flex-direction:column;gap:8px;margin:12px 0;text-align:left}.duelres .vs>div{background:var(--cell);border-radius:12px;padding:8px}.duelres .vs .grid{margin-top:6px}.duelres .vs .grid{--tile:34px}.duelres .vs .row .c{height:34px;font-size:15px}
+.ptime .prow{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}.ptime input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}.ptime select{margin-left:auto;font:inherit;font-size:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .mrow b{color:var(--accent)}.mrow .arr{margin-left:auto;color:var(--accent);font-size:20px}.mrow .ic{font-size:26px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:#181411;border-top:1px solid var(--line);padding:6px 0 max(10px,env(safe-area-inset-bottom))}
 #nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
@@ -2014,6 +2015,7 @@ addEventListener("appinstalled",()=>{INSTALL_EVT=null;toast("Versjakten finns nu
 function isApp(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
 function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
 function pushOn(){return pushSupported()&&Notification.permission==="granted"&&!!store.get("vjb_push")}
+function pushTimes(){const a=[];for(let h=5;h<=22;h++)for(const m of ["00","30"])a.push(String(h).padStart(2,"0")+":"+m);return a;}
 function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s+"===".slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0));}
 async function enablePush(){
   if(!pushSupported()){toast("Den här webbläsaren kan inte ta emot notiser");return;}
@@ -2021,7 +2023,7 @@ async function enablePush(){
   if(perm!=="granted"){toast(perm==="denied"?"Notiser är blockerade för sidan i webbläsarens inställningar":"Inga notiser – du kan slå på senare",3500);openPush();return;}
   try{const reg=await navigator.serviceWorker.ready;
     const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
-    const j=sub.toJSON();await rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true});
+    const j=sub.toJSON();await rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true,p_time:store.get("vjb_push_time")||"08:00"});
     store.set("vjb_push",1);toast("Notiserna är på 🔔");testPush(true);
   }catch(e){console.warn(e);toast("Kunde inte slå på notiser: "+(e.message||e),4000);}
   openPush();if(SCREEN==="home")renderHome();
@@ -2037,17 +2039,25 @@ async function testPush(quiet){
 }
 function openPush(){
   const on=pushOn(),blocked=pushSupported()&&Notification.permission==="denied",brave=!!navigator.brave;
-  $("pushBody").innerHTML="<div class='over'><div class='big'>🔔</div><h2>Notiser</h2><div class='died'>Få en notis när någon utmanar dig till duell, och kl 7:30 när dagens vers finns (om du inte redan spelat).</div></div>"+
+  $("pushBody").innerHTML="<div class='over'><div class='big'>🔔</div><h2>Notiser</h2><div class='died'>Få en notis när någon utmanar dig till duell, och en påminnelse om dagens vers på den tid du väljer (om du inte redan spelat).</div></div>"+
     (!pushSupported()?"<p class='mut' style='text-align:center'>Den här webbläsaren kan tyvärr inte ta emot notiser. Prova Chrome.</p>":
-     on?"<div class='rec' style='display:block;text-align:center;margin:12px auto'>Notiserna är på ✓</div><button class='btn' id='pTest'>Skicka en testnotis</button><button class='btn ghost' id='pOff'>Stäng av notiser</button>":
+     on?"<div class='rec' style='display:block;text-align:center;margin:12px auto'>Notiserna är på ✓</div>"+
+       "<div class='mlb ptime'><h3>📖 Påminnelse om dagens vers</h3><label class='prow'><input type='checkbox' id='pDaily'"+(store.get("vjb_push_daily")===false?"":" checked")+"> Påminn mig varje dag</label>"+
+       "<label class='prow'>Klockan <select id='pTime'>"+pushTimes().map(t=>"<option"+(t===(store.get("vjb_push_time")||"08:00")?" selected":"")+">"+t+"</option>").join("")+"</select></label></div>"+
+       "<button class='btn' id='pTest'>Skicka en testnotis</button><button class='btn ghost' id='pOff'>Stäng av notiser</button>":
      blocked?"<p class='mut' style='text-align:center'>Notiser är blockerade för Versjakten. Tillåt dem i webbläsarens inställningar för sidan och försök igen.</p><button class='btn' id='pOn'>Försök igen</button>":
      "<button class='btn' id='pOn' style='margin-top:12px'>Slå på notiser</button>")+
-    (brave?"<p class='mut' style='font-size:12.5px;text-align:center'>Du använder Brave – där är push-notiser avstängda som standard. Enklast är att öppna Versjakten i <b>Chrome</b> och installera därifrån.</p>":"")+
+    (brave&&!on?"<p class='mut' style='font-size:12.5px;text-align:center'>Kommer inga notiser i Brave? Prova att öppna Versjakten i <b>Chrome</b> i stället.</p>":"")+
     (isApp()?"":"<div class='mlb'><h3>📲 Lägg Versjakten på startskärmen</h3><div class='mut' style='font-size:13.5px'>Då öppnas den som en egen app, utan adressfält.</div>"+
       (INSTALL_EVT?"<button class='btn' id='pInst' style='margin-top:8px'>Installera appen</button>":"<div style='font-size:13.5px;margin-top:6px'>I Chrome: tryck på menyn <b>⋮</b> uppe till höger → <b>Lägg till på startskärmen</b> (eller <b>Installera app</b>).</div>")+"</div>")+
     "<button class='btn ghost' data-close>Stäng</button>";
   $("pushModal").classList.add("on");
-  const b=id=>$(id);if(b("pOn"))b("pOn").onclick=enablePush;if(b("pOff"))b("pOff").onclick=disablePush;if(b("pTest"))b("pTest").onclick=()=>testPush(false);
+  const b=id=>$(id);if(b("pOn"))b("pOn").onclick=enablePush;
+  if(b("pTime")){const save=async()=>{const t=b("pTime").value,d=b("pDaily").checked;store.set("vjb_push_time",t);store.set("vjb_push_daily",d);b("pTime").disabled=!d;
+      try{const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();if(sub)await rpc("set_push_time",{p_code:ME.code,p_endpoint:sub.endpoint,p_time:t,p_daily:d});toast(d?"Påminnelse kl "+t+" varje dag 📖":"Ingen daglig påminnelse");}catch(e){toast(e.message);}};
+    b("pTime").onchange=save;b("pDaily").onchange=save;b("pTime").disabled=!b("pDaily").checked;
+    navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>sub&&rpc("my_push",{p_code:ME.code,p_endpoint:sub.endpoint})).then(r=>{if(!r||!b("pTime"))return;
+      store.set("vjb_push_time",r.time);store.set("vjb_push_daily",r.daily);if(!pushTimes().includes(r.time)){const o=document.createElement("option");o.textContent=r.time;b("pTime").appendChild(o);}b("pTime").value=r.time;b("pDaily").checked=r.daily;b("pTime").disabled=!r.daily;}).catch(()=>{});}if(b("pOff"))b("pOff").onclick=disablePush;if(b("pTest"))b("pTest").onclick=()=>testPush(false);
   if(b("pInst"))b("pInst").onclick=async()=>{const e=INSTALL_EVT;INSTALL_EVT=null;e.prompt();await e.userChoice.catch(()=>{});openPush();};
 }
 $("pushRow").onclick=openPush;

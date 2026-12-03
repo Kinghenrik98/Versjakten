@@ -33,6 +33,7 @@ async function send(subs: Sub[], msg: Record<string, string>) {
 }
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
+const nowHM = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -56,11 +57,15 @@ Deno.serve(async (req) => {
     return json(await send(subs || [], { title: "⚔️ " + (c?.name || "Någon") + " utmanar dig!", body: "Duell i Versjakten – samma vers, först rätt vinner. Tryck för att köra!", url: BASE + "?duell=" + d.code, tag: "duel-" + d.code }));
   }
 
-  if (b.type === "daily") {
-    const { data: played } = await db.from("beta_scores").select("profile_id").eq("day", today());
+  if (b.type === "daily") { // körs var 15:e min; skickar till dem vars valda tid har passerats idag
+    const t = today(), hm = nowHM();
+    const { data: subs } = await db.from("push_subs").select("id,profile_id,endpoint,p256dh,auth,last_daily")
+      .eq("daily", true).lte("notify_time", hm).or("last_daily.is.null,last_daily.lt." + t);
+    if (!subs || !subs.length) return json({ ok: 0, due: 0 });
+    await db.from("push_subs").update({ last_daily: t }).in("id", subs.map((s) => s.id));
+    const { data: played } = await db.from("beta_scores").select("profile_id").eq("day", t);
     const done = new Set((played || []).map((x) => x.profile_id));
-    const { data: subs } = await db.from("push_subs").select("id,profile_id,endpoint,p256dh,auth").eq("daily", true);
-    return json(await send((subs || []).filter((s) => !done.has(s.profile_id)), { title: "📖 Dagens vers är här!", body: "Vet du var den står? Håll elden vid liv 🔥", url: BASE, tag: "daily" }));
+    return json(await send(subs.filter((s) => !done.has(s.profile_id)), { title: "📖 Dagens vers är här!", body: "Vet du var den står? Håll elden vid liv 🔥", url: BASE, tag: "daily" }));
   }
   return json({ error: "okänd typ" }, 400);
 });
