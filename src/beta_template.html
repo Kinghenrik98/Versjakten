@@ -267,10 +267,11 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 #duelBan{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:80;border:none;border-radius:14px;padding:12px 14px;background:var(--accent);color:#1c160d;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:dpulse 1.6s infinite}
 #duelCount{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(10,8,5,.82)}#duelCount.on{display:flex}
 #duelCount span{font-family:var(--serif);font-size:120px;font-weight:800;color:var(--accent)}
-.dopp{display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;min-height:30px}.mini{display:flex;gap:3px}.mini i{width:18px;height:22px;border-radius:4px;background:var(--cell);border:1px solid var(--line)}.mini i.bk{width:34px}.mini i.g{background:var(--green);border-color:var(--green)}.mini i.y{background:var(--yellow);border-color:var(--yellow)}
+.dopp{display:flex;align-items:center;gap:14px;justify-content:center;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-top:6px}.dname{font-size:17px;font-weight:700;line-height:1.15}.dname small{display:block;font-size:12.5px;font-weight:600;color:var(--accent)}.dgrid{display:flex;flex-direction:column;gap:3px}.mini{display:flex;gap:3px}.mini i{width:20px;height:13px;border-radius:4px;background:var(--cell);border:1px solid var(--line)}.mini i.bk{width:40px}.mini i.g{background:var(--green);border-color:var(--green)}.mini i.y{background:var(--yellow);border-color:var(--yellow)}
 .dlist .row2{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.dlist .row2 button{margin-left:auto;width:auto;padding:7px 14px;height:auto;font-size:14px}
 .duelres{text-align:center}.duelres .big{font-size:56px;line-height:1}.duelres h2{margin:6px 0 4px}.duelres .vs{display:flex;flex-direction:column;gap:8px;margin:12px 0;text-align:left}.duelres .vs>div{background:var(--cell);border-radius:12px;padding:8px}.duelres .vs .grid{margin-top:6px}.duelres .vs .grid{--tile:34px}.duelres .vs .row .c{height:34px;font-size:15px}
 .ptime .prow{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}.ptime input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}.ptime select{margin-left:auto;font:inherit;font-size:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.ihelp{font-size:13.5px;margin-top:8px;line-height:1.45}
 .mrow b{color:var(--accent)}.mrow .arr{margin-left:auto;color:var(--accent);font-size:20px}.mrow .ic{font-size:26px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:#181411;border-top:1px solid var(--line);padding:6px 0 max(10px,env(safe-area-inset-bottom))}
 #nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
@@ -447,6 +448,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
     <button class="mrow" id="duelInv" style="display:none"></button>
     <button class="mrow" id="maraRow"></button>
     <button class="mrow" id="pushRow" style="display:none"><span class="ic">🔔</span><span><b style="color:var(--text)">Slå på notiser</b><br><small class="mut">Få veta när någon utmanar dig – och när dagens vers kommer</small></span><span class="arr">›</span></button>
+    <button class="mrow" id="installRow" style="display:none"><span class="ic">📲</span><span><b style="color:var(--text)">Lägg Versjakten som app</b><br><small class="mut">Egen ikon på hemskärmen – öppnas utan webbläsare</small></span><span class="arr">›</span></button>
     <button class="mrow mbig" id="duelRow" style="display:none"><span class="ic">⚔️</span><span><b class="t">Duell</b><small>Utmana någon live – först rätt vinner</small></span><span class="arr">›</span></button>
     <button class="mrow" id="groupRow" style="display:none"></button>
     <a class="mrow" id="tipRow" target="_blank" rel="noopener" style="display:none;text-decoration:none"><span class="ic">📱</span><span><small class="mut" style="font-size:11px;letter-spacing:1px">TIPS</small><br>Läs Bibeln i <b>Kärnbibeln</b>-appen – gratis och med förklaringar</span><span class="arr">›</span></a>
@@ -699,6 +701,7 @@ const AD_HTML = IS_BETA?"<div class='ad' style='margin-top:12px'><span class='al
 const BADGE = IS_BETA?"<i class='beta'>BETA</i>":"";
 if(GROUP_FIRST)document.getElementById("s-home").classList.add("home2");
 document.getElementById("s-home").classList.add("home3");
+const PUSHTIME=false; // valbar notistid – slås på när push_tid.sql + ny notify är körda i Supabase
 const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
 const NEWHOME=true; // klara verser → startsidan, stort maratonkort, maratonlobby, Vers 1–5-knappar – i båda versionerna sedan 2026-12-03
@@ -948,7 +951,7 @@ function renderHome(){
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
   if(NEWAPP){const pr=$("pushRow");pr.style.display=pushOn()||!pushSupported()?"none":"";}
   if(NEWDUEL&&DB_ON){const dr=$("duelRow");dr.style.display="";const m=$("maraRow");if(m.nextElementSibling!==dr)m.after(dr);renderDuelInv();}
-  if(NEWAPP){const pr=$("pushRow"),dr=$("duelRow");if(dr.nextElementSibling!==pr)dr.after(pr);}
+  if(NEWAPP){const pr=$("pushRow"),dr=$("duelRow"),ir=$("installRow");if(dr.nextElementSibling!==pr)dr.after(pr);if(pr.nextElementSibling!==ir)pr.after(ir);ir.style.display=isApp()?"none":"";}
   $("churchRow").style.display=!ME.church_id&&!store.get("vjb_church_ask")?"":"none";
   const pc=$("playCard");pc.classList.remove("grp");delete pc.dataset.gid;
   const hg=homeGroup();
@@ -2015,6 +2018,11 @@ addEventListener("appinstalled",()=>{INSTALL_EVT=null;toast("Versjakten finns nu
 function isApp(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
 function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
 function pushOn(){return pushSupported()&&Notification.permission==="granted"&&!!store.get("vjb_push")}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+function installHelp(){
+  const ios="<div class='ihelp'><b>📱 iPhone:</b> öppna i Safari, tryck på de tre prickarna <b>⋯</b> längst ner till höger → <b>Dela</b> → scrolla ner och välj <b>Lägg till på hemskärmen</b>. Notiser fungerar på iPhone först när du öppnar Versjakten från hemskärmen.</div>";
+  const and="<div class='ihelp'><b>🤖 Android:</b> öppna i <b>Google Chrome</b>, tryck på menyn <b>⋮</b> uppe till höger → <b>Installera app</b>. Då öppnas även duellänkar direkt i appen.</div>";
+  return isIOS()?ios:/android/i.test(navigator.userAgent)?and:and+ios;}
 function pushTimes(){const a=[];for(let h=5;h<=22;h++)for(const m of ["00","30"])a.push(String(h).padStart(2,"0")+":"+m);return a;}
 function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s+"===".slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0));}
 async function enablePush(){
@@ -2023,7 +2031,7 @@ async function enablePush(){
   if(perm!=="granted"){toast(perm==="denied"?"Notiser är blockerade för sidan i webbläsarens inställningar":"Inga notiser – du kan slå på senare",3500);openPush();return;}
   try{const reg=await navigator.serviceWorker.ready;
     const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
-    const j=sub.toJSON();await rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true,p_time:store.get("vjb_push_time")||"08:00"});
+    const j=sub.toJSON();await rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true,...(PUSHTIME?{p_time:store.get("vjb_push_time")||"08:00"}:{})});
     store.set("vjb_push",1);toast("Notiserna är på 🔔");testPush(true);
   }catch(e){console.warn(e);toast("Kunde inte slå på notiser: "+(e.message||e),4000);}
   openPush();if(SCREEN==="home")renderHome();
@@ -2039,17 +2047,17 @@ async function testPush(quiet){
 }
 function openPush(){
   const on=pushOn(),blocked=pushSupported()&&Notification.permission==="denied",brave=!!navigator.brave;
-  $("pushBody").innerHTML="<div class='over'><div class='big'>🔔</div><h2>Notiser</h2><div class='died'>Få en notis när någon utmanar dig till duell, och en påminnelse om dagens vers på den tid du väljer (om du inte redan spelat).</div></div>"+
+  $("pushBody").innerHTML="<div class='over'><div class='big'>🔔</div><h2>Notiser</h2><div class='died'>Få en notis när någon utmanar dig till duell, och en påminnelse om dagens vers "+(PUSHTIME?"på den tid du väljer":"på morgonen")+" (om du inte redan spelat).</div></div>"+
     (!pushSupported()?"<p class='mut' style='text-align:center'>Den här webbläsaren kan tyvärr inte ta emot notiser. Prova Chrome.</p>":
      on?"<div class='rec' style='display:block;text-align:center;margin:12px auto'>Notiserna är på ✓</div>"+
-       "<div class='mlb ptime'><h3>📖 Påminnelse om dagens vers</h3><label class='prow'><input type='checkbox' id='pDaily'"+(store.get("vjb_push_daily")===false?"":" checked")+"> Påminn mig varje dag</label>"+
-       "<label class='prow'>Klockan <select id='pTime'>"+pushTimes().map(t=>"<option"+(t===(store.get("vjb_push_time")||"08:00")?" selected":"")+">"+t+"</option>").join("")+"</select></label></div>"+
+       (!PUSHTIME?"":"<div class='mlb ptime'><h3>📖 Påminnelse om dagens vers</h3><label class='prow'><input type='checkbox' id='pDaily'"+(store.get("vjb_push_daily")===false?"":" checked")+"> Påminn mig varje dag</label>"+
+       "<label class='prow'>Klockan <select id='pTime'>"+pushTimes().map(t=>"<option"+(t===(store.get("vjb_push_time")||"08:00")?" selected":"")+">"+t+"</option>").join("")+"</select></label></div>")+
        "<button class='btn' id='pTest'>Skicka en testnotis</button><button class='btn ghost' id='pOff'>Stäng av notiser</button>":
      blocked?"<p class='mut' style='text-align:center'>Notiser är blockerade för Versjakten. Tillåt dem i webbläsarens inställningar för sidan och försök igen.</p><button class='btn' id='pOn'>Försök igen</button>":
      "<button class='btn' id='pOn' style='margin-top:12px'>Slå på notiser</button>")+
     (brave&&!on?"<p class='mut' style='font-size:12.5px;text-align:center'>Kommer inga notiser i Brave? Prova att öppna Versjakten i <b>Chrome</b> i stället.</p>":"")+
     (isApp()?"":"<div class='mlb'><h3>📲 Lägg Versjakten på startskärmen</h3><div class='mut' style='font-size:13.5px'>Då öppnas den som en egen app, utan adressfält.</div>"+
-      (INSTALL_EVT?"<button class='btn' id='pInst' style='margin-top:8px'>Installera appen</button>":"<div style='font-size:13.5px;margin-top:6px'>I Chrome: tryck på menyn <b>⋮</b> uppe till höger → <b>Lägg till på startskärmen</b> (eller <b>Installera app</b>).</div>")+"</div>")+
+      (INSTALL_EVT?"<button class='btn' id='pInst' style='margin-top:8px'>Installera appen</button>":installHelp())+"</div>")+
     "<button class='btn ghost' data-close>Stäng</button>";
   $("pushModal").classList.add("on");
   const b=id=>$(id);if(b("pOn"))b("pOn").onclick=enablePush;
@@ -2060,7 +2068,7 @@ function openPush(){
       store.set("vjb_push_time",r.time);store.set("vjb_push_daily",r.daily);if(!pushTimes().includes(r.time)){const o=document.createElement("option");o.textContent=r.time;b("pTime").appendChild(o);}b("pTime").value=r.time;b("pDaily").checked=r.daily;b("pTime").disabled=!r.daily;}).catch(()=>{});}if(b("pOff"))b("pOff").onclick=disablePush;if(b("pTest"))b("pTest").onclick=()=>testPush(false);
   if(b("pInst"))b("pInst").onclick=async()=>{const e=INSTALL_EVT;INSTALL_EVT=null;e.prompt();await e.userChoice.catch(()=>{});openPush();};
 }
-$("pushRow").onclick=openPush;
+$("pushRow").onclick=openPush;$("installRow").onclick=async()=>{if(INSTALL_EVT){const e=INSTALL_EVT;INSTALL_EVT=null;e.prompt();await e.userChoice.catch(()=>{});if(SCREEN==="home")renderHome();}else openPush();};
 // håll prenumerationen färsk (t.ex. om webbläsaren bytt nyckel)
 if(NEWAPP&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub){store.del("vjb_push");return;}const j=sub.toJSON();rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true}).catch(()=>{});}).catch(()=>{});
 
@@ -2068,13 +2076,13 @@ if(NEWAPP&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getS
 let DUEL=null,DUEL_LINK=new URLSearchParams(location.search).get("duell"),DUEL_T=null,DUEL_INV=[],DUEL_SEEN={};
 function duelUrl(code){return location.origin+siteBase()+(IS_BETA?"beta/":"")+"?duell="+encodeURIComponent(code)}
 function duelSide(d){const c=ME&&d.challenger===ME.id;return {me:c?"c":"o",op:c?"o":"c",opId:c?d.opponent:d.challenger};}
-function duelPeople(){const s=new Set();MYGROUPS.forEach(g=>grpMembers(g.id).forEach(id=>{if(!ME||id!==ME.id)s.add(id);}));
+function duelPeople(){const s=new Set((store.get("vjb_duel_opps")||[]).filter(id=>!ME||id!==ME.id));MYGROUPS.forEach(g=>grpMembers(g.id).forEach(id=>{if(!ME||id!==ME.id)s.add(id);}));
   return [...s].filter(id=>PROFILES[id]).sort((a,b)=>pName(a).localeCompare(pName(b),"sv"));}
 function openDuelMenu(){
   const L=duelPeople();
   $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2><div class='died'>Ni får samma vers samtidigt. Först rätt vinner!<br>Missar båda vinner den med flest poäng.</div></div>"+
     "<button class='btn' id='dLink' style='margin-top:12px'>📨 Skicka en utmaning (länk)</button>"+
-    (L.length?"<div class='mlb dlist'><h3>Utmana någon i dina grupper</h3>"+L.map(id=>"<div class='row2'>"+esc(pEmoji(id)+" "+pName(id))+"<button class='btn' data-dp='"+esc(id)+"'>Utmana</button></div>").join("")+"</div>":"")+
+    (L.length?"<div class='mlb dlist'><h3>Utmana direkt (utan länk)</h3>"+L.map(id=>"<div class='row2'>"+esc(pEmoji(id)+" "+pName(id))+"<button class='btn' data-dp='"+esc(id)+"'>Utmana</button></div>").join("")+"</div>":"")+
     "<button class='btn ghost' data-close>Stäng</button>";
   $("duelModal").classList.add("on");
   $("dLink").onclick=()=>createDuel(null);
@@ -2111,7 +2119,7 @@ async function duelPoll(){
   if(MODE==="duel"&&SCREEN==="play"){renderRounds();if(d.status==="done")duelEnd();}
 }
 function duelStart(d){
-  DUEL=d;clearInterval(DUEL_T);$("duelModal").classList.remove("on");
+  DUEL=d;{const o=duelSide(d).opId;if(o){const L=(store.get("vjb_duel_opps")||[]).filter(x=>x!==o);L.unshift(o);store.set("vjb_duel_opps",L.slice(0,10));}}clearInterval(DUEL_T);$("duelModal").classList.remove("on");
   if(d.status==="done"){duelLoad();duelEnd();return;}
   const ms=d.ms_to_start==null?0:d.ms_to_start,t0=Date.now()+ms;
   if(ms<=0){duelLoad();DUEL_T=setInterval(duelPoll,1500);return;}
@@ -2131,8 +2139,10 @@ function duelPush(){if(!DUEL||!ME)return;rpc("duel_move",{p_code:ME.code,p_duel:
 function duelOppEl(){
   const w=document.createElement("div");w.className="dopp";if(!DUEL)return w;
   const s=duelSide(DUEL),g=DUEL[s.op+"_guesses"]||[],dn=DUEL[s.op+"_done"];
-  const nm=document.createElement("span");nm.innerHTML=esc(pEmoji(s.opId)+" "+pName(s.opId))+" · <b>"+(dn?(DUEL[s.op+"_won"]?"klar ✓":"slut"):g.length?"försök "+g.length:"tänker…")+"</b>";w.appendChild(nm);
-  if(g.length){const sc=score(g[g.length-1],ANS),m=document.createElement("span");m.className="mini";m.innerHTML="<i class='bk "+sc.book+"'></i>"+sc.digits.map(c=>"<i class='"+c+"'></i>").join("");w.appendChild(m);} // bara färgerna syns
+  const nm=document.createElement("div");nm.className="dname";nm.innerHTML=esc(pEmoji(s.opId)+" "+pName(s.opId))+"<small>"+(dn?(DUEL[s.op+"_won"]?"rätt ✓":"klarade inte"):g.length?"försök "+g.length+" av 5":"tänker…")+"</small>";w.appendChild(nm);
+  const box=document.createElement("div");box.className="dgrid"; // alla motståndarens rader, bara färger (inga böcker/siffror under loppet)
+  for(let i=0;i<MAX;i++){const r=document.createElement("div");r.className="mini";if(g[i]){const sc=score(g[i],ANS);r.innerHTML="<i class='bk "+sc.book+"'></i>"+sc.digits.map(c=>"<i class='"+c+"'></i>").join("");}else r.innerHTML="<i class='bk'></i><i></i><i></i><i></i><i></i>";box.appendChild(r);}
+  w.appendChild(box);
   return w;
 }
 function duelDone(fresh){
