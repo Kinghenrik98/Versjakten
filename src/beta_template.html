@@ -272,6 +272,12 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .duelres{text-align:center}.duelres .big{font-size:56px;line-height:1}.duelres h2{margin:6px 0 4px}.duelres .vs{display:flex;flex-direction:column;gap:8px;margin:12px 0;text-align:left}.duelres .vs>div{background:var(--cell);border-radius:12px;padding:8px}.duelres .vs .grid{margin-top:6px}.duelres .vs .grid{--tile:34px}.duelres .vs .row .c{height:34px;font-size:15px}
 .ptime .prow{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}.ptime input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}.ptime select{margin-left:auto;font:inherit;font-size:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .ihelp{font-size:13.5px;margin-top:8px;line-height:1.45}
+.dkinds{display:flex;gap:6px;margin-top:8px}.dkinds button{flex:1;border:1px solid var(--line);background:var(--cell);color:var(--text);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.dkinds button span{font-size:22px}.dkinds button.on{border-color:var(--accent);background:#2c2418;color:var(--accent)}
+.dlist .row2 small{margin-left:4px}
+.stepbox{display:flex;flex-direction:column;gap:10px;padding:4px 0}.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;justify-content:center;min-height:24px}.crumbs span{background:var(--cell);border-radius:8px;padding:3px 8px}.crumbs span.ok{background:var(--green);color:#fff}.crumbs span.no{background:#8a3a32;color:#fff}.crumbs i{color:var(--muted);font-style:normal}
+.steptitle{text-align:center;font-family:var(--serif);font-size:20px}.stepbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stepbtns.two button{height:70px;font-size:17px}.stepbtns button{border:1px solid var(--line);background:var(--cell);color:var(--text);border-radius:12px;padding:12px 8px;font-size:15px;font-weight:600}
+.stepnums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:34vh;overflow:auto;padding:2px}.stepnums button{height:42px;border:1px solid var(--line);background:var(--cell);color:var(--text);border-radius:10px;font-size:16px;font-weight:700}.stepnums button.on{background:var(--accent);color:#1c160d;border-color:var(--accent)}
+#stepOk:disabled{opacity:.45}
 .mrow b{color:var(--accent)}.mrow .arr{margin-left:auto;color:var(--accent);font-size:20px}.mrow .ic{font-size:26px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:#181411;border-top:1px solid var(--line);padding:6px 0 max(10px,env(safe-area-inset-bottom))}
 #nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
@@ -701,7 +707,7 @@ const AD_HTML = IS_BETA?"<div class='ad' style='margin-top:12px'><span class='al
 const BADGE = IS_BETA?"<i class='beta'>BETA</i>":"";
 if(GROUP_FIRST)document.getElementById("s-home").classList.add("home2");
 document.getElementById("s-home").classList.add("home3");
-const PUSHTIME=false; // valbar notistid – slås på när push_tid.sql + ny notify är körda i Supabase
+const PUSHTIME=true; // valbar notistid (push_tid.sql körd 2026-12-03)
 const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
 const NEWHOME=true; // klara verser → startsidan, stort maratonkort, maratonlobby, Vers 1–5-knappar – i båda versionerna sedan 2026-12-03
@@ -950,7 +956,7 @@ function renderHome(){
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
   if(NEWAPP){const pr=$("pushRow");pr.style.display=pushOn()||!pushSupported()?"none":"";}
-  if(NEWDUEL&&DB_ON){const dr=$("duelRow");dr.style.display="";const m=$("maraRow");if(m.nextElementSibling!==dr)m.after(dr);renderDuelInv();}
+  if(NEWDUEL&&DB_ON){const dr=$("duelRow");dr.style.display="";renderDuelRowInfo();const m=$("maraRow");if(m.nextElementSibling!==dr)m.after(dr);renderDuelInv();}
   if(NEWAPP){const pr=$("pushRow"),dr=$("duelRow"),ir=$("installRow");if(dr.nextElementSibling!==pr)dr.after(pr);if(pr.nextElementSibling!==ir)pr.after(ir);ir.style.display=isApp()?"none":"";}
   $("churchRow").style.display=!ME.church_id&&!store.get("vjb_church_ask")?"":"none";
   const pc=$("playCard");pc.classList.remove("grp");delete pc.dataset.gid;
@@ -1003,8 +1009,10 @@ function staticRow(guess,a){
   return row;
 }
 function renderGrid(anim){
+  if(MODE==="duel"&&duelKind()==="steg"){renderStep();return;}
   const g=$("grid");g.innerHTML="";
-  for(let r=0;r<MAX;r++){
+  const off=isFree()?Math.max(0,st.guesses.length+(st.done?0:1)-MAX):0; // obegränsat: visa de 5 senaste raderna
+  for(let r=off;r<off+MAX;r++){
     const row=document.createElement("div");row.className="row";
     const guess=st.guesses[r];let book="",digs=["","","",""],cls=null;
     const active=r===st.guesses.length&&!st.done;
@@ -1056,7 +1064,7 @@ function back(){if(busy||st.done)return;cur.d=cur.d.slice(0,-1);renderGrid();}
 function shake(){const r=document.querySelector(".row.active");if(r){r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake");}}
 function newPts(){return true} // 8 p för rätt kapitel eller vers gäller alla verser
 function calcPoints(){const n=st.guesses.length;
-  if(st.guesses.some(g=>cmp(g)===0))return (newPts()?PTS_WIN_G:PTS_WIN)[n-1];
+  if(st.guesses.some(g=>cmp(g)===0))return (newPts()?PTS_WIN_G:PTS_WIN)[Math.min(n,MAX)-1];
   if(newPts()&&st.guesses.some(g=>g.c===ANS.c||g.v===ANS.v))return PTS_BOOKCH;
   if(st.guesses.some(g=>g.b===ANS.b&&g.c===ANS.c))return PTS_BOOKCH;
   if(st.guesses.some(g=>g.b===ANS.b))return PTS_BOOK;return 0;}
@@ -1068,7 +1076,7 @@ function submit(){
   const badgesBefore=earnedBadges();
   st.guesses.push(g);
   const won=cmp(g)===0;
-  if(won||st.guesses.length>=MAX){st.done=true;st.won=won;st.points=calcPoints();}
+  if(won||(!isFree()&&st.guesses.length>=MAX)){st.done=true;st.won=won;st.points=calcPoints();}
   saveSt();
   cur={b:possibleBooks()[cur.b]?cur.b:null,d:""};
   busy=true;renderGrid({row:st.guesses.length-1,win:won});
@@ -2072,41 +2080,72 @@ $("pushRow").onclick=openPush;$("installRow").onclick=async()=>{if(INSTALL_EVT){
 // håll prenumerationen färsk (t.ex. om webbläsaren bytt nyckel)
 if(NEWAPP&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub){store.del("vjb_push");return;}const j=sub.toJSON();rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true}).catch(()=>{});}).catch(()=>{});
 
-/* ===== BETA: Duell – utmana någon live, först rätt vinner ===== */
-let DUEL=null,DUEL_LINK=new URLSearchParams(location.search).get("duell"),DUEL_T=null,DUEL_INV=[],DUEL_SEEN={};
+/* ===== Duell – live (först rätt vinner), stegvis (närmast vers) och obegränsat (minst gissningar) ===== */
+let DUEL=null,DUEL_LINK=new URLSearchParams(location.search).get("duell"),DUEL_T=null,DUEL_INV=[],DUEL_SEEN={},DUEL_KIND=store.get("vjb_duel_kind")||"live",MYDUELS=[];
+const DKIND={live:{ic:"⚡",name:"Live",desc:"Samtidigt – först rätt vinner"},
+  steg:{ic:"🪜",name:"Stegvis",desc:"Testamente → grupp → bok → kapitel → vers. Närmast versen vinner. Ingen tid."},
+  fri:{ic:"♾️",name:"Obegränsat",desc:"Gissa hur många gånger du vill. Minst antal gissningar vinner. Ingen tid."}};
+const BGROUPS=[{t:0,n:"Moseböckerna",a:0,z:4},{t:0,n:"Historiska böckerna",a:5,z:16},{t:0,n:"Poesi och vishet",a:17,z:21},{t:0,n:"Stora profeterna",a:22,z:26},{t:0,n:"Små profeterna",a:27,z:38},
+  {t:1,n:"Evangelierna och Apg",a:39,z:43},{t:1,n:"Paulus brev",a:44,z:56},{t:1,n:"Övriga brev",a:57,z:64},{t:1,n:"Uppenbarelseboken",a:65,z:65}];
+function bGroup(b){return BGROUPS.findIndex(g=>b>=g.a&&b<=g.z)}
 function duelUrl(code){return location.origin+siteBase()+(IS_BETA?"beta/":"")+"?duell="+encodeURIComponent(code)}
 function duelSide(d){const c=ME&&d.challenger===ME.id;return {me:c?"c":"o",op:c?"o":"c",opId:c?d.opponent:d.challenger};}
+function duelKind(){return DUEL&&DUEL.kind||"live"}
+function isFree(){return MODE==="duel"&&duelKind()==="fri"}
 function duelPeople(){const s=new Set((store.get("vjb_duel_opps")||[]).filter(id=>!ME||id!==ME.id));MYGROUPS.forEach(g=>grpMembers(g.id).forEach(id=>{if(!ME||id!==ME.id)s.add(id);}));
   return [...s].filter(id=>PROFILES[id]).sort((a,b)=>pName(a).localeCompare(pName(b),"sv"));}
+function duelShare(code,kind){const k=DKIND[kind||"live"];const txt="⚔️ Jag utmanar dig till duell i Versjakten! "+k.ic+" "+k.name+" – "+k.desc+" "+duelUrl(code);
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}}
 function openDuelMenu(){
-  const L=duelPeople();
-  $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2><div class='died'>Ni får samma vers samtidigt. Först rätt vinner!<br>Missar båda vinner den med flest poäng.</div></div>"+
-    "<button class='btn' id='dLink' style='margin-top:12px'>📨 Skicka en utmaning (länk)</button>"+
+  const L=duelPeople(),k=DKIND[DUEL_KIND];
+  $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2></div>"+
+    "<div class='dkinds'>"+Object.entries(DKIND).map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+"</b></button>").join("")+"</div>"+
+    "<div class='died' style='text-align:center;margin:6px 0 2px'>"+esc(k.desc)+(DUEL_KIND==="live"?"<br>Missar båda vinner den med flest poäng.":"<br>Du spelar först, sen när den andra vill.")+"</div>"+
+    "<button class='btn' id='dLink' style='margin-top:10px'>📨 Skicka en utmaning (länk)</button>"+
     (L.length?"<div class='mlb dlist'><h3>Utmana direkt (utan länk)</h3>"+L.map(id=>"<div class='row2'>"+esc(pEmoji(id)+" "+pName(id))+"<button class='btn' data-dp='"+esc(id)+"'>Utmana</button></div>").join("")+"</div>":"")+
-    "<button class='btn ghost' data-close>Stäng</button>";
+    "<div id='dMine'></div><button class='btn ghost' data-close>Stäng</button>";
   $("duelModal").classList.add("on");
+  $("duelBody").querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{DUEL_KIND=b.dataset.dk;store.set("vjb_duel_kind",DUEL_KIND);openDuelMenu();});
   $("dLink").onclick=()=>createDuel(null);
   $("duelBody").querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>createDuel(b.dataset.dp));
+  renderMyDuels();loadMyDuels().then(renderMyDuels);
 }
-async function createDuel(opp){
-  if(!DB_ON||!ME)return;
-  try{const code=await rpc("create_duel",{p_code:ME.code,p_opponent:opp,p_verse:Math.floor(Math.random()*VERSES.length)});
-    DUEL={code,challenger:ME.id,opponent:opp,status:"waiting"};duelWait();
-    if(!opp){const txt="⚔️ Jag utmanar dig till duell i Versjakten! Samma bibelvers – först rätt vinner: "+duelUrl(code);
-      if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}}
+async function loadMyDuels(){if(!DB_ON||!ME)return;try{MYDUELS=await rpc("my_duels",{p_code:ME.code})||[];}catch(e){MYDUELS=[];}if(SCREEN==="home")renderDuelRowInfo();}
+function myDuelState(x){return !x.me_done?"turn":x.status==="done"?"done":"wait"}
+function renderMyDuels(){const el=$("dMine");if(!el)return;if(!MYDUELS.length){el.innerHTML="";return;}
+  const seen=store.get("vjb_duel_seen")||{};
+  el.innerHTML="<div class='mlb dlist'><h3>Dina dueller utan tid</h3>"+MYDUELS.map(x=>{const op=x.challenger===ME.id?x.opponent:x.challenger,s=myDuelState(x),k=DKIND[x.kind]||DKIND.fri;
+    const txt=s==="turn"?"Din tur!":s==="wait"?(op?"Väntar på "+pName(op):"Väntar på motståndare"):x.winner===ME.id?"🏆 Du vann":!x.winner?"🤝 Oavgjort":pName(x.winner)+" vann";
+    return "<div class='row2'>"+k.ic+" "+esc(op?pName(op):"Länk")+" <small class='mut'>· "+esc(txt)+(s==="done"&&!seen[x.code]?" 🆕":"")+"</small><button class='btn"+(s==="turn"?"":" ghost")+"' data-dc='"+esc(x.code)+"'>"+(s==="turn"?"Spela":"Visa")+"</button></div>";}).join("")+"</div>";
+  el.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>acceptDuel(b.dataset.dc));}
+function renderDuelRowInfo(){const r=$("duelRow");if(!r)return;const sm=r.querySelector("small");if(!sm)return;const seen=store.get("vjb_duel_seen")||{};
+  const turn=MYDUELS.filter(x=>!x.me_done).length,nw=MYDUELS.filter(x=>x.status==="done"&&!seen[x.code]).length;
+  sm.textContent=turn?turn+" duell"+(turn>1?"er":"")+" väntar på dig":nw?nw+" nytt resultat":"Live, stegvis eller obegränsat – utmana någon";}
+async function createDuel(opp,kind){
+  if(!DB_ON||!ME)return;kind=kind||DUEL_KIND;
+  const verse=Math.floor(Math.random()*VERSES.length);
+  try{const code=await rpc("create_duel",{p_code:ME.code,p_opponent:opp,p_verse:verse,p_kind:kind});
+    if(kind==="live"){DUEL={code,kind,challenger:ME.id,opponent:opp,status:"waiting"};duelWait();if(!opp)duelShare(code,kind);return;}
+    DUEL={code,kind,challenger:ME.id,opponent:opp,verse,status:"waiting",c_done:false,o_done:false};
+    $("duelModal").classList.remove("on");duelRemember(opp);duelLoad();
+    toast(opp?"Spela din vers först – sen får "+pName(opp)+" sin tur":"Spela din vers först – sen skickar du länken",3200);
   }catch(e){toast(e.message);}
 }
+function duelRemember(o){if(!o)return;const L=(store.get("vjb_duel_opps")||[]).filter(x=>x!==o);L.unshift(o);store.set("vjb_duel_opps",L.slice(0,10));}
 function duelWait(){
   const opp=DUEL.opponent;
   $("duelBody").innerHTML="<div class='over'><div class='big'>⏳</div><h2>"+(opp?"Väntar på "+esc(pName(opp))+"…":"Väntar på motståndare…")+"</h2><div class='died'>"+(opp?"Hen ser utmaningen när appen är öppen.":"Den som öppnar länken blir din motståndare.")+"</div></div>"+
     "<button class='btn' id='dShare' style='margin-top:12px'>📨 Skicka länken"+(opp?" till "+esc(pName(opp)):"")+"</button><button class='btn ghost' id='dCancel'>Avbryt</button>";
   $("duelModal").classList.add("on");
-  $("dShare").onclick=()=>{const txt="⚔️ Jag utmanar dig till duell i Versjakten! Först rätt vinner: "+duelUrl(DUEL.code);if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad");}};
+  $("dShare").onclick=()=>duelShare(DUEL.code,"live");
   $("dCancel").onclick=()=>{rpc("cancel_duel",{p_code:ME.code,p_duel:DUEL.code}).catch(()=>{});DUEL=null;clearInterval(DUEL_T);$("duelModal").classList.remove("on");};
   clearInterval(DUEL_T);DUEL_T=setInterval(duelPoll,1500);
 }
 async function acceptDuel(code){
-  try{const d=await rpc("join_duel",{p_code:ME.code,p_duel:code});DUEL_INV=DUEL_INV.filter(x=>x.code!==d.code);renderDuelInv();duelStart(d);}
+  try{const d=await rpc("join_duel",{p_code:ME.code,p_duel:code});DUEL_INV=DUEL_INV.filter(x=>x.code!==d.code);renderDuelInv();
+    if(d.kind&&d.kind!=="live"){clearInterval(DUEL_T);DUEL=d;duelRemember(duelSide(d).opId);$("duelModal").classList.remove("on");
+      if(d[duelSide(d).me+"_done"]){duelLoad();duelAsyncResult();}else duelLoad();return;}
+    duelStart(d);}
   catch(e){toast(e.message,3000);}
 }
 async function duelPoll(){
@@ -2114,12 +2153,13 @@ async function duelPoll(){
   let d;try{d=await rpc("get_duel",{p_code:ME.code,p_duel:DUEL.code});}catch(e){return;}
   const was=DUEL.status;
   if(d.status==="cancelled"){clearInterval(DUEL_T);DUEL=null;$("duelModal").classList.remove("on");toast("Duellen avbröts");return;}
+  if(duelKind()!=="live"){const had=DUEL.status;DUEL={...DUEL,...d};if(had!=="done"&&d.status==="done"){clearInterval(DUEL_T);duelAsyncResult();}return;}
   if(was==="waiting"&&d.status!=="waiting"){duelStart(d);return;}
   DUEL={...DUEL,...d};
   if(MODE==="duel"&&SCREEN==="play"){renderRounds();if(d.status==="done")duelEnd();}
 }
 function duelStart(d){
-  DUEL=d;{const o=duelSide(d).opId;if(o){const L=(store.get("vjb_duel_opps")||[]).filter(x=>x!==o);L.unshift(o);store.set("vjb_duel_opps",L.slice(0,10));}}clearInterval(DUEL_T);$("duelModal").classList.remove("on");
+  DUEL=d;duelRemember(duelSide(d).opId);clearInterval(DUEL_T);$("duelModal").classList.remove("on");
   if(d.status==="done"){duelLoad();duelEnd();return;}
   const ms=d.ms_to_start==null?0:d.ms_to_start,t0=Date.now()+ms;
   if(ms<=0){duelLoad();DUEL_T=setInterval(duelPoll,1500);return;}
@@ -2130,26 +2170,110 @@ function duelStart(d){
 function duelLoad(){
   MODE="duel";SCREEN="play";document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-play"));document.body.classList.remove("nav-on","focus");
   setPlayHeader();ANS=verseObj(DUEL.verse);st=store.get("vjb_duel_"+DUEL.code)||{guesses:[],done:false};cur={b:null,d:""};busy=false;
-  $("legendBox").innerHTML="";$("cmpTop").innerHTML="";$("verse").textContent="”"+ANS.t+"”";renderRounds();renderGrid();
+  if(duelKind()!=="live"){const sd=duelSide(DUEL),r=DUEL[sd.me+"_res"];if(DUEL[sd.me+"_done"]){DUEL._sent=true;if(!st.done&&r)st=duelKind()==="steg"?{done:true,guesses:[],step:r}:{done:true,won:r.won,guesses:r.guesses||[],points:0};}}
+  $("legendBox").innerHTML="";$("cmpTop").innerHTML="";$("verse").textContent="”"+ANS.t+"”";renderRounds();
+  if(duelKind()==="steg"){$("controls").style.display="none";$("donebar").style.display="none";renderStep();fitVerse();return;}
+  renderGrid();
   if(st.done)duelDone(false);else{$("controls").style.display="";$("donebar").style.display="none";}
   fitVerse();
 }
-function duelPush(){if(!DUEL||!ME)return;rpc("duel_move",{p_code:ME.code,p_duel:DUEL.code,p_guesses:st.guesses,p_done:!!st.done,p_won:!!st.won,p_points:st.done?st.points:0})
+function duelPush(){if(!DUEL||!ME||duelKind()!=="live")return;rpc("duel_move",{p_code:ME.code,p_duel:DUEL.code,p_guesses:st.guesses,p_done:!!st.done,p_won:!!st.won,p_points:st.done?st.points:0})
   .then(d=>{DUEL={...DUEL,...d};if(MODE==="duel"){renderRounds();if(d.status==="done"&&!busy)duelEnd();}}).catch(e=>toast(e.message));}
 function duelOppEl(){
   const w=document.createElement("div");w.className="dopp";if(!DUEL)return w;
-  const s=duelSide(DUEL),g=DUEL[s.op+"_guesses"]||[],dn=DUEL[s.op+"_done"];
+  const s=duelSide(DUEL),k=duelKind();
+  if(k!=="live"){const op=s.opId;
+    w.innerHTML="<div class='dname'>"+DKIND[k].ic+" "+DKIND[k].name+(op?" mot "+esc(pName(op)):"")+"<small>"+(k==="fri"?(st.done?"":"Gissning "+(st.guesses.length+1)+" · ingen tid"):"Ingen tid – ta det lugnt")+"</small></div>"+
+      (k==="fri"&&!st.done&&st.guesses.length?"<button class='btn ghost' id='dGive' style='width:auto;padding:6px 12px;font-size:13px'>Ge upp</button>":"");
+    setTimeout(()=>{const g=$("dGive");if(g)g.onclick=()=>{if(!confirmGive())return;st.done=true;st.won=false;st.points=0;saveSt();renderGrid();duelDone(true);};},0);
+    return w;}
+  const g=DUEL[s.op+"_guesses"]||[],dn=DUEL[s.op+"_done"];
   const nm=document.createElement("div");nm.className="dname";nm.innerHTML=esc(pEmoji(s.opId)+" "+pName(s.opId))+"<small>"+(dn?(DUEL[s.op+"_won"]?"rätt ✓":"klarade inte"):g.length?"försök "+g.length+" av 5":"tänker…")+"</small>";w.appendChild(nm);
   const box=document.createElement("div");box.className="dgrid"; // alla motståndarens rader, bara färger (inga böcker/siffror under loppet)
   for(let i=0;i<MAX;i++){const r=document.createElement("div");r.className="mini";if(g[i]){const sc=score(g[i],ANS);r.innerHTML="<i class='bk "+sc.book+"'></i>"+sc.digits.map(c=>"<i class='"+c+"'></i>").join("");}else r.innerHTML="<i class='bk'></i><i></i><i></i><i></i><i></i>";box.appendChild(r);}
   w.appendChild(box);
   return w;
 }
+let GIVE_T=0;function confirmGive(){if(Date.now()-GIVE_T<3000)return true;GIVE_T=Date.now();toast("Tryck på Ge upp en gång till för att ge upp");return false;}
 function duelDone(fresh){
   $("controls").style.display="none";$("hint").innerHTML="&nbsp;";
+  if(duelKind()!=="live"){duelAsyncFinish();return;}
   const d=$("donebar");d.style.display="block";
   d.innerHTML="<div class='l1'>"+(st.won?"✓ Rätt på "+st.guesses.length+" försök":"Du klarade den inte")+" · <b>"+st.points+" p</b></div><div class='l2'>Väntar på "+esc(pName(duelSide(DUEL).opId))+"…</div>";
   if(DUEL&&DUEL.status==="done")duelEnd();
+}
+/* --- duell utan tid: spara resultat och visa --- */
+function duelResult(){ // {res, score}: högre score vinner
+  if(duelKind()==="fri"){const n=st.guesses.length;return {res:{won:!!st.won,n,guesses:st.guesses.slice(0,40)},score:st.won?Math.max(1,1000-n):0};}
+  const s=st.step||{};return {res:{stage:s.stage||0,dist:s.dist==null?null:s.dist,b:s.b,c:s.c,v:s.v,t:s.t,g:s.g},score:(s.stage||0)*10000+(s.stage===3?9999-Math.min(9999,s.dist||0):0)};
+}
+function descRes(kind,r){if(!r)return "har inte spelat än";
+  if(kind==="fri")return r.won?"Rätt på "+r.n+" gissning"+(r.n>1?"ar":""):"Gav upp efter "+r.n;
+  if(r.stage===0)return "Fel testamente";if(r.stage===1)return "Rätt testamente, fel grupp";if(r.stage===2)return "Rätt grupp, fel bok ("+BOOKS[r.b]+")";
+  return r.dist===0?"Exakt rätt vers! 🎯":"Rätt bok – "+BOOKS[r.b]+" "+r.c+":"+r.v+", "+r.dist+" vers"+(r.dist>1?"er":"")+" ifrån";}
+async function duelAsyncFinish(){
+  const {res,score}=duelResult(),k=duelKind();
+  if(!DUEL._sent){DUEL._sent=true;
+    try{const d=await rpc("duel_submit",{p_code:ME.code,p_duel:DUEL.code,p_res:res,p_score:score});DUEL={...DUEL,...d};}catch(e){DUEL._sent=false;toast(e.message,3500);}}
+  duelAsyncResult();
+}
+function duelAsyncResult(){
+  if(!DUEL)return;const k=duelKind(),s=duelSide(DUEL),me=ME.id,op=s.opId,ref=esc(BOOKS[ANS.b]+" "+ANS.c+":"+ANS.v),done=DUEL.status==="done";
+  const myR=DUEL[s.me+"_res"]||duelResult().res,opR=DUEL[s.op+"_res"];
+  if(done){const seen=store.get("vjb_duel_seen")||{};seen[DUEL.code]=1;store.set("vjb_duel_seen",seen);}
+  const win=done&&DUEL.winner===me,draw=done&&!DUEL.winner;
+  const head=done?"<div class='big'>"+(win?"🏆":draw?"🤝":"⚔️")+"</div><h2>"+(win?"Du vann!":draw?"Oavgjort!":esc(pName(DUEL.winner))+" vann!")+"</h2>"
+    :"<div class='big'>✅</div><h2>Klart!</h2><div class='died'>"+(op?"Nu är det "+esc(pName(op))+"s tur. Du ser vem som vann här och under Duell när hen har spelat.":"Skicka länken – den som öppnar den får samma vers.")+"</div>";
+  const line=(id,r,lab)=>"<div><b>"+esc(lab)+"</b><br>"+esc(descRes(k,r))+"</div>";
+  $("duelBody").innerHTML="<div class='duelres'>"+head+"<div class='died'>Rätt svar: <b>"+ref+"</b> · "+DKIND[k].ic+" "+DKIND[k].name+"</div><div class='vs'>"+
+      line(me,myR,(pEmoji(me)||"🙂")+" Du")+(op?line(op,done?opR:null,pEmoji(op)+" "+pName(op)):"")+"</div></div>"+
+    (!done&&(!op||!DUEL[s.op+"_done"])?"<button class='btn' id='dShare2'>📨 Skicka länken"+(op?" till "+esc(pName(op)):"")+"</button>":"")+
+    (done&&op?"<button class='btn' id='dAgain'>⚔️ Revansch</button>":"")+
+    "<button class='btn ghost' id='dCtx'>📖 Läs om "+ref+"</button><button class='btn ghost' id='dHome'>Till startsidan</button>";
+  if($("dShare2"))$("dShare2").onclick=()=>duelShare(DUEL.code,k);
+  if($("dAgain"))$("dAgain").onclick=()=>{$("duelModal").classList.remove("on");createDuel(op,k);};
+  $("dCtx").onclick=()=>{$("duelModal").classList.remove("on");openCtx(ANS);};
+  $("dHome").onclick=()=>{$("duelModal").classList.remove("on");DUEL=null;go("home");};
+  const d=$("donebar");d.style.display="block";
+  d.innerHTML="<div class='l1'>"+(done?(win?"🏆 Du vann":draw?"🤝 Oavgjort":esc(pName(DUEL.winner))+" vann"):esc(descRes(k,myR)))+" · "+ref+"</div><div class='btnrow'><button class='btn ghost' id='dRes'>Resultat</button><button class='btn' id='dHome2'>Hem</button></div>";
+  $("dRes").onclick=()=>$("duelModal").classList.add("on");$("dHome2").onclick=()=>{DUEL=null;go("home");};
+  setTimeout(()=>$("duelModal").classList.add("on"),500);
+  if(!done){clearInterval(DUEL_T);DUEL_T=setInterval(duelPoll,5000);}
+}
+/* --- stegvis: Testamente → grupp → bok → kapitel → vers --- */
+function stepPick(kind,val){
+  const s=st.step=st.step||{};if(st.done)return;
+  if(kind==="t"){s.t=val;if(val!==(ANS.b>=39?1:0)){s.stage=0;return stepEnd();}s.stage=1;}
+  else if(kind==="g"){s.g=val;if(val!==bGroup(ANS.b)){s.stage=1;return stepEnd();}s.stage=2;}
+  else if(kind==="b"){s.b=val;if(val!==ANS.b){s.stage=2;return stepEnd();}s.stage=3;}
+  else if(kind==="c"){s.c=val;}
+  else if(kind==="v"){s.v=val;const cnt=DATA.counts[ANS.b],idx=(c,v)=>cnt.slice(0,c-1).reduce((a,x)=>a+x,0)+v;s.dist=Math.abs(idx(s.c,s.v)-idx(ANS.c,ANS.v));return stepEnd();}
+  store.set("vjb_duel_"+DUEL.code,st);renderStep();
+}
+function stepEnd(){st.done=true;st.won=st.step.stage===3&&st.step.dist===0;store.set("vjb_duel_"+DUEL.code,st);renderStep();duelDone(true);}
+function renderStep(){
+  const g=$("grid"),s=st.step||{},T=["Gamla testamentet","Nya testamentet"];g.innerHTML="";
+  const crumbs=[];const ok=(x)=>x?"ok":"no";
+  if(s.t!=null)crumbs.push("<span class='"+ok(s.stage>=1)+"'>"+T[s.t]+"</span>");
+  if(s.g!=null)crumbs.push("<span class='"+ok(s.stage>=2)+"'>"+BGROUPS[s.g].n+"</span>");
+  if(s.b!=null)crumbs.push("<span class='"+ok(s.stage>=3)+"'>"+BOOKS[s.b]+"</span>");
+  if(s.c!=null)crumbs.push("<span>kap "+s.c+"</span>");
+  if(s.v!=null)crumbs.push("<span class='"+(s.dist===0?"ok":"")+"'>vers "+s.v+"</span>");
+  let h="<div class='stepbox'><div class='crumbs'>"+(crumbs.join("<i>›</i>")||"<span class='mut'>Var står versen?</span>")+"</div>";
+  if(st.done){h+="<div class='steptitle'>"+esc(descRes("steg",duelResult().res))+"</div>";}
+  else if(s.t==null)h+="<div class='steptitle'>Gamla eller Nya testamentet?</div><div class='stepbtns two'>"+T.map((x,i)=>"<button data-sp='t' data-v='"+i+"'>"+x+"</button>").join("")+"</div>";
+  else if(s.g==null)h+="<div class='steptitle'>Vilken del?</div><div class='stepbtns'>"+BGROUPS.map((x,i)=>x.t===s.t?"<button data-sp='g' data-v='"+i+"'>"+x.n+"</button>":"").join("")+"</div>";
+  else if(s.b==null){const G=BGROUPS[s.g];let b="";for(let i=G.a;i<=G.z;i++)b+="<button data-sp='b' data-v='"+i+"'>"+BOOKS[i]+"</button>";h+="<div class='steptitle'>Vilken bok?</div><div class='stepbtns'>"+b+"</div>";}
+  else if(s.c==null){const n=DATA.counts[s.b].length;let b="";for(let i=1;i<=n;i++)b+="<button data-sel='c' data-v='"+i+"'>"+i+"</button>";
+    h+="<div class='steptitle'>Vilket kapitel i "+BOOKS[s.b]+"?</div><div class='stepnums'>"+b+"</div><button class='btn' id='stepOk' disabled>Välj kapitel</button>";}
+  else{const n=DATA.counts[s.b][s.c-1];let b="";for(let i=1;i<=n;i++)b+="<button data-sel='v' data-v='"+i+"'>"+i+"</button>";
+    h+="<div class='steptitle'>Vilken vers i "+BOOKS[s.b]+" "+s.c+"?</div><div class='stepnums'>"+b+"</div><button class='btn' id='stepOk' disabled>Välj vers</button>";}
+  g.innerHTML=h+"</div>";
+  g.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>stepPick(b.dataset.sp,+b.dataset.v));
+  let sel=null;g.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{g.querySelectorAll("[data-sel]").forEach(x=>x.classList.remove("on"));b.classList.add("on");sel=[b.dataset.sel,+b.dataset.v];
+    const ok=$("stepOk");ok.disabled=false;ok.textContent=(sel[0]==="c"?"Välj kapitel ":"Välj vers ")+sel[1];});
+  const okb=$("stepOk");if(okb)okb.onclick=()=>{if(sel)stepPick(sel[0],sel[1]);};
+  $("hint").innerHTML="&nbsp;";
 }
 function duelEnd(){
   if(!DUEL||DUEL._shown)return;DUEL._shown=true;clearInterval(DUEL_T);
@@ -2163,21 +2287,23 @@ function duelEnd(){
   const vs=$("dVs");vs.appendChild(side(me,s.me));vs.appendChild(side(opp,s.op));
   const d=$("donebar");d.style.display="block";d.innerHTML="<div class='l1'>"+(win?"🏆 Du vann!":draw?"🤝 Oavgjort":esc(pName(DUEL.winner))+" vann")+" · "+ref+"</div><div class='btnrow'><button class='btn ghost' id='dRes'>Resultat</button><button class='btn' id='dAgain2'>⚔️ Revansch</button></div>";
   $("dRes").onclick=()=>$("duelModal").classList.add("on");
-  const again=()=>{$("duelModal").classList.remove("on");createDuel(opp);};$("dAgain").onclick=again;$("dAgain2").onclick=again;
+  const again=()=>{$("duelModal").classList.remove("on");createDuel(opp,"live");};$("dAgain").onclick=again;$("dAgain2").onclick=again;
   $("dCtx").onclick=()=>{$("duelModal").classList.remove("on");openCtx(ANS);};
-  $("dHome").onclick=()=>{$("duelModal").classList.remove("on");go("home");};
+  $("dHome").onclick=()=>{$("duelModal").classList.remove("on");DUEL=null;go("home");};
   setTimeout(()=>$("duelModal").classList.add("on"),600);
 }
+function duelBusy(){return DUEL&&MODE==="duel"&&SCREEN==="play"&&!st.done}
 async function loadDuelInv(){if(!NEWDUEL||!DB_ON||!ME)return;try{DUEL_INV=await rpc("my_duel_invites",{p_code:ME.code});}catch(e){DUEL_INV=[];}renderDuelInv();
   const n=DUEL_INV.find(x=>!DUEL_SEEN[x.code]);if(n&&SCREEN==="home"){DUEL_SEEN[n.code]=1;toast("⚔️ "+pName(n.challenger)+" utmanar dig till duell!",3500);}}
 function renderDuelInv(){const el=$("duelInv"),bn=$("duelBan");if(!el)return;const x=DUEL_INV[0];
-  if(!x||DUEL){el.style.display="none";bn.style.display="none";return;}
-  bn.style.display=SCREEN==="home"?"none":"";bn.textContent="⚔️ "+pName(x.challenger)+" utmanar dig till duell! Tryck för att köra";bn.onclick=()=>{bn.style.display="none";acceptDuel(x.code);};
-  el.style.display="";el.innerHTML="<span class='ic'>⚔️</span><span>"+esc(pEmoji(x.challenger)+" "+pName(x.challenger))+" utmanar dig!<br><small style='font-weight:600'>Tryck för att köra – först rätt vinner</small></span><span class='arr'>›</span>";
+  if(!x||duelBusy()||(DUEL&&DUEL.code===x.code&&MODE==="duel")){el.style.display="none";bn.style.display="none";return;}
+  const k=DKIND[x.kind||"live"]||DKIND.live,sub=(x.kind||"live")==="live"?"Tryck för att köra – först rätt vinner":k.ic+" "+k.name+" – spela när du vill";
+  bn.style.display=SCREEN==="home"||SCREEN==="play"&&MODE==="duel"?"none":"";bn.textContent="⚔️ "+pName(x.challenger)+" utmanar dig till duell! Tryck för att köra";bn.onclick=()=>{bn.style.display="none";acceptDuel(x.code);};
+  el.style.display="";el.innerHTML="<span class='ic'>⚔️</span><span>"+esc(pEmoji(x.challenger)+" "+pName(x.challenger))+" utmanar dig!<br><small style='font-weight:600'>"+esc(sub)+"</small></span><span class='arr'>›</span>";
   el.onclick=()=>acceptDuel(x.code);const pc=$("playCard");if(el.nextElementSibling!==pc)pc.before(el);}
 $("duelRow").onclick=openDuelMenu;
-setInterval(()=>{if(ME&&!DUEL&&!document.hidden)loadDuelInv();},8000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!DUEL)loadDuelInv();});
+setInterval(()=>{if(ME&&!duelBusy()&&!document.hidden)loadDuelInv();},8000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duelBusy()){loadDuelInv();loadMyDuels();}});
 
 (async()=>{
   go(ME?"home":"onboard");
@@ -2192,7 +2318,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!DUEL
   else if(ME&&LINK_PLAY&&await playFromLink()){}
   else if(ME&&SCREEN==="home"&&homeGroup()){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg)){if(NEWHOME)go("home");else openGroup(hg,"chat");}else loadGroupRound(hg,gFirstOpen(hg));}
   else if(SCREEN!=="play")go(SCREEN);
-  loadDuelInv();
+  loadDuelInv();loadMyDuels();
   if(!ME&&(new URLSearchParams(location.search).get("grupp")||new URLSearchParams(location.search).get("spela")))$("obIntro").textContent="Du har blivit inbjuden till en grupp! Skapa din profil så går du med direkt.";
   document.fonts&&document.fonts.ready.then(()=>{if(SCREEN==="play")fitVerse()});
 })();

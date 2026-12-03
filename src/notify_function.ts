@@ -50,11 +50,11 @@ Deno.serve(async (req) => {
   if (!trusted) return json({ error: "nej" }, 403);
 
   if (b.type === "duel") {
-    const { data: d } = await db.from("duels").select("code,challenger,opponent,status").eq("code", b.code).maybeSingle();
+    const { data: d } = await db.from("duels").select("code,challenger,opponent,status,kind").eq("code", b.code).maybeSingle();
     if (!d || !d.opponent || d.status !== "waiting") return json({ skipped: true });
     const { data: c } = await db.from("profiles").select("name,emoji").eq("id", d.challenger).maybeSingle();
     const { data: subs } = await db.from("push_subs").select("id,endpoint,p256dh,auth").eq("profile_id", d.opponent);
-    return json(await send(subs || [], { title: "⚔️ " + (c?.name || "Någon") + " utmanar dig!", body: "Duell i Versjakten – samma vers, först rätt vinner. Tryck för att köra!", url: BASE + "?duell=" + d.code, tag: "duel-" + d.code }));
+    return json(await send(subs || [], { title: "⚔️ " + (c?.name || "Någon") + " utmanar dig!", body: d.kind === "steg" ? "🪜 Stegvis duell – närmast versen vinner. Spela när du vill!" : d.kind === "fri" ? "♾️ Obegränsat – minst gissningar vinner. Spela när du vill!" : "Duell i Versjakten – samma vers, först rätt vinner. Tryck för att köra!", url: BASE + "?duell=" + d.code, tag: "duel-" + d.code }));
   }
 
   if (b.type === "daily") { // körs var 15:e min; skickar till dem vars valda tid har passerats idag
