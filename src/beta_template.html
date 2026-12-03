@@ -678,6 +678,7 @@ const AD_HTML = IS_BETA?"<div class='ad' style='margin-top:12px'><span class='al
 const BADGE = IS_BETA?"<i class='beta'>BETA</i>":"";
 if(GROUP_FIRST)document.getElementById("s-home").classList.add("home2");
 document.getElementById("s-home").classList.add("home3");
+const NEWCMP=true; // andras gissningar först efter versen, jämför-raden överst, bläddra tillbaka – i båda versionerna sedan 2026-12-03
 const NEWUI=true; // nytt spelläge (bok-rad, jämför-pilar, vändanimation) – i båda versionerna
 if(NEWUI)document.body.classList.add("vb");
 if(!IS_BETA){document.title="Versjakten";document.querySelectorAll("h1 .beta").forEach(e=>e.remove());const tn=document.getElementById("testNote");if(tn)tn.remove();}
@@ -1584,13 +1585,13 @@ function renderGroupPage(){
 function renderGroupVerses(){
   const n=gCount(GID),done=n===GROUND,st2=gStreak(GID),king=weekKing(GID);
   let h="<div class='gstats'><div><b>🔥 "+st2+"</b><span>gruppens eld</span></div><div><b>"+(king?esc(pEmoji(king)):"–")+"</b><span>"+(king?"👑 "+esc(pName(king))+(crownInfo(GID).day===TODAY?" leder idag":" vann igår"):"ingen krona än")+"</span></div><div><b>"+grpMembers(GID).length+"</b><span>medlemmar</span></div></div>";
-  h+="<button class='bigbtn' id='gPlay' style='margin-top:12px'>"+(done?(IS_BETA?"Se hur alla gissade":"Gruppens verser klara ✓"):n?"Fortsätt gruppens verser":"Spela gruppens 5 verser")+"<small>"+(done?gTotal(GID)+" p av "+(DAYN*PTS_WIN[0]+(GROUND-DAYN)*PTS_WIN_G[0])+(IS_BETA?" · bläddra bland verserna":" · se topplistan"):n+" av 5 klar · dagens vers + "+(GROUND-DAYN)+" extra för gruppen")+"</small></button>";
-  h+="<div class='gdots'>"+Array.from({length:GROUND},(_,r)=>{const x=gLoad(GID,r);return "<i class='"+(x.done?(x.won?"w":"l"):"")+"'"+(IS_BETA&&x.done?" data-r='"+r+"'":"")+">"+(x.done?x.points:r+1)+"</i>";}).join("")+"</div>"+(IS_BETA&&n?"<p class='mut' style='font-size:12px;text-align:center;margin:0'>Tryck på en vers för att se hur du och de andra gissade</p>":"");
+  h+="<button class='bigbtn' id='gPlay' style='margin-top:12px'>"+(done?(NEWCMP?"Se hur alla gissade":"Gruppens verser klara ✓"):n?"Fortsätt gruppens verser":"Spela gruppens 5 verser")+"<small>"+(done?gTotal(GID)+" p av "+(DAYN*PTS_WIN[0]+(GROUND-DAYN)*PTS_WIN_G[0])+(NEWCMP?" · bläddra bland verserna":" · se topplistan"):n+" av 5 klar · dagens vers + "+(GROUND-DAYN)+" extra för gruppen")+"</small></button>";
+  h+="<div class='gdots'>"+Array.from({length:GROUND},(_,r)=>{const x=gLoad(GID,r);return "<i class='"+(x.done?(x.won?"w":"l"):"")+"'"+(NEWCMP&&x.done?" data-r='"+r+"'":"")+">"+(x.done?x.points:r+1)+"</i>";}).join("")+"</div>"+(NEWCMP&&n?"<p class='mut' style='font-size:12px;text-align:center;margin:0'>Tryck på en vers för att se hur du och de andra gissade</p>":"");
   if(n){h+="<div class='sec'>Idag · alla 5 verser</div>"+rowsTable(gRows(GID,TODAY,TODAY,true),true,king);}
   h+="<p class='mut' style='font-size:12px;margin-top:12px'>De tre första är samma som dagens verser för alla, sedan kommer två extra bara för gruppen. 👑 Kronan går till den som är bäst för dagen och flyttas när någon annan vinner en dag. 🔥 Gruppens eld växer varje dag minst två i gruppen spelar.</p>";
   h+="<button class='btn ghost' id='gInviteBtn'>📨 Bjud in till gruppen</button>";
   $("grpBody").innerHTML=h;
-  $("gPlay").onclick=()=>{if(done&&IS_BETA){loadGroupRound(GID,0);return;}if(done){GRP.tab="board";GRP.btab="g";renderGroupPage();}else loadGroupRound(GID,gFirstOpen(GID));};
+  $("gPlay").onclick=()=>{if(done&&NEWCMP){loadGroupRound(GID,0);return;}if(done){GRP.tab="board";GRP.btab="g";renderGroupPage();}else loadGroupRound(GID,gFirstOpen(GID));};
   $("grpBody").querySelectorAll(".gdots i[data-r]").forEach(i=>i.onclick=()=>loadGroupRound(GID,+i.dataset.r));
   $("gInviteBtn").onclick=()=>openShare(GID);
 }
@@ -1685,7 +1686,7 @@ function openGroupResult(){
   $("resBody").innerHTML="<div class='res'><h2>"+esc((g.emoji||"👥")+" "+g.name)+"</h2><div class='pts'>"+t+" p</div><div class='sub'>av "+(DAYN*PTS_WIN[0]+(GROUND-DAYN)*PTS_WIN_G[0])+" · "+(me>=0?"du är "+(me+1)+":a av "+rows.length+" idag":"")+"</div></div>"+
     "<div class='sec'>Topplistan idag · alla 5 verser</div>"+rowsTable(rows,true,weekKing(GID))+
     (GROUP_FIRST?"<div class='chatcard' id='gChatCard'><div class='ch'>💬 Gruppens chatt"+(unread(GID)?"<span class='nb'>nytt</span>":"")+"</div><div id='gChatPrev' class='mut' style='font-size:13px'>Laddar…</div><button class='btn' id='gToChat'>Skriv i chatten</button></div>":"<button class='btn' id='gToChat'>💬 Till gruppchatten</button>")+
-    (IS_BETA?"<button class='btn ghost' id='gReview'>🔍 Se hur alla gissade</button><button class='btn' id='gShareRes'>📨 Utmana med ditt resultat</button>":"")+"<button class='btn ghost' id='gToGroup'>Till gruppen</button>";
+    (NEWCMP?"<button class='btn ghost' id='gReview'>🔍 Se hur alla gissade</button>":"")+(IS_BETA?"<button class='btn' id='gShareRes'>📨 Utmana med ditt resultat</button>":"")+"<button class='btn ghost' id='gToGroup'>Till gruppen</button>";
   $("resModal").classList.add("on");
   if(GROUP_FIRST&&DB_ON&&ME){const gid=GID;rpc("get_messages",{p_code:ME.code,p_group:gid}).then(m=>{const el=$("gChatPrev");if(!el||GID!==gid)return;
     const last=m.filter(x=>x.kind!=="result").slice(-3);
@@ -1767,7 +1768,7 @@ let PEEK=0;
 function peekList(){return othersFor()}
 function renderPeek(){
   if(!st.done||MODE==="mara"){const t=$("cmpTop");if(t)t.innerHTML="";}
-  const el=$("peek");if(!el)return;const L=NEWUI&&MODE!=="mara"&&!IS_BETA?peekList():[],n=st.guesses.length;
+  const el=$("peek");if(!el)return;const L=NEWUI&&MODE!=="mara"&&!NEWCMP?peekList():[],n=st.guesses.length;
   if(!NEWUI||st.done||!n||!L.length||busy){el.style.display="none";return;}
   PEEK=(PEEK+L.length)%L.length;const o=L[PEEK],g=o.guesses[Math.min(n,o.guesses.length)-1];
   el.style.display="flex";el.innerHTML="";
@@ -1795,7 +1796,7 @@ function showGrid(guesses){const g=$("grid");g.innerHTML="";for(let r=0;r<MAX;r+
 function swBar(L){const w=document.createElement("div");w.className="sw";
   const a=document.createElement("button");a.className="pa";a.textContent="‹";const m=document.createElement("div");m.className="who";const b=document.createElement("button");b.className="pa";b.textContent="›";
   const draw=()=>{const n=L.length+1;SHOWP=((SHOWP+1+n)%n)-1;
-    if(SHOWP<0){m.innerHTML=esc((ME&&ME.emoji||"🙂")+" Du")+" · <b>"+st.points+" p</b><small>"+(IS_BETA?"Tryck › för att se hur de andra gissade ("+L.length+")":"› visar hur de andra gissade ("+L.length+")")+"</small>";renderGrid();}
+    if(SHOWP<0){m.innerHTML=esc((ME&&ME.emoji||"🙂")+" Du")+" · <b>"+st.points+" p</b><small>"+(NEWCMP?"Tryck › för att se hur de andra gissade ("+L.length+")":"› visar hur de andra gissade ("+L.length+")")+"</small>";renderGrid();}
     else{const o=L[SHOWP];m.innerHTML=esc(pEmoji(o.id)+" "+pName(o.id))+" · <b>"+o.points+" p</b><small>"+(SHOWP+1)+" av "+L.length+"</small>";showGrid(o.guesses);}};
   a.onclick=()=>{SHOWP--;draw();};b.onclick=()=>{SHOWP++;draw();};w.append(a,m,b);draw();return w;}
 function doneBeta(fresh){
@@ -1803,10 +1804,10 @@ function doneBeta(fresh){
   const grp=MODE==="group",d=$("donebar");d.style.display="block";
   const last=grp?R===GROUND-1||gDone(GID):allDone();
   d.innerHTML="<div class='l1'>"+esc(BOOKS[ANS.b]+" "+ANS.c+":"+ANS.v)+" · <b>"+st.points+" p</b></div>"+
-    (grp&&R===DAYN-1&&(fresh||!IS_BETA)?"<div class='sv3'>✓ <b>"+dayTotal()+" p</b> till Sverigetoppen. Nu "+(GROUND-DAYN)+" extra för gruppen!</div>":"");
-  const L=peekList();SHOWP=-1;const top=$("cmpTop");top.innerHTML="";if(L.length)(IS_BETA?top:d).appendChild(swBar(L)); // betan: jämförelsen överst, ovanför rutnätet
+    (grp&&R===DAYN-1&&(fresh||!NEWCMP)?"<div class='sv3'>✓ <b>"+dayTotal()+" p</b> till Sverigetoppen. Nu "+(GROUND-DAYN)+" extra för gruppen!</div>":"");
+  const L=peekList();SHOWP=-1;const top=$("cmpTop");top.innerHTML="";if(L.length)(NEWCMP?top:d).appendChild(swBar(L)); // jämförelsen överst, ovanför rutnätet
   const nb=document.createElement("button");nb.className="btn";nb.style.marginTop="0";
-  if(grp){const all=gDone(GID),rev=IS_BETA&&all&&!fresh&&R<GROUND-1; // betan: titta tillbaka vers för vers
+  if(grp){const all=gDone(GID),rev=NEWCMP&&all&&!fresh&&R<GROUND-1; // betan: titta tillbaka vers för vers
     nb.textContent=rev?"Vers "+(R+2)+" →":all?"Resultat & chatt":"Nästa vers →";nb.onclick=()=>rev?loadGroupRound(GID,R+1):all?openGroupResult():loadGroupRound(GID,gFirstOpen(GID));}
   else{const done=allDone(),hg=homeGroup();
     if(done&&hg&&!gDone(hg)){nb.textContent="Fortsätt med gruppen →";nb.onclick=()=>loadGroupRound(hg,gFirstOpen(hg));}
