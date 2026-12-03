@@ -408,6 +408,7 @@ body.vb #s-play .c.book .bx{font-size:0;padding:2px 5px}body.vb #s-play .c.book 
 .cmpc .grid{--tile:22px;gap:3px}.cmpc .row{gap:3px}.cmpc .c{font-size:12px;border-radius:4px}.cmpc .c.book{font-size:11px;padding:0 5px}.cmpc .c.book .bx,.cmpc .c.book .bok{display:none}
 .cmpc .none{font-size:13px;color:var(--muted);padding:6px 0}
 .sw{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.sw .pa{flex:none;width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--accent);font-size:20px;padding:0}
+#cmpTop .sw{margin:0 0 6px}#cmpTop .sw .pa{width:46px;height:42px;font-size:22px}#cmpTop .sw .who{text-align:center;font-size:18px}#cmpTop .sw .who small{font-size:11.5px;margin-top:1px}
 .sw .who{flex:1;font-size:14px;font-weight:700}.sw .who b{color:var(--accent)}.sw .who small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
 body.vb .donebar{padding:8px 10px}body.vb .donebar .l1{font-size:16px;margin-bottom:6px}body.vb .donebar .note{margin:2px 0 6px;font-size:13px}body.vb .donebar .btn{height:42px}
 body.vb .cday{font-size:12.5px;font-weight:700;color:var(--accent);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
@@ -447,6 +448,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
   <div class="rounds" id="rounds"></div>
   <div class="verseBox" id="verseBox"><p class="verse" id="verse"></p><div id="legendBox"></div></div>
   <div class="src">Svenska Folkbibeln 2015</div>
+  <div id="cmpTop"></div>
   <div class="grid" id="grid"></div>
   <div class="hint" id="hint"></div>
   <div id="peek"></div>
@@ -1084,6 +1086,7 @@ function renderRounds(){
     b.disabled=!unlocked;b.onclick=()=>{if(!busy&&unlocked&&r!==R)loadRound(r);};el.appendChild(b);}
 }
 function setPlayHeader(){
+  if($("cmpTop"))$("cmpTop").innerHTML="";
   if($("cmpNow"))$("cmpNow").style.display="none";
   if(MODE==="group"){const g=grpInfo(GID);$("playTitle").textContent=(g.emoji||"👥")+" "+g.name;$("playTitle").style.fontSize="19px";$("playHome").textContent="🏠";return;}
   $("playTitle").innerHTML=MODE==="mara"?"🏃 Maraton":"Vers<span>jakten</span>"+BADGE;
@@ -1093,7 +1096,7 @@ function setPlayHeader(){
 $("playHome").onclick=()=>go("home");
 function loadRound(r){
   MODE="day";setPlayHeader();
-  R=r;ANS=ansFor(r);st=loadSt(r);cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";
+  R=r;ANS=ansFor(r);st=loadSt(r);cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
   $("verse").textContent="”"+ANS.t+"”";renderRounds();renderGrid();maybeIntro();updateCmpBtn(false);
   if(st.done)finish(false);else{$("controls").style.display="";$("donebar").style.display="none";}
   fitVerse();
@@ -1177,7 +1180,7 @@ function loadMara(){
   MODE="mara";setPlayHeader();
   RUN=store.get("vjb_mara");
   if(!RUN||RUN.over||!RUN.st)newRun();
-  ANS=verseObj(RUN.cur);st=RUN.st;cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";
+  ANS=verseObj(RUN.cur);st=RUN.st;cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
   $("verse").textContent="”"+ANS.t+"”";renderRounds();renderGrid();
   if(st.done&&st.won)maraDone(false);else{$("controls").style.display="";$("donebar").style.display="none";}
   fitVerse();
@@ -1648,7 +1651,7 @@ async function postResult(gid,kind,text){ // automatiskt resultatinlägg, en gå
 function loadGroupRound(gid,r){
   MODE="group";GID=gid;SCREEN="play";if(GROUP_FIRST)store.set("vjb_lastgroup",gid);
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-play"));document.body.classList.remove("nav-on");
-  setPlayHeader();R=r;ANS=verseObj(groupVerses(gid)[r]);st=gLoad(gid,r);cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";
+  setPlayHeader();R=r;ANS=verseObj(groupVerses(gid)[r]);st=gLoad(gid,r);cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
   $("verse").textContent="”"+ANS.t+"”";renderRounds();renderGrid();maybeIntro();updateCmpBtn(false);
   if(st.done)groupRoundDone(false);else{$("controls").style.display="";$("donebar").style.display="none";}
   fitVerse();
@@ -1763,6 +1766,7 @@ $("cmpNow").onclick=openOthers;
 let PEEK=0;
 function peekList(){return othersFor()}
 function renderPeek(){
+  if(!st.done||MODE==="mara"){const t=$("cmpTop");if(t)t.innerHTML="";}
   const el=$("peek");if(!el)return;const L=NEWUI&&MODE!=="mara"&&!IS_BETA?peekList():[],n=st.guesses.length;
   if(!NEWUI||st.done||!n||!L.length||busy){el.style.display="none";return;}
   PEEK=(PEEK+L.length)%L.length;const o=L[PEEK],g=o.guesses[Math.min(n,o.guesses.length)-1];
@@ -1791,7 +1795,7 @@ function showGrid(guesses){const g=$("grid");g.innerHTML="";for(let r=0;r<MAX;r+
 function swBar(L){const w=document.createElement("div");w.className="sw";
   const a=document.createElement("button");a.className="pa";a.textContent="‹";const m=document.createElement("div");m.className="who";const b=document.createElement("button");b.className="pa";b.textContent="›";
   const draw=()=>{const n=L.length+1;SHOWP=((SHOWP+1+n)%n)-1;
-    if(SHOWP<0){m.innerHTML=esc((ME&&ME.emoji||"🙂")+" Du")+" · <b>"+st.points+" p</b><small>› visar hur de andra gissade ("+L.length+")</small>";renderGrid();}
+    if(SHOWP<0){m.innerHTML=esc((ME&&ME.emoji||"🙂")+" Du")+" · <b>"+st.points+" p</b><small>"+(IS_BETA?"Tryck › för att se hur de andra gissade ("+L.length+")":"› visar hur de andra gissade ("+L.length+")")+"</small>";renderGrid();}
     else{const o=L[SHOWP];m.innerHTML=esc(pEmoji(o.id)+" "+pName(o.id))+" · <b>"+o.points+" p</b><small>"+(SHOWP+1)+" av "+L.length+"</small>";showGrid(o.guesses);}};
   a.onclick=()=>{SHOWP--;draw();};b.onclick=()=>{SHOWP++;draw();};w.append(a,m,b);draw();return w;}
 function doneBeta(fresh){
@@ -1800,7 +1804,7 @@ function doneBeta(fresh){
   const last=grp?R===GROUND-1||gDone(GID):allDone();
   d.innerHTML="<div class='l1'>"+esc(BOOKS[ANS.b]+" "+ANS.c+":"+ANS.v)+" · <b>"+st.points+" p</b></div>"+
     (grp&&R===DAYN-1&&(fresh||!IS_BETA)?"<div class='sv3'>✓ <b>"+dayTotal()+" p</b> till Sverigetoppen. Nu "+(GROUND-DAYN)+" extra för gruppen!</div>":"");
-  const L=peekList();SHOWP=-1;if(L.length)d.appendChild(swBar(L));
+  const L=peekList();SHOWP=-1;const top=$("cmpTop");top.innerHTML="";if(L.length)(IS_BETA?top:d).appendChild(swBar(L)); // betan: jämförelsen överst, ovanför rutnätet
   const nb=document.createElement("button");nb.className="btn";nb.style.marginTop="0";
   if(grp){const all=gDone(GID),rev=IS_BETA&&all&&!fresh&&R<GROUND-1; // betan: titta tillbaka vers för vers
     nb.textContent=rev?"Vers "+(R+2)+" →":all?"Resultat & chatt":"Nästa vers →";nb.onclick=()=>rev?loadGroupRound(GID,R+1):all?openGroupResult():loadGroupRound(GID,gFirstOpen(GID));}
