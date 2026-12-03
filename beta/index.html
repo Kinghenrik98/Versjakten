@@ -260,6 +260,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .vswitch a{font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:999px}
 .vswitch a.on{background:var(--accent);color:#1c160d}
 .mrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:14px;margin-top:10px;width:100%;text-align:left;color:var(--text)}
+.mrow.mbig{margin-top:12px;padding:16px;border-color:var(--accent);background:linear-gradient(135deg,#2c2418,var(--panel))}.mrow.mbig .ic{font-size:40px}.mrow.mbig .t{display:block;font-family:var(--serif);font-size:22px;color:var(--text);line-height:1.1}.mrow.mbig small{color:var(--muted);font-size:13.5px}.mrow.mbig .arr{font-size:26px}
 .mrow b{color:var(--accent)}.mrow .arr{margin-left:auto;color:var(--accent);font-size:20px}.mrow .ic{font-size:26px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:#181411;border-top:1px solid var(--line);padding:6px 0 max(10px,env(safe-area-inset-bottom))}
 #nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
@@ -916,7 +917,10 @@ function renderHome(){
     gr.innerHTML="<span class='ic'>🏆</span><span>"+(r.rank?"Du är <b>"+r.rank+":a</b> av "+r.total+" i "+esc(pick.label)+" idag":esc(pick.label)+": "+r.total+" har spelat idag")+"</span><span class='arr'>›</span>";}
   else gr.style.display="none";
   {const run2=store.get("vjb_mara"),wb=weekBook();$("maraRow").style.display="none";$("moreWrap").style.display="";
-    $("moreRow").innerHTML=(IS_BETA?"<button data-more='remind'><span class='mi'>🔔</span><span><b>Påminnelse</b><small>"+(store.get("vjb_remind")?"Varje dag "+(store.get("vjb_remind_time")||""):"Få en pling varje dag")+"</small></span></button>":"")+"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>"+
+    if(IS_BETA){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
+      mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==$("playCard"))$("playCard").after(mr);
+      mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
+    $("moreRow").innerHTML=(IS_BETA?"<button data-more='remind'><span class='mi'>🔔</span><span><b>Påminnelse</b><small>"+(store.get("vjb_remind")?"Varje dag "+(store.get("vjb_remind_time")||""):"Få en pling varje dag")+"</small></span></button>":"")+(IS_BETA?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
@@ -929,7 +933,7 @@ function renderHome(){
     const sub=gdone?"Klart ✓ · "+gTotal(hg)+" p · "+(unread(hg)?"nya meddelanden i chatten":"till chatten"):gn?"Fortsätt · "+gn+" av 5 klara":"Dagens 5 verser";
     pc.classList.add("grp");pc.dataset.gid=hg;
     if(true){const n2=unread(hg)?" · nytt":"";
-      pc.innerHTML="<span class='kick'>DIN GRUPP</span><span class='gname'>"+esc(g.name)+"</span><span class='brow'><small>"+(gdone?"Klart ✓ "+gTotal(hg)+" p":gn?"Fortsätt · "+gn+" av 5":"Dagens 5 verser")+"</small><span class='gochat' data-chat='1'>"+(gdone?"Till chatten"+n2:"Spela →")+"</span></span><small style='margin-top:8px'>"+(cr&&cr.day===TODAY?esc(pName(cr.id))+" leder · ":"")+pl+" av "+mem.length+" har spelat</small>";}
+      pc.innerHTML="<span class='kick'>DIN GRUPP</span><span class='gname'>"+esc(g.name)+"</span><span class='brow'><small>"+(gdone?"Klart ✓ "+gTotal(hg)+" p":gn?"Fortsätt · "+gn+" av 5":"Dagens 5 verser")+"</small><span class='gochat' data-chat='1'>"+(gdone?(IS_BETA?"Se dagens resultat →":"Till chatten"+n2):"Spela →")+"</span></span><small style='margin-top:8px'>"+(cr&&cr.day===TODAY?esc(pName(cr.id))+" leder · ":"")+pl+" av "+mem.length+" har spelat"+(IS_BETA&&gdone&&unread(hg)?" · nytt i chatten":"")+"</small>";}
     else pc.innerHTML="<span class='kick'>SPELA MED DIN GRUPP</span><span class='gname'>"+esc(g.name)+"</span><small>"+sub+"</small><span class='pill'>"+(cr&&cr.day===TODAY?esc(pName(cr.id))+" leder · ":"")+pl+" av "+mem.length+" har spelat</span>";
     gr.style.display="none";}
 }
@@ -946,11 +950,11 @@ function maybeIntro(){ // förklaring första gången (bara betan, bara helt nya
   t.href=/android/i.test(ua)?"https://play.google.com/store/search?q=Svenska%20K%C3%A4rnbibeln&c=apps":/iphone|ipad|ipod/i.test(ua)?"https://apps.apple.com/se/app/svenska-k%C3%A4rnbibeln/id6443848205":"https://www.karnbibeln.se";}
 $("churchRow").onclick=()=>{EDIT=true;go("onboard");};
 $("playCard").onclick=e=>{const gid=$("playCard").dataset.gid;
-  if(gid){const g=+gid;if(e&&e.target.closest("[data-chat]")&&gDone(g)){openGroup(g,"chat");return;}if(gDone(g))openGroup(g,"chat");else loadGroupRound(g,gFirstOpen(g));return;}
+  if(gid){const g=+gid;if(IS_BETA&&gDone(g)){GID=g;openGroupResult();return;}if(e&&e.target.closest("[data-chat]")&&gDone(g)){openGroup(g,"chat");return;}if(gDone(g))openGroup(g,"chat");else loadGroupRound(g,gFirstOpen(g));return;}
   if(allDone()) openRes(); else go("play"); };
-$("maraRow").onclick=()=>go("mara");
+$("maraRow").onclick=()=>IS_BETA?openMaraLobby():go("mara");
 $("moreRow").onclick=e=>{const b=e.target.closest("button[data-more]");if(!b)return;const k=b.dataset.more;
-  if(k==="mara"){go("mara");return;}
+  if(k==="mara"){IS_BETA?openMaraLobby():go("mara");return;}
   if(k==="remind"){openRemind();return;}
   if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());return;}
   LEARN.tab=k;go("learn");};
@@ -1209,6 +1213,19 @@ function maraDone(fresh){
     if(fresh)maraOver();
   }
   fitVerse();
+}
+function openMaraLobby(scope){ // betan: topplistan direkt när man trycker på Maraton
+  const sl=scopeList(),hg=homeGroup();scope=scope||(hg?"g"+hg:"all");if(!sl.some(x=>x.key===scope))scope="all";
+  const sc=sl.find(x=>x.key===scope),run=store.get("vjb_mara"),going=run&&!run.over&&run.n>0,best=maraBest();
+  $("maraBody").innerHTML="<div class='over'><div class='big'>🏃</div><h2>Maraton</h2><div class='died'>Klara versen så kommer nästa – en miss och loppet är slut</div>"+(best?"<div class='rec'>Ditt rekord: "+best+" i rad</div>":"")+"</div>"+
+    "<button class='btn' id='mlGo' style='margin-top:12px'>"+(going?"Fortsätt loppet · "+run.n+" i rad":"Starta maraton")+"</button>"+
+    "<div class='scopes' id='mlScopes'>"+sl.map(x=>"<button data-s='"+esc(x.key)+"' class='"+(x.key===scope?"on":"")+"'>"+esc(x.icon+" "+x.label)+"</button>").join("")+"</div>"+
+    "<div class='mlb' style='margin-top:0'><h3>Längsta maraton · "+esc(sc.label)+"</h3>"+maraTable(maraRows(scope),10)+"</div>"+
+    "<p class='mut' style='text-align:center;font-size:12px;margin:10px 0 0'>🏃 Maraton är <b style='color:var(--text)'>Valters</b> idé – tack Valter! 🙌</p>"+
+    "<button class='btn ghost' data-close>Stäng</button>";
+  $("maraModal").classList.add("on");
+  $("mlGo").onclick=()=>{$("maraModal").classList.remove("on");go("mara");};
+  $("mlScopes").querySelectorAll("button").forEach(b=>b.onclick=()=>openMaraLobby(b.dataset.s));
 }
 function maraRows(scope){
   const set=playersIn(scope),best={};
@@ -1969,7 +1986,7 @@ setInterval(tick,1000);
     await joinFromUrl();saveScores();
   }
   if(ME&&LINK_PLAY&&await playFromLink()){}
-  else if(ME&&SCREEN==="home"&&homeGroup()){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg))openGroup(hg,"chat");else loadGroupRound(hg,gFirstOpen(hg));}
+  else if(ME&&SCREEN==="home"&&homeGroup()){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg)){if(IS_BETA)go("home");else openGroup(hg,"chat");}else loadGroupRound(hg,gFirstOpen(hg));}
   else if(SCREEN!=="play")go(SCREEN);
   if(!ME&&(new URLSearchParams(location.search).get("grupp")||new URLSearchParams(location.search).get("spela")))$("obIntro").textContent="Du har blivit inbjuden till en grupp! Skapa din profil så går du med direkt.";
   document.fonts&&document.fonts.ready.then(()=>{if(SCREEN==="play")fitVerse()});
