@@ -278,6 +278,15 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .steptitle{text-align:center;font-family:var(--serif);font-size:20px}.stepbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stepbtns.two button{height:70px;font-size:17px}.stepbtns button{border:1px solid var(--line);background:var(--cell);color:var(--text);border-radius:12px;padding:12px 8px;font-size:15px;font-weight:600}
 .stepnums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:34vh;overflow:auto;padding:2px}.stepnums button{height:42px;border:1px solid var(--line);background:var(--cell);color:var(--text);border-radius:10px;font-size:16px;font-weight:700}.stepnums button.on{background:var(--accent);color:#1c160d;border-color:var(--accent)}
 #stepOk:disabled{opacity:.45}
+.crumbs span.cur{border:1px solid var(--accent);color:var(--accent)}
+.bbtest{display:flex;gap:8px}.bbtest button{flex:1;height:96px;border:none;border-radius:12px;font-size:17px;font-weight:700;color:#fff;background:#8a6a55}.bbtest button+button{background:#3f7fd0}.bbtest button.no{opacity:.3}
+.bbwrap{position:relative;padding-top:30px}.bbbar{display:flex;height:64px;border-radius:8px;overflow:visible;touch-action:none;gap:0}.bbbar i{display:block;min-width:2px;height:100%;transition:transform .12s}
+.bbbar i.out{opacity:.18}.bbbar i.tried{opacity:.18;background:#8a3a32!important}.bbbar i.sel{transform:translateY(-10px) scaleY(1.15);filter:brightness(1.5)!important;box-shadow:0 0 0 2px #fff inset}
+.bbmark{position:absolute;top:0;transform:translateX(-50%);text-align:center;color:var(--accent);font-size:13px;line-height:1.1;pointer-events:none;white-space:nowrap}.bbmark b{display:block;color:var(--text);font-size:15px}
+.bbends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.bblegend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:11.5px;color:var(--muted)}.bblegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.bbbtns{display:flex;gap:6px}.bbbtns .btn{margin:0;height:46px;font-size:15px}.bbbtns .btn.ghost{flex:0 0 28%}#bbOk:disabled{opacity:.45}
+.bbhint{text-align:center;font-size:14px;line-height:1.5}.bbmarks{text-align:center;font-size:22px;letter-spacing:2px}
 .mrow b{color:var(--accent)}.mrow .arr{margin-left:auto;color:var(--accent);font-size:20px}.mrow .ic{font-size:26px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:#181411;border-top:1px solid var(--line);padding:6px 0 max(10px,env(safe-area-inset-bottom))}
 #nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
@@ -2083,7 +2092,7 @@ if(NEWAPP&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getS
 /* ===== Duell – live (först rätt vinner), stegvis (närmast vers) och obegränsat (minst gissningar) ===== */
 let DUEL=null,DUEL_LINK=new URLSearchParams(location.search).get("duell"),DUEL_T=null,DUEL_INV=[],DUEL_SEEN={},DUEL_KIND=store.get("vjb_duel_kind")||"live",MYDUELS=[];
 const DKIND={live:{ic:"⚡",name:"Live",desc:"Samtidigt – först rätt vinner"},
-  steg:{ic:"🪜",name:"Stegvis",desc:"Testamente → grupp → bok → kapitel → vers. Närmast versen vinner. Ingen tid."},
+  steg:{ic:"🔖",name:"Blint bokmärke",desc:"Testamente → bok på en blind stapel → kapitel → vers. 3 försök per steg med ledtråd. Minst missar vinner, sen närmast versen. Ingen tid."},
   fri:{ic:"♾️",name:"Obegränsat",desc:"Gissa hur många gånger du vill. Minst antal gissningar vinner. Ingen tid."}};
 const BGROUPS=[{t:0,n:"Moseböckerna",a:0,z:4},{t:0,n:"Historiska böckerna",a:5,z:16},{t:0,n:"Poesi och vishet",a:17,z:21},{t:0,n:"Stora profeterna",a:22,z:26},{t:0,n:"Små profeterna",a:27,z:38},
   {t:1,n:"Evangelierna och Apg",a:39,z:43},{t:1,n:"Paulus brev",a:44,z:56},{t:1,n:"Övriga brev",a:57,z:64},{t:1,n:"Uppenbarelseboken",a:65,z:65}];
@@ -2170,7 +2179,7 @@ function duelStart(d){
 function duelLoad(){
   MODE="duel";SCREEN="play";document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-play"));document.body.classList.remove("nav-on","focus");
   setPlayHeader();ANS=verseObj(DUEL.verse);st=store.get("vjb_duel_"+DUEL.code)||{guesses:[],done:false};cur={b:null,d:""};busy=false;
-  if(duelKind()!=="live"){const sd=duelSide(DUEL),r=DUEL[sd.me+"_res"];if(DUEL[sd.me+"_done"]){DUEL._sent=true;if(!st.done&&r)st=duelKind()==="steg"?{done:true,guesses:[],step:r}:{done:true,won:r.won,guesses:r.guesses||[],points:0};}}
+  if(duelKind()!=="live"){const sd=duelSide(DUEL),r=DUEL[sd.me+"_res"];if(DUEL[sd.me+"_done"]){DUEL._sent=true;if(!st.done&&r)st=duelKind()==="steg"?{done:true,guesses:[],bb:Object.assign({step:"v",sel:null,tries:{t:[],b:[],c:[],v:[]},miss:0},r)}:{done:true,won:r.won,guesses:r.guesses||[],points:0};}}
   $("legendBox").innerHTML="";$("cmpTop").innerHTML="";$("verse").textContent="”"+ANS.t+"”";renderRounds();
   if(duelKind()==="steg"){$("controls").style.display="none";$("donebar").style.display="none";renderStep();fitVerse();return;}
   renderGrid();
@@ -2205,10 +2214,14 @@ function duelDone(fresh){
 /* --- duell utan tid: spara resultat och visa --- */
 function duelResult(){ // {res, score}: högre score vinner
   if(duelKind()==="fri"){const n=st.guesses.length;return {res:{won:!!st.won,n,guesses:st.guesses.slice(0,40)},score:st.won?Math.max(1,1000-n):0};}
-  const s=st.step||{};return {res:{stage:s.stage||0,dist:s.dist==null?null:s.dist,b:s.b,c:s.c,v:s.v,t:s.t,g:s.g},score:(s.stage||0)*10000+(s.stage===3?9999-Math.min(9999,s.dist||0):0)};
+  const s=bbState(),stage=s.stage||0; // högre = bättre: längre kommen, sen färre missar, sen närmare versen
+  return {res:{bb:1,stage,t:s.t,miss:s.miss,dist:s.dist==null?null:s.dist,b:s.b,c:s.c,v:s.v,tries:s.tries,marks:bbMarks(s)},score:stage*100000-s.miss*1000-(stage===3?Math.min(999,s.dist||0):0)};
 }
 function descRes(kind,r){if(!r)return "har inte spelat än";
   if(kind==="fri")return r.won?"Rätt på "+r.n+" gissning"+(r.n>1?"ar":""):"Gav upp efter "+r.n;
+  if(r.bb){const m=r.miss+" miss"+(r.miss===1?"":"ar");
+    if(r.stage===1)return "Hittade inte boken · "+m;if(r.stage===2)return "Rätt bok, hittade inte kapitlet · "+m;
+    return (r.dist===0?"Exakt rätt vers! 🎯":"Rätt kapitel – "+r.dist+" vers"+(r.dist>1?"er":"")+" ifrån")+" · "+m+(r.marks?" · "+r.marks:"");}
   if(r.stage===0)return "Fel testamente";if(r.stage===1)return "Rätt testamente, fel grupp";if(r.stage===2)return "Rätt grupp, fel bok ("+BOOKS[r.b]+")";
   return r.dist===0?"Exakt rätt vers! 🎯":"Rätt bok – "+BOOKS[r.b]+" "+r.c+":"+r.v+", "+r.dist+" vers"+(r.dist>1?"er":"")+" ifrån";}
 async function duelAsyncFinish(){
@@ -2240,40 +2253,72 @@ function duelAsyncResult(){
   setTimeout(()=>$("duelModal").classList.add("on"),500);
   if(!done){clearInterval(DUEL_T);DUEL_T=setInterval(duelPoll,5000);}
 }
-/* --- stegvis: Testamente → grupp → bok → kapitel → vers --- */
-function stepPick(kind,val){
-  const s=st.step=st.step||{};if(st.done)return;
-  if(kind==="t"){s.t=val;if(val!==(ANS.b>=39?1:0)){s.stage=0;return stepEnd();}s.stage=1;}
-  else if(kind==="g"){s.g=val;if(val!==bGroup(ANS.b)){s.stage=1;return stepEnd();}s.stage=2;}
-  else if(kind==="b"){s.b=val;if(val!==ANS.b){s.stage=2;return stepEnd();}s.stage=3;}
-  else if(kind==="c"){s.c=val;}
-  else if(kind==="v"){s.v=val;const cnt=DATA.counts[ANS.b],idx=(c,v)=>cnt.slice(0,c-1).reduce((a,x)=>a+x,0)+v;s.dist=Math.abs(idx(s.c,s.v)-idx(ANS.c,ANS.v));return stepEnd();}
-  store.set("vjb_duel_"+DUEL.code,st);renderStep();
+/* --- stegvis ("blint bokmärke"): Testamente → bok (blind stapel) → kapitel → vers, 3 försök per steg med ledtråd före/efter --- */
+const GCOL=["#c98b4a","#a0703f","#b9a04b","#8f5f8f","#6f86b5","#3f8f8a","#4f7fc4","#7a6bc0","#b0485a"]; // en färg per grupp i BGROUPS
+const STEP_TRIES=3;
+function bbState(){if(!st.bb)st.bb={step:"t",miss:0,tries:{t:[],b:[],c:[],v:[]},sel:null};return st.bb;}
+function bbDomain(s){ // [{val,w,col,label}]
+  if(s.step==="b"){const a=s.t===1?39:0,z=s.t===1?65:38,L=[];for(let b=a;b<=z;b++){const g=bGroup(b),k=b-BGROUPS[g].a;L.push({val:b,w:DATA.counts[b].length,col:GCOL[g],alt:k%2,label:BOOKS[b]});}return L;}
+  if(s.step==="c"){return DATA.counts[ANS.b].map((n,i)=>({val:i+1,w:n,col:i%2?"#5d6f86":"#7b8da5",label:String(i+1)}));}
+  const n=DATA.counts[ANS.b][ANS.c-1],L=[];for(let i=1;i<=n;i++)L.push({val:i,w:1,col:i%2?"#5f7a68":"#7d9a86",label:String(i)});return L;
 }
-function stepEnd(){st.done=true;st.won=st.step.stage===3&&st.step.dist===0;store.set("vjb_duel_"+DUEL.code,st);renderStep();duelDone(true);}
+function bbTarget(s){return s.step==="b"?ANS.b:s.step==="c"?ANS.c:ANS.v}
+function bbBounds(s){const T=bbTarget(s),tr=s.tries[s.step]||[];let lo=-1e9,hi=1e9;tr.forEach(x=>{if(x<T)lo=Math.max(lo,x);else if(x>T)hi=Math.min(hi,x);});return [lo,hi];}
+function bbConfirm(val){
+  const s=bbState();if(st.done)return;
+  if(s.step==="t"){if(val===(ANS.b>=39?1:0)){s.t=val;s.step="b";s.sel=null;}else{s.miss++;s.tries.t.push(val);}return bbSave();}
+  const T=bbTarget(s);
+  if(val===T){if(s.step==="b"){s.b=val;s.step="c";}else if(s.step==="c"){s.c=val;s.step="v";}else{s.v=val;s.dist=0;return bbEnd(3);}s.sel=null;return bbSave();}
+  s.miss++;s.tries[s.step].push(val);try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){}
+  if(s.tries[s.step].length>=STEP_TRIES){
+    if(s.step==="b")return bbEnd(1);
+    if(s.step==="c")return bbEnd(2);
+    s.dist=Math.min(...s.tries.v.map(x=>Math.abs(x-ANS.v)));return bbEnd(3);}
+  s.sel=null;bbSave();
+}
+function bbSave(){store.set("vjb_duel_"+DUEL.code,st);renderStep();}
+function bbEnd(stage){const s=st.bb;s.stage=stage;st.done=true;st.won=stage===3&&s.dist===0;store.set("vjb_duel_"+DUEL.code,st);renderStep();duelDone(true);}
+function bbMarks(s){ // ✅❌ per steg till resultatet
+  const m=k=>"❌".repeat((s.tries[k]||[]).length);
+  let r=m("t")+(s.t!=null?"✅":"");if(s.t!=null)r+=" "+m("b")+(s.b!=null?"✅":"");if(s.b!=null)r+=" "+m("c")+(s.c!=null?"✅":"");if(s.c!=null)r+=" "+m("v")+(s.dist===0?"🎯":"");return r;}
 function renderStep(){
-  const g=$("grid"),s=st.step||{},T=["Gamla testamentet","Nya testamentet"];g.innerHTML="";
-  const crumbs=[];const ok=(x)=>x?"ok":"no";
-  if(s.t!=null)crumbs.push("<span class='"+ok(s.stage>=1)+"'>"+T[s.t]+"</span>");
-  if(s.g!=null)crumbs.push("<span class='"+ok(s.stage>=2)+"'>"+BGROUPS[s.g].n+"</span>");
-  if(s.b!=null)crumbs.push("<span class='"+ok(s.stage>=3)+"'>"+BOOKS[s.b]+"</span>");
-  if(s.c!=null)crumbs.push("<span>kap "+s.c+"</span>");
-  if(s.v!=null)crumbs.push("<span class='"+(s.dist===0?"ok":"")+"'>vers "+s.v+"</span>");
-  let h="<div class='stepbox'><div class='crumbs'>"+(crumbs.join("<i>›</i>")||"<span class='mut'>Var står versen?</span>")+"</div>";
-  if(st.done){h+="<div class='steptitle'>"+esc(descRes("steg",duelResult().res))+"</div>";}
-  else if(s.t==null)h+="<div class='steptitle'>Gamla eller Nya testamentet?</div><div class='stepbtns two'>"+T.map((x,i)=>"<button data-sp='t' data-v='"+i+"'>"+x+"</button>").join("")+"</div>";
-  else if(s.g==null)h+="<div class='steptitle'>Vilken del?</div><div class='stepbtns'>"+BGROUPS.map((x,i)=>x.t===s.t?"<button data-sp='g' data-v='"+i+"'>"+x.n+"</button>":"").join("")+"</div>";
-  else if(s.b==null){const G=BGROUPS[s.g];let b="";for(let i=G.a;i<=G.z;i++)b+="<button data-sp='b' data-v='"+i+"'>"+BOOKS[i]+"</button>";h+="<div class='steptitle'>Vilken bok?</div><div class='stepbtns'>"+b+"</div>";}
-  else if(s.c==null){const n=DATA.counts[s.b].length;let b="";for(let i=1;i<=n;i++)b+="<button data-sel='c' data-v='"+i+"'>"+i+"</button>";
-    h+="<div class='steptitle'>Vilket kapitel i "+BOOKS[s.b]+"?</div><div class='stepnums'>"+b+"</div><button class='btn' id='stepOk' disabled>Välj kapitel</button>";}
-  else{const n=DATA.counts[s.b][s.c-1];let b="";for(let i=1;i<=n;i++)b+="<button data-sel='v' data-v='"+i+"'>"+i+"</button>";
-    h+="<div class='steptitle'>Vilken vers i "+BOOKS[s.b]+" "+s.c+"?</div><div class='stepnums'>"+b+"</div><button class='btn' id='stepOk' disabled>Välj vers</button>";}
+  const g=$("grid"),s=bbState();g.innerHTML="";$("hint").innerHTML="&nbsp;";
+  const T=["Gamla testamentet","Nya testamentet"],names={t:"Testamente",b:"Bok",c:"Kapitel",v:"Vers"};
+  const crumbs=["t","b","c","v"].map(k=>{const done=k==="t"?s.t!=null:s[k]!=null||(k==="v"&&st.done&&s.stage===3),cur=s.step===k&&!st.done;
+    const txt=k==="t"&&s.t!=null?(s.t?"NT":"GT"):k==="b"&&s.b!=null?BOOKS[s.b]:k==="c"&&s.c!=null?"kap "+s.c:k==="v"&&s.v!=null?"vers "+s.v:names[k];
+    return "<span class='"+(done?"ok":cur?"cur":"")+"'>"+esc(txt)+"</span>";}).join("<i>›</i>");
+  let h="<div class='stepbox'><div class='crumbs'>"+crumbs+"</div>";
+  if(st.done){h+="<div class='steptitle'>"+esc(descRes("steg",duelResult().res))+"</div><div class='bbmarks'>"+bbMarks(s)+"</div>";g.innerHTML=h+"</div>";return;}
+  if(s.step==="t"){
+    h+="<div class='steptitle'>Gamla eller Nya testamentet?</div><div class='bbtest'>"+T.map((x,i)=>"<button data-t='"+i+"'"+(s.tries.t.includes(i)?" disabled class='no'":"")+">"+x+"</button>").join("")+"</div>"+
+      (s.tries.t.length?"<div class='bbhint'>❌ Inte där – det är det andra testamentet</div>":"<div class='bbhint'>👆 Tryck på testamentet för versen</div>");
+    g.innerHTML=h+"</div>";g.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>bbConfirm(+b.dataset.t));return;}
+  const D=bbDomain(s),tr=s.tries[s.step]||[],[lo,hi]=bbBounds(s),blind=s.step==="b",left=STEP_TRIES-tr.length;
+  const allowed=x=>x.val>lo&&x.val<hi&&!tr.includes(x.val);
+  if(s.sel==null||!D.some(x=>x.val===s.sel&&allowed(x)))s.sel=null;
+  const title=s.step==="b"?"Vilken bok? Böckerna är blinda – dra längs stapeln":s.step==="c"?"Vilket kapitel i "+BOOKS[ANS.b]+"?":"Vilken vers i "+BOOKS[ANS.b]+" "+ANS.c+"?";
+  h+="<div class='steptitle'>"+esc(title)+"</div><div class='bbwrap'><div class='bbmark' id='bbMark'></div><div class='bbbar' id='bbBar'>"+
+    D.map(x=>"<i data-v='"+x.val+"' style='flex-grow:"+x.w+";background:"+x.col+(x.alt?";filter:brightness(1.18)":"")+"' class='"+(allowed(x)?"":tr.includes(x.val)?"tried":"out")+"'></i>").join("")+"</div>"+
+    "<div class='bbends'><span>"+esc(blind?D[0].label:s.step==="c"?"Kapitel 1":"Vers 1")+"</span><span>"+esc(blind?D[D.length-1].label:s.step==="c"?String(D.length):String(D.length))+"</span></div></div>"+
+    (blind?"<div class='bblegend'>"+BGROUPS.filter(x=>x.t===s.t).map(x=>"<span><i style='background:"+GCOL[BGROUPS.indexOf(x)]+"'></i>"+esc(x.n)+"</span>").join("")+"</div>":"")+
+    "<div class='bbbtns'><button class='btn ghost' id='bbPrev'>← Föreg.</button><button class='btn' id='bbOk' disabled>✓ Bekräfta</button><button class='btn ghost' id='bbNext'>Nästa →</button></div>"+
+    "<div class='bbhint'>"+(tr.length?tr.map(x=>"❌ "+esc(s.step==="b"?BOOKS[x]:s.step==="c"?"Kapitel "+x:"Vers "+x)+" – rätt ligger <b>"+(x<bbTarget(s)?"efter":"före")+"</b>").join("<br>")+"<br>":"")+
+      "Försök kvar: <b>"+left+"</b></div>";
   g.innerHTML=h+"</div>";
-  g.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>stepPick(b.dataset.sp,+b.dataset.v));
-  let sel=null;g.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{g.querySelectorAll("[data-sel]").forEach(x=>x.classList.remove("on"));b.classList.add("on");sel=[b.dataset.sel,+b.dataset.v];
-    const ok=$("stepOk");ok.disabled=false;ok.textContent=(sel[0]==="c"?"Välj kapitel ":"Välj vers ")+sel[1];});
-  const okb=$("stepOk");if(okb)okb.onclick=()=>{if(sel)stepPick(sel[0],sel[1]);};
-  $("hint").innerHTML="&nbsp;";
+  const bar=$("bbBar"),segs=[...bar.children],mark=$("bbMark"),ok=$("bbOk");
+  const show=()=>{segs.forEach(e=>e.classList.toggle("sel",+e.dataset.v===s.sel));
+    const e=segs.find(e=>+e.dataset.v===s.sel);
+    if(!e){mark.style.display="none";ok.disabled=true;ok.textContent="✓ Bekräfta";return;}
+    const br=bar.getBoundingClientRect(),r=e.getBoundingClientRect();mark.style.display="";mark.style.left=(r.left-br.left+r.width/2)+"px";
+    const lab=blind?"":(s.step==="c"?"Kap ":"Vers ")+s.sel;mark.innerHTML=(lab?"<b>"+lab+"</b>":"")+"▼";ok.disabled=false;ok.textContent=blind?"✓ Bekräfta bok":"✓ Bekräfta "+s.sel;};
+  const setSel=v=>{if(v===s.sel)return;s.sel=v;show();try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}};
+  const at=x=>{let best=null,bd=1e9;segs.forEach(e=>{const it=D.find(d=>d.val===+e.dataset.v);if(!allowed(it))return;const r=e.getBoundingClientRect(),c=r.left+r.width/2,d=x>=r.left&&x<=r.right?-1:Math.abs(x-c);if(d<bd){bd=d;best=+e.dataset.v;}});return best;};
+  const move=ev=>{const v=at(ev.clientX);if(v!=null)setSel(v);};
+  bar.onpointerdown=ev=>{bar.setPointerCapture(ev.pointerId);move(ev);};bar.onpointermove=ev=>{if(ev.buttons||ev.pointerType==="touch")move(ev);};
+  const step=dir=>{const A=D.filter(allowed).map(x=>x.val);if(!A.length)return;let i=A.indexOf(s.sel);i=i<0?(dir>0?0:A.length-1):Math.max(0,Math.min(A.length-1,i+dir));setSel(A[i]);};
+  $("bbPrev").onclick=()=>step(-1);$("bbNext").onclick=()=>step(1);
+  ok.onclick=()=>{if(s.sel!=null)bbConfirm(s.sel);};
+  show();
 }
 function duelEnd(){
   if(!DUEL||DUEL._shown)return;DUEL._shown=true;clearInterval(DUEL_T);
