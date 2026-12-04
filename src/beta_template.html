@@ -287,6 +287,16 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .bblegend{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:11.5px;color:var(--muted)}.bblegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .bbbtns{display:flex;gap:6px}.bbbtns .btn{margin:0;height:46px;font-size:15px}.bbbtns .btn.ghost{flex:0 0 28%}#bbOk:disabled{opacity:.45}
 .bbhint{text-align:center;font-size:14px;line-height:1.5}.bbmarks{text-align:center;font-size:22px;letter-spacing:2px}
+#drawScr{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 12px;overflow:auto}#drawScr.on{display:flex}
+#drawScr .dhead{display:flex;align-items:center;justify-content:space-between;font-size:17px}#drawScr .dx{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:16px}
+.dtime{font-weight:700;color:var(--accent);min-width:60px;text-align:right}
+.dplayers{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.dplayers span{background:var(--cell);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.dplayers span.drw{border-color:var(--accent)}.dplayers span.ok{background:var(--green);color:#fff;border-color:var(--green)}.dplayers span.off{opacity:.45}
+.dtask{text-align:center;font-size:16px}.dtask b{color:var(--accent);font-family:var(--serif);font-size:20px}.dtask small{display:block;color:var(--muted);font-size:12px}
+.dchoose{display:flex;flex-direction:column;gap:8px}.dchoose button{border:1px solid var(--accent);background:#2c2418;color:var(--text);border-radius:12px;padding:14px;font-size:16px;font-weight:600}
+.dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1}.dcanvas canvas{width:100%;height:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#1d1915}
+.dtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.dtools button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}.dtools button.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}.dtools button.w{background:var(--cell);color:var(--text);font-size:16px;border-radius:10px}
+.dfeed{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}.dfeed .ok{color:var(--green);font-weight:700}
+#drawBooks{z-index:80}
 .mrow b{color:var(--accent)}.mrow .arr{margin-left:auto;color:var(--accent);font-size:20px}.mrow .ic{font-size:26px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:#181411;border-top:1px solid var(--line);padding:6px 0 max(10px,env(safe-area-inset-bottom))}
 #nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
@@ -603,6 +613,8 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 <div class="toast" id="toast"></div>
 
 <div class="modal" id="maraModal"><div class="sheet" id="maraBody"></div></div>
+<div id="drawScr"></div>
+<div class="modal" id="drawBooks"><div class="sheet books"><div class="head">Vilken bok?</div><div id="drawBookList"></div></div></div>
 <div class="modal" id="pushModal"><div class="sheet" id="pushBody"></div></div>
 <div class="modal" id="duelModal"><div class="sheet" id="duelBody"></div></div>
 <div id="duelCount"><span></span></div>
@@ -960,7 +972,7 @@ function renderHome(){
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
       mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==$("playCard"))$("playCard").after(mr);
       mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
-    $("moreRow").innerHTML=(IS_BETA||NEWAPP?"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
+    $("moreRow").innerHTML=(IS_BETA||NEWAPP?(IS_BETA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>Live – rita, de andra gissar boken</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
@@ -998,6 +1010,7 @@ $("playCard").onclick=e=>{const gid=$("playCard").dataset.gid;
 $("maraRow").onclick=()=>NEWHOME?openMaraLobby():go("mara");
 $("moreRow").onclick=e=>{const b=e.target.closest("button[data-more]");if(!b)return;const k=b.dataset.more;
   if(k==="mara"){NEWHOME?openMaraLobby():go("mara");return;}
+  if(k==="rita"){drawNew();return;}
   if(k==="remind"){NEWAPP?openPush():openRemind();return;}
   if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());return;}
   LEARN.tab=k;go("learn");};
@@ -2089,6 +2102,122 @@ $("pushRow").onclick=openPush;$("installRow").onclick=async()=>{if(INSTALL_EVT){
 // håll prenumerationen färsk (t.ex. om webbläsaren bytt nyckel)
 if(NEWAPP&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub){store.del("vjb_push");return;}const j=sub.toJSON();rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true}).catch(()=>{});}).catch(()=>{});
 
+
+/* ===== BETA: Rita & gissa (live) – en ritar, de andra gissar boken ===== */
+const EV=[39,40,41,42]; // evangelierna
+const RPROMPTS=[["En orm i ett träd",[0]],["Noaks ark",[0]],["En regnbåge",[0]],["Babels torn",[0]],["Abraham räknar stjärnor",[0]],["Jakobs stege",[0]],["Josefs färgglada mantel",[0]],["Ett äpple i lustgården",[0]],
+  ["Den brinnande busken",[1]],["Mose i en korg",[1]],["Röda havet delar sig",[1]],["Stentavlorna",[1]],["Guldkalven",[1]],["Manna från himlen",[1]],["Grodor överallt",[1]],
+  ["Kopparormen på en stång",[3]],["Bileams talande åsna",[3]],["Jerikos murar rasar",[5]],["Simsons långa hår",[6]],["Gideons krukor och facklor",[6]],["Rut plockar ax",[7]],
+  ["David och Goliat",[8]],["En slunga och fem stenar",[8]],["Absalom fast i ett träd",[9]],["Salomos tempel",[10]],["Elia matas av korpar",[10]],["Eld faller över Elias altare",[10]],["Elias vagn av eld",[11]],["Naaman doppar sig sju gånger",[11]],
+  ["Muren byggs upp igen",[15]],["Drottning Ester",[16]],["Job sitter i askan",[17]],["Herden och fåren (Herren är min herde)",[18]],["En harpa",[18]],["En myra som jobbar",[19]],
+  ["Lammet och lejonet",[22]],["Krukmakaren vid drejskivan",[23]],["Torra ben blir levande",[25]],["Lejongropen",[26]],["Tre män i den brinnande ugnen",[26]],["Skriften på väggen",[26]],["Jona och den stora fisken",[31]],
+  ["Stjärnan över Betlehem",[39]],["De vise männen",[39]],["Jesus går på vattnet",[39,40,42]],["Fem bröd och två fiskar",EV],["Korset",EV],["Den tomma graven",EV],["Tuppen gal",EV],["Ett kamelöga och en nål",[39,40,41]],
+  ["Krubban i stallet",[41]],["Den förlorade sonen",[41]],["Den barmhärtige samariern",[41]],["Sackeus i trädet",[41]],["Vatten blir vin",[42]],["Lasarus kommer ut ur graven",[42]],["Den gode herden",[42]],
+  ["Eldstungor på pingstdagen",[43]],["Paulus blir blind på vägen till Damaskus",[43]],["Skeppsbrott",[43]],["Andens rustning: hjälm, sköld och svärd",[48]],["Kärleken är tålig (ett hjärta)",[45]],
+  ["Fyra ryttare",[65]],["Det nya Jerusalem",[65]],["Alfa och Omega",[65]]];
+let DRAW=null,DRAW_T=null,DRAW_LINK=new URLSearchParams(location.search).get("rita");
+function drawUrl(c){return location.origin+siteBase()+(IS_BETA?"beta/":"")+"?rita="+encodeURIComponent(c)}
+function drawShare(c){const txt="🎨 Rita & gissa i Versjakten! Någon ritar något ur Bibeln – gissa vilken bok: "+drawUrl(c);
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}}
+async function drawNew(){try{const c=await rpc("draw_create",{p_code:ME.code});drawOpen(c);}catch(e){toast(e.message,3000);}}
+async function drawJoin(c){try{c=await rpc("draw_join",{p_code:ME.code,p_room:c});drawOpen(c);}catch(e){toast(e.message,3000);}}
+function drawOpen(code){
+  DRAW={code,since:0,state:null,strokes:[],pend:[],cur:null,color:"#f4efe6",width:5,round:-1,feedSeen:0};
+  $("drawScr").classList.add("on");document.body.classList.add("drawing");drawRender();drawPoll();clearInterval(DRAW_T);DRAW_T=setInterval(drawPoll,900);
+}
+function drawClose(){clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");$("drawBooks").classList.remove("on");}
+async function drawPoll(){
+  if(!DRAW)return;let s;try{s=await rpc("draw_state",{p_code:ME.code,p_room:DRAW.code,p_since:DRAW.since});}catch(e){toast(e.message,3000);return drawClose();}
+  if(!DRAW)return;const newRound=s.round!==DRAW.round;
+  if(newRound){DRAW.round=s.round;DRAW.since=0;DRAW.strokes=[];DRAW.choices=null;if(s.status==="play"&&DRAW.state)try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
+  const mine=s.drawer===ME.id&&s.phase==="draw";
+  if(!mine)(s.strokes||[]).forEach(x=>{DRAW.strokes.push(x.d);DRAW.since=Math.max(DRAW.since,x.id);});
+  else (s.strokes||[]).forEach(x=>{DRAW.since=Math.max(DRAW.since,x.id);});
+  const prev=DRAW.state;DRAW.state=s;DRAW.t0=Date.now();
+  (s.feed||[]).forEach(f=>{if(f.id>DRAW.feedSeen){DRAW.feedSeen=f.id;if(f.ok&&f.p!==ME.id&&prev)toast("🎉 "+pName(f.p)+" gissade rätt!");}});
+  drawRender(newRound||!prev||prev.phase!==s.phase||prev.status!==s.status);
+}
+function drawLeft(){const s=DRAW&&DRAW.state;if(!s||s.ms_left==null)return null;return Math.max(0,Math.ceil((s.ms_left-(Date.now()-DRAW.t0))/1000));}
+function drawRender(full){
+  if(!DRAW)return;const s=DRAW.state,el=$("drawScr");
+  if(!s){el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span></span></div><div class='mut' style='text-align:center;margin-top:40px'>Laddar…</div>";$("drX").onclick=drawClose;return;}
+  const plist=s.players.map(p=>"<span class='"+(p.id===s.drawer?"drw":p.guessed?"ok":"")+(p.online?"":" off")+"'>"+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(p.id===s.drawer?" ✏️":p.guessed?" ✓":"")+"</span>").join(""),players="<div class='dplayers' id='drPlayers'>"+plist+"</div>";
+  if(s.status==="lobby"){
+    const host=s.host===ME.id;
+    el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span class='mut'>"+esc(s.code)+"</span></div>"+
+      "<div class='over' style='margin-top:10px'><div class='big'>🎨</div><h2>Väntar på spelare</h2><div class='died'>En i taget ritar något ur Bibeln – t.ex. en orm 🐍 → 1 Mosebok.<br>De andra ser teckningen växa fram och gissar <b>boken</b>. Snabbast får mest poäng.</div></div>"+
+      players+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(s.players.filter(p=>p.online).length<2?" disabled":"")+">▶ Starta ("+s.players.filter(p=>p.online).length+" spelare)</button>":"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
+    $("drX").onclick=drawClose;$("drInv").onclick=()=>drawShare(s.code);if($("drGo"))$("drGo").onclick=async()=>{try{await rpc("draw_start",{p_code:ME.code,p_room:s.code});drawPoll();}catch(e){toast(e.message,3000);}};return;}
+  if(s.status==="done"){
+    const L=[...s.players].sort((a,b)=>b.score-a.score);
+    el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span></span></div><div class='over' style='margin-top:10px'><div class='big'>🏆</div><h2>"+esc(L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
+      "<div class='mlb'>"+L.map((p,i)=>"<div class='row2' style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
+      "<button class='btn' id='drAgain'>🎨 Ny omgång</button><button class='btn ghost' id='drX2'>Stäng</button>";
+    $("drX").onclick=drawClose;$("drX2").onclick=drawClose;$("drAgain").onclick=()=>{drawClose();drawNew();};return;}
+  const me=s.drawer===ME.id,ph=s.phase,P=s.prompt!=null?RPROMPTS[s.prompt]:null,left=drawLeft();
+  if(full||!$("drCanvas")){
+    let top="";
+    if(ph==="choose")top=me?"<div class='dtask'>Välj vad du vill rita:</div><div class='dchoose' id='drChoose'></div>":"<div class='dtask'>"+esc(pName(s.drawer))+" väljer vad hen ska rita…</div>";
+    else if(ph==="draw")top=me?"<div class='dtask'>Rita: <b>"+esc(P?P[0]:"")+"</b><small>Inga bokstäver eller siffror 😉</small></div>":"<div class='dtask'>Vilken bok? "+esc(pName(s.drawer))+" ritar…</div>";
+    else top="<div class='dtask'>Det var <b>"+esc(P?P[0]:"?")+"</b> → "+esc((s.books||[]).map(b=>BOOKS[b]).join(" / "))+"</div>";
+    el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>Runda "+s.round+" av "+s.rounds+"</b><span class='dtime' id='drTime'></span></div>"+players+top+
+      "<div class='dcanvas'><canvas id='drCanvas' width='600' height='600'></canvas></div>"+
+      (me&&ph==="draw"?"<div class='dtools'>"+["#f4efe6","#e0a854","#d9534f","#4caf50","#3f7fd0","#8a5a3c","#111"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
+        "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drClear' class='w'>🗑</button></div>":"")+
+      (!me&&ph==="draw"?"<button class='btn' id='drGuess'>"+(s.players.find(p=>p.id===ME.id)?.guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
+      "<div class='dfeed' id='drFeed'></div>";
+    $("drX").onclick=drawClose;
+    if(me&&ph==="choose")drawChoices();
+    if(me&&ph==="draw")drawTools();
+    if($("drGuess"))$("drGuess").onclick=()=>{if(!s.players.find(p=>p.id===ME.id)?.guessed)drawBookPicker();};
+    drawCanvasInit(me&&ph==="draw");
+  }
+  drawRedraw();$("drPlayers").innerHTML=plist;
+  if($("drGuess")&&s.players.find(p=>p.id===ME.id)?.guessed)$("drGuess").textContent="✓ Du gissade rätt!";
+  $("drTime").textContent=left==null?"":"⏱ "+left+" s";
+  $("drFeed").innerHTML=(s.feed||[]).slice(-6).map(f=>"<div class='"+(f.ok?"ok":"")+"'>"+esc((f.p===ME.id?"Du":pName(f.p))+(f.ok?" gissade rätt! +"+f.pts:" gissade "+(f.b!=null?BOOKS[f.b]:"fel")))+"</div>").join("");
+}
+setInterval(()=>{if(DRAW&&$("drTime")){const l=drawLeft();$("drTime").textContent=l==null?"":"⏱ "+l+" s";}},500);
+function drawChoices(){
+  if(!DRAW.choices){const idx=[...RPROMPTS.keys()].sort(()=>Math.random()-.5).slice(0,3);DRAW.choices=idx;}
+  $("drChoose").innerHTML=DRAW.choices.map(i=>"<button data-p='"+i+"'>"+esc(RPROMPTS[i][0])+"</button>").join("");
+  $("drChoose").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p;try{await rpc("draw_pick",{p_code:ME.code,p_room:DRAW.code,p_prompt:i,p_books:RPROMPTS[i][1]});drawPoll();}catch(e){toast(e.message);}});
+}
+function drawTools(){
+  document.querySelectorAll(".dtools [data-c]").forEach(b=>b.onclick=()=>{DRAW.color=b.dataset.c;document.querySelectorAll(".dtools [data-c]").forEach(x=>x.classList.toggle("on",x===b));});
+  document.querySelectorAll(".dtools [data-w]").forEach(b=>b.onclick=()=>{DRAW.width=+b.dataset.w;document.querySelectorAll(".dtools [data-w]").forEach(x=>x.classList.toggle("on",x===b));});
+  $("drClear").onclick=()=>{DRAW.strokes.push({clear:1});DRAW.pend.push({clear:1});drawRedraw();drawFlush();};
+}
+function drawCanvasInit(can){
+  const cv=$("drCanvas");if(!can){cv.style.touchAction="auto";return;}
+  cv.style.touchAction="none";
+  const pt=e=>{const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1000)/1000,Math.round((e.clientY-r.top)/r.height*1000)/1000];};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);DRAW.cur={c:DRAW.color,w:DRAW.width,p:[pt(e)]};DRAW.strokes.push(DRAW.cur);drawRedraw();};
+  cv.onpointermove=e=>{if(!DRAW.cur)return;DRAW.cur.p.push(pt(e));drawRedraw();};
+  const end=()=>{if(!DRAW||!DRAW.cur)return;DRAW.pend.push(DRAW.cur);DRAW.cur=null;drawFlush();};
+  cv.onpointerup=end;cv.onpointercancel=end;
+  clearInterval(DRAW.ft);DRAW.ft=setInterval(()=>{if(DRAW&&DRAW.cur&&DRAW.cur.p.length>1){ // skicka pågående drag i bitar så de andra ser det live
+    const c=DRAW.cur,part={c:c.c,w:c.w,p:c.p.slice()};DRAW.pend.push(part);const last=c.p[c.p.length-1];
+    const i=DRAW.strokes.indexOf(c);DRAW.strokes[i]=part;DRAW.cur={c:c.c,w:c.w,p:[last]};DRAW.strokes.push(DRAW.cur);drawFlush();}},400);
+}
+async function drawFlush(){if(!DRAW||!DRAW.pend.length||DRAW.flushing)return;DRAW.flushing=true;const batch=DRAW.pend.splice(0);
+  try{await rpc("draw_stroke",{p_code:ME.code,p_room:DRAW.code,p_data:{s:batch}});}catch(e){}if(DRAW){DRAW.flushing=false;if(DRAW.pend.length)drawFlush();}}
+function drawRedraw(){
+  const cv=$("drCanvas");if(!cv)return;const x=cv.getContext("2d"),W=cv.width;x.fillStyle="#1d1915";x.fillRect(0,0,W,W);x.lineCap="round";x.lineJoin="round";
+  const all=[];DRAW.strokes.forEach(d=>{if(d&&d.s)d.s.forEach(y=>all.push(y));else all.push(d);});
+  let from=0;all.forEach((d,i)=>{if(d&&d.clear)from=i+1;});
+  all.slice(from).forEach(d=>{if(!d||!d.p||!d.p.length)return;x.strokeStyle=d.c;x.lineWidth=d.w*W/300;x.beginPath();x.moveTo(d.p[0][0]*W,d.p[0][1]*W);
+    if(d.p.length===1)x.lineTo(d.p[0][0]*W+.1,d.p[0][1]*W);d.p.forEach(q=>x.lineTo(q[0]*W,q[1]*W));x.stroke();});
+}
+function drawBookPicker(){
+  const item=i=>"<button class='bk' data-db='"+i+"'>"+BOOKS[i]+"</button>";
+  let h="<h4>Gamla testamentet</h4><div class='ot'>";for(let i=0;i<39;i++)h+=item(i);h+="</div><h4>Nya testamentet</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);
+  $("drawBookList").innerHTML=h+"</div><div class='pad-b'></div>";$("drawBooks").classList.add("on");
+  $("drawBookList").querySelectorAll("[data-db]").forEach(b=>b.onclick=async()=>{$("drawBooks").classList.remove("on");
+    try{const r=await rpc("draw_guess",{p_code:ME.code,p_room:DRAW.code,p_book:+b.dataset.db});
+      if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}else if(!r.skip&&!r.ok)toast("❌ Inte "+BOOKS[+b.dataset.db]);drawPoll();}catch(e){toast(e.message);}});
+}
+
 /* ===== Duell – live (först rätt vinner), stegvis (närmast vers) och obegränsat (minst gissningar) ===== */
 let DUEL=null,DUEL_LINK=new URLSearchParams(location.search).get("duell"),DUEL_T=null,DUEL_INV=[],DUEL_SEEN={},DUEL_KIND=store.get("vjb_duel_kind")||"live",MYDUELS=[];
 const DKIND={live:{ic:"⚡",name:"Live",desc:"Samtidigt – först rätt vinner"},
@@ -2373,7 +2502,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duel
     else{const p=PROFILES[ME.id];ME={...ME,name:p.name,church:profChurch(p)||null,emoji:p.emoji,church_id:p.church_id,city:p.city};store.set("vjb_profile",ME);}
     await joinFromUrl();saveScores();
   }
-  if(ME&&DUEL_LINK){const c=DUEL_LINK;DUEL_LINK=null;history.replaceState(null,"",location.pathname);acceptDuel(c);}
+  if(ME&&IS_BETA&&DRAW_LINK){const c=DRAW_LINK;DRAW_LINK=null;history.replaceState(null,"",location.pathname);drawJoin(c);}
+  else if(ME&&DUEL_LINK){const c=DUEL_LINK;DUEL_LINK=null;history.replaceState(null,"",location.pathname);acceptDuel(c);}
   else if(ME&&LINK_PLAY&&await playFromLink()){}
   else if(ME&&SCREEN==="home"&&homeGroup()){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg)){if(NEWHOME)go("home");else openGroup(hg,"chat");}else loadGroupRound(hg,gFirstOpen(hg));}
   else if(SCREEN!=="play")go(SCREEN);
