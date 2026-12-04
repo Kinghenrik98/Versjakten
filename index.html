@@ -2109,7 +2109,7 @@ function openDuelMenu(){
   const L=duelPeople(),k=DKIND[DUEL_KIND];
   $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2></div>"+
     "<div class='dkinds'>"+Object.entries(DKIND).map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+"</b></button>").join("")+"</div>"+
-    "<div class='died' style='text-align:center;margin:6px 0 2px'>"+esc(k.desc)+(DUEL_KIND==="live"?"<br>Missar båda vinner den med flest poäng.":"<br>Du spelar först, sen när den andra vill.")+"</div>"+
+    "<div class='died' style='text-align:center;margin:6px 0 2px'>"+esc(k.desc)+(DUEL_KIND==="live"?"<br>Missar båda vinner den med flest poäng.":"<br>Du spelar först, sen när den andra vill. Efteråt kan du utmana fler med samma vers.")+"</div>"+
     "<button class='btn' id='dLink' style='margin-top:10px'>📨 Skicka en utmaning (länk)</button>"+
     (L.length?"<div class='mlb dlist'><h3>Utmana direkt (utan länk)</h3>"+L.map(id=>"<div class='row2'>"+esc(pEmoji(id)+" "+pName(id))+"<button class='btn' data-dp='"+esc(id)+"'>Utmana</button></div>").join("")+"</div>":"")+
     "<div id='dMine'></div><button class='btn ghost' data-close>Stäng</button>";
@@ -2139,6 +2139,18 @@ async function createDuel(opp,kind){
     $("duelModal").classList.remove("on");duelRemember(opp);duelLoad();
     toast(opp?"Spela din vers först – sen får "+pName(opp)+" sin tur":"Spela din vers först – sen skickar du länken",3200);
   }catch(e){toast(e.message);}
+}
+function duelInviteMore(){ // utmanaren skickar samma (redan spelade) vers till fler
+  const L=duelPeople().filter(id=>id!==DUEL.opponent),k=duelKind(),src=DUEL.code,sent=DUEL._inv=DUEL._inv||{};
+  $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Utmana fler</h2><div class='died'>Samma vers och ditt resultat – var och en spelar när de vill och ni jämförs en och en.</div></div>"+
+    "<button class='btn' id='dMoreLink' style='margin-top:10px'>📨 Skicka länken till flera</button><div class='mut' style='font-size:12.5px;text-align:center;margin-top:4px'>Länken kan öppnas av hur många som helst – alla får en egen duell mot dig.</div>"+
+    (L.length?"<div class='mlb dlist'><h3>Utmana direkt</h3>"+L.map(id=>"<div class='row2'>"+esc(pEmoji(id)+" "+pName(id))+"<button class='btn"+(sent[id]?" ghost":"")+"' data-di='"+esc(id)+"'"+(sent[id]?" disabled":"")+">"+(sent[id]?"Skickat ✓":"Utmana")+"</button></div>").join("")+"</div>":"")+
+    "<button class='btn ghost' id='dMoreBack'>Tillbaka</button>";
+  $("duelModal").classList.add("on");
+  $("dMoreLink").onclick=()=>duelShare(src,k);$("dMoreBack").onclick=()=>duelAsyncResult();
+  $("duelBody").querySelectorAll("[data-di]").forEach(b=>b.onclick=async()=>{b.disabled=true;
+    try{await rpc("duel_invite",{p_code:ME.code,p_duel:src,p_opponent:b.dataset.di});sent[b.dataset.di]=1;duelRemember(b.dataset.di);b.textContent="Skickat ✓";b.classList.add("ghost");toast("Utmaning skickad till "+pName(b.dataset.di));loadMyDuels();}
+    catch(e){b.disabled=false;toast(e.message,3000);}});
 }
 function duelRemember(o){if(!o)return;const L=(store.get("vjb_duel_opps")||[]).filter(x=>x!==o);L.unshift(o);store.set("vjb_duel_opps",L.slice(0,10));}
 function duelWait(){
@@ -2241,9 +2253,11 @@ function duelAsyncResult(){
   $("duelBody").innerHTML="<div class='duelres'>"+head+"<div class='died'>Rätt svar: <b>"+ref+"</b> · "+DKIND[k].ic+" "+DKIND[k].name+"</div><div class='vs'>"+
       line(me,myR,(pEmoji(me)||"🙂")+" Du")+(op?line(op,done?opR:null,pEmoji(op)+" "+pName(op)):"")+"</div></div>"+
     (!done&&(!op||!DUEL[s.op+"_done"])?"<button class='btn' id='dShare2'>📨 Skicka länken"+(op?" till "+esc(pName(op)):"")+"</button>":"")+
+    (DUEL.challenger===me?"<button class='btn ghost' id='dMore'>⚔️ Utmana fler med samma vers</button>":"")+
     (done&&op?"<button class='btn' id='dAgain'>⚔️ Revansch</button>":"")+
     "<button class='btn ghost' id='dCtx'>📖 Läs om "+ref+"</button><button class='btn ghost' id='dHome'>Till startsidan</button>";
   if($("dShare2"))$("dShare2").onclick=()=>duelShare(DUEL.code,k);
+  if($("dMore"))$("dMore").onclick=duelInviteMore;
   if($("dAgain"))$("dAgain").onclick=()=>{$("duelModal").classList.remove("on");createDuel(op,k);};
   $("dCtx").onclick=()=>{$("duelModal").classList.remove("on");openCtx(ANS);};
   $("dHome").onclick=()=>{$("duelModal").classList.remove("on");DUEL=null;go("home");};
@@ -2296,7 +2310,7 @@ function renderStep(){
   const D=bbDomain(s),tr=s.tries[s.step]||[],[lo,hi]=bbBounds(s),blind=s.step==="b",left=STEP_TRIES-tr.length;
   const allowed=x=>x.val>lo&&x.val<hi&&!tr.includes(x.val);
   if(s.sel==null||!D.some(x=>x.val===s.sel&&allowed(x)))s.sel=null;
-  const title=s.step==="b"?"Vilken bok? Böckerna är blinda – dra längs stapeln":s.step==="c"?"Vilket kapitel i "+BOOKS[ANS.b]+"?":"Vilken vers i "+BOOKS[ANS.b]+" "+ANS.c+"?";
+  const title=s.step==="b"?"Vilken bok? Dra längs stapeln eller använd pilarna":s.step==="c"?"Vilket kapitel i "+BOOKS[ANS.b]+"?":"Vilken vers i "+BOOKS[ANS.b]+" "+ANS.c+"?";
   h+="<div class='steptitle'>"+esc(title)+"</div><div class='bbwrap'><div class='bbmark' id='bbMark'></div><div class='bbbar' id='bbBar'>"+
     D.map(x=>"<i data-v='"+x.val+"' style='flex-grow:"+x.w+";background:"+x.col+(x.alt?";filter:brightness(1.18)":"")+"' class='"+(allowed(x)?"":tr.includes(x.val)?"tried":"out")+"'></i>").join("")+"</div>"+
     "<div class='bbends'><span>"+esc(blind?D[0].label:s.step==="c"?"Kapitel 1":"Vers 1")+"</span><span>"+esc(blind?D[D.length-1].label:s.step==="c"?String(D.length):String(D.length))+"</span></div></div>"+
@@ -2310,7 +2324,7 @@ function renderStep(){
     const e=segs.find(e=>+e.dataset.v===s.sel);
     if(!e){mark.style.display="none";ok.disabled=true;ok.textContent="✓ Bekräfta";return;}
     const br=bar.getBoundingClientRect(),r=e.getBoundingClientRect();mark.style.display="";mark.style.left=(r.left-br.left+r.width/2)+"px";
-    const lab=blind?"":(s.step==="c"?"Kap ":"Vers ")+s.sel;mark.innerHTML=(lab?"<b>"+lab+"</b>":"")+"▼";ok.disabled=false;ok.textContent=blind?"✓ Bekräfta bok":"✓ Bekräfta "+s.sel;};
+    const lab=blind?BOOKS[s.sel]:(s.step==="c"?"Kap ":"Vers ")+s.sel;mark.innerHTML=(lab?"<b>"+lab+"</b>":"")+"▼";ok.disabled=false;ok.textContent=blind?"✓ Bekräfta":"✓ Bekräfta "+s.sel;};
   const setSel=v=>{if(v===s.sel)return;s.sel=v;show();try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}};
   const at=x=>{let best=null,bd=1e9;segs.forEach(e=>{const it=D.find(d=>d.val===+e.dataset.v);if(!allowed(it))return;const r=e.getBoundingClientRect(),c=r.left+r.width/2,d=x>=r.left&&x<=r.right?-1:Math.abs(x-c);if(d<bd){bd=d;best=+e.dataset.v;}});return best;};
   const move=ev=>{const v=at(ev.clientX);if(v!=null)setSel(v);};
