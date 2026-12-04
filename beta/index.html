@@ -2143,10 +2143,10 @@ function drawRender(full){
   if(!s){el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span></span></div><div class='mut' style='text-align:center;margin-top:40px'>Laddar…</div>";$("drX").onclick=drawClose;return;}
   const plist=s.players.map(p=>"<span class='"+(p.id===s.drawer?"drw":p.guessed?"ok":"")+(p.online?"":" off")+"'>"+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(p.id===s.drawer?" ✏️":p.guessed?" ✓":"")+"</span>").join(""),players="<div class='dplayers' id='drPlayers'>"+plist+"</div>";
   if(s.status==="lobby"){
-    const host=s.host===ME.id;
+    const host=s.host===ME.id,pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length;
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span class='mut'>"+esc(s.code)+"</span></div>"+
       "<div class='over' style='margin-top:10px'><div class='big'>🎨</div><h2>Väntar på spelare</h2><div class='died'>En i taget ritar något ur Bibeln – t.ex. en orm 🐍 → 1 Mosebok.<br>De andra ser teckningen växa fram och gissar <b>boken</b>. Snabbast får mest poäng.</div></div>"+
-      players+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(s.players.filter(p=>p.online).length<2?" disabled":"")+">▶ Starta ("+s.players.filter(p=>p.online).length+" spelare)</button>":"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
+      players+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(n<2&&!tester?" disabled":"")+">"+(n<2&&tester?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(n<2&&tester?"<div class='mut' style='text-align:center;font-size:12.5px'>Testläge (bara admin/testare): du ritar själv. För att testa gissandet behövs en till person.</div>":""):"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
     $("drX").onclick=drawClose;$("drInv").onclick=()=>drawShare(s.code);if($("drGo"))$("drGo").onclick=async()=>{try{await rpc("draw_start",{p_code:ME.code,p_room:s.code});drawPoll();}catch(e){toast(e.message,3000);}};return;}
   if(s.status==="done"){
     const L=[...s.players].sort((a,b)=>b.score-a.score);
@@ -2163,7 +2163,7 @@ function drawRender(full){
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>Runda "+s.round+" av "+s.rounds+"</b><span class='dtime' id='drTime'></span></div>"+players+top+
       "<div class='dcanvas'><canvas id='drCanvas' width='600' height='600'></canvas></div>"+
       (me&&ph==="draw"?"<div class='dtools'>"+["#f4efe6","#e0a854","#d9534f","#4caf50","#3f7fd0","#8a5a3c","#111"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
-        "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drClear' class='w'>🗑</button></div>":"")+
+        "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drClear' class='w'>🗑</button><button id='drDone' class='w' style='width:auto;padding:0 12px'>✓ Klar</button></div>":"")+
       (!me&&ph==="draw"?"<button class='btn' id='drGuess'>"+(s.players.find(p=>p.id===ME.id)?.guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
       "<div class='dfeed' id='drFeed'></div>";
     $("drX").onclick=drawClose;
@@ -2186,6 +2186,7 @@ function drawChoices(){
 function drawTools(){
   document.querySelectorAll(".dtools [data-c]").forEach(b=>b.onclick=()=>{DRAW.color=b.dataset.c;document.querySelectorAll(".dtools [data-c]").forEach(x=>x.classList.toggle("on",x===b));});
   document.querySelectorAll(".dtools [data-w]").forEach(b=>b.onclick=()=>{DRAW.width=+b.dataset.w;document.querySelectorAll(".dtools [data-w]").forEach(x=>x.classList.toggle("on",x===b));});
+  $("drDone").onclick=async()=>{await drawFlush();try{await rpc("draw_finish",{p_code:ME.code,p_room:DRAW.code});}catch(e){}drawPoll();};
   $("drClear").onclick=()=>{DRAW.strokes.push({clear:1});DRAW.pend.push({clear:1});drawRedraw();drawFlush();};
 }
 function drawCanvasInit(can){
