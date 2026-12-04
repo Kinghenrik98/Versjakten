@@ -729,6 +729,7 @@ const BADGE = IS_BETA?"<i class='beta'>BETA</i>":"";
 if(GROUP_FIRST)document.getElementById("s-home").classList.add("home2");
 document.getElementById("s-home").classList.add("home3");
 const PUSHTIME=true; // valbar notistid (push_tid.sql körd 2026-12-03)
+const NEWRITA=true; // Rita & gissa – i båda versionerna sedan 2026-12-04
 const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
 const NEWHOME=true; // klara verser → startsidan, stort maratonkort, maratonlobby, Vers 1–5-knappar – i båda versionerna sedan 2026-12-03
@@ -972,7 +973,7 @@ function renderHome(){
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
       mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==$("playCard"))$("playCard").after(mr);
       mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
-    $("moreRow").innerHTML=(IS_BETA||NEWAPP?(IS_BETA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>Live – rita, de andra gissar boken</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
+    $("moreRow").innerHTML=(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>Live – rita, de andra gissar boken</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
@@ -2503,7 +2504,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duel
     else{const p=PROFILES[ME.id];ME={...ME,name:p.name,church:profChurch(p)||null,emoji:p.emoji,church_id:p.church_id,city:p.city};store.set("vjb_profile",ME);}
     await joinFromUrl();saveScores();
   }
-  if(ME&&IS_BETA&&DRAW_LINK){const c=DRAW_LINK;DRAW_LINK=null;history.replaceState(null,"",location.pathname);drawJoin(c);}
+  if(ME&&NEWRITA&&DRAW_LINK){const c=DRAW_LINK;DRAW_LINK=null;history.replaceState(null,"",location.pathname);drawJoin(c);}
   else if(ME&&DUEL_LINK){const c=DUEL_LINK;DUEL_LINK=null;history.replaceState(null,"",location.pathname);acceptDuel(c);}
   else if(ME&&LINK_PLAY&&await playFromLink()){}
   else if(ME&&SCREEN==="home"&&homeGroup()){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg)){if(NEWHOME)go("home");else openGroup(hg,"chat");}else loadGroupRound(hg,gFirstOpen(hg));}
