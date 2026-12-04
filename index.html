@@ -293,7 +293,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dplayers{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.dplayers span{background:var(--cell);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.dplayers span.drw{border-color:var(--accent)}.dplayers span.ok{background:var(--green);color:#fff;border-color:var(--green)}.dplayers span.off{opacity:.45}
 .dtask{text-align:center;font-size:16px}.dtask b{color:var(--accent);font-family:var(--serif);font-size:20px}.dtask small{display:block;color:var(--muted);font-size:12px}
 .dchoose{display:flex;flex-direction:column;gap:8px}.dchoose button{border:1px solid var(--accent);background:#2c2418;color:var(--text);border-radius:12px;padding:14px;font-size:16px;font-weight:600}
-.dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1}.dcanvas canvas{width:100%;height:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#1d1915}
+.dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.dcanvas canvas{width:100%;height:100%;display:block;background:#1d1915;transform-origin:0 0}.dzoom{position:absolute;right:8px;bottom:8px;border:none;border-radius:999px;padding:6px 12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .dtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.dtools button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}.dtools button.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}.dtools button.w{background:var(--cell);color:var(--text);font-size:16px;border-radius:10px}
 .dfeed{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}.dfeed .ok{color:var(--green);font-weight:700}
 #drawBooks{z-index:80}
@@ -2130,7 +2130,7 @@ function drawClose(){clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=n
 async function drawPoll(){
   if(!DRAW)return;let s;try{s=await rpc("draw_state",{p_code:ME.code,p_room:DRAW.code,p_since:DRAW.since});}catch(e){toast(e.message,3000);return drawClose();}
   if(!DRAW)return;const newRound=s.round!==DRAW.round;
-  if(newRound){DRAW.round=s.round;DRAW.since=0;DRAW.strokes=[];DRAW.choices=null;if(s.status==="play"&&DRAW.state)try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
+  if(newRound){DRAW.round=s.round;DRAW.since=0;DRAW.strokes=[];DRAW.view={s:1,x:0,y:0};DRAW.choices=null;if(s.status==="play"&&DRAW.state)try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
   const mine=s.drawer===ME.id&&s.phase==="draw";
   if(!mine)(s.strokes||[]).forEach(x=>{DRAW.strokes.push(x.d);DRAW.since=Math.max(DRAW.since,x.id);});
   else (s.strokes||[]).forEach(x=>{DRAW.since=Math.max(DRAW.since,x.id);});
@@ -2162,9 +2162,9 @@ function drawRender(full){
     else if(ph==="draw")top=me?"<div class='dtask'>Rita: <b>"+esc(P?P[0]:"")+"</b><small>Inga bokstäver eller siffror 😉</small></div>":"<div class='dtask'>Vilken bok? "+esc(pName(s.drawer))+" ritar…</div>";
     else top="<div class='dtask'>Det var <b>"+esc(P?P[0]:"?")+"</b> → "+esc((s.books||[]).map(b=>BOOKS[b]).join(" / "))+"</div>";
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>Runda "+s.round+" av "+s.rounds+"</b><span class='dtime' id='drTime'></span></div>"+players+top+
-      "<div class='dcanvas'><canvas id='drCanvas' width='600' height='600'></canvas></div>"+
+      "<div class='dcanvas'><canvas id='drCanvas' width='1200' height='1200'></canvas><button id='drZoom' class='dzoom' style='display:none'>⤢ Visa allt</button></div>"+
       (me&&ph==="draw"?"<div class='dtools'>"+["#f4efe6","#e0a854","#d9534f","#4caf50","#3f7fd0","#8a5a3c","#111"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
-        "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drClear' class='w'>🗑</button><button id='drDone' class='w' style='width:auto;padding:0 12px'>✓ Klar</button></div>":"")+
+        "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drUndo' class='w'>↶</button><button id='drClear' class='w'>🗑</button><button id='drDone' class='w' style='width:auto;padding:0 12px'>✓ Klar</button></div>":"")+
       (!me&&ph==="draw"?"<button class='btn' id='drGuess'>"+(s.players.find(p=>p.id===ME.id)?.guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
       "<div class='dfeed' id='drFeed'></div>";
     $("drX").onclick=drawClose;
@@ -2188,27 +2188,45 @@ function drawTools(){
   document.querySelectorAll(".dtools [data-c]").forEach(b=>b.onclick=()=>{DRAW.color=b.dataset.c;document.querySelectorAll(".dtools [data-c]").forEach(x=>x.classList.toggle("on",x===b));});
   document.querySelectorAll(".dtools [data-w]").forEach(b=>b.onclick=()=>{DRAW.width=+b.dataset.w;document.querySelectorAll(".dtools [data-w]").forEach(x=>x.classList.toggle("on",x===b));});
   $("drDone").onclick=async()=>{await drawFlush();try{await rpc("draw_finish",{p_code:ME.code,p_room:DRAW.code});}catch(e){}drawPoll();};
+  $("drUndo").onclick=drawUndo;
   $("drClear").onclick=()=>{DRAW.strokes.push({clear:1});DRAW.pend.push({clear:1});drawRedraw();drawFlush();};
 }
-function drawCanvasInit(can){
-  const cv=$("drCanvas");if(!can){cv.style.touchAction="auto";return;}
-  cv.style.touchAction="none";
+function drawCanvasInit(can){ // ritande (en finger) + nyp-zoom/panorera (två fingrar) för alla
+  const cv=$("drCanvas"),box=cv.parentElement;DRAW.view=DRAW.view||{s:1,x:0,y:0};box.style.touchAction="none";
+  const P=new Map();let pinch=null;
+  const apply=()=>{const v=DRAW.view;cv.style.transform="translate("+v.x+"px,"+v.y+"px) scale("+v.s+")";const z=$("drZoom");if(z)z.style.display=v.s>1.01?"":"none";};
+  const clampV=()=>{const v=DRAW.view,W=box.clientWidth,H=box.clientHeight;v.s=Math.max(1,Math.min(5,v.s));v.x=Math.min(0,Math.max(W-W*v.s,v.x));v.y=Math.min(0,Math.max(H-H*v.s,v.y));};
   const pt=e=>{const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1000)/1000,Math.round((e.clientY-r.top)/r.height*1000)/1000];};
-  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);DRAW.cur={c:DRAW.color,w:DRAW.width,p:[pt(e)]};DRAW.strokes.push(DRAW.cur);drawRedraw();};
-  cv.onpointermove=e=>{if(!DRAW.cur)return;DRAW.cur.p.push(pt(e));drawRedraw();};
-  const end=()=>{if(!DRAW||!DRAW.cur)return;DRAW.pend.push(DRAW.cur);DRAW.cur=null;drawFlush();};
-  cv.onpointerup=end;cv.onpointercancel=end;
+  const mid=()=>{const a=[...P.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};};
+  const dropCur=()=>{if(!DRAW.cur)return;const c=DRAW.cur;DRAW.cur=null;if(c.p.length<4){const i=DRAW.strokes.indexOf(c);if(i>=0)DRAW.strokes.splice(i,1);}else DRAW.pend.push(c);drawRedraw();drawFlush();};
+  box.onpointerdown=e=>{try{box.setPointerCapture(e.pointerId);}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2){dropCur();const m=mid(),r=box.getBoundingClientRect();pinch={d0:m.d||1,s0:DRAW.view.s,x0:DRAW.view.x,y0:DRAW.view.y,mx:m.x-r.left,my:m.y-r.top};return;}
+    if(P.size===1&&can){DRAW.cur={k:Date.now()%1e9,c:DRAW.color,w:DRAW.width,p:[pt(e)]};DRAW.strokes.push(DRAW.cur);drawRedraw();}};
+  box.onpointermove=e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&P.size>=2){const m=mid(),r=box.getBoundingClientRect(),v=DRAW.view;const s=pinch.s0*m.d/pinch.d0;
+      const cx=(pinch.mx-pinch.x0)/pinch.s0,cy=(pinch.my-pinch.y0)/pinch.s0;v.s=s;v.x=(m.x-r.left)-cx*s;v.y=(m.y-r.top)-cy*s;clampV();apply();return;}
+    if(DRAW.cur){DRAW.cur.p.push(pt(e));drawRedraw();}};
+  const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null;if(P.size===0&&DRAW&&DRAW.cur){DRAW.pend.push(DRAW.cur);DRAW.cur=null;drawFlush();}};
+  box.onpointerup=up;box.onpointercancel=up;
+  apply();if($("drZoom"))$("drZoom").onclick=()=>{DRAW.view={s:1,x:0,y:0};apply();};
+  if(!can)return;
   clearInterval(DRAW.ft);DRAW.ft=setInterval(()=>{if(DRAW&&DRAW.cur&&DRAW.cur.p.length>1){ // skicka pågående drag i bitar så de andra ser det live
-    const c=DRAW.cur,part={c:c.c,w:c.w,p:c.p.slice()};DRAW.pend.push(part);const last=c.p[c.p.length-1];
-    const i=DRAW.strokes.indexOf(c);DRAW.strokes[i]=part;DRAW.cur={c:c.c,w:c.w,p:[last]};DRAW.strokes.push(DRAW.cur);drawFlush();}},400);
+    const c=DRAW.cur,part={k:c.k,c:c.c,w:c.w,p:c.p.slice()};DRAW.pend.push(part);const last=c.p[c.p.length-1];
+    const i=DRAW.strokes.indexOf(c);DRAW.strokes[i]=part;DRAW.cur={k:c.k,c:c.c,w:c.w,p:[last]};DRAW.strokes.push(DRAW.cur);drawFlush();}},400);
 }
+function drawUndo(){ // ta bort senaste hela draget (alla bitar med samma k)
+  const all=drawFlat();let from=0;all.forEach((d,i)=>{if(d&&d.clear)from=i+1;});const gone=new Set(all.filter(d=>d&&d.undo).map(d=>d.undo));
+  const last=all.slice(from).reverse().find(d=>d&&d.p&&d.k&&!gone.has(d.k));if(!last)return;
+  const u={undo:last.k};DRAW.strokes.push(u);DRAW.pend.push(u);drawRedraw();drawFlush();try{navigator.vibrate&&navigator.vibrate(10);}catch(e){}
+}
+function drawFlat(){const all=[];DRAW.strokes.forEach(d=>{if(d&&d.s)d.s.forEach(y=>all.push(y));else all.push(d);});return all;}
 async function drawFlush(){if(!DRAW||!DRAW.pend.length||DRAW.flushing)return;DRAW.flushing=true;const batch=DRAW.pend.splice(0);
   try{await rpc("draw_stroke",{p_code:ME.code,p_room:DRAW.code,p_data:{s:batch}});}catch(e){}if(DRAW){DRAW.flushing=false;if(DRAW.pend.length)drawFlush();}}
 function drawRedraw(){
   const cv=$("drCanvas");if(!cv)return;const x=cv.getContext("2d"),W=cv.width;x.fillStyle="#1d1915";x.fillRect(0,0,W,W);x.lineCap="round";x.lineJoin="round";
-  const all=[];DRAW.strokes.forEach(d=>{if(d&&d.s)d.s.forEach(y=>all.push(y));else all.push(d);});
-  let from=0;all.forEach((d,i)=>{if(d&&d.clear)from=i+1;});
-  all.slice(from).forEach(d=>{if(!d||!d.p||!d.p.length)return;x.strokeStyle=d.c;x.lineWidth=d.w*W/300;x.beginPath();x.moveTo(d.p[0][0]*W,d.p[0][1]*W);
+  const all=drawFlat();
+  let from=0;all.forEach((d,i)=>{if(d&&d.clear)from=i+1;});const gone=new Set(all.filter(d=>d&&d.undo).map(d=>d.undo));
+  all.slice(from).forEach(d=>{if(!d||!d.p||!d.p.length||(d.k&&gone.has(d.k)))return;x.strokeStyle=d.c;x.lineWidth=d.w*W/300;x.beginPath();x.moveTo(d.p[0][0]*W,d.p[0][1]*W);
     if(d.p.length===1)x.lineTo(d.p[0][0]*W+.1,d.p[0][1]*W);d.p.forEach(q=>x.lineTo(q[0]*W,q[1]*W));x.stroke();});
 }
 function drawBookPicker(){
