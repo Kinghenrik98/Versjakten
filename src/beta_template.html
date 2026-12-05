@@ -3411,7 +3411,7 @@ function bluffRound(d,sec){const used=sec.used||[],{i,w}=bluffPick(used),[b,c,v,
     return {data:{...base,phase:"pick",ends:lkNow()+L.s*1e3,opts},secret:{used:[...used,i],i,w,ans:opts.indexOf(w.toLowerCase())}};}
   return {data:{...base,phase:"write",ends:lkNow()+60e3},secret:{used:[...used,i],i,w}};}
 // 🔤 Välj ordet: färdiga ord att välja mellan. Lätt = slumpade ord, Medel = lika långa, Svår = lika långa med samma ändelse.
-const NEWBVAL=IS_BETA;
+const NEWBVAL=true; // 🔤 Välj ordet – i båda sedan 2026-12-05
 const BV_LVL={1:{n:3,s:30,p:1,name:"🟢 Lätt",sub:"3 ord · 30 s · +1 p"},2:{n:4,s:25,p:2,name:"🟡 Medel",sub:"4 ord · 25 s · +2 p"},3:{n:5,s:20,p:3,name:"🔴 Svår",sub:"5 ord som liknar varandra · 20 s · +3 p"}};
 let BV_WORDS=null;
 function bvWords(){if(!BV_WORDS){const s=new Set();VERSES.forEach(v=>(String(v[3]||"").match(new RegExp("["+LK_W+"]+","g"))||[]).forEach(w=>{if(w.length>=4&&!LK_STOP.has(w.toLowerCase()))s.add(w.toLowerCase());}));BV_WORDS=[...s];}return BV_WORDS;}

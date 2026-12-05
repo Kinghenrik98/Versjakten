@@ -135,7 +135,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - 🎭 Bluffversen (**i båda versionerna sedan 2026-12-05**, flaggan `NEWBLUFF`; `lekOk(k)` styr vilka lekar vanliga ser, "Mer att göra" → 🎲 Lekar): ett ord saknas i en vers (`bluffPick`, inga småord). Alla skriver ett blufford (60 s), sen röstar alla på det
     riktiga (30 s, eget ord spärrat). +2 rätt ord, +1 per lurad, +2 om man själv skrev rätt ord. Fylls ut med låtsasord så det
     finns minst 3 val. 3/5/8 rundor.
-    🔤 Välj ordet (flaggan `NEWBVAL` = bara betan, sedan 2026-12-05): värden väljer i lobbyn ✍️ Hitta på bluff / 🔤 Välj ordet
+    🔤 Välj ordet (flaggan `NEWBVAL`, i båda sedan 2026-12-05): värden väljer i lobbyn ✍️ Hitta på bluff / 🔤 Välj ordet
     (`data.mode` = bluff | val) och svårighet (`data.lvl`, `BV_LVL`): 🟢 Lätt 3 ord/30 s/+1 p (slumpade ord), 🟡 Medel 4 ord/25 s/+2 p
     (lika långa), 🔴 Svår 5 ord/20 s/+3 p (lika långa med samma ändelse). Lockorden tas ur alla verser i data.json (`bvDecoys`).
     Fas `pick` → `show`. Går att spela ensam.
