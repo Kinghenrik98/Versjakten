@@ -2138,7 +2138,17 @@ const RPROMPTS=[["En orm i ett träd",[0]],["Noaks ark",[0]],["En regnbåge",[0]
   ["Stjärnan över Betlehem",[39]],["De vise männen",[39]],["Jesus går på vattnet",[39,40,42]],["Fem bröd och två fiskar",EV],["Korset",EV],["Den tomma graven",EV],["Tuppen gal",EV],["Ett kamelöga och en nål",[39,40,41]],
   ["Krubban i stallet",[41]],["Den förlorade sonen",[41]],["Den barmhärtige samariern",[41]],["Sackeus i trädet",[41]],["Vatten blir vin",[42]],["Lasarus kommer ut ur graven",[42]],["Den gode herden",[42]],
   ["Eldstungor på pingstdagen",[43]],["Paulus blir blind på vägen till Damaskus",[43]],["Skeppsbrott",[43]],["Andens rustning: hjälm, sköld och svärd",[48]],["Kärleken är tålig (ett hjärta)",[45]],
-  ["Fyra ryttare",[65]],["Det nya Jerusalem",[65]],["Alfa och Omega",[65]]];
+  ["Fyra ryttare",[65]],["Det nya Jerusalem",[65]],["Alfa och Omega",[65]],
+  ["Adam och Eva",[0]],["Babels torn",[0]],["Josef i brunnen",[0]],["Faraos dröm om sju feta kor",[0]],["Rebecka vid brunnen",[0]],
+  ["Molnstoden och eldstoden",[1]],["Vatten ur klippan",[1]],["Påskalammet",[1]],["Förbundsarken",[1]],["Spejarna bär en jättedruva",[3]],
+  ["Rahabs röda snöre",[5]],["Solen står stilla",[5]],["Simson och lejonet",[6]],["Simson river templet",[6]],["Samuel hör en röst på natten",[8]],
+  ["David dansar inför arken",[9]],["Salomo och de två mammorna",[10]],["Drottningen av Saba",[10]],["Yxan som flyter",[11]],
+  ["Ett träd vid vattnet",[18]],["En lampa för min fot",[18]],["Svärd blir plogbillar",[22]],["Vingar som örnar",[22]],["Jeremia i brunnen",[23]],
+  ["Nebukadnessars stora staty",[26]],["Huset på klippan",[39,41]],["Petrus sjunker i vattnet",[39]],["Trettio silvermynt",[39]],["Såningsmannen",[39,40,41]],
+  ["Jesus stillar stormen",[39,40,41]],["En lam man sänks ner genom taket",[40,41]],["Änkans två små mynt",[40,41]],["Herdarna och änglarna",[41]],
+  ["Det förlorade fåret",[39,41]],["Jesus tvättar lärjungarnas fötter",[42]],["Tomas känner på såren",[42]],["Kvinnan vid brunnen",[42]],["Jesus är vinstocken",[42]],
+  ["Jesus döps (en duva)",EV],["Jesus rider in på en åsna",EV],["Tornkronan",[39,40,42]],["Jesus far upp till himlen",[41,43]],
+  ["En ängel befriar Petrus ur fängelset",[43]],["Livets träd vid floden",[65]],["Lammet på tronen",[65]]];
 let DRAW=null,DRAW_T=null,DRAW_LINK=new URLSearchParams(location.search).get("rita");
 function drawUrl(c){return location.origin+siteBase()+(IS_BETA?"beta/":"")+"?rita="+encodeURIComponent(c)}
 function drawShare(c){const txt="🎨 Rita & gissa i Versjakten! Någon ritar något ur Bibeln – gissa vilken bok: "+drawUrl(c);
@@ -2344,7 +2354,28 @@ const SKWORDS=[["ORM",0,3,1,"Ormen frestar Eva i Edens lustgård."],["ARK",0,6,1
   ["ÅSNA",3,22,28,"Bileams åsna börjar prata."],["MURAR",5,6,20,"Jerikos murar rasar när folket ropar och hornen ljuder."],["HARPA",8,16,23,"David spelar för kung Saul så att han får ro."],["SLUNGA",8,17,40,"David går mot Goliat med sin slunga och fem stenar."],["KORPAR",10,17,6,"Korpar kommer med mat till profeten Elia vid bäcken."],["HERDE",18,23,1,"David skriver: Herren är min herde."],["TRÄD",18,1,3,"Den som älskar Guds ord är som ett träd vid vattenbäckar."],["LAMPA",18,119,105,"Guds ord är som en lampa som lyser upp vägen."],["MYRA",19,6,6,"Lär av myran som jobbar flitigt."],
   ["LEJON",26,6,22,"Gud stänger lejonens gap och räddar Daniel i lejongropen."],["FISK",31,1,17,"En stor fisk sväljer Jona – han är i den i tre dygn."],["STJÄRNA",39,2,2,"De vise männen följer stjärnan för att hitta Jesus."],["DUVA",39,3,16,"När Jesus döps kommer Anden ner som en duva."],["SALT",39,5,13,"Jesus i bergspredikan: Ni är jordens salt."],["LJUS",39,5,14,"Jesus i bergspredikan: Ni är världens ljus."],["KLIPPA",39,7,24,"Den kloka mannen bygger sitt hus på klippan."],["SPARV",39,10,29,"Inte en sparv faller till marken utan att Gud vet om det."],["KAMEL",39,19,24,"Lättare för en kamel att gå genom ett nålsöga än för en rik att komma in i Guds rike."],
   ["TUPP",39,26,74,"Tuppen gal när Petrus har förnekat Jesus."],["GRAV",39,28,6,"Ängeln vid graven: Han är inte här, han har uppstått."],["BÅT",40,4,37,"En storm slår över båten där Jesus sover – han stillar stormen."],["KRUBBA",41,2,7,"Maria lägger den nyfödda Jesus i en krubba."],["ÄNGEL",41,2,10,"En ängel berättar för herdarna att Frälsaren är född."],["NÄT",41,5,6,"Lärjungarna får så mycket fisk att näten börjar brista."],["FÅR",41,15,4,"Herden lämnar de 99 för att leta efter det förlorade fåret."],["LAMM",42,1,29,"Johannes döparen pekar på Jesus: Se, Guds lamm."],["VIN",42,2,9,"Jesus gör vatten till vin på bröllopet i Kana."],["BRÖD",42,6,35,"Efter brödundret säger Jesus: Jag är livets bröd."],
-  ["VINSTOCK",42,15,5,"Jesus: Jag är vinstocken, ni är grenarna."],["KORS",42,19,17,"Jesus bär sitt kors ut till Golgata."],["SKÖLD",48,6,16,"Trons sköld – en del av Guds vapenrustning."],["SVÄRD",48,6,17,"Andens svärd, som är Guds ord."],["KRONA",65,2,10,"Var trogen, så får du livets krona."]];
+  ["VINSTOCK",42,15,5,"Jesus: Jag är vinstocken, ni är grenarna."],["KORS",42,19,17,"Jesus bär sitt kors ut till Golgata."],["SKÖLD",48,6,16,"Trons sköld – en del av Guds vapenrustning."],["SVÄRD",48,6,17,"Andens svärd, som är Guds ord."],["KRONA",65,2,10,"Var trogen, så får du livets krona."],
+  ["NOA",0,6,9,"Noa var en rättfärdig man som vandrade med Gud."],["TORN",0,11,4,"Människorna vill bygga ett torn upp till himlen i Babel."],
+  ["BRUNN",0,37,24,"Josefs bröder kastar honom i en brunn."],["KOR",0,41,2,"Farao drömmer om sju feta kor som kommer upp ur Nilen."],
+  ["HAV",1,14,21,"Mose räcker ut handen och Gud delar havet."],["STAV",1,14,16,"Gud säger åt Mose att lyfta sin stav över havet."],
+  ["STENTAVLOR",1,31,18,"Gud ger Mose två stentavlor med budorden."],["KALV",1,32,4,"Folket gör en guldkalv medan Mose är på berget."],
+  ["DRUVOR",3,13,23,"Spejarna bär hem en så stor druvklase att två måste bära den."],["SOL",5,10,13,"Solen står stilla medan Israel kämpar."],
+  ["KRUKOR",6,7,20,"Gideons män krossar krukorna och lyfter facklorna."],["HÅR",6,16,17,"Simson berättar att hans styrka hänger ihop med håret."],
+  ["AX",7,2,2,"Rut går ut på fälten och plockar ax."],["GOLIAT",8,17,4,"Jätten Goliat från Gat utmanar Israel."],
+  ["TEMPEL",10,6,14,"Salomo bygger templet åt Herren."],["ELD",10,18,38,"Eld från Herren faller över Elias offer."],
+  ["VAGN",11,2,11,"Elia förs upp till himlen – en vagn av eld kommer emellan."],["YXA",11,6,6,"Elisa får yxhuvudet att flyta upp ur vattnet."],
+  ["BEN",25,37,4,"Hesekiel ser torra ben som blir levande."],["ÖRN",22,40,31,"De som väntar på Herren får nya krafter, som örnar."],
+  ["VARG",22,11,6,"Vargen ska bo tillsammans med lammet."],["LERA",23,18,6,"Som leran i krukmakarens hand är ni i Guds hand."],
+  ["STATY",26,2,31,"Kungen drömmer om en stor staty."],["UGN",26,3,23,"De tre männen kastas i den brinnande ugnen – men brinner inte upp."],
+  ["HAND",26,5,5,"En hand skriver på väggen under kungens fest."],["PÄRLA",39,13,46,"Köpmannen säljer allt för att köpa en dyrbar pärla."],
+  ["SÅNINGSMAN",39,13,3,"Jesus berättar om en såningsman som går ut för att så."],["SILVER",39,26,15,"Judas får trettio silvermynt för att förråda Jesus."],
+  ["TAK",40,2,4,"Vännerna gör hål i taket och sänker ner den lame till Jesus."],["MYNT",40,12,42,"En fattig änka lägger två små mynt i kistan."],
+  ["SACKEUS",41,19,4,"Sackeus klättrar upp i ett träd för att se Jesus."],["KRUKA",42,4,28,"Kvinnan vid brunnen lämnar sin vattenkruka och springer in till stan."],
+  ["FÖTTER",42,13,5,"Jesus tvättar lärjungarnas fötter."],["TORNKRONA",42,19,2,"Soldaterna sätter en krona av törne på Jesus."],
+  ["SÅR",42,20,27,"Jesus säger åt Tomas att känna på såren."],["MOLN",43,1,9,"Jesus tas upp till himlen och ett moln döljer honom."],
+  ["KEDJOR",43,12,7,"En ängel väcker Petrus i fängelset och kedjorna faller av."],["SKEPP",43,27,41,"Skeppet med Paulus går på grund."],
+  ["HJÄLM",48,6,17,"Frälsningens hjälm – en del av Guds vapenrustning."],["HÄST",65,6,2,"En vit häst och en ryttare med en båge."],
+  ["TRON",65,4,2,"Johannes ser en tron i himlen."],["FLOD",65,22,1,"Livets flod, klar som kristall, flyter från Guds tron."]];
 const SKCOL=["#222","#8a5a3c","#e0a854","#f08a24","#d9534f","#4caf50","#3f7fd0"];
 const SK_MAX=60000,SK_PEN=3000,SK_REPLAY=45000,SK_DRAW=60000;
 let SK=null;

@@ -120,7 +120,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   (YouVersion), "X % klarade den", Anmäl teckningen. Versrutan (`skVerseBox`): 📖 referens + kort rad om vad som händer
   (5:e fältet i `SKWORDS`, egna ord, t.ex. "Efter brödundret säger Jesus: Jag är livets bröd.") + versens text om den finns i
   data.json + länk direkt till versen.
-  Rita själv: välj bland 3 ord (`SKWORDS` – enkla svenska ord med vers, t.ex. SPARV Matt 10:29), 60 s, klockan startar vid första
+  Rita själv: välj bland 3 ord (`SKWORDS` – 84 enkla svenska ord med vers + kort rad, t.ex. SPARV Matt 10:29; live-bokläget har 110 motiv i `RPROMPTS`, nya läggs alltid sist eftersom index sparas i rummet), 60 s, klockan startar vid första
   draget; två fingrar zoomar/panorerar (⤢ Visa allt); långa pauser kortas vid sparning. Admin/testare godkänns direkt; andras väntar på granskning ("🛡 Granska" i
   skisshemmet, bara admin, tryck på bilden för uppspelning). Anmälan döljer teckningen tills admin tittat (admin: tas bort).
   "Dina teckningar" visar status och hur många som gissat. Live-läget nås via "⚡ Rita live med kompisar".
