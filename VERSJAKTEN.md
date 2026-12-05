@@ -140,6 +140,10 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - 💬 Viskleken: alla får en vers, skriver om med egna ord (90 s), texten går vidare och skrivs om (75 s), sist väljer någon
     vilken av 4 verser det var (35 s). Kedjelängd = antal spelare, max 5. Hann man inte går texten vidare oförändrad (steg 1:
     `notes`-raden). Rätt gissning: +2 gissaren, +1 alla i kedjan. Kedjorna visas en i taget (värden trycker Nästa).
+  - 👑 Sist kvar (`lek2.sql`, game `qz`): frågesport à la Postkodmiljonären. Alla svarar på samma fråga A–D (20 s, svåra 25 s);
+    fel/inget svar = ute (tittar på resten), svarar alla som är kvar fel åker ingen ut. Frågorna i `SQ` i mallen
+    ([fråga, [rätt, 3 fel], referens, nivå 1–3]) – 66 st, blandas och går lätt → medel → svår. 10/15/20 frågor.
+    En ✂️ 50/50 per person (`data.half`). Rätt svar ligger i `secret` tills visning. +1 p per rätt; sist kvar vinner.
 - 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO`, i båda sedan 2026-12-05): visas en gång
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
@@ -212,7 +216,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
