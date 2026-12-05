@@ -102,6 +102,9 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   📖 Gissa bok (som ovan) eller 🔤 Stava ordet – tecknaren väljer bland `SKWORDS` (prompt = 1000 + index, `draw_pick_word`),
   gissarna får blandade bokstäver (`draw_letters`) och stavar (`draw_guess_word`); fel låser brickorna 3 s. Efter rundan:
   "Det var BRÖD", Ritad av X och versrutan. `liveWord()` i mallen. Utan rita4.sql faller allt tillbaka till bok.
+  Komma tillbaka: rummet sparas lokalt (`vjb_rita`, 6 h, tas bort när spelet är slut). Startas appen om / man kommer tillbaka
+  till fliken → hoppar rakt in igen (`ritaResume`). Har man stängt med ✕ visas raden "🎨 Du är med i ett Rita & gissa-rum
+  [Gå tillbaka] ✕" (`ritaBar`). `draw_join` släpper in den som redan är med även mitt i spelet.
   Nås via "⚡ Rita live med kompisar" i skisserna (nedan) eller länk `?rita=KOD`.
 - 🎨 Rita & gissa – skisser (flaggan `NEWSKISS`, i båda sedan 2026-12-05, `skiss.sql`, efter Versles "Sketch"): "Mer att göra" → Rita & gissa
   öppnar `skHome()`. Dagens skisser = upp till 3 godkända teckningar av andra (de man spelat idag + nya, äldst först, aldrig egna).

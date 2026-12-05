@@ -296,6 +296,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.dcanvas canvas{width:100%;height:100%;display:block;background:#1d1915;transform-origin:0 0}.dzoom{position:absolute;right:8px;bottom:8px;border:none;border-radius:999px;padding:6px 12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .dtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.dtools button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}.dtools button.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}.dtools button.w{background:var(--cell);color:var(--text);font-size:16px;border-radius:10px}
 .dfeed{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}.dfeed .ok{color:var(--green);font-weight:700}
+.vjbar,#verBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:96;background:#2c2418;border:1px solid var(--accent);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14.5px}.vjbar span{flex:1}.vjbar .go{background:var(--accent);color:#1a140c;border:none;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800}.vjbar .no{background:none;border:none;color:var(--muted);font-size:16px;padding:6px}
 #verBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:96;background:#2c2418;border:1px solid var(--accent);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14.5px}#verBar span{flex:1}#verBar #verGo{background:var(--accent);color:#1a140c;border:none;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800}#verBar #verNo{background:none;border:none;color:var(--muted);font-size:16px;padding:6px}
 #drawBooks{z-index:80;}.dmode{display:flex;gap:6px;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:4px}.dmode button{flex:1;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}.dmode button.on{background:var(--accent);color:#1a140c}
 #drawBooks{z-index:80;background:rgba(0,0,0,.12);align-items:flex-end}#drawBooks .sheet{background:rgba(28,24,20,.62);max-height:52dvh;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -2143,14 +2144,22 @@ function drawUrl(c){return location.origin+siteBase()+(IS_BETA?"beta/":"")+"?rit
 function drawShare(c){const txt="🎨 Rita & gissa i Versjakten! Någon ritar något ur Bibeln – gissa vilken bok: "+drawUrl(c);
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}}
 async function drawNew(){try{const c=await rpc("draw_create",{p_code:ME.code});drawOpen(c);}catch(e){toast(e.message,3000);}}
-async function drawJoin(c){try{c=await rpc("draw_join",{p_code:ME.code,p_room:c});drawOpen(c);}catch(e){toast(e.message,3000);}}
+async function drawJoin(c,quiet){try{c=await rpc("draw_join",{p_code:ME.code,p_room:c});drawOpen(c);}catch(e){if(/finns inte|slut|gått ut/i.test(e.message))store.del("vjb_rita");if(!quiet)toast(e.message,3000);}}
+// komma tillbaka till rummet om man tabbat ur / appen startats om (rummet sparas lokalt i 6 h tills spelet är slut)
+function ritaSaved(){const r=store.get("vjb_rita");if(!r||Date.now()-r.t>6*3600e3){store.del("vjb_rita");return null;}return r;}
+function ritaBar(){const r=ritaSaved();if($("ritaBar"))$("ritaBar").remove();if(!r||DRAW||!ME)return;
+  const el=document.createElement("div");el.id="ritaBar";el.className="vjbar";el.innerHTML="<span>🎨 Du är med i ett Rita & gissa-rum</span><button class='go'>Gå tillbaka</button><button class='no' aria-label='Lämna'>✕</button>";
+  document.body.appendChild(el);el.querySelector(".go").onclick=()=>{el.remove();drawJoin(r.code);};el.querySelector(".no").onclick=()=>{el.remove();store.del("vjb_rita");};}
+function ritaResume(){const r=ritaSaved();if(!r||DRAW||!ME||!NEWRITA)return;if(r.closed)ritaBar();else drawJoin(r.code,true);}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ritaResume();});
 function drawOpen(code){
+  store.set("vjb_rita",{code,t:(ritaSaved()&&ritaSaved().code===code)?ritaSaved().t:Date.now()});if($("ritaBar"))$("ritaBar").remove();
   DRAW={code,since:0,state:null,strokes:[],pend:[],cur:null,color:"#f4efe6",width:5,round:-1,feedSeen:0};
   $("drawScr").classList.add("on");document.body.classList.add("drawing");drawRender();drawPoll();clearInterval(DRAW_T);DRAW_T=setInterval(drawPoll,900);
 }
-function drawClose(){clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");$("drawBooks").classList.remove("on");}
+function drawClose(){const r=store.get("vjb_rita");if(r&&DRAW&&r.code===DRAW.code){if(DRAW.state&&DRAW.state.status==="done")store.del("vjb_rita");else{r.closed=true;store.set("vjb_rita",r);setTimeout(ritaBar,50);}}clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");$("drawBooks").classList.remove("on");}
 async function drawPoll(){
-  if(!DRAW)return;let s;try{s=await rpc("draw_state",{p_code:ME.code,p_room:DRAW.code,p_since:DRAW.since});}catch(e){toast(e.message,3000);return drawClose();}
+  if(!DRAW)return;let s;try{s=await rpc("draw_state",{p_code:ME.code,p_room:DRAW.code,p_since:DRAW.since});}catch(e){toast(e.message,3000);if(/finns inte|inte med|slut|gått ut/i.test(e.message))store.del("vjb_rita");return drawClose();}
   if(!DRAW)return;const newRound=s.round!==DRAW.round;
   if(newRound){DRAW.round=s.round;DRAW.since=0;DRAW.strokes=[];DRAW.view={s:1,x:0,y:0};DRAW.choices=null;DRAW.lt=null;DRAW.ltLoading=false;if(s.status==="play"&&DRAW.state)try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
   const mine=s.drawer===ME.id&&s.phase==="draw";
@@ -2172,7 +2181,7 @@ function drawRender(full){
       players+(host?"<div class='dmode'><button data-m='bok' class='"+(liveWord()?"":"on")+"'>📖 Gissa bok</button><button data-m='ord' class='"+(liveWord()?"on":"")+"'>🔤 Stava ordet</button></div>":"<div class='mut' style='text-align:center;font-size:13px'>Läge: "+(liveWord()?"🔤 Stava ordet":"📖 Gissa bok")+"</div>")+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(n<2&&!tester?" disabled":"")+">"+(n<2&&tester?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(n<2&&tester?"<div class='mut' style='text-align:center;font-size:12.5px'>Testläge (bara admin/testare): du ritar själv. För att testa gissandet behövs en till person.</div>":""):"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
     $("drX").onclick=drawClose;$("drInv").onclick=()=>drawShare(s.code);
     el.querySelectorAll(".dmode [data-m]").forEach(b=>b.onclick=async()=>{if(s.mode===undefined){toast("Kör rita4.sql i Supabase först",3000);return;}try{await rpc("draw_set_mode",{p_code:ME.code,p_room:s.code,p_mode:b.dataset.m});s.mode=b.dataset.m;drawRender(true);drawPoll();}catch(e){toast(e.message,3000);}});if($("drGo"))$("drGo").onclick=async()=>{try{await rpc("draw_start",{p_code:ME.code,p_room:s.code});drawPoll();}catch(e){toast(e.message,3000);}};return;}
-  if(s.status==="done"){
+  if(s.status==="done"){store.del("vjb_rita");
     const L=[...s.players].sort((a,b)=>b.score-a.score);
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span></span></div><div class='over' style='margin-top:10px'><div class='big'>🏆</div><h2>"+esc(L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
       "<div class='mlb'>"+L.map((p,i)=>"<div class='row2' style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
@@ -2752,6 +2761,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duel
   else if(ME&&LINK_PLAY&&await playFromLink()){}
   else if(ME&&SCREEN==="home"&&homeGroup()){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg)){if(NEWHOME)go("home");else openGroup(hg,"chat");}else loadGroupRound(hg,gFirstOpen(hg));}
   else if(SCREEN!=="play")go(SCREEN);
+  if(!DRAW)setTimeout(ritaResume,600);
   loadDuelInv();loadMyDuels();
   if(!ME&&(new URLSearchParams(location.search).get("grupp")||new URLSearchParams(location.search).get("spela")))$("obIntro").textContent="Du har blivit inbjuden till en grupp! Skapa din profil så går du med direkt.";
   document.fonts&&document.fonts.ready.then(()=>{if(SCREEN==="play")fitVerse()});
