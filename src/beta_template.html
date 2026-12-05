@@ -301,6 +301,8 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 #drawBooks .bkx{opacity:.25}#drawBooks .bkhint{background:#2c2418;border:1px solid var(--accent);border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14px}#drawBooks h4.bklit{color:var(--accent)}#drawBooks h4.bkdim{opacity:.35}#drawBooks{z-index:80;}.dlaps{display:flex;align-items:center;gap:6px;justify-content:center;font-size:14px}.dlaps span{color:var(--muted);margin-right:2px}.dlaps button{padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font:inherit;font-weight:700;font-size:13.5px}.dlaps button.on{background:var(--accent);color:#1a140c;border-color:var(--accent)}.dmode{display:flex;gap:6px;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:4px}.dmode button{flex:1;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}.dmode button.on{background:var(--accent);color:#1a140c}
 #drawBooks{z-index:80;background:rgba(0,0,0,.12);align-items:flex-end}#drawBooks .sheet{background:rgba(28,24,20,.62);max-height:52dvh;-webkit-backdrop-filter:none;backdrop-filter:none}
 .skctx{font-family:var(--sans,inherit);font-style:normal;font-size:14px;margin-top:4px;color:var(--text)}.sktxt{margin-top:6px}.sktxt small{color:var(--muted);font-style:normal;font-size:11px}.skv{font-style:normal}.skv .sktxt{font-style:italic}.skv a{display:block}
+#invGate{position:fixed;inset:0;z-index:96;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 22px 24px;overflow:auto}
+#invGate .aiin{max-width:420px;width:100%;text-align:center}#invGate .aibig{font-size:60px}#invGate h2{font-family:var(--serif);font-size:28px;margin:6px 0 10px}#invGate p{font-size:16px;line-height:1.5;margin:0 0 12px}#invGate p.mut{font-size:14px}#invGate .invme{display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;margin:4px 0 6px}#invGate .invlink{width:100%;font-size:12px;margin-top:8px;text-transform:none}
 #appIntro{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 22px 24px;overflow:auto}
 #appIntro .aiin{max-width:420px;width:100%;text-align:center}#appIntro .aibig{font-size:64px}#appIntro h2{font-family:var(--serif);font-size:30px;margin:6px 0 10px}#appIntro p{font-size:16px;line-height:1.5;margin:0 0 12px}#appIntro p.mut{font-size:14px}
 #appIntro .aibtns{display:flex;flex-direction:column;gap:0}.aisteps{text-align:left;font-size:16px;line-height:1.5;padding-left:24px;margin:0 0 16px}.aisteps li{margin-bottom:10px}
@@ -500,6 +502,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
     <button class="mrow" id="groupRow" style="display:none"></button>
     <a class="mrow" id="tipRow" target="_blank" rel="noopener" style="display:none;text-decoration:none"><span class="ic">📱</span><span><small class="mut" style="font-size:11px;letter-spacing:1px">TIPS</small><br>Läs Bibeln i <b>Kärnbibeln</b>-appen – gratis och med förklaringar</span><span class="arr">›</span></a>
     <button class="mrow" id="churchRow" style="display:none;border-color:var(--accent)"><span class="ic">⛪</span><span>Nytt: välj din <b>församling</b> och <b>ort</b> i listan</span><span class="arr">›</span></button>
+    <button class="linkbtn" id="pasteInv" style="display:none;margin:16px auto 0;font-size:13px">📋 Har du fått en inbjudningslänk? Klistra in den här</button>
     <p class="mut" id="testNote" style="text-align:center;font-size:11px;margin-top:22px">Testversion · här provar vi nya saker innan de kommer ut till alla</p>
   </div>
 </section>
@@ -1556,7 +1559,7 @@ $("obLoginBtn").onclick=()=>{$("loginModal").classList.add("on");setTimeout(()=>
 $("loginGo").onclick=async()=>{
   const c=$("loginCode").value.trim().toUpperCase();if(c.length<5){toast("Skriv hela koden");return;}
   try{const r=await rpc("login_profile",{p_code:c});if(!r.length){toast("Hittade ingen profil med den koden");return;}
-    ME=r[0];store.set("vjb_profile",ME);$("loginModal").classList.remove("on");await loadAll();await joinFromUrl();saveScores();toast("Inloggad som "+ME.name);go("home");playFromLink();}
+    ME=r[0];store.set("vjb_profile",ME);$("loginModal").classList.remove("on");await loadAll();await joinFromUrl();saveScores();toast("Inloggad som "+ME.name);go("home");if(NEWRITA&&DRAW_LINK){const c=DRAW_LINK;DRAW_LINK=null;history.replaceState(null,"",location.pathname);drawJoin(c);}else if(DUEL_LINK){const c=DUEL_LINK;DUEL_LINK=null;history.replaceState(null,"",location.pathname);acceptDuel(c);}else playFromLink();}
   catch(e){toast(e.message);}
 };
 
@@ -2330,7 +2333,7 @@ setInterval(checkNewVer,180000);setTimeout(checkNewVer,20000);
 
 /* ===== Helskärmsnotis: lägg Versjakten på hemskärmen (visas en gång, bara i webbläsaren) ===== */
 const APPINTRO=true; // hemskärms-notisen – i båda sedan 2026-12-05
-function maybeAppIntro(){if(!APPINTRO||!ME||isApp()||store.get("vjb_appintro"))return;if($("drawScr").classList.contains("on"))return;appIntro();}
+function maybeAppIntro(){if(!APPINTRO||!ME||isApp()||(typeof INV_SHOWN!=="undefined"&&INV_SHOWN)||store.get("vjb_appintro"))return;if($("drawScr").classList.contains("on"))return;appIntro();}
 function appIntro(page){
   let el=$("appIntro");if(!el){el=document.createElement("div");el.id="appIntro";document.body.appendChild(el);}
   const close=()=>{store.set("vjb_appintro",1);el.remove();};
@@ -2347,6 +2350,48 @@ function appIntro(page){
   if($("aiNo"))$("aiNo").onclick=close;if($("aiOk"))$("aiOk").onclick=close;if($("aiBack"))$("aiBack").onclick=()=>appIntro();
   if($("aiInst"))$("aiInst").onclick=async()=>{const e=INSTALL_EVT;INSTALL_EVT=null;if(!e)return;e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==="accepted")close();else appIntro();};
 }
+
+/* ===== BETA: inbjudningslänk öppnad i webbläsaren (Messenger, gamla webbläsaren) i stället för appen ===== */
+const NEWINV=IS_BETA; // välj: fortsätt som X / byt profil / öppna i appen / ny – bara betan tills vidare
+const INV_KEYS=["grupp","spela","duell","rita"];
+const INV=(()=>{const q=new URLSearchParams(location.search);for(const k of INV_KEYS){const v=(q.get(k)||"").trim();if(v)return {k,code:v};}return null;})();
+const INV_HREF=location.href;let INV_SHOWN=false;
+function inAppBrowser(){return /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Snapchat|Line\//i.test(navigator.userAgent)}
+function invWhat(){return INV.k==="duell"?"en duell":INV.k==="rita"?"Rita & gissa":"en grupp"}
+function invGate(){return new Promise(done=>{
+  INV_SHOWN=true;let el=$("invGate");if(!el){el=document.createElement("div");el.id="invGate";document.body.appendChild(el);}
+  const close=()=>{el.remove();done();};
+  const draw=page=>{
+    if(page==="app"){
+      const andr=/Android/i.test(navigator.userAgent),intent="intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;S.browser_fallback_url="+encodeURIComponent(INV_HREF)+";end";
+      el.innerHTML="<div class='aiin'><div class='aibig'>📲</div><h2>Öppna i appen</h2>"+
+        (andr?"<a class='btn' href='"+esc(intent)+"'>Försök öppna appen direkt</a><p class='mut' style='margin-top:10px'>Funkar inte det? Gör så här:</p>":"")+
+        "<ol class='aisteps'><li>Tryck <b>Kopiera inbjudan</b>.</li><li>Öppna <b>Versjakten</b> från hemskärmen.</li><li>Tryck <b>📋 Klistra in inbjudan</b> längst ner på startsidan.</li></ol>"+
+        "<button class='btn"+(andr?" ghost":"")+"' id='invCopy'>📋 Kopiera inbjudan</button><input class='inp invlink' id='invLink' readonly value='"+esc(INV_HREF)+"'>"+
+        "<button class='btn ghost' id='invBack'>← Tillbaka</button></div>";
+      $("invCopy").onclick=async()=>{try{await navigator.clipboard.writeText(INV_HREF);toast("Kopierad! Öppna appen och klistra in",3500);}catch(e){const i=$("invLink");i.focus();i.select();try{document.execCommand("copy");toast("Kopierad! Öppna appen och klistra in",3500);}catch(_){toast("Håll fingret på länken och välj Kopiera",3500);}}};
+      $("invBack").onclick=()=>draw();return;}
+    el.innerHTML="<div class='aiin'><div class='aibig'>📨</div><h2>Du är inbjuden till "+invWhat()+"!</h2>"+
+      (inAppBrowser()?"<p class='mut'>Länken öppnades i en webbläsare inuti en annan app – inte i Versjakten-appen.</p>":"<p class='mut'>Länken öppnades i webbläsaren – inte i Versjakten-appen.</p>")+
+      (ME?"<div class='invme'>"+avatar(ME,34)+"<span>Inloggad som <b>"+esc(ME.name)+"</b></span></div><button class='btn' id='invGo'>✅ Fortsätt som "+esc(ME.name)+"</button>":"")+
+      "<button class='btn"+(ME?" ghost":"")+"' id='invApp'>📲 Jag har Versjakten på hemskärmen</button>"+
+      (ME?"<button class='btn ghost' id='invOut'>🔄 Det är inte jag – byt profil</button>":"<button class='btn ghost' id='invLogin'>🔑 Logga in med min kod</button><button class='btn ghost' id='invNew'>🆕 Jag är ny – skapa profil</button>")+"</div>";
+    if($("invGo"))$("invGo").onclick=close;
+    $("invApp").onclick=()=>draw("app");
+    if($("invOut"))$("invOut").onclick=()=>{if(!window.confirm("Logga ut "+ME.name+" från den här webbläsaren? Koden är: "+ME.code))return;store.del("vjb_profile");ME=null;MYGROUPS=[];go("onboard");draw();};
+    if($("invLogin"))$("invLogin").onclick=()=>{close();$("loginModal").classList.add("on");setTimeout(()=>$("loginCode").focus(),50);};
+    if($("invNew"))$("invNew").onclick=close;
+  };
+  draw();
+});}
+// i appen: klistra in en inbjudningslänk (eller gruppkod) och öppna den här
+function invFromText(t){t=(t||"").trim();const m=t.match(/[?&](grupp|spela|duell|rita)=([A-Za-z0-9_-]+)/i);if(m)return {k:m[1].toLowerCase(),code:m[2]};
+  if(/^[A-Za-z0-9-]{5,12}$/.test(t))return {k:"grupp",code:t.toUpperCase()};return null;}
+async function pasteInvite(){let t="";try{t=await navigator.clipboard.readText();}catch(e){}
+  let x=invFromText(t);if(!x){t=window.prompt("Klistra in inbjudningslänken (eller gruppkoden):","");if(t===null)return;x=invFromText(t);}
+  if(!x){toast("Hittade ingen inbjudan i det du klistrade in",3000);return;}
+  location.search="?"+x.k+"="+encodeURIComponent(x.code);}
+if(NEWINV){$("pasteInv").style.display="block";$("pasteInv").onclick=pasteInvite;}
 
 /* ===== BETA: Rita & gissa – skisser (som Versles Sketch): rita ett ord, andra ser strecken och stavar ordet ===== */
 // [ord, bok, kapitel, vers] – enkla svenska ord med ställe i Bibeln
@@ -2794,6 +2839,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duel
 
 (async()=>{
   go(ME?"home":"onboard");
+  if(NEWINV&&INV&&!isApp())await invGate();
   await loadAll();
   if(ME){
     // kontrollera att profilen finns kvar
