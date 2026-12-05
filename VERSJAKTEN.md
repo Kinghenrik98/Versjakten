@@ -153,6 +153,13 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     Egen logga (`lkLogo`: guldring, ikon + namn, snurrande strålar) och scen med guldpallar (`lkStage`/`qzStage`, `.pod`):
     ✓ när man svarat, fel → pallen blir ett hål och figuren ramlar ner (`.pod.fall`, vibrerar), ute = tomt hål,
     vinnaren står på hög pall med 👑. Alla Lekar-lobbyer har nu logga + scen i stället för chips.
+    📺 3D-studio (flaggan `NEW3D` = bara betan, sedan 2026-12-05): i betan ersätts scenen i Sist kvar av en 3D-studio (three.js r128 från
+    cdnjs, laddas först när leken öppnas). Publik på läktare som klappar/jublar/suckar, programledaren Anton går runt och går fram
+    till den som visas, stor frågeskärm med A–D (orange = ditt val, grönt/rött vid visning). Kameran: fågelperspektiv bakom ens eget
+    bås; vid visning zoomar den in på en själv (rätt: hopp + konfetti, fel: lampan släcks, skakar på huvudet och ramlar ner).
+    Dra för att titta runt (återgår efter 6 s). Faller tillbaka till 2D om WebGL/three.js saknas eller fel uppstår; knappen "2D"
+    och "📺 Studion i 3D: På/Av" i lobbyn (`vjb_no3d`). Kod: `q3d*`-funktionerna i mallen. Röst: manus för Anton i projektdokumentet
+    `Anton-manus.md` (filnamn `intro_1`, `namn_oskar`, `q001` …) – ljudfilerna är inte inlagda än.
 - 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO`, i båda sedan 2026-12-05): visas en gång
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
