@@ -296,7 +296,8 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.dcanvas canvas{width:100%;height:100%;display:block;background:#1d1915;transform-origin:0 0}.dzoom{position:absolute;right:8px;bottom:8px;border:none;border-radius:999px;padding:6px 12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .dtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.dtools button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}.dtools button.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}.dtools button.w{background:var(--cell);color:var(--text);font-size:16px;border-radius:10px}
 .dfeed{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}.dfeed .ok{color:var(--green);font-weight:700}
-#drawBooks{z-index:80}
+#drawBooks{z-index:80;background:rgba(0,0,0,.12);align-items:flex-end}#drawBooks .sheet{background:rgba(28,24,20,.62);max-height:52dvh;-webkit-backdrop-filter:none;backdrop-filter:none}
+.skctx{font-family:var(--sans,inherit);font-style:normal;font-size:14px;margin-top:4px;color:var(--text)}.sktxt{margin-top:6px}.sktxt small{color:var(--muted);font-style:normal;font-size:11px}.skv{font-style:normal}.skv .sktxt{font-style:italic}.skv a{display:block}
 #appIntro{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 22px 24px;overflow:auto}
 #appIntro .aiin{max-width:420px;width:100%;text-align:center}#appIntro .aibig{font-size:64px}#appIntro h2{font-family:var(--serif);font-size:30px;margin:6px 0 10px}#appIntro p{font-size:16px;line-height:1.5;margin:0 0 12px}#appIntro p.mut{font-size:14px}
 #appIntro .aibtns{display:flex;flex-direction:column;gap:0}.aisteps{text-align:left;font-size:16px;line-height:1.5;padding-left:24px;margin:0 0 16px}.aisteps li{margin-bottom:10px}
@@ -312,7 +313,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .skcard{display:block;width:100%;text-align:left;background:var(--cell);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);font:inherit}.skcard.go{border-color:var(--accent);background:#2c2418}.skcard b{font-size:17px;display:block;margin-bottom:2px}.skcard small{color:var(--muted);font-size:13px}.skdots{margin-top:6px;font-size:18px}
 .skh{margin:8px 0 0;font-size:15px}.sklist{font-size:14px}.sklist div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.sklist small{color:var(--muted);text-align:right}
 .skv{background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.45;margin-bottom:8px}.skv small{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:6px}.skv a{display:inline-block;margin-top:4px;font-style:normal;color:var(--accent);font-size:13px}
-.sklink{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12.5px;display:block;margin:6px auto 0}
+.skref{display:block;font-style:normal;font-family:var(--serif);font-size:18px;color:var(--text)}.sklink{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12.5px;display:block;margin:6px auto 0}
 .skrev{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.skrev canvas{width:84px;height:84px;border-radius:8px;flex:none}.skrev small{display:block;color:var(--muted);font-size:12px}.skrev .bb{display:flex;gap:6px;margin-left:auto}.skrev .bb button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:17px}
 .dchoose button small{font-weight:400;color:var(--muted);font-size:13px}
 .mrow b{color:var(--accent)}.mrow .arr{margin-left:auto;color:var(--accent);font-size:20px}.mrow .ic{font-size:26px}
@@ -2149,7 +2150,7 @@ function drawClose(){clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=n
 async function drawPoll(){
   if(!DRAW)return;let s;try{s=await rpc("draw_state",{p_code:ME.code,p_room:DRAW.code,p_since:DRAW.since});}catch(e){toast(e.message,3000);return drawClose();}
   if(!DRAW)return;const newRound=s.round!==DRAW.round;
-  if(newRound){DRAW.round=s.round;DRAW.since=0;DRAW.strokes=[];DRAW.view={s:1,x:0,y:0};DRAW.choices=null;if(s.status==="play"&&DRAW.state)try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
+  if(newRound){DRAW.round=s.round;DRAW.since=0;DRAW.strokes=[];DRAW.view={s:1,x:0,y:0};DRAW.choices=null;DRAW.lt=null;DRAW.ltLoading=false;if(s.status==="play"&&DRAW.state)try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
   const mine=s.drawer===ME.id&&s.phase==="draw";
   if(!mine)(s.strokes||[]).forEach(x=>{DRAW.strokes.push(x.d);DRAW.since=Math.max(DRAW.since,x.id);});
   else (s.strokes||[]).forEach(x=>{DRAW.since=Math.max(DRAW.since,x.id);});
@@ -2165,7 +2166,7 @@ function drawRender(full){
   if(s.status==="lobby"){
     const host=s.host===ME.id,pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length;
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span class='mut'>"+esc(s.code)+"</span></div>"+
-      "<div class='over' style='margin-top:10px'><div class='big'>🎨</div><h2>Väntar på spelare</h2><div class='died'>En i taget ritar något ur Bibeln – t.ex. en orm 🐍 → 1 Mosebok.<br>De andra ser teckningen växa fram och gissar <b>boken</b>. Snabbast får mest poäng.</div></div>"+
+      "<div class='over' style='margin-top:10px'><div class='big'>🎨</div><h2>Väntar på spelare</h2><div class='died'>"+(LIVEWORD?"En i taget ritar ett ord ur Bibeln – t.ex. SPARV 🐦.<br>De andra ser teckningen växa fram och <b>stavar ordet</b> med bokstavsbrickor. Snabbast får mest poäng.":"En i taget ritar något ur Bibeln – t.ex. en orm 🐍 → 1 Mosebok.<br>De andra ser teckningen växa fram och gissar <b>boken</b>. Snabbast får mest poäng.")+"</div></div>"+
       players+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(n<2&&!tester?" disabled":"")+">"+(n<2&&tester?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(n<2&&tester?"<div class='mut' style='text-align:center;font-size:12.5px'>Testläge (bara admin/testare): du ritar själv. För att testa gissandet behövs en till person.</div>":""):"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
     $("drX").onclick=drawClose;$("drInv").onclick=()=>drawShare(s.code);if($("drGo"))$("drGo").onclick=async()=>{try{await rpc("draw_start",{p_code:ME.code,p_room:s.code});drawPoll();}catch(e){toast(e.message,3000);}};return;}
   if(s.status==="done"){
@@ -2174,34 +2175,57 @@ function drawRender(full){
       "<div class='mlb'>"+L.map((p,i)=>"<div class='row2' style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
       "<button class='btn' id='drAgain'>🎨 Ny omgång</button><button class='btn ghost' id='drX2'>Stäng</button>";
     $("drX").onclick=drawClose;$("drX2").onclick=drawClose;$("drAgain").onclick=()=>{drawClose();drawNew();};return;}
-  const me=s.drawer===ME.id,ph=s.phase,P=s.prompt!=null?RPROMPTS[s.prompt]:null,left=drawLeft();
+  const me=s.drawer===ME.id,ph=s.phase,PW=s.prompt>=1000?SKWORDS[s.prompt-1000]:null,P=PW?[PW[0]]:s.prompt!=null?RPROMPTS[s.prompt]:null,left=drawLeft();
+  const guessed=!!s.players.find(p=>p.id===ME.id)?.guessed,lt=DRAW.lt&&DRAW.lt.round===s.round?DRAW.lt:null;
+  if(LIVEWORD&&!me&&ph==="draw"&&!lt&&!DRAW.ltLoading){DRAW.ltLoading=true;rpc("draw_letters",{p_code:ME.code,p_room:DRAW.code}).then(r=>{if(!DRAW)return;DRAW.ltLoading=false;DRAW.lt={round:s.round,word:!!r,len:r?r.len:0,tiles:r?r.tiles:[],typed:[],lock:0};drawRender(true);}).catch(()=>{if(DRAW)DRAW.ltLoading=false;});}
+  if(!full&&guessed&&$("drTiles"))full=true;
   if(full||!$("drCanvas")){
     let top="";
     if(ph==="choose")top=me?"<div class='dtask'>Välj vad du vill rita:</div><div class='dchoose' id='drChoose'></div>":"<div class='dtask'>"+esc(pName(s.drawer))+" väljer vad hen ska rita…</div>";
-    else if(ph==="draw")top=me?"<div class='dtask'>Rita: <b>"+esc(P?P[0]:"")+"</b><small>Inga bokstäver eller siffror 😉</small></div>":"<div class='dtask'>Vilken bok? "+esc(pName(s.drawer))+" ritar…</div>";
-    else top="<div class='dtask'>Det var <b>"+esc(P?P[0]:"?")+"</b> → "+esc((s.books||[]).map(b=>BOOKS[b]).join(" / "))+"</div>";
+    else if(ph==="draw")top=me?"<div class='dtask'>Rita: <b>"+esc(P?P[0]:"")+"</b><small>Inga bokstäver eller siffror 😉</small></div>":"<div class='dtask'>"+(lt&&lt.word?"Vad ritar "+esc(pName(s.drawer))+"?":"Vilken bok? "+esc(pName(s.drawer))+" ritar…")+"</div>";
+    else top=PW?"<div class='dtask'>Det var <b>"+esc(PW[0])+"</b><small>✏️ Ritad av "+esc(pName(s.drawer))+"</small></div>":"<div class='dtask'>Det var <b>"+esc(P?P[0]:"?")+"</b> → "+esc((s.books||[]).map(b=>BOOKS[b]).join(" / "))+"</div>";
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>Runda "+s.round+" av "+s.rounds+"</b><span class='dtime' id='drTime'></span></div>"+players+top+
       "<div class='dcanvas'><canvas id='drCanvas' width='1200' height='1200'></canvas><button id='drZoom' class='dzoom' style='display:none'>⤢ Visa allt</button></div>"+
       (me&&ph==="draw"?"<div class='dtools'>"+["#f4efe6","#e0a854","#d9534f","#4caf50","#3f7fd0","#8a5a3c","#111"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
         "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drUndo' class='w'>↶</button><button id='drClear' class='w'>🗑</button><button id='drDone' class='w' style='width:auto;padding:0 12px'>✓ Klar</button></div>":"")+
-      (!me&&ph==="draw"?"<button class='btn' id='drGuess'>"+(s.players.find(p=>p.id===ME.id)?.guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
+      (!me&&ph==="draw"&&lt&&lt.word?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<div class='skboxes' id='drBoxes'></div><div class='skhint' id='drHint'>Tryck på bokstäverna och stava det som ritas.</div><div class='sktiles' id='drTiles'></div>"):"")+
+      (!me&&ph==="draw"&&(!LIVEWORD||lt&&!lt.word)?"<button class='btn' id='drGuess'>"+(guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
+      (ph!=="draw"&&PW&&s.status==="play"?skVerseBox(PW):"")+
       "<div class='dfeed' id='drFeed'></div>";
     $("drX").onclick=drawClose;
     if(me&&ph==="choose")drawChoices();
     if(me&&ph==="draw")drawTools();
     if($("drGuess"))$("drGuess").onclick=()=>{if(!s.players.find(p=>p.id===ME.id)?.guessed)drawBookPicker();};
     drawCanvasInit(me&&ph==="draw");
+    if($("drTiles"))drawLtKeys();
   }
   drawRedraw();$("drPlayers").innerHTML=plist;
   if($("drGuess")&&s.players.find(p=>p.id===ME.id)?.guessed)$("drGuess").textContent="✓ Du gissade rätt!";
+  if($("drGuess"))$("drGuess").style.visibility=$("drawBooks").classList.contains("on")?"hidden":"";
   $("drTime").textContent=left==null?"":"⏱ "+left+" s";
-  $("drFeed").innerHTML=(s.feed||[]).slice(-6).map(f=>"<div class='"+(f.ok?"ok":"")+"'>"+esc((f.p===ME.id?"Du":pName(f.p))+(f.ok?" gissade rätt! +"+f.pts:" gissade "+(f.b!=null?BOOKS[f.b]:"fel")))+"</div>").join("");
+  $("drFeed").innerHTML=(s.feed||[]).slice(-6).map(f=>"<div class='"+(f.ok?"ok":"")+"'>"+esc((f.p===ME.id?"Du":pName(f.p))+(f.ok?" gissade rätt! +"+f.pts:" gissade "+(f.b!=null&&f.b>=0?BOOKS[f.b]:"fel")))+"</div>").join("");
 }
 setInterval(()=>{if(DRAW&&$("drTime")){const l=drawLeft();$("drTime").textContent=l==null?"":"⏱ "+l+" s";}},500);
-function drawChoices(){
-  if(!DRAW.choices){const idx=[...RPROMPTS.keys()].sort(()=>Math.random()-.5).slice(0,3);DRAW.choices=idx;}
-  $("drChoose").innerHTML=DRAW.choices.map(i=>"<button data-p='"+i+"'>"+esc(RPROMPTS[i][0])+"</button>").join("");
-  $("drChoose").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p;try{await rpc("draw_pick",{p_code:ME.code,p_room:DRAW.code,p_prompt:i,p_books:RPROMPTS[i][1]});drawPoll();}catch(e){toast(e.message);}});
+const LIVEWORD=false; // live med ord + bokstavsbrickor – kräver rita3.sql i Supabase; false = gissa bok som förut
+function drawChoices(){ // live: välj ett ord (samma ord som skisserna), de andra stavar det med bokstavsbrickor
+  if(!LIVEWORD){if(!DRAW.choices)DRAW.choices=[...RPROMPTS.keys()].sort(()=>Math.random()-.5).slice(0,3);
+    $("drChoose").innerHTML=DRAW.choices.map(i=>"<button data-p='"+i+"'>"+esc(RPROMPTS[i][0])+"</button>").join("");
+    $("drChoose").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p;try{await rpc("draw_pick",{p_code:ME.code,p_room:DRAW.code,p_prompt:i,p_books:RPROMPTS[i][1]});drawPoll();}catch(e){toast(e.message);}});return;}
+  if(!DRAW.choices){const idx=[...SKWORDS.keys()].sort(()=>Math.random()-.5).slice(0,3);DRAW.choices=idx;}
+  $("drChoose").innerHTML=DRAW.choices.map(i=>"<button data-p='"+i+"'>"+SKWORDS[i][0]+"<small> · "+esc(skRef(SKWORDS[i]))+"</small></button>").join("");
+  $("drChoose").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p,w=SKWORDS[i];try{await rpc("draw_pick_word",{p_code:ME.code,p_room:DRAW.code,p_prompt:1000+i,p_book:w[1],p_word:w[0]});drawPoll();}catch(e){toast(e.message);}});
+}
+function drawLtKeys(){const L=DRAW&&DRAW.lt;if(!L||!$("drTiles"))return;const locked=Date.now()<L.lock;
+  $("drBoxes").innerHTML=Array.from({length:L.len},(_,k)=>"<span class='"+(L.typed[k]!=null?"f":"")+"'>"+(L.typed[k]!=null?L.tiles[L.typed[k]]:"")+"</span>").join("");
+  $("drTiles").innerHTML=L.tiles.map((ch,k)=>"<button data-t='"+k+"'"+(L.typed.includes(k)?" class='u'":"")+(locked?" disabled":"")+">"+ch+"</button>").join("")+"<button class='bs' id='drBs'>⌫</button>";
+  $("drTiles").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>drawLtType(+b.dataset.t));$("drBs").onclick=()=>{if(Date.now()<L.lock||L.busy)return;L.typed.pop();drawLtKeys();};}
+async function drawLtType(k){const L=DRAW&&DRAW.lt;if(!L||L.busy||Date.now()<L.lock||L.typed.includes(k)||L.typed.length>=L.len)return;L.typed.push(k);drawLtKeys();try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}
+  if(L.typed.length<L.len)return;L.busy=true;let r=null;try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:L.typed.map(i=>L.tiles[i]).join("")});}catch(e){toast(e.message);}
+  L.busy=false;if(!DRAW||DRAW.lt!==L)return;
+  if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}drawPoll();return;}
+  if(r&&r.skip){L.typed=[];drawLtKeys();return;}
+  L.lock=Date.now()+3000;$("drBoxes").classList.add("shake");$("drHint").textContent="Fel – vänta 3 sekunder.";$("drHint").classList.add("bad");try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){}
+  drawLtKeys();setTimeout(()=>{if(!DRAW||DRAW.lt!==L||!$("drTiles"))return;L.typed=[];$("drBoxes").classList.remove("shake");$("drHint").textContent="Tryck på bokstäverna och stava det som ritas.";$("drHint").classList.remove("bad");drawLtKeys();},3000);
 }
 function drawTools(){
   document.querySelectorAll(".dtools [data-c]").forEach(b=>b.onclick=()=>{DRAW.color=b.dataset.c;document.querySelectorAll(".dtools [data-c]").forEach(x=>x.classList.toggle("on",x===b));});
@@ -2251,7 +2275,7 @@ function drawRedraw(){
 function drawBookPicker(){
   const item=i=>"<button class='bk' data-db='"+i+"'>"+BOOKS[i]+"</button>";
   let h="<h4>Gamla testamentet</h4><div class='ot'>";for(let i=0;i<39;i++)h+=item(i);h+="</div><h4>Nya testamentet</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);
-  $("drawBookList").innerHTML=h+"</div><div class='pad-b'></div>";$("drawBooks").classList.add("on");
+  $("drawBookList").innerHTML=h+"</div><div class='pad-b'></div>";$("drawBooks").classList.add("on");if($("drGuess"))$("drGuess").style.visibility="hidden";
   $("drawBookList").querySelectorAll("[data-db]").forEach(b=>b.onclick=async()=>{$("drawBooks").classList.remove("on");
     try{const r=await rpc("draw_guess",{p_code:ME.code,p_room:DRAW.code,p_book:+b.dataset.db});
       if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}else if(!r.skip&&!r.ok)toast("❌ Inte "+BOOKS[+b.dataset.db]);drawPoll();}catch(e){toast(e.message);}});
@@ -2279,11 +2303,11 @@ function appIntro(page){
 
 /* ===== BETA: Rita & gissa – skisser (som Versles Sketch): rita ett ord, andra ser strecken och stavar ordet ===== */
 // [ord, bok, kapitel, vers] – enkla svenska ord med ställe i Bibeln
-const SKWORDS=[["ORM",0,3,1],["ARK",0,6,14],["REGNBÅGE",0,9,13],["STJÄRNOR",0,15,5],["STEGE",0,28,12],["MANTEL",0,37,3],["KORG",1,2,3],["BUSKE",1,3,2],["MANNA",1,16,31],
-  ["ÅSNA",3,22,28],["MURAR",5,6,20],["HARPA",8,16,23],["SLUNGA",8,17,40],["KORPAR",10,17,6],["HERDE",18,23,1],["TRÄD",18,1,3],["LAMPA",18,119,105],["MYRA",19,6,6],
-  ["LEJON",26,6,22],["FISK",31,1,17],["STJÄRNA",39,2,2],["DUVA",39,3,16],["SALT",39,5,13],["LJUS",39,5,14],["KLIPPA",39,7,24],["SPARV",39,10,29],["KAMEL",39,19,24],
-  ["TUPP",39,26,74],["GRAV",39,28,6],["BÅT",40,4,37],["KRUBBA",41,2,7],["ÄNGEL",41,2,10],["NÄT",41,5,6],["FÅR",41,15,4],["LAMM",42,1,29],["VIN",42,2,9],["BRÖD",42,6,35],
-  ["VINSTOCK",42,15,5],["KORS",42,19,17],["SKÖLD",48,6,16],["SVÄRD",48,6,17],["KRONA",65,2,10]];
+const SKWORDS=[["ORM",0,3,1,"Ormen frestar Eva i Edens lustgård."],["ARK",0,6,14,"Gud säger åt Noa att bygga en ark inför floden."],["REGNBÅGE",0,9,13,"Efter floden sätter Gud regnbågen som tecken på sitt förbund."],["STJÄRNOR",0,15,5,"Gud lovar Abram lika många ättlingar som stjärnorna på himlen."],["STEGE",0,28,12,"Jakob drömmer om en stege upp till himlen med änglar på."],["MANTEL",0,37,3,"Jakob ger Josef en fin mantel – och bröderna blir avundsjuka."],["KORG",1,2,3,"Moses mamma gömmer honom i en korg vid Nilen."],["BUSKE",1,3,2,"Gud talar till Mose ur en brinnande buske som inte brinner upp."],["MANNA",1,16,31,"Gud ger Israels folk manna att äta i öknen."],
+  ["ÅSNA",3,22,28,"Bileams åsna börjar prata."],["MURAR",5,6,20,"Jerikos murar rasar när folket ropar och hornen ljuder."],["HARPA",8,16,23,"David spelar för kung Saul så att han får ro."],["SLUNGA",8,17,40,"David går mot Goliat med sin slunga och fem stenar."],["KORPAR",10,17,6,"Korpar kommer med mat till profeten Elia vid bäcken."],["HERDE",18,23,1,"David skriver: Herren är min herde."],["TRÄD",18,1,3,"Den som älskar Guds ord är som ett träd vid vattenbäckar."],["LAMPA",18,119,105,"Guds ord är som en lampa som lyser upp vägen."],["MYRA",19,6,6,"Lär av myran som jobbar flitigt."],
+  ["LEJON",26,6,22,"Gud stänger lejonens gap och räddar Daniel i lejongropen."],["FISK",31,1,17,"En stor fisk sväljer Jona – han är i den i tre dygn."],["STJÄRNA",39,2,2,"De vise männen följer stjärnan för att hitta Jesus."],["DUVA",39,3,16,"När Jesus döps kommer Anden ner som en duva."],["SALT",39,5,13,"Jesus i bergspredikan: Ni är jordens salt."],["LJUS",39,5,14,"Jesus i bergspredikan: Ni är världens ljus."],["KLIPPA",39,7,24,"Den kloka mannen bygger sitt hus på klippan."],["SPARV",39,10,29,"Inte en sparv faller till marken utan att Gud vet om det."],["KAMEL",39,19,24,"Lättare för en kamel att gå genom ett nålsöga än för en rik att komma in i Guds rike."],
+  ["TUPP",39,26,74,"Tuppen gal när Petrus har förnekat Jesus."],["GRAV",39,28,6,"Ängeln vid graven: Han är inte här, han har uppstått."],["BÅT",40,4,37,"En storm slår över båten där Jesus sover – han stillar stormen."],["KRUBBA",41,2,7,"Maria lägger den nyfödda Jesus i en krubba."],["ÄNGEL",41,2,10,"En ängel berättar för herdarna att Frälsaren är född."],["NÄT",41,5,6,"Lärjungarna får så mycket fisk att näten börjar brista."],["FÅR",41,15,4,"Herden lämnar de 99 för att leta efter det förlorade fåret."],["LAMM",42,1,29,"Johannes döparen pekar på Jesus: Se, Guds lamm."],["VIN",42,2,9,"Jesus gör vatten till vin på bröllopet i Kana."],["BRÖD",42,6,35,"Efter brödundret säger Jesus: Jag är livets bröd."],
+  ["VINSTOCK",42,15,5,"Jesus: Jag är vinstocken, ni är grenarna."],["KORS",42,19,17,"Jesus bär sitt kors ut till Golgata."],["SKÖLD",48,6,16,"Trons sköld – en del av Guds vapenrustning."],["SVÄRD",48,6,17,"Andens svärd, som är Guds ord."],["KRONA",65,2,10,"Var trogen, så får du livets krona."]];
 const SKCOL=["#222","#8a5a3c","#e0a854","#f08a24","#d9534f","#4caf50","#3f7fd0"];
 const SK_MAX=60000,SK_PEN=3000,SK_REPLAY=45000,SK_DRAW=60000;
 let SK=null;
@@ -2291,6 +2315,8 @@ function skSec(ms){return (Math.max(0,ms)/1000).toFixed(1).replace(".",",")+" s"
 function skWord(w){return SKWORDS.find(x=>x[0]===w)}
 function skRef(x){return x?BOOKS[x[1]]+" "+x[2]+":"+x[3]:""}
 function skVerse(x){const v=x&&VERSES.find(q=>q[0]===x[1]&&q[1]===x[2]&&q[2]===x[3]);return v?v[3]:null}
+function skVerseBox(x,big){if(!x)return "";const vt=skVerse(x),url="https://www.bible.com/bible/"+YV_VERSION+"/"+USFM[x[1]]+"."+x[2]+"."+x[3]+".SFB15";
+  return "<div class='skv'><b class='skref'>📖 "+esc(skRef(x))+"</b>"+(x[4]?"<div class='skctx'>"+esc(x[4])+"</div>":"")+(vt?"<div class='sktxt'>”"+esc(vt)+"” <small>SFB15</small></div>":"")+"<a href='"+url+"' target='_blank' rel='noopener'>Läs versen i Bibeln →</a></div>";}
 function skShow(html){const el=$("drawScr");el.innerHTML=html;el.classList.add("on");document.body.classList.add("drawing");}
 function skStop(){if(SK){cancelAnimationFrame(SK.raf);clearInterval(SK.tm);SK.play=null;SK.dr=null;}}
 function skClose(){skStop();SK=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");}
@@ -2361,8 +2387,7 @@ async function skEnd(ok,ms){const P=SK&&SK.play;if(!P||P.done)return;P.done=true
   if(!SK||SK.play!==P)return;P.s.mine={ms,wrong:P.wrong,solved:ok};
   const n=r?r.n:0,pct=n?Math.round(r.ok/n*100):0,x=skWord(P.s.word),vt=skVerse(x),more=SK.today.some(s=>!s.mine);
   $("skHint").classList.remove("bad");$("skHint").innerHTML="<b class='"+(ok?"skok":"skmiss")+"'>"+(ok?"Rätt! "+skSec(ms):"Missade")+"</b>"+(n?" · "+pct+" % klarade den":"");
-  $("skFoot").innerHTML=(x?"<div class='skv'>"+(vt?"”"+esc(vt)+"”":"")+"<small>"+esc(skRef(x))+(vt?" · SFB15":"")+"</small><a href='"+yvUrl(x[1],x[2])+"' target='_blank' rel='noopener'>📖 Läs i Bibeln</a></div>":"")+
-    "<button class='btn' id='skNext'>"+(more?"Nästa skiss →":"Klar")+"</button><button class='sklink' id='skRep'>Anmäl teckningen</button>";
+  $("skFoot").innerHTML=skVerseBox(x)+"<button class='btn' id='skNext'>"+(more?"Nästa skiss →":"Klar")+"</button><button class='sklink' id='skRep'>Anmäl teckningen</button>";
   $("skNext").onclick=()=>skPlay(P.i+1);
   $("skRep").onclick=async()=>{$("skRep").disabled=true;try{await rpc("sketch_report",{p_code:ME.code,p_id:P.s.id});$("skRep").textContent="Anmäld – tack!";}catch(e){toast(e.message);$("skRep").disabled=false;}};
 }

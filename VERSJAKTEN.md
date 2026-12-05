@@ -97,13 +97,18 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   3, sen 2, sen 1; tecknaren +1 per rätt. Faser: choose 25 s → draw 80 s → reveal 6 s (eller direkt reveal när alla gissat
   rätt / tecknaren tryckt Klar, `draw_finish`); servern flyttar fram faserna när någon frågar (`draw_tick`). Tabeller `draw_rooms`, `draw_players`,
   `draw_strokes`, `draw_guesses` (allt via RPC). Svaret (`books`) skickas bara till tecknaren tills reveal.
+  Boklistan (`#drawBooks`) är halvgenomskinlig och ligger i nedre halvan så man ser teckningen medan man väljer bok.
+  Gissa ORDET med bokstavsbrickor i live finns byggt men avstängt (`LIVEWORD=false`) – kräver att `rita3.sql` körs i
+  Supabase först (`draw_pick_word`, `draw_letters`, `draw_guess_word`, kolumn `draw_rooms.word`), sen `LIVEWORD=true`.
   Nås via "⚡ Rita live med kompisar" i skisserna (nedan) eller länk `?rita=KOD`.
 - 🎨 Rita & gissa – skisser (flaggan `NEWSKISS`, i båda sedan 2026-12-05, `skiss.sql`, efter Versles "Sketch"): "Mer att göra" → Rita & gissa
   öppnar `skHome()`. Dagens skisser = upp till 3 godkända teckningar av andra (de man spelat idag + nya, äldst först, aldrig egna).
   Teckningen spelas upp drag för drag (`data.s[].p=[x,y,t]`, ritningar längre än 45 s komprimeras), klockan räknar upp och man
   stavar ordet med bokstavsbrickor (ordets bokstäver + utfyllnad till 12). Fel = +3 s, 60 s = missad, ✕ två gånger = ge upp.
   "✏️ Ritad av X" syns hela tiden. Efteråt: versen (text från data.json om den finns, annars bara referens) + "Läs i Bibeln"
-  (YouVersion), "X % klarade den", Anmäl teckningen.
+  (YouVersion), "X % klarade den", Anmäl teckningen. Versrutan (`skVerseBox`): 📖 referens + kort rad om vad som händer
+  (5:e fältet i `SKWORDS`, egna ord, t.ex. "Efter brödundret säger Jesus: Jag är livets bröd.") + versens text om den finns i
+  data.json + länk direkt till versen.
   Rita själv: välj bland 3 ord (`SKWORDS` – enkla svenska ord med vers, t.ex. SPARV Matt 10:29), 60 s, klockan startar vid första
   draget; två fingrar zoomar/panorerar (⤢ Visa allt); långa pauser kortas vid sparning. Admin/testare godkänns direkt; andras väntar på granskning ("🛡 Granska" i
   skisshemmet, bara admin, tryck på bilden för uppspelning). Anmälan döljer teckningen tills admin tittat (admin: tas bort).
