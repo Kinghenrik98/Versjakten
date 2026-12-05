@@ -260,6 +260,10 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .vswitch{display:flex;gap:4px;justify-content:center;margin:10px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;width:max-content}
 .vswitch a{font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:999px}
 .vswitch a.on{background:var(--accent);color:#1c160d}
+.mrow.cheer{background:linear-gradient(135deg,rgba(255,200,80,.13),var(--panel))}
+.chg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 6px}.chg button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:10px 14px;font-size:15px}
+.chv{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:12px 0;text-align:center}.chv .t{font-size:19px;line-height:1.45}.chv .r{margin-top:10px;font-weight:700;color:var(--accent)}.chv .r small{font-weight:400;color:var(--muted)}
+.chhelp{font-size:12px;color:var(--muted);text-align:center;margin:10px 4px 0;line-height:1.4}
 .mrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:14px;margin-top:10px;width:100%;text-align:left;color:var(--text)}
 .mrow.mbig{margin-top:12px;padding:16px;border-color:var(--accent);background:linear-gradient(135deg,#2c2418,var(--panel))}.mrow.mbig .ic{font-size:40px}.mrow.mbig .t{display:block;font-family:var(--serif);font-size:22px;color:var(--text);line-height:1.1}.mrow.mbig small{color:var(--muted);font-size:13.5px}.mrow.mbig .arr{font-size:26px}
 #duelInv{border-color:var(--accent);background:var(--accent);color:#1c160d;font-weight:700;animation:dpulse 1.6s infinite}#duelInv b{color:#1c160d}#duelInv .arr{color:#1c160d}
@@ -506,6 +510,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
     <div class="week" id="week"></div>
     <button class="bigbtn" id="playCard"></button>
     <div id="moreWrap" style="display:none"><div class="moreh"><b>Mer att göra</b><span>svep →</span></div><div class="more" id="moreRow"></div></div>
+    <button class="mrow cheer" id="cheerRow" style="display:none"><span class="ic">💛</span><span><b style="color:var(--text)">Känner du dig nere?</b><br><small class="mut">Tryck för ett uppmuntrande bibelord</small></span><span class="mut">›</span></button>
     <button class="mrow" id="duelInv" style="display:none"></button>
     <button class="mrow" id="maraRow"></button>
     <button class="mrow" id="pushRow" style="display:none"><span class="ic">🔔</span><span><b style="color:var(--text)">Slå på notiser</b><br><small class="mut">Få veta när någon utmanar dig – och när dagens vers kommer</small></span><span class="arr">›</span></button>
@@ -652,6 +657,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 <div class="modal" id="maraModal"><div class="sheet" id="maraBody"></div></div>
 <div id="drawScr"></div><div id="lekScr"></div>
 <div class="modal" id="drawBooks"><div class="sheet books"><div class="head">Vilken bok?</div><div id="drawBookList"></div></div></div>
+<div class="modal" id="cheerModal"><div class="sheet" id="cheerBody"></div></div>
 <div class="modal" id="pushModal"><div class="sheet" id="pushBody"></div></div>
 <div class="modal" id="duelModal"><div class="sheet" id="duelBody"></div></div>
 <div id="duelCount"><span></span></div>
@@ -767,6 +773,7 @@ if(GROUP_FIRST)document.getElementById("s-home").classList.add("home2");
 document.getElementById("s-home").classList.add("home3");
 const PUSHTIME=true; // valbar notistid (push_tid.sql körd 2026-12-03)
 const NEWRITA=true; // Rita & gissa – i båda versionerna sedan 2026-12-04
+const NEWCHEER=IS_BETA; // 💛 Känner du dig nere? – uppmuntrande bibelord (bara betan)
 const NEWSKISS=true; // Rita & gissa som skisser – i båda sedan 2026-12-05 (live-läget nås inifrån)
 const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
@@ -1015,6 +1022,7 @@ function renderHome(){
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
+  $("cheerRow").style.display=NEWCHEER?"":"none";
   if(NEWAPP){const pr=$("pushRow");pr.style.display=pushOn()||!pushSupported()?"none":"";}
   if(NEWDUEL&&DB_ON){const dr=$("duelRow");dr.style.display="";renderDuelRowInfo();const m=$("maraRow");if(m.nextElementSibling!==dr)m.after(dr);renderDuelInv();}
   if(NEWAPP){const pr=$("pushRow"),dr=$("duelRow"),ir=$("installRow");if(dr.nextElementSibling!==pr)dr.after(pr);if(pr.nextElementSibling!==ir)pr.after(ir);ir.style.display=isApp()?"none":"";}
@@ -2138,6 +2146,35 @@ function openPush(){
       store.set("vjb_push_time",r.time);store.set("vjb_push_daily",r.daily);if(!pushTimes().includes(r.time)){const o=document.createElement("option");o.textContent=r.time;b("pTime").appendChild(o);}b("pTime").value=r.time;b("pDaily").checked=r.daily;b("pTime").disabled=!r.daily;}).catch(()=>{});}if(b("pOff"))b("pOff").onclick=disablePush;if(b("pTest"))b("pTest").onclick=()=>testPush(false);
   if(b("pInst"))b("pInst").onclick=async()=>{const e=INSTALL_EVT;INSTALL_EVT=null;e.prompt();await e.userChoice.catch(()=>{});openPush();};
 }
+// 💛 Känner du dig nere? – uppmuntrande bibelord (bara betan än så länge). Texten hämtas ur data.json (SFB15).
+// [bok(0-index), kap, vers från, vers till, känslor, ev. startfras om bara slutet av versen ska visas]
+const CHEER_FEEL=[["oro","😟 Orolig"],["sorg","😔 Ledsen"],["trott","😩 Trött"],["radd","😨 Rädd"],["ensam","🫂 Ensam"],["alla","💛 Ge mig bara en vers"]];
+const CHEER=[[49,4,6,7,"oro"],[59,5,7,7,"oro"],[39,6,34,34,"oro"],[42,14,27,27,"oro radd"],[42,14,1,1,"oro"],[18,37,5,5,"oro"],[22,26,3,3,"oro"],
+ [65,21,4,4,"sorg"],[24,3,22,23,"sorg trott"],[18,73,26,26,"sorg trott"],[46,4,16,16,"sorg trott"],[44,8,28,28,"sorg oro"],[22,54,10,10,"sorg ensam"],[35,3,17,17,"sorg ensam"],[23,29,11,11,"sorg oro"],[44,15,13,13,"sorg"],
+ [39,11,28,29,"trott oro"],[22,40,29,29,"trott"],[22,40,31,31,"trott"],[46,12,9,9,"trott"],[49,4,13,13,"trott radd"],[24,3,25,25,"trott"],[49,4,19,19,"oro"],
+ [22,41,10,10,"radd ensam"],[5,1,9,9,"radd"],[18,23,4,4,"radd ensam"],[4,31,8,8,"radd ensam"],[22,43,1,2,"radd ensam","Var inte rädd"],[42,16,33,33,"radd oro"],
+ [39,28,20,20,"ensam","Och se"],[57,13,5,5,"ensam","Gud har själv sagt"],[44,8,38,39,"ensam radd"],[18,16,8,8,"ensam radd"]];
+let CH={feel:null,last:[]};
+function cheerText(x){let t=[];for(let v=x[2];v<=x[3];v++){const q=VERSES.find(r=>r[0]===x[0]&&r[1]===x[1]&&r[2]===v);if(!q)return null;t.push(q[3]);}
+  t=t.join(" ").replace(/[”"]\s*$/,"");if(x[5]){const i=t.indexOf(x[5]);if(i>0)t="… "+t.slice(i);}else t=t.charAt(0).toUpperCase()+t.slice(1);return t;}
+function cheerRef(x){return BOOKS[x[0]]+" "+x[1]+":"+x[2]+(x[3]>x[2]?"–"+x[3]:"")}
+function cheerPick(){const pool=CHEER.filter(x=>cheerText(x)&&(CH.feel==="alla"||x[4].split(" ").includes(CH.feel)));
+  let c=pool.filter(x=>!CH.last.includes(x));if(!c.length){CH.last=[];c=pool;}const x=c[Math.floor(Math.random()*c.length)];CH.last.push(x);if(CH.last.length>Math.min(6,pool.length-1))CH.last.shift();return x;}
+function openCheer(feel){CH.feel=feel||null;const b=$("cheerBody");
+  if(!CH.feel){b.innerHTML="<div class='over'><div class='big'>💛</div><h2>Känner du dig nere?</h2><div class='died'>Du är inte ensam. Hur känns det just nu?</div></div>"+
+    "<div class='chg'>"+CHEER_FEEL.map(f=>"<button data-f='"+f[0]+"'>"+f[1]+"</button>").join("")+"</div>"+cheerHelp()+"<button class='btn ghost' data-close>Stäng</button>";}
+  else{const x=cheerPick(),url="https://www.bible.com/bible/"+YV_VERSION+"/"+USFM[x[0]]+"."+x[1]+"."+x[2]+(x[3]>x[2]?"-"+x[3]:"")+".SFB15";
+    b.innerHTML="<div class='chv'><div class='t'>”"+esc(cheerText(x))+"”</div><div class='r'>"+esc(cheerRef(x))+" <small>SFB15</small></div></div>"+
+      "<button class='btn' id='chMore'>🔄 Ett ord till</button>"+
+      "<a class='btn ghost' href='"+url+"' target='_blank' rel='noopener'>📖 Läs i Bibeln</a>"+
+      "<button class='btn ghost' id='chShare'>💌 Skicka till någon som behöver det</button>"+
+      "<button class='btn ghost' id='chBack'>← Välj en annan känsla</button>"+"<button class='btn ghost' data-close>Stäng</button>";
+    $("chMore").onclick=()=>openCheer(CH.feel);$("chBack").onclick=()=>openCheer();
+    $("chShare").onclick=()=>shareText("”"+cheerText(x)+"” – "+cheerRef(x)+" (SFB15)\n\n💛 Från Versjakten: "+location.href.split("?")[0]);}
+  $("cheerModal").classList.add("on");}
+function cheerHelp(){return "<p class='chhelp'>Mår du riktigt dåligt? Prata med någon du litar på. Under 18: ring <b>BRIS 116 111</b>. Har du tankar på att ta ditt liv: ring <b>Självmordslinjen 90101</b> eller 112.</p>";}
+$("cheerBody").onclick=e=>{const f=e.target.closest("button[data-f]");if(f)openCheer(f.dataset.f);};
+$("cheerRow").onclick=()=>openCheer();
 $("pushRow").onclick=openPush;$("installRow").onclick=async()=>{if(INSTALL_EVT){const e=INSTALL_EVT;INSTALL_EVT=null;e.prompt();await e.userChoice.catch(()=>{});if(SCREEN==="home")renderHome();}else openPush();};
 // håll prenumerationen färsk (t.ex. om webbläsaren bytt nyckel)
 if(NEWAPP&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{if(!sub){store.del("vjb_push");return;}const j=sub.toJSON();rpc("save_push",{p_code:ME.code,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_daily:true}).catch(()=>{});}).catch(()=>{});

@@ -168,6 +168,10 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - Ny version → fråga om omstart (sedan 2026-12-05, båda): `build_beta.py` sätter `APP_VER` (tidsstämpel). Sidan hämtar sig själv
   (no-store) vid återkomst till appen, efter 20 s och var 3:e min; nyare `APP_VER` → rad "🆕 Versjakten har uppdaterats
   [Starta om] ✕" längst ner (`#verBar`).
+- 💛 "Känner du dig nere?" (flaggan `NEWCHEER`, bara betan sedan 2026-12-05): rad på startsidan under "Mer att göra" →
+  välj känsla (Orolig/Ledsen/Trött/Rädd/Ensam/Ge mig bara en vers) → uppmuntrande bibelord. Listan `CHEER` i mallen
+  ([bok, kap, från, till, känslor, ev. startfras]); texten hämtas ur data.json (SFB15), så nya verser måste finnas där.
+  Knappar: Ett ord till, Läs i Bibeln, Skicka till någon (dela), byt känsla. Första rutan visar BRIS 116 111 / Självmordslinjen 90101 / 112.
 - "Ge kontext"-knapp efter varje vers (ingen automatisk popup). Länk till kapitlet i YouVersion (SFB15, id 1223).
 - Färgförklaring visas en gång efter första gissningen.
 
