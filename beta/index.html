@@ -500,7 +500,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .kd-menu button{min-height:150px;border-radius:20px;background:var(--panel);border:1px solid var(--line);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;color:var(--text)}
 .kd-menu .e{font-size:38px;line-height:1}.kd-menu b{font-size:17px}.kd-menu small{color:var(--muted);font-size:12.5px;line-height:1.3}.kd-menu .age{margin-top:auto;align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--cell);color:var(--accent)}
 .kd-dots{display:flex;gap:6px;margin-bottom:10px}.kd-dots i{flex:1;height:7px;border-radius:4px;background:var(--cell)}.kd-dots i.r{background:var(--green)}.kd-dots i.c{background:var(--accent)}.kd-dots i.w{background:var(--yellow)}
-.kd-q{font-family:var(--serif);font-size:23px;line-height:1.3;margin:4px 0 14px;display:flex;gap:10px;align-items:flex-start}.kd-q .say{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:20px}
+.kd-q{font-family:var(--serif);font-size:23px;line-height:1.3;margin:4px 0 14px;display:flex;gap:10px;align-items:flex-start}
 .kd-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kd-pics button{aspect-ratio:1/1.15;border-radius:18px;border:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}
 .kd-pics .e{font-size:48px;line-height:1}.kd-pics small{font-size:13.5px;font-weight:700;color:var(--text);text-align:center;line-height:1.2}
@@ -517,6 +517,11 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .kd-verse .gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--accent);color:var(--accent);text-align:center}.kd-verse .ref{display:block;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px}
 .kd-opts{display:grid;gap:8px}
 .kd-opts button{display:flex;align-items:center;gap:12px;min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--panel);padding:8px 14px;font-size:17px;font-weight:700;color:var(--text);text-align:left}.kd-opts .e{font-size:30px}
+.kd-memc{grid-column:1/-1;min-height:0!important;flex-direction:row!important;align-items:center;gap:14px!important;border-color:var(--accent)!important;background:linear-gradient(135deg,#2a2118,var(--panel))!important}
+.kd-memc>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.kd-memc .age{align-self:flex-start!important;margin:0!important}
+.mgap{display:inline-block;height:1.05em;vertical-align:-3px;border-bottom:3px solid var(--line);margin:0 1px}.mgap.on{border-color:var(--accent);background:rgba(217,165,91,.15);border-radius:4px 4px 0 0}
+.mtiles{display:flex;flex-wrap:wrap;gap:8px}.mtiles button{min-height:48px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:18px;font-weight:700;color:var(--text)}
+.mtiles button.used{opacity:.15}.mtiles button.no{border-color:var(--red);animation:sh .35s}
 .kd-hint{margin-top:10px;font-size:14.5px;color:var(--accent)}
 </style>
 </head>
@@ -609,7 +614,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
   <header>
     <button class="iconbtn" id="kidsBack" aria-label="Tillbaka">←</button>
     <h1 style="font-size:21px">Versjakten för barn</h1>
-    <button class="iconbtn" id="kidsTts" aria-label="Uppläsning">🔊</button>
+    <button class="iconbtn ghost" style="border-color:transparent"></button>
   </header>
   <div class="scroll" id="kidsBody"></div>
 </section>
@@ -991,7 +996,7 @@ function go(name){
   if(name==="groups") renderGroups();
   if(name==="board") renderBoard();
   if(name==="learn") renderLearn();
-  if(name==="kids") renderKids(); else if(typeof kHush==="function") kHush();
+  if(name==="kids") renderKids();
   if(name==="group") renderGroupPage();
   if(name!=="group") clearInterval(chatTimer);
   if(name==="onboard") renderOnboard();
@@ -2074,12 +2079,44 @@ const KBOOK=[ // Var står berättelsen? – bara händelser som står i en enda
  ["🍷","Jesus gör vatten till vin",42],["🙌","Jesus väcker Lasarus från de döda",42],["🔥","Den helige Ande kommer på pingstdagen",43],
  ["⚡","Saulus blir blind på vägen till Damaskus",43],["✨","Johannes ser en ny himmel och en ny jord",65]
 ];
+const KMEM=[ // Lär dig versen – 2 nya per dag, i den här ordningen (måste finnas i data.json)
+ [0,1,1],[42,3,16],[45,16,14],[39,5,14],[61,4,19],[42,10,11],[0,1,3],[45,13,13],[49,4,13],[39,7,7],
+ [61,4,8],[42,15,13],[18,96,1],[42,14,1],[19,17,17],[39,6,9],[42,13,35],[1,14,14],[42,1,5],[50,3,23],
+ [39,11,28],[48,6,1],[19,3,5],[5,1,9]
+];
+const MEM={slot:0,lvl:0,toks:[],order:[],gaps:[],fill:0,tiles:[],miss:0};
+const MEML=["Läs","Lätt","Svårare","Utan hjälp"];
+function memList(){return KMEM.filter(r=>kVerse(r))}
+function memRef(slot){const L=memList();return L[((dayNum(TODAY)*2+slot)%L.length+L.length)%L.length]}
+function memDay(){const m=store.get("vjb_kids_mem")||{};return m.d===TODAY?m:{d:TODAY,done:[]}}
+function memLearned(){return (store.get("vjb_kids_learned")||[]).length}
+function memTok(t){return t.split(/\s+/).filter(Boolean).map(w=>{const m=w.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}][\p{L}\p{N}\-]*)?([\s\S]*)$/u)||[w,w,"",""];return {pre:m[1],core:m[2]||"",post:m[3]}})}
+function memStart(slot){const r=memRef(slot);MEM.slot=slot;MEM.r=r;MEM.toks=memTok(kVerse(r).replace(/["”“]/g,""));
+  MEM.order=qShuffle(MEM.toks.map((t,i)=>t.core?i:-1).filter(i=>i>=0));MEM.miss=0;memLevel(0);KIDS.view="mem";go("kids");}
+function memLevel(l){MEM.lvl=l;const n=MEM.order.length,k=l===0?0:l===1?Math.ceil(n/3):l===2?Math.ceil(n*2/3):n;
+  MEM.gaps=MEM.order.slice(0,k).sort((a,b)=>a-b);MEM.fill=0;MEM.tiles=qShuffle(MEM.gaps.map((i,j)=>({w:MEM.toks[i].core,id:j})));MEM.bad=null;}
+function memHTML(){const r=MEM.r,l=MEM.lvl,done=l>0&&MEM.fill>=MEM.gaps.length;
+  const steps="<div class='kd-dots'>"+MEML.map((_,k)=>"<i class='"+(k<l||(k===l&&done)?"r":k===l?"c":"")+"'></i>").join("")+"</div>";
+  const filled=new Set(MEM.gaps.slice(0,MEM.fill)),cur=MEM.gaps[MEM.fill];
+  const txt=MEM.toks.map((t,i)=>{const gi=MEM.gaps.indexOf(i);
+    if(gi<0||filled.has(i))return esc(t.pre)+(filled.has(i)?"<b style='color:var(--green)'>"+esc(t.core)+"</b>":esc(t.core))+esc(t.post);
+    return esc(t.pre)+"<span class='mgap"+(i===cur?" on":"")+"' style='min-width:"+Math.max(2,t.core.length)*.62+"em'></span>"+esc(t.post);}).join(" ");
+  let h=steps+"<div class='mut' style='margin-bottom:6px'>Steg "+(l+1)+" av 4 · "+MEML[l]+"</div><div class='kd-verse'><span class='ref'>📖 "+esc(kRef(r))+"</span>"+txt+"</div>";
+  if(l===0)h+="<p style='font-size:16px;line-height:1.45;margin:0 0 4px'>Läs versen högt två gånger – gärna med en vuxen. Sen gömmer vi några ord, och du sätter tillbaka dem!</p><button class='btn' id='memGo'>Jag har läst ✓</button>";
+  else if(!done)h+="<div class='mut' style='margin-bottom:8px'>Tryck på ordet som ska stå i den gula luckan.</div><div class='mtiles'>"+MEM.tiles.map((x,j)=>"<button data-mt='"+j+"'"+(x.used?" class='used' disabled":MEM.bad===j?" class='no'":"")+">"+esc(x.w)+"</button>").join("")+"</div>";
+  else if(l<3)h+="<div class='kd-more' style='text-align:center'>🎉 Snyggt! Nu gömmer vi fler ord.</div><button class='btn' id='memNext'>Nästa steg →</button>";
+  else{const st=MEM.miss<=2?3:MEM.miss<=6?2:1,d=memDay();
+    if(!d.done.includes(MEM.slot)){d.done.push(MEM.slot);store.set("vjb_kids_mem",d);kAddStars(st);
+      const L=store.get("vjb_kids_learned")||[],key=r.join(".");if(!L.includes(key)){L.push(key);store.set("vjb_kids_learned",L);}}
+    h+="<div class='kd-done' style='padding-top:4px'><div class='big'>🏆</div><h2 style='margin:4px 0'>Du kan versen!</h2><div class='stars'>"+kStarRow(st)+"</div><div class='mut'>"+(MEM.miss?MEM.miss+" fel på vägen":"Inga fel alls!")+" · du har lärt dig "+memLearned()+" "+(memLearned()===1?"vers":"verser")+"</div>"+
+      (d.done.length<2?"<button class='btn' data-mem='"+(MEM.slot?0:1)+"'>Lär dig en vers till idag</button>":"<div class='kd-more'>Bra jobbat idag! I morgon väntar två nya verser. 🌅</div>")+
+      "<button class='btn ghost' data-mem='"+MEM.slot+"'>Öva igen</button><div class='kd-more' style='text-align:center'>"+kLink(r)+"</div></div>";}
+  return h;}
+function memTap(j){const x=MEM.tiles[j];if(!x||x.used)return;const want=MEM.toks[MEM.gaps[MEM.fill]].core;
+  if(x.w.toLowerCase()===want.toLowerCase()){x.used=1;MEM.fill++;MEM.bad=null;}else{MEM.miss++;MEM.bad=j;}renderKids();}
 const KIDS={view:"menu",g:null};
 function kStars(){return store.get("vjb_kids_stars")||0}
 function kAddStars(n){store.set("vjb_kids_stars",kStars()+n)}
-function kTtsOn(){return store.get("vjb_kids_tts")!==0}
-function kSay(t){if(!kTtsOn())return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[_]+/g," pip "));u.lang="sv-SE";const v=s.getVoices().find(x=>/^sv/i.test(x.lang));if(v)u.voice=v;u.rate=.92;s.speak(u);}catch(e){}}
-function kHush(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
 function kRef(r){return BOOKS[r[0]]+" "+r[1]+(r[2]?":"+r[2]:"")}
 function kLink(r){return "<a href='"+yvUrl(r[0],r[1])+"' target='_blank' rel='noopener'>📖 Läs i Bibeln – "+esc(BOOKS[r[0]]+" "+r[1])+" →</a>"}
 function kVerse(r){const v=VERSES.find(x=>x[0]===r[0]&&x[1]===r[1]&&x[2]===r[2]);return v?v[3]:null}
@@ -2088,25 +2125,28 @@ function kPick(arr,n){return qShuffle(arr).slice(0,n)}
 function kDots(n,i,res){return "<div class='kd-dots'>"+Array.from({length:n},(_,k)=>"<i class='"+(k<res.length?(res[k]?"r":"w"):k===i?"c":"")+"'></i>").join("")+"</div>"}
 function kStarRow(n){return "⭐".repeat(n)+"<span style='opacity:.25'>"+"⭐".repeat(Math.max(0,3-n))+"</span>"}
 const KGAMES=[
- {k:"pic",e:"🖼️",n:"Vilken bild?",d:"Lyssna och tryck på rätt bild",age:"4–7 år"},
+ {k:"pic",e:"🖼️",n:"Vilken bild?",d:"Titta och tryck på rätt bild",age:"4–7 år"},
  {k:"ord",e:"🔢",n:"Berättelsen i ordning",d:"Vad hände först, sen och sist?",age:"5–9 år"},
  {k:"fill",e:"✏️",n:"Vilket ord fattas?",d:"Lär dig bibelverser ord för ord",age:"7–10 år"},
  {k:"book",e:"📚",n:"Var står det?",d:"Gissa vilken bok berättelsen finns i",age:"9–12 år"}
 ];
+function memCard(){const d=memDay(),n=d.done.length,slot=d.done.includes(0)?(d.done.includes(1)?0:1):0;
+  return "<button data-mem='"+slot+"' class='kd-memc'><span class='e'>🧠</span><span><b>Lär dig versen</b><small>"+(n>=2?"Klart idag ✓ · i morgon kommer två nya":"Dagens vers: "+esc(kRef(memRef(slot)))+" · "+n+" av 2 klara")+"</small><small>Du har lärt dig "+memLearned()+" "+(memLearned()===1?"vers":"verser")+"</small></span><span class='age'>Alla åldrar</span></button>";}
 function renderKids(){
-  const el=$("kidsBody");$("kidsTts").textContent=kTtsOn()?"🔊":"🔇";
-  if(KIDS.view==="menu"){kHush();
-    el.innerHTML="<div class='kd-top'><span class='mut'>Lär dig mer av Bibeln!</span><span class='st'>⭐ "+kStars()+"</span></div><div class='kd-menu'>"+
+  const el=$("kidsBody");
+  if(KIDS.view==="mem"){el.innerHTML=memHTML();return;}
+  if(KIDS.view==="menu"){
+    el.innerHTML="<div class='kd-top'><span class='mut'>Lär dig mer av Bibeln!</span><span class='st'>⭐ "+kStars()+"</span></div><div class='kd-menu'>"+memCard()+
       KGAMES.map(g=>"<button data-kg='"+g.k+"'><span class='e'>"+g.e+"</span><b>"+g.n+"</b><small>"+g.d+"</small><span class='age'>"+g.age+"</span></button>").join("")+"</div>"+
-      "<p class='mut' style='margin-top:14px;line-height:1.45'>Små barn spelar bäst med en vuxen bredvid. Tryck på 🔊 för att höra frågan uppläst.</p>";return;}
+      "<p class='mut' style='margin-top:14px;line-height:1.45'>Små barn spelar bäst med en vuxen bredvid.</p>";return;}
   const G=KIDS.g;
   if(G.i>=G.n){const ok=G.res.filter(Boolean).length,st=ok===G.n?3:ok>=G.n-2?2:1;if(!G.paid){G.paid=1;kAddStars(st);}
     el.innerHTML="<div class='kd-done'><div class='big'>"+(st===3?"🏆":st===2?"🎉":"👏")+"</div><h2 style='margin:6px 0'>Bra jobbat!</h2><div class='stars'>"+kStarRow(st)+"</div><div class='mut'>"+ok+" av "+G.n+" rätt · totalt ⭐ "+kStars()+"</div>"+
       "<button class='btn' data-kg='"+KIDS.view+"'>Spela igen</button><button class='btn ghost' id='kdMenu'>Välj ett annat spel</button></div>";
-    kSay("Bra jobbat! Du fick "+st+" stjärnor.");return;}
+    return;}
   el.innerHTML=kDots(G.n,G.i,G.res)+(KIDS.view==="pic"?kPicHTML(G):KIDS.view==="ord"?kOrdHTML(G):KIDS.view==="fill"?kFillHTML(G):kBookHTML(G));
 }
-function kStart(k){kHush();KIDS.view=k;
+function kStart(k){KIDS.view=k;
   const n=k==="ord"?3:5;
   const src=k==="pic"?KPIC:k==="ord"?KORD:k==="fill"?KFILL.filter(f=>{const t=kVerse(f.r);return t&&kWordRe(f.w).test(t)}):KBOOK;
   const items=kPick(src,n).map(it=>{
@@ -2115,53 +2155,50 @@ function kStart(k){kHush();KIDS.view=k;
     if(k==="fill")return {it,o:qShuffle([[[it.e,it.w],true],...it.x.map(x=>[x,false])])};
     const others=kPick([...new Set(KBOOK.map(x=>x[2]))].filter(b=>b!==it[2]),3);return {it,o:qShuffle([it[2],...others]),miss:[]};});
   KIDS.g={n:items.length,i:0,res:[],items,ans:null,tries:0,paid:0};go("kids");
-  setTimeout(()=>kSay(kSpeak()),150);}
+}
 function kCur(){return KIDS.g.items[KIDS.g.i]}
-function kSpeak(){const c=kCur();if(!c)return "";const v=KIDS.view;
-  if(v==="pic")return c.it.q+" "+c.o.map(x=>x[0][1]).join(", eller ")+"?";
-  if(v==="ord")return c.it.t+". Vad hände först?";
-  if(v==="fill")return (kVerse(c.it.r)||"").replace(kWordRe(c.it.w),"pip")+" Vilket ord fattas?";
-  return "Var står det i Bibeln? "+c.it[1];}
-function kNext(){const G=KIDS.g;G.i++;G.ans=null;G.tries=0;renderKids();if(G.i<G.n)setTimeout(()=>kSay(kSpeak()),150);}
+function kNext(){const G=KIDS.g;G.i++;G.ans=null;G.tries=0;renderKids();}
 function kAnswerBar(){return "<button class='btn' id='kdNext'>"+(KIDS.g.i===KIDS.g.n-1?"Se resultat ⭐":"Nästa →")+"</button>"}
 function kPicHTML(G){const c=kCur(),done=G.ans!==null;
-  return "<div class='kd-q'><button class='say' data-ksay>🔊</button><span>"+esc(c.it.q)+"</span></div><div class='kd-pics'>"+
+  return "<div class='kd-q'><span>"+esc(c.it.q)+"</span></div><div class='kd-pics'>"+
     c.o.map((x,j)=>"<button data-kp='"+j+"' class='"+(done&&x[1]?"right":c.wr&&c.wr.includes(j)?"wrong":"")+"'"+(done?" disabled":"")+"><span class='e'>"+x[0][0]+"</span><small>"+esc(x[0][1])+"</small></button>").join("")+"</div>"+
     (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[c.it.r[0]]+" "+c.it.r[1])+"</span>"+esc(c.it.m)+"<br>"+kLink(c.it.r)+"</div>"+kAnswerBar():"");}
 function kOrdHTML(G){const c=kCur(),n=c.it.s.length,done=c.done.length===n;
-  return "<div class='kd-q'><button class='say' data-ksay>🔊</button><span>"+esc(c.it.t)+"<br><small class='mut' style='font-family:var(--sans);font-size:14px'>"+(done?"Rätt ordning!":c.done.length?"Vad hände sen?":"Tryck på det som hände först")+"</small></span></div><div class='kd-ord'>"+
+  return "<div class='kd-q'><span>"+esc(c.it.t)+"<br><small class='mut' style='font-family:var(--sans);font-size:14px'>"+(done?"Rätt ordning!":c.done.length?"Vad hände sen?":"Tryck på det som hände först")+"</small></span></div><div class='kd-ord'>"+
     c.o.map((x,j)=>{const pos=c.done.indexOf(x[1]);return "<button data-ko='"+j+"' class='"+(pos>=0?"ok":"")+"'"+(pos>=0||done?" disabled":"")+"><span class='e'>"+x[0][0]+"</span><span>"+esc(x[0][1])+"</span>"+(pos>=0?"<span class='n'>"+(pos+1)+"</span>":"")+"</button>";}).join("")+"</div>"+
     (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[c.it.r[0]]+" "+c.it.r[1])+"</span>"+(c.miss?"Du klarade det!":"Helt rätt på första försöket!")+"<br>"+kLink(c.it.r)+"</div>"+kAnswerBar():"");}
 function kFillHTML(G){const c=kCur(),done=G.ans!==null,t=kVerse(c.it.r)||"";
   const shown=done?esc(t).replace(kWordRe(esc(c.it.w)),"<b style='color:var(--green)'>"+esc(c.it.w)+"</b>"):esc(t).replace(kWordRe(esc(c.it.w)),"<span class='gap'>?</span>");
-  return "<div class='kd-verse'><span class='ref'>📖 "+esc(kRef(c.it.r))+"</span>"+shown+"</div><div class='kd-q' style='font-size:19px'><button class='say' data-ksay>🔊</button><span>Vilket ord fattas?</span></div><div class='kd-opts'>"+
+  return "<div class='kd-verse'><span class='ref'>📖 "+esc(kRef(c.it.r))+"</span>"+shown+"</div><div class='kd-q' style='font-size:19px'><span>Vilket ord fattas?</span></div><div class='kd-opts'>"+
     c.o.map((x,j)=>"<button data-kf='"+j+"' class='"+(done&&x[1]?"right":c.wr&&c.wr.includes(j)?"wrong":"")+"'"+(done?" disabled":"")+"><span class='e'>"+x[0][0]+"</span>"+esc(x[0][1])+"</button>").join("")+"</div>"+
     (done?"<div class='kd-more'>"+kLink(c.it.r)+"</div>"+kAnswerBar():"");}
 function kBookHTML(G){const c=kCur(),done=G.ans!==null,b=c.it[2];
-  return "<div class='kd-q'><button class='say' data-ksay>🔊</button><span><span style='font-size:40px;display:block'>"+c.it[0]+"</span>"+esc(c.it[1])+"<br><small class='mut' style='font-family:var(--sans);font-size:14px'>Vilken bok står det i?</small></span></div><div class='kd-opts'>"+
+  return "<div class='kd-q'><span><span style='font-size:40px;display:block'>"+c.it[0]+"</span>"+esc(c.it[1])+"<br><small class='mut' style='font-family:var(--sans);font-size:14px'>Vilken bok står det i?</small></span></div><div class='kd-opts'>"+
     c.o.map(x=>"<button data-kb='"+x+"' class='"+(done&&x===b?"right":c.miss.includes(x)?"wrong":"")+"'"+(done||c.miss.includes(x)?" disabled":"")+"><span class='e'>"+(x<39?"📜":"✝️")+"</span>"+esc(BOOKS[x])+"</button>").join("")+"</div>"+
     (!done&&c.miss.length?"<div class='kd-hint'>💡 Den står i "+(b<39?"Gamla":"Nya")+" testamentet"+(b<39?" 📜":" ✝️")+"</div>":"")+
     (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[b])+" · "+esc(BOOKINFO[b][1])+"</span>"+esc(BOOKINFO[b][2])+"<br><button class='btn ghost' data-bk='"+b+"' style='margin-top:10px'>Mer om "+esc(BOOKS[b])+"</button></div>"+kAnswerBar():"");}
-$("kidsBack").onclick=()=>{if(KIDS.view==="menu"){kHush();go("home");}else{KIDS.view="menu";renderKids();}};
-$("kidsTts").onclick=()=>{store.set("vjb_kids_tts",kTtsOn()?0:1);if(!kTtsOn())kHush();renderKids();if(kTtsOn())kSay("Uppläsning på");};
+$("kidsBack").onclick=()=>{if(KIDS.view==="menu"){go("home");}else{KIDS.view="menu";renderKids();}};
 $("kidsBody").addEventListener("click",e=>{const t=e.target;const G=KIDS.g;
   const kg=t.closest("[data-kg]");if(kg){kStart(kg.dataset.kg);return;}
+  const mm=t.closest("[data-mem]");if(mm){memStart(+mm.dataset.mem);return;}
+  if(t.closest("#memGo")){memLevel(1);renderKids();return;}
+  if(t.closest("#memNext")){memLevel(MEM.lvl+1);renderKids();return;}
+  const mt=t.closest("[data-mt]");if(mt){memTap(+mt.dataset.mt);return;}
   if(t.closest("#kdMenu")){KIDS.view="menu";renderKids();return;}
-  if(t.closest("[data-ksay]")){kSay(kSpeak());return;}
   if(t.closest("#kdNext")){kNext();return;}
   const bk=t.closest("[data-bk]");if(bk){openBook(+bk.dataset.bk);return;}
   if(!G)return;const c=kCur();if(!c)return;
   const right=()=>{G.ans=true;G.res[G.i]=G.tries===0;renderKids();};
-  const p=t.closest("[data-kp]");if(p&&G.ans===null){const j=+p.dataset.kp,x=c.o[j];kSay(x[0][1]);
-    if(x[1]){right();setTimeout(()=>kSay("Rätt! "+c.it.m),900);}else{G.tries++;(c.wr=c.wr||[]).push(j);renderKids();}return;}
+  const p=t.closest("[data-kp]");if(p&&G.ans===null){const j=+p.dataset.kp,x=c.o[j];
+    if(x[1]){right();}else{G.tries++;(c.wr=c.wr||[]).push(j);renderKids();}return;}
   const f=t.closest("[data-kf]");if(f&&G.ans===null){const j=+f.dataset.kf,x=c.o[j];
-    if(x[1]){right();kSay("Rätt! "+kVerse(c.it.r));}else{G.tries++;(c.wr=c.wr||[]).push(j);kSay("Inte "+x[0][1]+". Försök igen!");renderKids();}return;}
+    if(x[1]){right();}else{G.tries++;(c.wr=c.wr||[]).push(j);renderKids();}return;}
   const o=t.closest("[data-ko]");if(o){const x=c.o[+o.dataset.ko];
-    if(x[1]===c.done.length){c.done.push(x[1]);kSay(x[0][1]);if(c.done.length===c.it.s.length){G.ans=true;G.res[G.i]=c.miss===0;}renderKids();}
-    else{c.miss++;o.classList.remove("no");void o.offsetWidth;o.classList.add("no");kSay("Inte riktigt. Vad hände "+(c.done.length?"sen":"först")+"?");}return;}
+    if(x[1]===c.done.length){c.done.push(x[1]);if(c.done.length===c.it.s.length){G.ans=true;G.res[G.i]=c.miss===0;}renderKids();}
+    else{c.miss++;o.classList.remove("no");void o.offsetWidth;o.classList.add("no");}return;}
   const b=t.closest("[data-kb]");if(b&&G.ans===null){const x=+b.dataset.kb;
-    if(x===c.it[2]){G.ans=true;G.res[G.i]=c.miss.length===0;renderKids();kSay("Rätt! Det står i "+BOOKS[x]+".");}
-    else{c.miss.push(x);renderKids();kSay("Nej, inte "+BOOKS[x]+". Den står i "+(c.it[2]<39?"Gamla":"Nya")+" testamentet.");}return;}
+    if(x===c.it[2]){G.ans=true;G.res[G.i]=c.miss.length===0;renderKids();}
+    else{c.miss.push(x);renderKids();}return;}
 });
 
 /* snabbquiz */
@@ -2561,7 +2598,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261205155000";
+const APP_VER="20261205155318";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
