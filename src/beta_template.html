@@ -1092,7 +1092,7 @@ function renderHome(){
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
       mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==($("qzHome")||$("playCard")))($("qzHome")||$("playCard")).after(mr);
       mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
-    $("moreRow").innerHTML=(IS_BETA?"<button data-more='kids'><span class='mi'>🧸</span><span><b>Versjakten för barn</b><small>4–12 år · lär dig Bibeln</small></span></button>":"")+(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+(NEWLEK?"<button data-more='lek'><span class='mi'>🎲</span><span><b>Lekar</b><small>Sist kvar · Bluffversen · Tidslinjen · Viskleken</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
+    $("moreRow").innerHTML=(IS_BETA?"<button data-more='kids'><span class='mi'>🧸</span><span><b>Versjakten för barn</b><small>4–12 år · lär dig Bibeln</small></span></button>":"")+(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+(LEKON?"<button data-more='lek'><span class='mi'>🎲</span><span><b>Lekar</b><small>"+Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>LEKAR[k].name).join(" · ")+"</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
@@ -3150,7 +3150,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duel
    Alla pollar lek_state 1 gång/s. Är värden borta tar nästa spelare över (allt läge ligger i databasen). */
 const NEWLEK=IS_BETA;
 const NEWQZ=true; // 👑 Sist kvar – i båda versionerna (resten av Lekarna bara i betan)
-const LEKON=NEWLEK||NEWQZ;
+const NEWBLUFF=true; // 🎭 Bluffversen – i båda versionerna
+const LEKON=NEWLEK||NEWQZ||NEWBLUFF;
+const lekOk=k=>NEWLEK||(k==="qz"&&NEWQZ)||(k==="bluff"&&NEWBLUFF);
 const LEKAR={
   bluff:{ic:"🎭",name:"Bluffversen",min:2,sub:"Ett ord saknas i versen – hitta på ett som lurar de andra",
     how:"Ett ord saknas i en vers. Alla hittar på ett ord som <i>låter</i> rätt. Sen röstar alla på vilket som är det <b>riktiga</b>.<br>+2 p för rätt ord, +1 p för varje du lurar.",
@@ -3160,7 +3162,7 @@ const LEKAR={
     opt:{label:"Kort",vals:[6,10,15],def:10}},
   visk:{ic:"💬",name:"Viskleken",min:2,sub:"Skriv om en vers med egna ord – känns den igen till slut?",
     how:"Alla får en vers och skriver om den med egna ord. Texten går vidare och nästa skriver om <b>den</b> – utan att se versen. Sist gissar någon vilken vers det var.<br>Rätt: +2 p till den som gissar, +1 p till alla i kedjan."},
-  qz:{ic:"👑",name:"Sist kvar",min:2,sub:"Frågesport om Bibeln – svarar du fel åker du ut",
+  qz:{ic:"👑",name:"Sist kvar",min:2,sub:"Frågesport om Bibeln – svarar du fel ramlar du ner",
     how:"Alla svarar på samma fråga. <b>Fel svar – du ramlar ner!</b><br>2 lätta, 3 medel – sen svårare och svårare. Sist kvar på scenen vinner.<br><small>Svarar alla fel ramlar ingen. En ✂️ 50/50 per person.</small>",
     opt:{label:"Frågor",vals:[10,15,20],def:15}}
 };
@@ -3181,7 +3183,7 @@ function lekHide(){$("lekScr").classList.remove("on");if(!DRAW&&!$("drawScr").cl
 function lkHead(t){return "<div class='dhead'><button class='dx' id='lkX'>✕</button><b>"+t+"</b><span class='dtime' id='lkTime'></span></div>"}
 function lekMenu(){if(!ME)return;
   lkShow(lkHead("🎲 Lekar")+"<div class='mut' style='text-align:center;font-size:14px'>Spela live med kompisar – skapa ett rum och skicka länken.</div>"+
-    Object.keys(LEKAR).filter(k=>NEWLEK||k==="qz").map(k=>"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join(""));
+    Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join(""));
   $("lkX").onclick=lekHide;document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));}
 async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
 async function lekJoin(c,quiet){try{c=await rpc("lek_join",{p_code:ME.code,p_room:c});lekOpen(c);}catch(e){if(/finns inte|gått ut|fullt/i.test(e.message))store.del("vjb_lek");if(!quiet)toast(e.message,3000);}}
@@ -3372,31 +3374,48 @@ const SQ=[
 ["Vem gick på vattnet tillsammans med Jesus?",["Petrus","Johannes","Andreas","Judas"],"Matt 14:29",1],
 ["Vilken av Jakobs söner såldes av sina bröder?",["Josef","Benjamin","Ruben","Juda"],"1 Mos 37",1],
 ["Vilken lärjunge förde sin bror Simon Petrus till Jesus?",["Andreas","Jakob","Johannes","Filippus"],"Joh 1:40–42",2],
-["Vem förnekade Jesus tre gånger?",["Petrus","Judas","Tomas","Johannes"],"Luk 22",2],
-["Vad hette Abrahams fru?",["Sara","Rebecka","Rakel","Lea"],"1 Mos 17",2],
-["Vem ville se Jesu sår innan han trodde?",["Tomas","Filippus","Bartolomeus","Matteus"],"Joh 20",2],
+["Vem förnekade Jesus tre gånger?",["Petrus","Judas","Tomas","Johannes"],"Luk 22",1],
+["Vad hette Abrahams fru?",["Sara","Rebecka","Rakel","Lea"],"1 Mos 17",1],
+["Vem ville se Jesu sår innan han trodde?",["Tomas","Filippus","Bartolomeus","Matteus"],"Joh 20",1],
 ["Vad arbetade Matteus med innan han följde Jesus?",["Tullindrivare","Fiskare","Tältmakare","Snickare"],"Matt 9:9",2],
 ["Hur många söner hade Jakob?",["12","10","7","3"],"1 Mos 35",2],
-["Vem förlorade sin styrka när håret klipptes?",["Simson","Gideon","Saul","Absalom"],"Dom 16",2],
+["Vem förlorade sin styrka när håret klipptes?",["Simson","Gideon","Saul","Absalom"],"Dom 16",1],
 ["Vilken kung bad Gud om vishet?",["Salomo","David","Josia","Hiskia"],"1 Kung 3",2],
-["Vem uppväckte Jesus från de döda i Betania?",["Lasarus","Jairus","Sackeus","Nikodemus"],"Joh 11",2],
-["Vem klättrade upp i ett träd för att se Jesus?",["Sackeus","Nikodemus","Bartimeus","Lasarus"],"Luk 19",2],
-["Vad hette Moses bror?",["Aron","Josua","Kaleb","Levi"],"2 Mos 4:14",2],
+["Vem uppväckte Jesus från de döda i Betania?",["Lasarus","Jairus","Sackeus","Nikodemus"],"Joh 11",1],
+["Vem klättrade upp i ett träd för att se Jesus?",["Sackeus","Nikodemus","Bartimeus","Lasarus"],"Luk 19",1],
+["Vad hette Moses bror?",["Aron","Josua","Kaleb","Levi"],"2 Mos 4:14",1],
 ["Vilket är det sista brevet i Nya testamentet?",["Judasbrevet","3 Johannesbrevet","Hebreerbrevet","Jakobsbrevet"],"Jud",2],
-["Vem skrev flest brev i Nya testamentet?",["Paulus","Petrus","Johannes","Jakob"],"Rom–Filem",2],
+["Vem skrev flest brev i Nya testamentet?",["Paulus","Petrus","Johannes","Jakob"],"Rom–Filem",1],
 ["Hur många böcker finns det i Bibeln?",["66","72","39","50"],"39 i GT + 27 i NT",2],
-["Vilken stads murar föll när israeliterna blåste i horn?",["Jeriko","Ai","Jerusalem","Babylon"],"Jos 6",2],
+["Vilken stads murar föll när israeliterna blåste i horn?",["Jeriko","Ai","Jerusalem","Babylon"],"Jos 6",1],
 ["Vem blev Israels förste kung?",["Saul","David","Salomo","Samuel"],"1 Sam 10",2],
-["Hur många dagar fastade Jesus i öknen?",["40","7","12","3"],"Matt 4:2",2],
-["I vilken flod döptes Jesus?",["Jordan","Nilen","Eufrat","Tigris"],"Mark 1:9",2],
-["Vem blev blind på vägen till Damaskus?",["Saulus","Barnabas","Silas","Stefanus"],"Apg 9",2],
+["Hur många dagar fastade Jesus i öknen?",["40","7","12","3"],"Matt 4:2",1],
+["I vilken flod döptes Jesus?",["Jordan","Nilen","Eufrat","Tigris"],"Mark 1:9",1],
+["Vem blev blind på vägen till Damaskus?",["Saulus","Barnabas","Silas","Stefanus"],"Apg 9",1],
 ["Vilken drottning räddade sitt folk i Persien?",["Ester","Rut","Debora","Mikal"],"Est 4–8",2],
 ["Vad hette Ruts svärmor?",["Noomi","Orpa","Sara","Lea"],"Rut 1",2],
 ["Vem blev den förste att dö för sin tro på Jesus?",["Stefanus","Jakob","Petrus","Johannes döparen"],"Apg 7",2],
-["Vilken psalm börjar med ”Herren är min herde”?",["Psalm 23","Psalm 1","Psalm 91","Psalm 119"],"Ps 23",2],
-["På vilket berg fick Mose lagen?",["Sinai","Karmel","Sion","Oljeberget"],"2 Mos 19–20",2],
+["Vilken psalm börjar med ”Herren är min herde”?",["Psalm 23","Psalm 1","Psalm 91","Psalm 119"],"Ps 23",1],
+["På vilket berg fick Mose lagen?",["Sinai","Karmel","Sion","Oljeberget"],"2 Mos 19–20",1],
 ["Vem var romersk ståthållare när Jesus dömdes?",["Pontius Pilatus","Herodes","Kaifas","Augustus"],"Matt 27",2],
 ["I vilket brev står ”Kärleken är tålmodig”?",["1 Korinthierbrevet","Romarbrevet","Efesierbrevet","Galaterbrevet"],"1 Kor 13",2],
+["Vad hette Abrahams brorson som bodde i Sodom?",["Lot","Laban","Nahor","Haran"],"1 Mos 13",2],
+["Vem blev Jakobs första fru?",["Lea","Rakel","Bilha","Sara"],"1 Mos 29",2],
+["Vart var Saulus på väg när han mötte Jesus?",["Damaskus","Antiokia","Jerusalem","Tarsus"],"Apg 9:3",2],
+["Hur många stenar tog David ur bäcken?",["5","1","3","7"],"1 Sam 17:40",2],
+["Vem ledde folket in i det utlovade landet efter Mose?",["Josua","Kaleb","Aron","Gideon"],"Jos 1",2],
+["Vad hette Johannes döparens far?",["Sakarias","Josef","Simeon","Elkana"],"Luk 1",2],
+["Vad arbetade Paulus med vid sidan av?",["Tältmakare","Fiskare","Snickare","Läkare"],"Apg 18:3",2],
+["Vad hette Petrus innan Jesus gav honom namnet Petrus?",["Simon","Andreas","Levi","Natanael"],"Joh 1:42",2],
+["Vad hette den blinde tiggaren i Jeriko?",["Bartimeus","Sackeus","Lasarus","Malkus"],"Mark 10:46",2],
+["Hur länge var Jona i den stora fisken?",["3 dagar","7 dagar","1 dag","40 dagar"],"Jona 2:1",2],
+["Vilken kung lät kasta Daniel i lejongropen?",["Darius","Nebukadnessar","Kyros","Belsassar"],"Dan 6",2],
+["Vem var Jakobs yngste son?",["Benjamin","Ruben","Juda","Levi"],"1 Mos 35:18",2],
+["Vilken av Davids söner gjorde uppror mot honom?",["Absalom","Salomo","Natan","Jonatan"],"2 Sam 15",2],
+["Vem gömde spejarna i Jeriko?",["Rahab","Rut","Debora","Mikal"],"Jos 2",2],
+["På vilket berg mötte Elia Baals profeter?",["Karmel","Sinai","Tabor","Hermon"],"1 Kung 18",2],
+["Hur många spetälska botade Jesus när bara en kom tillbaka och tackade?",["10","12","7","5"],"Luk 17",2],
+["Vilken stad förstördes tillsammans med Sodom?",["Gomorra","Nineve","Jeriko","Babel"],"1 Mos 19",2],
 ["Vem blev äldst av alla i Bibeln?",["Metusalem","Noa","Adam","Henok"],"1 Mos 5:27",3],
 ["Vilken profet togs upp till himlen i en stormvind?",["Elia","Elisa","Henok","Jesaja"],"2 Kung 2:11",3],
 ["Vilken är den kortaste boken i Gamla testamentet?",["Obadja","Rut","Jona","Haggai"],"Ob",3],
@@ -3448,8 +3467,9 @@ function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),a
 function qzNext(s){const d=s.data,sec=s.secret||{};
   if(d.phase==="ask"){const ans=sec.ans,picks={},used=[...d.used];
     (s.moves||[]).forEach(m=>{if(!d.alive.includes(m.p))return;const o=m.d&&m.d.o;if(o!=null&&o>=0)picks[m.p]=+o;if(m.d&&m.d.h&&!used.includes(m.p))used.push(m.p);});
-    const right=d.alive.filter(p=>picks[p]===ans),allMiss=!right.length&&d.alive.length>1;
-    const alive=allMiss?d.alive:right,outNow=d.alive.filter(p=>!alive.includes(p)),add={};right.forEach(p=>add[p]=1);
+    const right=d.alive.filter(p=>picks[p]===ans),tried=d.alive.filter(p=>picks[p]!=null),allMiss=!right.length&&d.alive.length>1&&tried.length>0;
+    // fel eller inget svar = ute. Bara om ALLA som svarade hade fel får de som svarade stå kvar (inte de som inte svarade)
+    const alive=allMiss?tried:right,outNow=d.alive.filter(p=>!alive.includes(p)),add={};right.forEach(p=>add[p]=1);
     const final=!alive.length||(d.start>1&&alive.length<=1)||d.round>=d.rounds;
     lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+9e3,ans,picks,alive,order:alive,out:[...d.out,...outNow],outNow,allMiss,used,final,gain:add},sec,add);return;}
   if(d.phase==="show"){if(d.final){lekSet("done",{...d,phase:"end",winners:d.alive},sec);return;}
@@ -3464,13 +3484,13 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
       "<div class='skhint'>"+(!inGame?"👀 Du är ute – titta på hur det går!":pk!=null?"✓ Låst – du kan byta tills tiden är slut.":"Välj ett svar. Fel svar – du ramlar ner!")+"</div>";}
   if(d.phase==="show"){const inGame=d.alive.includes(me),wasIn=inGame||(d.outNow||[]).includes(me),mine=d.picks[me];
     const who=k=>Object.keys(d.picks).filter(p=>d.picks[p]===k).map(nm).join(", ");
-    const msg=!wasIn?"👀 Du tittar på":d.allMiss?"😅 Alla svarade fel – ingen ramlar!":mine===d.ans?(d.final&&d.start>1?"👑 Rätt – du är sist kvar!":"✅ Rätt! Du är kvar"):mine==null?"⏱ Du hann inte svara – du ramlar ner!":"❌ Fel – du ramlar ner!";
+    const msg=!wasIn?"👀 Du tittar på":d.allMiss?(mine==null?"⏱ Du hann inte svara – du ramlar ner!":"😅 Alla svarade fel – ni står kvar!"):mine===d.ans?(d.final&&d.start>1?"👑 Rätt – du är sist kvar!":"✅ Rätt! Du är kvar"):mine==null?"⏱ Du hann inte svara – du ramlar ner!":"❌ Fel – du ramlar ner!";
     return qzLad(d)+card+"<div class='dtask'>"+msg+"</div><div class='lkopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b> · "+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</div>").join("")+"</div>"+
       "<div class='skhint'>📖 "+esc(Q[2])+"</div>"+
-      ((d.outNow||[]).length&&!d.allMiss?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
+      ((d.outNow||[]).length?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
       (d.final?"<div class='skhint'>"+(d.alive.length?"👑 Sist kvar: "+d.alive.map(nm).join(", "):"Ingen klarade sista frågan")+"</div>":"");}
   return "";}
-function qzWire(s){const d=s.data;if(d.phase==="show"&&!d.allMiss&&(d.outNow||[]).includes(ME.id))setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,200]);}catch(e){}},500);
+function qzWire(s){const d=s.data;if(d.phase==="show"&&(d.outNow||[]).includes(ME.id))setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,200]);}catch(e){}},500);
   document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.o;
     if(await lekMove({o:k,h:LEK.ff&&LEK.ff[d.step]?1:0})){LEK.pick[d.step]=k;document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(x=>x.classList.toggle("on",+x.dataset.o===k));
       const h=document.querySelector("#lekScr .lkopts + .skhint, #lekScr #qzFF + .skhint");if(h)h.textContent="✓ Låst – du kan byta tills tiden är slut.";}});
@@ -3485,7 +3505,7 @@ function lkPod(id,cls){return "<div class='pod "+(cls||"")+(id===ME.id?" me":"")
 function lkStage(ids,cls){return "<div class='stage"+(ids.length>6?" many":"")+"' id='qzStage'>"+ids.map(id=>lkPod(id,cls(id))).join("")+"</div>";}
 function qzStage(s){const d=s.data||{},all=d.all||d.alive||[];
   if(s.status==="done"){const w=d.winners||[];return lkStage(all,id=>w.includes(id)?"win":"gone");}
-  return lkStage(all,id=>d.alive.includes(id)?(d.phase==="ask"&&s.done.includes(id)?"ok":""):d.phase==="show"&&!d.allMiss&&(d.outNow||[]).includes(id)?"fall":"gone");}
+  return lkStage(all,id=>d.alive.includes(id)?(d.phase==="ask"&&s.done.includes(id)?"ok":""):d.phase==="show"&&(d.outNow||[]).includes(id)?"fall":"gone");}
 function lekRender(){
   if(!LEK)return;const s=LEK.s,G=LEKAR[s.game]||{ic:"🎲",name:"Lek"},d=s.data||{},host=s.host===ME.id;
   const keep=$("lkIn")?{st:LEK.kst,v:$("lkIn").value}:null;LEK.kst=d.step;
@@ -3505,9 +3525,9 @@ function lekRender(){
       (s.game==="qz"&&d.winners?"<div class='skhint'>"+(d.winners.length?"👑 Sist kvar: "+d.winners.map(id=>esc(id===ME.id?"Du":pName(id))).join(", "):"Ingen klarade sista frågan")+" · "+d.round+" frågor</div>":"")+
       (s.game==="tid"&&d.line?"<h4 class='skh'>Hela tidslinjen</h4><div class='lkline'>"+(()=>{const l=[...d.line];if(d.pos!=null&&!l.includes(d.card))l.splice(d.pos,0,d.card);return l.map(x=>tidEv(x)).join("");})()+"</div>":"")+
       (host?"<button class='btn' id='lkAgain'>▶ Spela igen</button>":"<div class='mut' style='text-align:center;margin-top:8px'>"+esc(pName(s.host))+" kan starta en ny omgång…</div>")+
-      (NEWLEK?"<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>":"<button class='btn ghost' id='lkOther'>🏠 Till startsidan</button>"));
+      (LEKON?"<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>":"<button class='btn ghost' id='lkOther'>🏠 Till startsidan</button>"));
     $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{rounds:d.rounds},{},{},true);
-    $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();if(NEWLEK)lekMenu();else renderHome();};return;}
+    $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
   const body=({bluff:bluffBody,tid:tidBody,visk:viskBody,qz:qzBody})[s.game](s);
   const show=d.phase==="show",last=show&&(s.game==="qz"?!!d.final:s.game==="visk"?d.ci+1>=d.chains.length:d.round>=d.rounds);
   const title=s.game==="visk"?(d.phase==="show"?"Kedjorna":d.phase==="guess"?"Gissa versen":"Steg "+((d.k||0)+1)+" av "+d.L):(s.game==="qz"?"Fråga ":"Runda ")+d.round+" av "+d.rounds;

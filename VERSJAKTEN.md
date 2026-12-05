@@ -132,7 +132,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   `p_add` poäng, `p_reset` ny omgång), `lek_move`. Värdens app styr spelet (`lekHost`): går vidare när alla online svarat eller
   tiden är slut. Värden borta 30 s → nästa spelare tar över. Sparas lokalt `vjb_lek` (6 h) + raden "🎲 Du är med i en lek".
   Admin/testare kan testa ensam. "Spela igen" i samma rum.
-  - 🎭 Bluffversen: ett ord saknas i en vers (`bluffPick`, inga småord). Alla skriver ett blufford (60 s), sen röstar alla på det
+  - 🎭 Bluffversen (**i båda versionerna sedan 2026-12-05**, flaggan `NEWBLUFF`; `lekOk(k)` styr vilka lekar vanliga ser, "Mer att göra" → 🎲 Lekar): ett ord saknas i en vers (`bluffPick`, inga småord). Alla skriver ett blufford (60 s), sen röstar alla på det
     riktiga (30 s, eget ord spärrat). +2 rätt ord, +1 per lurad, +2 om man själv skrev rätt ord. Fylls ut med låtsasord så det
     finns minst 3 val. 3/5/8 rundor.
   - 📜 Tidslinjen: `TEVENTS` (58 händelser i bibelns ordning, index = ordning, kapitel-referens). Startar med 2 kort; alla lägger
@@ -141,8 +141,8 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     vilken av 4 verser det var (35 s). Kedjelängd = antal spelare, max 5. Hann man inte går texten vidare oförändrad (steg 1:
     `notes`-raden). Rätt gissning: +2 gissaren, +1 alla i kedjan. Kedjorna visas en i taget (värden trycker Nästa).
   - 👑 Sist kvar (`lek2.sql`, game `qz`): frågesport à la Postkodmiljonären. Alla svarar på samma fråga A–D (20 s, nivå 3–4: 25 s);
-    fel/inget svar = ute (tittar på resten), svarar alla som är kvar fel åker ingen ut. Frågorna i `SQ` i mallen
-    ([fråga, [rätt, 3 fel], referens, nivå 1–3]) – 84 st: 2 lätta (nivå 1), 3 medel (2), sen hälften svåra (3) och sist mycket svåra (4). 10/15/20 frågor.
+    fel/inget svar = ute (tittar på resten). Har alla som svarade fel står de kvar, men de som inte svarade ramlar ändå (annars åkte ingen ut när en spelare var inaktiv). Solo: fel = slut. Frågorna i `SQ` i mallen
+    ([fråga, [rätt, 3 fel], referens, nivå 1–3]) – 101 st: 2 lätta (nivå 1, 33 st), 3 medel (2, 29 st – gjorda svårare 2026-12-05), sen hälften svåra (3) och sist mycket svåra (4). 10/15/20 frågor.
     En ✂️ 50/50 per person (`data.half`). Rätt svar ligger i `secret` tills visning. +1 p per rätt; sist kvar vinner.
     **I båda versionerna sedan 2026-12-05 (flaggan `NEWQZ`, `LEKON = NEWLEK||NEWQZ`)** – vanliga ser bara Sist kvar av Lekarna.
     Startsidan: kort "NYTT SPELLÄGE · Sist kvar" direkt under Spela dagens vers (`#qzHome`, före maratonkortet).
