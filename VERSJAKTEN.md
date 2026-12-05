@@ -140,9 +140,9 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - 💬 Viskleken: alla får en vers, skriver om med egna ord (90 s), texten går vidare och skrivs om (75 s), sist väljer någon
     vilken av 4 verser det var (35 s). Kedjelängd = antal spelare, max 5. Hann man inte går texten vidare oförändrad (steg 1:
     `notes`-raden). Rätt gissning: +2 gissaren, +1 alla i kedjan. Kedjorna visas en i taget (värden trycker Nästa).
-  - 👑 Sist kvar (`lek2.sql`, game `qz`): frågesport à la Postkodmiljonären. Alla svarar på samma fråga A–D (20 s, svåra 25 s);
+  - 👑 Sist kvar (`lek2.sql`, game `qz`): frågesport à la Postkodmiljonären. Alla svarar på samma fråga A–D (20 s, nivå 3–4: 25 s);
     fel/inget svar = ute (tittar på resten), svarar alla som är kvar fel åker ingen ut. Frågorna i `SQ` i mallen
-    ([fråga, [rätt, 3 fel], referens, nivå 1–3]) – 66 st, blandas och går lätt → medel → svår. 10/15/20 frågor.
+    ([fråga, [rätt, 3 fel], referens, nivå 1–3]) – 84 st: 2 lätta (nivå 1), 3 medel (2), sen hälften svåra (3) och sist mycket svåra (4). 10/15/20 frågor.
     En ✂️ 50/50 per person (`data.half`). Rätt svar ligger i `secret` tills visning. +1 p per rätt; sist kvar vinner.
 - 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO`, i båda sedan 2026-12-05): visas en gång
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på

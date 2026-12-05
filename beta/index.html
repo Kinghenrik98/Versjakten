@@ -2561,7 +2561,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261205151616";
+const APP_VER="20261205155000";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3089,7 +3089,7 @@ const LEKAR={
   visk:{ic:"💬",name:"Viskleken",min:2,sub:"Skriv om en vers med egna ord – känns den igen till slut?",
     how:"Alla får en vers och skriver om den med egna ord. Texten går vidare och nästa skriver om <b>den</b> – utan att se versen. Sist gissar någon vilken vers det var.<br>Rätt: +2 p till den som gissar, +1 p till alla i kedjan."},
   qz:{ic:"👑",name:"Sist kvar",min:2,sub:"Frågesport om Bibeln – svarar du fel åker du ut",
-    how:"Alla svarar på samma fråga (A–D). <b>Fel svar = du åker ut.</b> Frågorna blir svårare och svårare. Den som är sist kvar vinner äran!<br>Svarar alla fel åker ingen ut. En ✂️ 50/50 per person.",
+    how:"Alla svarar på samma fråga (A–D). <b>Fel svar = du åker ut.</b> 2 lätta, 3 medel – sen svårare och svårare. Den som är sist kvar vinner äran!<br>Svarar alla fel åker ingen ut. En ✂️ 50/50 per person.",
     opt:{label:"Frågor",vals:[10,15,20],def:15}}
 };
 // Tidslinjen: händelser i bibelns ordning (index = ordning). [text, bok, kapitel]
@@ -3345,15 +3345,33 @@ const SQ=[
 ["Hur många psalmer finns i Psaltaren?",["150","100","120","176"],"Ps 1–150",3],
 ["Vem var kejsare i Rom när Jesus föddes?",["Augustus","Tiberius","Nero","Claudius"],"Luk 2:1",3],
 ["Vilket evangelium är kortast?",["Markus","Lukas","Johannes","Matteus"],"16 kapitel",3],
-["Vilken stad kom Paulus från?",["Tarsus","Antiokia","Korint","Efesos"],"Apg 21:39",3]
+["Vilken stad kom Paulus från?",["Tarsus","Antiokia","Korint","Efesos"],"Apg 21:39",3],
+["Vad hette Abrahams far?",["Tera","Nahor","Haran","Lot"],"1 Mos 11:26",4],
+["Vad hette Moses svärfar?",["Jetro","Laban","Kaleb","Eli"],"2 Mos 3:1",4],
+["Hur många man hade Gideon när han segrade över midjaniterna?",["300","3 000","10 000","32 000"],"Dom 7:7",4],
+["Vad hette profeten Samuels mor?",["Hanna","Peninna","Elisabet","Noomi"],"1 Sam 1",4],
+["Vilken kung var bara åtta år när han blev kung?",["Josia","Hiskia","Manasse","Ussia"],"2 Kung 22:1",4],
+["Vad hette Jakobs och Leas dotter?",["Dina","Tamar","Bilha","Silpa"],"1 Mos 30:21",4],
+["Vilken av de tolv apostlarna kallas son till Alfeus?",["Jakob","Andreas","Tomas","Filippus"],"Matt 10:3",4],
+["Vilken stad kom purpurhandlerskan Lydia från?",["Tyatira","Filippi","Efesos","Korint"],"Apg 16:14",4],
+["Vem uppfostrade Ester?",["Mordokaj","Haman","Ahasveros","Hegaj"],"Est 2:7",4],
+["Vilken profet åt en bokrulle som smakade honung?",["Hesekiel","Jesaja","Amos","Hosea"],"Hes 3:3",4],
+["Vem var kung i Salem och präst åt Gud den Högste?",["Melkisedek","Abimelek","Jetro","Lot"],"1 Mos 14:18",4],
+["Vad hette Davids far?",["Isai","Obed","Boas","Elkana"],"1 Sam 16",4],
+["Hur många kapitel har Jesaja?",["66","52","48","40"],"Jes 1–66",4],
+["Vilken profet var herde från Tekoa?",["Amos","Mika","Hosea","Joel"],"Amos 1:1",4],
+["Vem såg Jesus först efter uppståndelsen enligt Markus?",["Maria från Magdala","Petrus","Johannes","Kleopas"],"Mark 16:9",4],
+["Hur många människor räddades i arken?",["8","2","12","7"],"1 Pet 3:20",4],
+["Vilken bok kommer direkt efter Jona?",["Mika","Nahum","Obadja","Habackuk"],"Mika 1",4],
+["Var led Paulus skeppsbrott?",["Malta","Kreta","Cypern","Sicilien"],"Apg 28:1",4]
 ];
 const QZ_L=["A","B","C","D"];
-function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),a=Math.ceil(n/3),b=Math.round(n/3),c=n-a-b;
+function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),a=2,b=3,c=Math.ceil((n-5)/2),e=n-5-c;
   const lv=(l,k)=>lkShuf([...SQ.keys()].filter(i=>SQ[i][3]===l)).slice(0,k);
-  return qzAsk({step:0,round:0,rounds:n,start:alive.length,alive,out:[],used:[]},{list:[...lv(1,a),...lv(2,b),...lv(3,c)]});}
+  return qzAsk({step:0,round:0,rounds:n,start:alive.length,alive,out:[],used:[]},{list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]});}
 function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
   const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
-  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),start:d.start,phase:"ask",ends:lkNow()+(lvl===3?25e3:20e3),
+  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),start:d.start,phase:"ask",ends:lkNow()+(lvl>=3?25e3:20e3),
     q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used},secret:{...sec,ans}};}
 function qzNext(s){const d=s.data,sec=s.secret||{};
   if(d.phase==="ask"){const ans=sec.ans,picks={},used=[...d.used];
@@ -3365,7 +3383,7 @@ function qzNext(s){const d=s.data,sec=s.secret||{};
   if(d.phase==="show"){if(d.final){lekSet("done",{...d,phase:"end",winners:d.alive},sec);return;}
     const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);}}
 function qzLad(d){let h="";for(let i=1;i<=d.rounds;i++)h+="<span class='"+(i<d.round?"ok":i===d.round?"on":"")+"'></span>";
-  const lv=SQ[d.q][3];return "<div class='qzlad'>"+h+"</div><div class='skhint'>"+["","🟢 Lätt","🟡 Medel","🔴 Svår"][lv]+" · "+d.alive.length+" kvar i spelet</div>";}
+  const lv=SQ[d.q][3];return "<div class='qzlad'>"+h+"</div><div class='skhint'>"+["","🟢 Lätt","🟡 Medel","🔴 Svår","🟣 Mycket svår"][lv]+" · "+d.alive.length+" kvar i spelet</div>";}
 function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=SQ[d.q];
   const card="<div class='lkcard'>"+esc(Q[0])+"</div>";
   if(d.phase==="ask"){const inGame=d.alive.includes(me),pk=LEK.pick[d.step],ff=LEK.ff&&LEK.ff[d.step],canFF=inGame&&!ff&&!d.used.includes(me);
