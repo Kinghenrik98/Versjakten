@@ -296,6 +296,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.dcanvas canvas{width:100%;height:100%;display:block;background:#1d1915;transform-origin:0 0}.dzoom{position:absolute;right:8px;bottom:8px;border:none;border-radius:999px;padding:6px 12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .dtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.dtools button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}.dtools button.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}.dtools button.w{background:var(--cell);color:var(--text);font-size:16px;border-radius:10px}
 .dfeed{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}.dfeed .ok{color:var(--green);font-weight:700}
+#verBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:96;background:#2c2418;border:1px solid var(--accent);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14.5px}#verBar span{flex:1}#verBar #verGo{background:var(--accent);color:#1a140c;border:none;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800}#verBar #verNo{background:none;border:none;color:var(--muted);font-size:16px;padding:6px}
 #drawBooks{z-index:80;}.dmode{display:flex;gap:6px;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:4px}.dmode button{flex:1;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}.dmode button.on{background:var(--accent);color:#1a140c}
 #drawBooks{z-index:80;background:rgba(0,0,0,.12);align-items:flex-end}#drawBooks .sheet{background:rgba(28,24,20,.62);max-height:52dvh;-webkit-backdrop-filter:none;backdrop-filter:none}
 .skctx{font-family:var(--sans,inherit);font-style:normal;font-size:14px;margin-top:4px;color:var(--text)}.sktxt{margin-top:6px}.sktxt small{color:var(--muted);font-style:normal;font-size:11px}.skv{font-style:normal}.skv .sktxt{font-style:italic}.skv a{display:block}
@@ -2283,6 +2284,15 @@ function drawBookPicker(){
     try{const r=await rpc("draw_guess",{p_code:ME.code,p_room:DRAW.code,p_book:+b.dataset.db});
       if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}else if(!r.skip&&!r.ok)toast("❌ Inte "+BOOKS[+b.dataset.db]);drawPoll();}catch(e){toast(e.message);}});
 }
+
+/* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
+const APP_VER="__BUILD__";
+async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
+  const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
+  const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
+  document.body.appendChild(el);$("verGo").onclick=()=>location.reload();$("verNo").onclick=()=>el.remove();}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkNewVer();});
+setInterval(checkNewVer,180000);setTimeout(checkNewVer,20000);
 
 /* ===== Helskärmsnotis: lägg Versjakten på hemskärmen (visas en gång, bara i webbläsaren) ===== */
 const APPINTRO=true; // hemskärms-notisen – i båda sedan 2026-12-05

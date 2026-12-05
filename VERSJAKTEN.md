@@ -135,6 +135,9 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   idag och inte spelat) och testnotis. Notislänkar är relativa (`./`, `./?duell=KOD`) så de öppnar i rätt version.
   Duellänkar öppnas i appen bara om den är installerad via Chrome (riktig app, inte genväg). Brave fungerade för Henrik.
   `body.fixv` låser sidan så den inte går att dra i sid-/höjdled.
+- Ny version → fråga om omstart (sedan 2026-12-05, båda): `build_beta.py` sätter `APP_VER` (tidsstämpel). Sidan hämtar sig själv
+  (no-store) vid återkomst till appen, efter 20 s och var 3:e min; nyare `APP_VER` → rad "🆕 Versjakten har uppdaterats
+  [Starta om] ✕" längst ner (`#verBar`).
 - "Ge kontext"-knapp efter varje vers (ingen automatisk popup). Länk till kapitlet i YouVersion (SFB15, id 1223).
 - Färgförklaring visas en gång efter första gissningen.
 
