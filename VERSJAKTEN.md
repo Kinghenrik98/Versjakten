@@ -144,6 +144,11 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     fel/inget svar = ute (tittar på resten), svarar alla som är kvar fel åker ingen ut. Frågorna i `SQ` i mallen
     ([fråga, [rätt, 3 fel], referens, nivå 1–3]) – 84 st: 2 lätta (nivå 1), 3 medel (2), sen hälften svåra (3) och sist mycket svåra (4). 10/15/20 frågor.
     En ✂️ 50/50 per person (`data.half`). Rätt svar ligger i `secret` tills visning. +1 p per rätt; sist kvar vinner.
+    **I båda versionerna sedan 2026-12-05 (flaggan `NEWQZ`, `LEKON = NEWLEK||NEWQZ`)** – vanliga ser bara Sist kvar av Lekarna.
+    Startsidan: kort "NYTT SPELLÄGE · Sist kvar" direkt under Spela dagens vers (`#qzHome`, före maratonkortet).
+    Egen logga (`lkLogo`: guldring, ikon + namn, snurrande strålar) och scen med guldpallar (`lkStage`/`qzStage`, `.pod`):
+    ✓ när man svarat, fel → pallen blir ett hål och figuren ramlar ner (`.pod.fall`, vibrerar), ute = tomt hål,
+    vinnaren står på hög pall med 👑. Alla Lekar-lobbyer har nu logga + scen i stället för chips.
 - 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO`, i båda sedan 2026-12-05): visas en gång
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
