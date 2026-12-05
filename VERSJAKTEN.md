@@ -98,8 +98,10 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   rätt / tecknaren tryckt Klar, `draw_finish`); servern flyttar fram faserna när någon frågar (`draw_tick`). Tabeller `draw_rooms`, `draw_players`,
   `draw_strokes`, `draw_guesses` (allt via RPC). Svaret (`books`) skickas bara till tecknaren tills reveal.
   Boklistan (`#drawBooks`) är halvgenomskinlig och ligger i nedre halvan så man ser teckningen medan man väljer bok.
-  Gissa ORDET med bokstavsbrickor i live finns byggt men avstängt (`LIVEWORD=false`) – kräver att `rita3.sql` körs i
-  Supabase först (`draw_pick_word`, `draw_letters`, `draw_guess_word`, kolumn `draw_rooms.word`), sen `LIVEWORD=true`.
+  Läge väljs av värden i lobbyn (`rita4.sql`, kolumn `draw_rooms.mode` = bok | ord, `draw_set_mode`, `draw_state` skickar `mode`):
+  📖 Gissa bok (som ovan) eller 🔤 Stava ordet – tecknaren väljer bland `SKWORDS` (prompt = 1000 + index, `draw_pick_word`),
+  gissarna får blandade bokstäver (`draw_letters`) och stavar (`draw_guess_word`); fel låser brickorna 3 s. Efter rundan:
+  "Det var BRÖD", Ritad av X och versrutan. `liveWord()` i mallen. Utan rita4.sql faller allt tillbaka till bok.
   Nås via "⚡ Rita live med kompisar" i skisserna (nedan) eller länk `?rita=KOD`.
 - 🎨 Rita & gissa – skisser (flaggan `NEWSKISS`, i båda sedan 2026-12-05, `skiss.sql`, efter Versles "Sketch"): "Mer att göra" → Rita & gissa
   öppnar `skHome()`. Dagens skisser = upp till 3 godkända teckningar av andra (de man spelat idag + nya, äldst först, aldrig egna).
@@ -166,7 +168,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer

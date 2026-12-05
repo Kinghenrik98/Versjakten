@@ -296,6 +296,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.dcanvas canvas{width:100%;height:100%;display:block;background:#1d1915;transform-origin:0 0}.dzoom{position:absolute;right:8px;bottom:8px;border:none;border-radius:999px;padding:6px 12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .dtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.dtools button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}.dtools button.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}.dtools button.w{background:var(--cell);color:var(--text);font-size:16px;border-radius:10px}
 .dfeed{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}.dfeed .ok{color:var(--green);font-weight:700}
+#drawBooks{z-index:80;}.dmode{display:flex;gap:6px;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:4px}.dmode button{flex:1;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}.dmode button.on{background:var(--accent);color:#1a140c}
 #drawBooks{z-index:80;background:rgba(0,0,0,.12);align-items:flex-end}#drawBooks .sheet{background:rgba(28,24,20,.62);max-height:52dvh;-webkit-backdrop-filter:none;backdrop-filter:none}
 .skctx{font-family:var(--sans,inherit);font-style:normal;font-size:14px;margin-top:4px;color:var(--text)}.sktxt{margin-top:6px}.sktxt small{color:var(--muted);font-style:normal;font-size:11px}.skv{font-style:normal}.skv .sktxt{font-style:italic}.skv a{display:block}
 #appIntro{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 22px 24px;overflow:auto}
@@ -2166,9 +2167,10 @@ function drawRender(full){
   if(s.status==="lobby"){
     const host=s.host===ME.id,pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length;
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span class='mut'>"+esc(s.code)+"</span></div>"+
-      "<div class='over' style='margin-top:10px'><div class='big'>🎨</div><h2>Väntar på spelare</h2><div class='died'>"+(LIVEWORD?"En i taget ritar ett ord ur Bibeln – t.ex. SPARV 🐦.<br>De andra ser teckningen växa fram och <b>stavar ordet</b> med bokstavsbrickor. Snabbast får mest poäng.":"En i taget ritar något ur Bibeln – t.ex. en orm 🐍 → 1 Mosebok.<br>De andra ser teckningen växa fram och gissar <b>boken</b>. Snabbast får mest poäng.")+"</div></div>"+
-      players+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(n<2&&!tester?" disabled":"")+">"+(n<2&&tester?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(n<2&&tester?"<div class='mut' style='text-align:center;font-size:12.5px'>Testläge (bara admin/testare): du ritar själv. För att testa gissandet behövs en till person.</div>":""):"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
-    $("drX").onclick=drawClose;$("drInv").onclick=()=>drawShare(s.code);if($("drGo"))$("drGo").onclick=async()=>{try{await rpc("draw_start",{p_code:ME.code,p_room:s.code});drawPoll();}catch(e){toast(e.message,3000);}};return;}
+      "<div class='over' style='margin-top:10px'><div class='big'>🎨</div><h2>Väntar på spelare</h2><div class='died'>"+(liveWord()?"En i taget ritar ett ord ur Bibeln – t.ex. SPARV 🐦.<br>De andra ser teckningen växa fram och <b>stavar ordet</b> med bokstavsbrickor. Snabbast får mest poäng.":"En i taget ritar något ur Bibeln – t.ex. en orm 🐍 → 1 Mosebok.<br>De andra ser teckningen växa fram och gissar <b>boken</b>. Snabbast får mest poäng.")+"</div></div>"+
+      players+(host?"<div class='dmode'><button data-m='bok' class='"+(liveWord()?"":"on")+"'>📖 Gissa bok</button><button data-m='ord' class='"+(liveWord()?"on":"")+"'>🔤 Stava ordet</button></div>":"<div class='mut' style='text-align:center;font-size:13px'>Läge: "+(liveWord()?"🔤 Stava ordet":"📖 Gissa bok")+"</div>")+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(n<2&&!tester?" disabled":"")+">"+(n<2&&tester?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(n<2&&tester?"<div class='mut' style='text-align:center;font-size:12.5px'>Testläge (bara admin/testare): du ritar själv. För att testa gissandet behövs en till person.</div>":""):"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
+    $("drX").onclick=drawClose;$("drInv").onclick=()=>drawShare(s.code);
+    el.querySelectorAll(".dmode [data-m]").forEach(b=>b.onclick=async()=>{if(s.mode===undefined){toast("Kör rita4.sql i Supabase först",3000);return;}try{await rpc("draw_set_mode",{p_code:ME.code,p_room:s.code,p_mode:b.dataset.m});s.mode=b.dataset.m;drawRender(true);drawPoll();}catch(e){toast(e.message,3000);}});if($("drGo"))$("drGo").onclick=async()=>{try{await rpc("draw_start",{p_code:ME.code,p_room:s.code});drawPoll();}catch(e){toast(e.message,3000);}};return;}
   if(s.status==="done"){
     const L=[...s.players].sort((a,b)=>b.score-a.score);
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span></span></div><div class='over' style='margin-top:10px'><div class='big'>🏆</div><h2>"+esc(L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
@@ -2177,7 +2179,7 @@ function drawRender(full){
     $("drX").onclick=drawClose;$("drX2").onclick=drawClose;$("drAgain").onclick=()=>{drawClose();drawNew();};return;}
   const me=s.drawer===ME.id,ph=s.phase,PW=s.prompt>=1000?SKWORDS[s.prompt-1000]:null,P=PW?[PW[0]]:s.prompt!=null?RPROMPTS[s.prompt]:null,left=drawLeft();
   const guessed=!!s.players.find(p=>p.id===ME.id)?.guessed,lt=DRAW.lt&&DRAW.lt.round===s.round?DRAW.lt:null;
-  if(LIVEWORD&&!me&&ph==="draw"&&!lt&&!DRAW.ltLoading){DRAW.ltLoading=true;rpc("draw_letters",{p_code:ME.code,p_room:DRAW.code}).then(r=>{if(!DRAW)return;DRAW.ltLoading=false;DRAW.lt={round:s.round,word:!!r,len:r?r.len:0,tiles:r?r.tiles:[],typed:[],lock:0};drawRender(true);}).catch(()=>{if(DRAW)DRAW.ltLoading=false;});}
+  if(liveWord()&&!me&&ph==="draw"&&!lt&&!DRAW.ltLoading){DRAW.ltLoading=true;rpc("draw_letters",{p_code:ME.code,p_room:DRAW.code}).then(r=>{if(!DRAW)return;DRAW.ltLoading=false;DRAW.lt={round:s.round,word:!!r,len:r?r.len:0,tiles:r?r.tiles:[],typed:[],lock:0};drawRender(true);}).catch(()=>{if(DRAW)DRAW.ltLoading=false;});}
   if(!full&&guessed&&$("drTiles"))full=true;
   if(full||!$("drCanvas")){
     let top="";
@@ -2189,7 +2191,7 @@ function drawRender(full){
       (me&&ph==="draw"?"<div class='dtools'>"+["#f4efe6","#e0a854","#d9534f","#4caf50","#3f7fd0","#8a5a3c","#111"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
         "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drUndo' class='w'>↶</button><button id='drClear' class='w'>🗑</button><button id='drDone' class='w' style='width:auto;padding:0 12px'>✓ Klar</button></div>":"")+
       (!me&&ph==="draw"&&lt&&lt.word?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<div class='skboxes' id='drBoxes'></div><div class='skhint' id='drHint'>Tryck på bokstäverna och stava det som ritas.</div><div class='sktiles' id='drTiles'></div>"):"")+
-      (!me&&ph==="draw"&&(!LIVEWORD||lt&&!lt.word)?"<button class='btn' id='drGuess'>"+(guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
+      (!me&&ph==="draw"&&(!liveWord()||lt&&!lt.word)?"<button class='btn' id='drGuess'>"+(guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
       (ph!=="draw"&&PW&&s.status==="play"?skVerseBox(PW):"")+
       "<div class='dfeed' id='drFeed'></div>";
     $("drX").onclick=drawClose;
@@ -2206,9 +2208,10 @@ function drawRender(full){
   $("drFeed").innerHTML=(s.feed||[]).slice(-6).map(f=>"<div class='"+(f.ok?"ok":"")+"'>"+esc((f.p===ME.id?"Du":pName(f.p))+(f.ok?" gissade rätt! +"+f.pts:" gissade "+(f.b!=null&&f.b>=0?BOOKS[f.b]:"fel")))+"</div>").join("");
 }
 setInterval(()=>{if(DRAW&&$("drTime")){const l=drawLeft();$("drTime").textContent=l==null?"":"⏱ "+l+" s";}},500);
-const LIVEWORD=false; // live med ord + bokstavsbrickor – kräver rita3.sql i Supabase; false = gissa bok som förut
+// live-läge väljs av värden i lobbyn: 'bok' (gissa bok, genomskinlig boklista) eller 'ord' (stava ordet) – rita4.sql
+function liveWord(){return !!(DRAW&&DRAW.state&&DRAW.state.mode==="ord");}
 function drawChoices(){ // live: välj ett ord (samma ord som skisserna), de andra stavar det med bokstavsbrickor
-  if(!LIVEWORD){if(!DRAW.choices)DRAW.choices=[...RPROMPTS.keys()].sort(()=>Math.random()-.5).slice(0,3);
+  if(!liveWord()){if(!DRAW.choices)DRAW.choices=[...RPROMPTS.keys()].sort(()=>Math.random()-.5).slice(0,3);
     $("drChoose").innerHTML=DRAW.choices.map(i=>"<button data-p='"+i+"'>"+esc(RPROMPTS[i][0])+"</button>").join("");
     $("drChoose").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p;try{await rpc("draw_pick",{p_code:ME.code,p_room:DRAW.code,p_prompt:i,p_books:RPROMPTS[i][1]});drawPoll();}catch(e){toast(e.message);}});return;}
   if(!DRAW.choices){const idx=[...SKWORDS.keys()].sort(()=>Math.random()-.5).slice(0,3);DRAW.choices=idx;}
