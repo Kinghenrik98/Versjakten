@@ -2258,7 +2258,7 @@ function drawBookPicker(){
 }
 
 /* ===== Helskärmsnotis: lägg Versjakten på hemskärmen (visas en gång, bara i webbläsaren) ===== */
-const APPINTRO=IS_BETA; // bara betan tills vidare
+const APPINTRO=true; // hemskärms-notisen – i båda sedan 2026-12-05
 function maybeAppIntro(){if(!APPINTRO||!ME||isApp()||store.get("vjb_appintro"))return;if($("drawScr").classList.contains("on"))return;appIntro();}
 function appIntro(page){
   let el=$("appIntro");if(!el){el=document.createElement("div");el.id="appIntro";document.body.appendChild(el);}

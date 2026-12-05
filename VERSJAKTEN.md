@@ -110,7 +110,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   "Dina teckningar" visar status och hur många som gissat. Live-läget nås via "⚡ Rita live med kompisar".
   Tabeller `sketches`, `sketch_plays`; RPC `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`,
   `sketch_review_list`, `sketch_review` (intern `sketch_json`). Om RPC:erna saknas faller betan tillbaka till live-läget.
-- 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO` = bara beta, sedan 2026-12-05): visas en gång
+- 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO`, i båda sedan 2026-12-05): visas en gång
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
   till nu" om webbläsaren erbjuder installation; "Inte nu".
@@ -144,7 +144,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - Chatt (bara medlemmar), reaktioner, böneämnen, spoilerskydd. Automatiska resultatinlägg sparas men visas inte; tydlig dagsrubrik.
   - 👑 dagens krona (bäst idag, annars gårdagens vinnare), 🔥 gruppens eld
 - Bjud in fler (dela-knapp), versionsbyte Vanlig/Beta/Admin för admin och testare.
-- Bara i betan: hemskärms-notisen, Utbildning (Paulus-ramsa, "sätt i ordning", 66 böcker med BibleProject-film, tips),
+- Bara i betan: Utbildning (Paulus-ramsa, "sätt i ordning", 66 böcker med BibleProject-film, tips),
   👥-knappen, "Utmana med ditt resultat", exempelreklam "Godispengen".
 
 ## Databas (Supabase)
@@ -174,7 +174,6 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 
 ## Idéer som inte är gjorda än
 - Skisser: topplista (snabbast idag), notis när någon gissat din teckning, fler ord, lansera på riktiga.
-- Hemskärms-notisen i vanliga versionen (byt `APPINTRO` till `true`).
 - Rita & gissa live: bjud in gruppmedlemmar direkt med notis, fler omgångar.
 - Notis när motståndaren spelat klart en duell utan tid (resultatet klart).
 - Lätt läge i Blint bokmärke (boknamn synliga) – kräver ny duelltyp i `create_duel`.
