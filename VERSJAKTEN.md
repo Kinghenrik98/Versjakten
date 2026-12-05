@@ -98,6 +98,8 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   rätt / tecknaren tryckt Klar, `draw_finish`); servern flyttar fram faserna när någon frågar (`draw_tick`). Tabeller `draw_rooms`, `draw_players`,
   `draw_strokes`, `draw_guesses` (allt via RPC). Svaret (`books`) skickas bara till tecknaren tills reveal.
   Boklistan (`#drawBooks`) är halvgenomskinlig och ligger i nedre halvan så man ser teckningen medan man väljer bok.
+  Boklistan visar bara 8 böcker (rätt + slumpade, samma för alla i rundan, `draw_book_options` i `rita5.sql`); felgissade
+  stryks. Utan rita5.sql visas alla 66. Vit ritbakgrund (live och skisser), svart penna som standard.
   Läge väljs av värden i lobbyn (`rita4.sql`, kolumn `draw_rooms.mode` = bok | ord, `draw_set_mode`, `draw_state` skickar `mode`):
   📖 Gissa bok (som ovan) eller 🔤 Stava ordet – tecknaren väljer bland `SKWORDS` (prompt = 1000 + index, `draw_pick_word`),
   gissarna får blandade bokstäver (`draw_letters`) och stavar (`draw_guess_word`); fel låser brickorna 3 s. Efter rundan:
@@ -174,7 +176,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer

@@ -293,19 +293,19 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dplayers{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.dplayers span{background:var(--cell);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.dplayers span.drw{border-color:var(--accent)}.dplayers span.ok{background:var(--green);color:#fff;border-color:var(--green)}.dplayers span.off{opacity:.45}
 .dtask{text-align:center;font-size:16px}.dtask b{color:var(--accent);font-family:var(--serif);font-size:20px}.dtask small{display:block;color:var(--muted);font-size:12px}
 .dchoose{display:flex;flex-direction:column;gap:8px}.dchoose button{border:1px solid var(--accent);background:#2c2418;color:var(--text);border-radius:12px;padding:14px;font-size:16px;font-weight:600}
-.dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.dcanvas canvas{width:100%;height:100%;display:block;background:#1d1915;transform-origin:0 0}.dzoom{position:absolute;right:8px;bottom:8px;border:none;border-radius:999px;padding:6px 12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
+.dcanvas{width:100%;max-width:520px;margin:0 auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line)}.dcanvas canvas{width:100%;height:100%;display:block;background:#fff;transform-origin:0 0}.dzoom{position:absolute;right:8px;bottom:8px;border:none;border-radius:999px;padding:6px 12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
 .dtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.dtools button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}.dtools button.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}.dtools button.w{background:var(--cell);color:var(--text);font-size:16px;border-radius:10px}
 .dfeed{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}.dfeed .ok{color:var(--green);font-weight:700}
 .vjbar,#verBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:96;background:#2c2418;border:1px solid var(--accent);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14.5px}.vjbar span{flex:1}.vjbar .go{background:var(--accent);color:#1a140c;border:none;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800}.vjbar .no{background:none;border:none;color:var(--muted);font-size:16px;padding:6px}
 #verBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:96;background:#2c2418;border:1px solid var(--accent);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14.5px}#verBar span{flex:1}#verBar #verGo{background:var(--accent);color:#1a140c;border:none;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800}#verBar #verNo{background:none;border:none;color:var(--muted);font-size:16px;padding:6px}
-#drawBooks{z-index:80;}.dmode{display:flex;gap:6px;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:4px}.dmode button{flex:1;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}.dmode button.on{background:var(--accent);color:#1a140c}
+#drawBooks .bkx{opacity:.3;text-decoration:line-through}#drawBooks{z-index:80;}.dmode{display:flex;gap:6px;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:4px}.dmode button{flex:1;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}.dmode button.on{background:var(--accent);color:#1a140c}
 #drawBooks{z-index:80;background:rgba(0,0,0,.12);align-items:flex-end}#drawBooks .sheet{background:rgba(28,24,20,.62);max-height:52dvh;-webkit-backdrop-filter:none;backdrop-filter:none}
 .skctx{font-family:var(--sans,inherit);font-style:normal;font-size:14px;margin-top:4px;color:var(--text)}.sktxt{margin-top:6px}.sktxt small{color:var(--muted);font-style:normal;font-size:11px}.skv{font-style:normal}.skv .sktxt{font-style:italic}.skv a{display:block}
 #appIntro{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 22px 24px;overflow:auto}
 #appIntro .aiin{max-width:420px;width:100%;text-align:center}#appIntro .aibig{font-size:64px}#appIntro h2{font-family:var(--serif);font-size:30px;margin:6px 0 10px}#appIntro p{font-size:16px;line-height:1.5;margin:0 0 12px}#appIntro p.mut{font-size:14px}
 #appIntro .aibtns{display:flex;flex-direction:column;gap:0}.aisteps{text-align:left;font-size:16px;line-height:1.5;padding-left:24px;margin:0 0 16px}.aisteps li{margin-bottom:10px}
-.skc{max-width:min(520px,48vh)}.skc canvas{background:#f6f1e7}
-.skready{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#2a2118;pointer-events:none;background:#f6f1e7;text-align:center;padding:10px}.skready small{letter-spacing:2px;text-transform:uppercase;font-size:12px;color:#6b5d4b}.skready b{font-size:56px;font-family:var(--serif);line-height:1.1}
+.skc{max-width:min(520px,48vh)}.skc canvas{background:#fff}
+.skready{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#2a2118;pointer-events:none;background:#fff;text-align:center;padding:10px}.skready small{letter-spacing:2px;text-transform:uppercase;font-size:12px;color:#6b5d4b}.skready b{font-size:56px;font-family:var(--serif);line-height:1.1}
 .skby{text-align:center;font-size:14px;color:var(--muted)}.skby b{color:var(--text)}
 .skbar{height:4px;background:var(--line);border-radius:2px;width:100%;max-width:min(520px,48vh);margin:0 auto}.skbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px}
 .dtime.late{color:#e57373}
@@ -2154,7 +2154,7 @@ function ritaResume(){const r=ritaSaved();if(!r||DRAW||!ME||!NEWRITA)return;if(r
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ritaResume();});
 function drawOpen(code){
   store.set("vjb_rita",{code,t:(ritaSaved()&&ritaSaved().code===code)?ritaSaved().t:Date.now()});if($("ritaBar"))$("ritaBar").remove();
-  DRAW={code,since:0,state:null,strokes:[],pend:[],cur:null,color:"#f4efe6",width:5,round:-1,feedSeen:0};
+  DRAW={code,since:0,state:null,strokes:[],pend:[],cur:null,color:"#111",width:5,round:-1,feedSeen:0};
   $("drawScr").classList.add("on");document.body.classList.add("drawing");drawRender();drawPoll();clearInterval(DRAW_T);DRAW_T=setInterval(drawPoll,900);
 }
 function drawClose(){const r=store.get("vjb_rita");if(r&&DRAW&&r.code===DRAW.code){if(DRAW.state&&DRAW.state.status==="done")store.del("vjb_rita");else{r.closed=true;store.set("vjb_rita",r);setTimeout(ritaBar,50);}}clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");$("drawBooks").classList.remove("on");}
@@ -2198,7 +2198,7 @@ function drawRender(full){
     else top=PW?"<div class='dtask'>Det var <b>"+esc(PW[0])+"</b><small>✏️ Ritad av "+esc(pName(s.drawer))+"</small></div>":"<div class='dtask'>Det var <b>"+esc(P?P[0]:"?")+"</b> → "+esc((s.books||[]).map(b=>BOOKS[b]).join(" / "))+"</div>";
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>Runda "+s.round+" av "+s.rounds+"</b><span class='dtime' id='drTime'></span></div>"+players+top+
       "<div class='dcanvas'><canvas id='drCanvas' width='1200' height='1200'></canvas><button id='drZoom' class='dzoom' style='display:none'>⤢ Visa allt</button></div>"+
-      (me&&ph==="draw"?"<div class='dtools'>"+["#f4efe6","#e0a854","#d9534f","#4caf50","#3f7fd0","#8a5a3c","#111"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
+      (me&&ph==="draw"?"<div class='dtools'>"+["#111","#8a5a3c","#e0a854","#f08a24","#d9534f","#4caf50","#3f7fd0"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
         "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drUndo' class='w'>↶</button><button id='drClear' class='w'>🗑</button><button id='drDone' class='w' style='width:auto;padding:0 12px'>✓ Klar</button></div>":"")+
       (!me&&ph==="draw"&&lt&&lt.word?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<div class='skboxes' id='drBoxes'></div><div class='skhint' id='drHint'>Tryck på bokstäverna och stava det som ritas.</div><div class='sktiles' id='drTiles'></div>"):"")+
       (!me&&ph==="draw"&&(!liveWord()||lt&&!lt.word)?"<button class='btn' id='drGuess'>"+(guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
@@ -2279,19 +2279,24 @@ function drawFlat(){const all=[];DRAW.strokes.forEach(d=>{if(d&&d.s)d.s.forEach(
 async function drawFlush(){if(!DRAW||!DRAW.pend.length||DRAW.flushing)return;DRAW.flushing=true;const batch=DRAW.pend.splice(0);
   try{await rpc("draw_stroke",{p_code:ME.code,p_room:DRAW.code,p_data:{s:batch}});}catch(e){}if(DRAW){DRAW.flushing=false;if(DRAW.pend.length)drawFlush();}}
 function drawRedraw(){
-  const cv=$("drCanvas");if(!cv)return;const x=cv.getContext("2d"),W=cv.width;x.fillStyle="#1d1915";x.fillRect(0,0,W,W);x.lineCap="round";x.lineJoin="round";
+  const cv=$("drCanvas");if(!cv)return;const x=cv.getContext("2d"),W=cv.width;x.fillStyle="#fff";x.fillRect(0,0,W,W);x.lineCap="round";x.lineJoin="round";
   const all=drawFlat();
   let from=0;all.forEach((d,i)=>{if(d&&d.clear)from=i+1;});const gone=new Set(all.filter(d=>d&&d.undo).map(d=>d.undo));
-  all.slice(from).forEach(d=>{if(!d||!d.p||!d.p.length||(d.k&&gone.has(d.k)))return;x.strokeStyle=d.c;x.lineWidth=d.w*W/300;x.beginPath();x.moveTo(d.p[0][0]*W,d.p[0][1]*W);
+  all.slice(from).forEach(d=>{if(!d||!d.p||!d.p.length||(d.k&&gone.has(d.k)))return;x.strokeStyle=d.c==="#f4efe6"?"#111":d.c;x.lineWidth=d.w*W/300;x.beginPath();x.moveTo(d.p[0][0]*W,d.p[0][1]*W);
     if(d.p.length===1)x.lineTo(d.p[0][0]*W+.1,d.p[0][1]*W);d.p.forEach(q=>x.lineTo(q[0]*W,q[1]*W));x.stroke();});
 }
-function drawBookPicker(){
-  const item=i=>"<button class='bk' data-db='"+i+"'>"+BOOKS[i]+"</button>";
-  let h="<h4>Gamla testamentet</h4><div class='ot'>";for(let i=0;i<39;i++)h+=item(i);h+="</div><h4>Nya testamentet</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);
+async function drawBookPicker(){
+  // bara 8 böcker att välja mellan (rita5.sql); felgissade tonas ner. Saknas funktionen → alla 66 som förut
+  const s=DRAW&&DRAW.state;if(!s)return;
+  if(!DRAW.bo||DRAW.bo.round!==s.round){let o=null;try{o=await rpc("draw_book_options",{p_code:ME.code,p_room:DRAW.code});}catch(e){}if(!DRAW)return;DRAW.bo={round:s.round,list:o,wrong:[]};}
+  const B=DRAW.bo,list=B.list&&B.list.length?B.list:[...Array(66).keys()];
+  const item=i=>"<button class='bk"+(B.wrong.includes(i)?" bkx":"")+"' data-db='"+i+"'"+(B.wrong.includes(i)?" disabled":"")+">"+BOOKS[i]+"</button>";
+  const ot=list.filter(i=>i<39),nt=list.filter(i=>i>=39);
+  let h=(ot.length?"<h4>Gamla testamentet</h4><div class='ot'>"+ot.map(item).join("")+"</div>":"")+(nt.length?"<h4>Nya testamentet</h4><div class='nt'>"+nt.map(item).join(""):"<div>");
   $("drawBookList").innerHTML=h+"</div><div class='pad-b'></div>";$("drawBooks").classList.add("on");if($("drGuess"))$("drGuess").style.visibility="hidden";
   $("drawBookList").querySelectorAll("[data-db]").forEach(b=>b.onclick=async()=>{$("drawBooks").classList.remove("on");
     try{const r=await rpc("draw_guess",{p_code:ME.code,p_room:DRAW.code,p_book:+b.dataset.db});
-      if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}else if(!r.skip&&!r.ok)toast("❌ Inte "+BOOKS[+b.dataset.db]);drawPoll();}catch(e){toast(e.message);}});
+      if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}else if(!r.skip&&!r.ok){toast("❌ Inte "+BOOKS[+b.dataset.db]);if(DRAW&&DRAW.bo)DRAW.bo.wrong.push(+b.dataset.db);}drawPoll();}catch(e){toast(e.message);}});
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
@@ -2344,7 +2349,7 @@ function skStop(){if(SK){cancelAnimationFrame(SK.raf);clearInterval(SK.tm);SK.pl
 function skClose(){skStop();SK=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");}
 function skHead(t,r){return "<div class='dhead'><button class='dx' id='skX'>✕</button><b>"+t+"</b><span class='dtime' id='skTime'>"+(r||"")+"</span></div>"}
 function skPaint(cv,strokes,tMax,scale){ // ritar alla punkter med tid ≤ tMax
-  if(!cv)return;const x=cv.getContext("2d"),W=cv.width;x.fillStyle="#f6f1e7";x.fillRect(0,0,W,W);x.lineCap="round";x.lineJoin="round";
+  if(!cv)return;const x=cv.getContext("2d"),W=cv.width;x.fillStyle="#fff";x.fillRect(0,0,W,W);x.lineCap="round";x.lineJoin="round";
   (strokes||[]).forEach(d=>{const p=d.p;if(!p||!p.length||p[0][2]*scale>tMax)return;x.strokeStyle=d.c;x.lineWidth=d.w*W/300;x.beginPath();x.moveTo(p[0][0]*W,p[0][1]*W);
     let n=0;for(const q of p){if(q[2]*scale>tMax)break;x.lineTo(q[0]*W,q[1]*W);n++;}if(n===1)x.lineTo(p[0][0]*W+.1,p[0][1]*W);x.stroke();});
 }
