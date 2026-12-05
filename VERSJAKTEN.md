@@ -97,15 +97,15 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   3, sen 2, sen 1; tecknaren +1 per rätt. Faser: choose 25 s → draw 80 s → reveal 6 s (eller direkt reveal när alla gissat
   rätt / tecknaren tryckt Klar, `draw_finish`); servern flyttar fram faserna när någon frågar (`draw_tick`). Tabeller `draw_rooms`, `draw_players`,
   `draw_strokes`, `draw_guesses` (allt via RPC). Svaret (`books`) skickas bara till tecknaren tills reveal.
-  Vanliga versionen: "Mer att göra" → Rita & gissa öppnar live-läget direkt. I betan nås det via skisserna (nedan).
-- 🎨 Rita & gissa – skisser (bara beta sedan 2026-12-05, `skiss.sql`, efter Versles "Sketch"): "Mer att göra" → Rita & gissa
+  Nås via "⚡ Rita live med kompisar" i skisserna (nedan) eller länk `?rita=KOD`.
+- 🎨 Rita & gissa – skisser (flaggan `NEWSKISS`, i båda sedan 2026-12-05, `skiss.sql`, efter Versles "Sketch"): "Mer att göra" → Rita & gissa
   öppnar `skHome()`. Dagens skisser = upp till 3 godkända teckningar av andra (de man spelat idag + nya, äldst först, aldrig egna).
   Teckningen spelas upp drag för drag (`data.s[].p=[x,y,t]`, ritningar längre än 45 s komprimeras), klockan räknar upp och man
   stavar ordet med bokstavsbrickor (ordets bokstäver + utfyllnad till 12). Fel = +3 s, 60 s = missad, ✕ två gånger = ge upp.
   "✏️ Ritad av X" syns hela tiden. Efteråt: versen (text från data.json om den finns, annars bara referens) + "Läs i Bibeln"
   (YouVersion), "X % klarade den", Anmäl teckningen.
   Rita själv: välj bland 3 ord (`SKWORDS` – enkla svenska ord med vers, t.ex. SPARV Matt 10:29), 60 s, klockan startar vid första
-  draget; långa pauser kortas vid sparning. Admin/testare godkänns direkt; andras väntar på granskning ("🛡 Granska" i
+  draget; två fingrar zoomar/panorerar (⤢ Visa allt); långa pauser kortas vid sparning. Admin/testare godkänns direkt; andras väntar på granskning ("🛡 Granska" i
   skisshemmet, bara admin, tryck på bilden för uppspelning). Anmälan döljer teckningen tills admin tittat (admin: tas bort).
   "Dina teckningar" visar status och hur många som gissat. Live-läget nås via "⚡ Rita live med kompisar".
   Tabeller `sketches`, `sketch_plays`; RPC `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`,
@@ -114,6 +114,8 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
   till nu" om webbläsaren erbjuder installation; "Inte nu".
+- Duellbannern ("X utmanar dig! Tryck för att köra") har ✕, döljs efter 8 s och när en ruta är öppen (z-index under modaler)
+  så den inte täcker hem-/stängknappar (sedan 2026-12-05, båda versionerna).
 - Webbapp + push (flaggan `NEWAPP`, i båda sedan 2026-12-03, `push.sql`, `push_tid.sql`): manifest + service worker (ingen
   cache) gör sidan installerbar. Startsidan: rad "Lägg Versjakten som app" (dold när man öppnat som app) och "Slå på
   notiser". `openPush()`: slå på/av, testnotis, installationshjälp (Android: Google Chrome → ⋮ → Installera app; iPhone:
@@ -142,7 +144,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - Chatt (bara medlemmar), reaktioner, böneämnen, spoilerskydd. Automatiska resultatinlägg sparas men visas inte; tydlig dagsrubrik.
   - 👑 dagens krona (bäst idag, annars gårdagens vinnare), 🔥 gruppens eld
 - Bjud in fler (dela-knapp), versionsbyte Vanlig/Beta/Admin för admin och testare.
-- Bara i betan: Rita & gissa-skisser, hemskärms-notisen, Utbildning (Paulus-ramsa, "sätt i ordning", 66 böcker med BibleProject-film, tips),
+- Bara i betan: hemskärms-notisen, Utbildning (Paulus-ramsa, "sätt i ordning", 66 böcker med BibleProject-film, tips),
   👥-knappen, "Utmana med ditt resultat", exempelreklam "Godispengen".
 
 ## Databas (Supabase)

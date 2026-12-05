@@ -264,7 +264,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .mrow.mbig{margin-top:12px;padding:16px;border-color:var(--accent);background:linear-gradient(135deg,#2c2418,var(--panel))}.mrow.mbig .ic{font-size:40px}.mrow.mbig .t{display:block;font-family:var(--serif);font-size:22px;color:var(--text);line-height:1.1}.mrow.mbig small{color:var(--muted);font-size:13.5px}.mrow.mbig .arr{font-size:26px}
 #duelInv{border-color:var(--accent);background:var(--accent);color:#1c160d;font-weight:700;animation:dpulse 1.6s infinite}#duelInv b{color:#1c160d}#duelInv .arr{color:#1c160d}
 @keyframes dpulse{50%{transform:scale(1.02)}}
-#duelBan{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:80;border:none;border-radius:14px;padding:12px 14px;background:var(--accent);color:#1c160d;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:dpulse 1.6s infinite}
+#duelBan{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:35;border:none;border-radius:14px;padding:12px 14px;background:var(--accent);color:#1c160d;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:dpulse 1.6s infinite;display:flex;align-items:center;gap:10px;cursor:pointer}#duelBan span{flex:1;text-align:center}#duelBan .bx{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:15px}
 #duelCount{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(10,8,5,.82)}#duelCount.on{display:flex}
 #duelCount span{font-family:var(--serif);font-size:120px;font-weight:800;color:var(--accent)}
 .dopp{display:flex;align-items:center;gap:14px;justify-content:center;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-top:6px}.dname{font-size:17px;font-weight:700;line-height:1.15}.dname small{display:block;font-size:12.5px;font-weight:600;color:var(--accent)}.dgrid{display:flex;flex-direction:column;gap:3px}.mini{display:flex;gap:3px}.mini i{width:20px;height:13px;border-radius:4px;background:var(--cell);border:1px solid var(--line)}.mini i.bk{width:40px}.mini i.g{background:var(--green);border-color:var(--green)}.mini i.y{background:var(--yellow);border-color:var(--yellow)}
@@ -636,7 +636,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 <div class="modal" id="pushModal"><div class="sheet" id="pushBody"></div></div>
 <div class="modal" id="duelModal"><div class="sheet" id="duelBody"></div></div>
 <div id="duelCount"><span></span></div>
-<button id="duelBan" style="display:none"></button>
+<div id="duelBan" role="button" style="display:none"></div>
 
 <div class="modal" id="bookModal"><div class="sheet books" id="bookSheet"><div class="head">Välj bok</div><div id="bookList"></div></div></div>
 
@@ -748,6 +748,7 @@ if(GROUP_FIRST)document.getElementById("s-home").classList.add("home2");
 document.getElementById("s-home").classList.add("home3");
 const PUSHTIME=true; // valbar notistid (push_tid.sql körd 2026-12-03)
 const NEWRITA=true; // Rita & gissa – i båda versionerna sedan 2026-12-04
+const NEWSKISS=true; // Rita & gissa som skisser – i båda sedan 2026-12-05 (live-läget nås inifrån)
 const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
 const NEWHOME=true; // klara verser → startsidan, stort maratonkort, maratonlobby, Vers 1–5-knappar – i båda versionerna sedan 2026-12-03
@@ -991,7 +992,7 @@ function renderHome(){
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
       mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==$("playCard"))$("playCard").after(mr);
       mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
-    $("moreRow").innerHTML=(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(IS_BETA?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
+    $("moreRow").innerHTML=(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
@@ -1029,7 +1030,7 @@ $("playCard").onclick=e=>{const gid=$("playCard").dataset.gid;
 $("maraRow").onclick=()=>NEWHOME?openMaraLobby():go("mara");
 $("moreRow").onclick=e=>{const b=e.target.closest("button[data-more]");if(!b)return;const k=b.dataset.more;
   if(k==="mara"){NEWHOME?openMaraLobby():go("mara");return;}
-  if(k==="rita"){IS_BETA?skHome():drawNew();return;}
+  if(k==="rita"){NEWSKISS?skHome():drawNew();return;}
   if(k==="remind"){NEWAPP?openPush():openRemind();return;}
   if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());return;}
   LEARN.tab=k;go("learn");};
@@ -2373,7 +2374,7 @@ function skPick(){skStop();const idx=[...SKWORDS.keys()].sort(()=>Math.random()-
   $("skX").onclick=skHome;$("skOther").onclick=skPick;document.querySelectorAll(".dchoose [data-w]").forEach(b=>b.onclick=()=>skDraw(+b.dataset.w));}
 function skDraw(i){
   const w=SKWORDS[i],D=SK.dr={i,word:w[0],strokes:[],cur:null,color:SKCOL[0],width:4,t0:0,over:false};
-  skShow(skHead("Rita: "+w[0],"60 s")+"<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas><div class='skready' id='skReady'><small>Rita</small><b>"+w[0]+"</b><small>Klockan startar när du börjar rita</small></div></div>"+
+  skShow(skHead("Rita: "+w[0],"60 s")+"<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas><button id='skZoom' class='dzoom' style='display:none'>⤢ Visa allt</button><div class='skready' id='skReady'><small>Rita</small><b>"+w[0]+"</b><small>Klockan startar när du börjar rita</small></div></div>"+
     "<div class='dtools'>"+SKCOL.map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===D.color?"on":"")+"'></button>").join("")+
     "<button data-w='4' class='w on'>•</button><button data-w='12' class='w'>●</button><button id='skUndo' class='w'>↶</button><button id='skClr' class='w'>🗑</button></div>"+
     "<button class='btn' id='skDone'>✓ Klar – spara</button>");
@@ -2385,10 +2386,23 @@ function skDraw(i){
   $("skUndo").onclick=()=>{D.strokes.pop();red();};$("skClr").onclick=()=>{D.strokes=[];red();};$("skDone").onclick=skSave;
   const cv=$("skCv"),box=cv.parentElement;box.style.touchAction="none";
   const pt=e=>{const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1000)/1000,Math.round((e.clientY-r.top)/r.height*1000)/1000,Date.now()-D.t0];};
-  box.onpointerdown=e=>{if(D.cur||D.over)return;if(!D.t0){D.t0=Date.now();$("skReady").style.display="none";SK.tm=setInterval(skDrawTick,250);}
-    try{box.setPointerCapture(e.pointerId);}catch(_){}D.pid=e.pointerId;D.cur={c:D.color,w:D.width,p:[pt(e)]};D.strokes.push(D.cur);red();};
-  box.onpointermove=e=>{if(!D.cur||e.pointerId!==D.pid)return;const q=pt(e),l=D.cur.p[D.cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.004)return;D.cur.p.push(q);red();};
-  box.onpointerup=box.onpointercancel=e=>{if(e.pointerId===D.pid)D.cur=null;};
+  // en finger ritar, två fingrar zoomar/panorerar (som i live-läget)
+  const PT=new Map();let pinch=null;D.view={s:1,x:0,y:0};
+  const apply=()=>{const v=D.view;cv.style.transform="translate("+v.x+"px,"+v.y+"px) scale("+v.s+")";$("skZoom").style.display=v.s>1.01?"":"none";};
+  const clampV=()=>{const v=D.view,W=box.clientWidth,H=box.clientHeight;v.s=Math.max(1,Math.min(5,v.s));v.x=Math.min(0,Math.max(W-W*v.s,v.x));v.y=Math.min(0,Math.max(H-H*v.s,v.y));};
+  const mid=()=>{const a=[...PT.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};};
+  $("skZoom").onclick=e=>{e.stopPropagation();D.view={s:1,x:0,y:0};apply();};$("skZoom").onpointerdown=e=>e.stopPropagation();
+  box.onpointerdown=e=>{if(D.over)return;try{box.setPointerCapture(e.pointerId);}catch(_){}PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(PT.size===2){if(D.cur){const c=D.cur;D.cur=null;if(c.p.length<4)D.strokes.splice(D.strokes.indexOf(c),1);red();}
+      const m=mid(),r=box.getBoundingClientRect();pinch={d0:m.d||1,s0:D.view.s,x0:D.view.x,y0:D.view.y,mx:m.x-r.left,my:m.y-r.top};return;}
+    if(PT.size>2||D.cur)return;
+    if(!D.t0){D.t0=Date.now();$("skReady").style.display="none";SK.tm=setInterval(skDrawTick,250);}
+    D.pid=e.pointerId;D.cur={c:D.color,w:D.width,p:[pt(e)]};D.strokes.push(D.cur);red();};
+  box.onpointermove=e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&PT.size>=2){const m=mid(),r=box.getBoundingClientRect(),v=D.view,sc=pinch.s0*m.d/pinch.d0,cx=(pinch.mx-pinch.x0)/pinch.s0,cy=(pinch.my-pinch.y0)/pinch.s0;
+      v.s=sc;v.x=(m.x-r.left)-cx*sc;v.y=(m.y-r.top)-cy*sc;clampV();apply();return;}
+    if(!D.cur||e.pointerId!==D.pid)return;const q=pt(e),l=D.cur.p[D.cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.004/D.view.s)return;D.cur.p.push(q);red();};
+  box.onpointerup=box.onpointercancel=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(e.pointerId===D.pid)D.cur=null;};
 }
 function skDrawTick(){const D=SK&&SK.dr;if(!D||D.over)return;const left=SK_DRAW-(Date.now()-D.t0);$("skTime").textContent=Math.max(0,Math.ceil(left/1000))+" s";
   $("skTime").classList.toggle("late",left<10000);if(left<=0)skSave();}
@@ -2670,10 +2684,15 @@ function duelEnd(){
 function duelBusy(){return DUEL&&MODE==="duel"&&SCREEN==="play"&&!st.done}
 async function loadDuelInv(){if(!NEWDUEL||!DB_ON||!ME)return;try{DUEL_INV=await rpc("my_duel_invites",{p_code:ME.code});}catch(e){DUEL_INV=[];}renderDuelInv();
   const n=DUEL_INV.find(x=>!DUEL_SEEN[x.code]);if(n&&SCREEN==="home"){DUEL_SEEN[n.code]=1;toast("⚔️ "+pName(n.challenger)+" utmanar dig till duell!",3500);}}
+const DUEL_BANX={},DUEL_BANT={};
 function renderDuelInv(){const el=$("duelInv"),bn=$("duelBan");if(!el)return;const x=DUEL_INV[0];
   if(!x||duelBusy()||(DUEL&&DUEL.code===x.code&&MODE==="duel")){el.style.display="none";bn.style.display="none";return;}
   const k=DKIND[x.kind||"live"]||DKIND.live,sub=(x.kind||"live")==="live"?"Tryck för att köra – först rätt vinner":k.ic+" "+k.name+" – spela när du vill";
-  bn.style.display=SCREEN==="home"||SCREEN==="play"&&MODE==="duel"?"none":"";bn.textContent="⚔️ "+pName(x.challenger)+" utmanar dig till duell! Tryck för att köra";bn.onclick=()=>{bn.style.display="none";acceptDuel(x.code);};
+  // bannern får inte ligga i vägen: ✕ stänger den, den döljs själv efter 8 s och när en ruta (t.ex. boklistan) är öppen
+  const hideBn=SCREEN==="home"||SCREEN==="play"&&MODE==="duel"||DUEL_BANX[x.code]||!!document.querySelector(".modal.on")||$("drawScr").classList.contains("on");
+  bn.style.display=hideBn?"none":"";if(!hideBn&&!DUEL_BANT[x.code]){DUEL_BANT[x.code]=1;setTimeout(()=>{DUEL_BANX[x.code]=1;renderDuelInv();},8000);}
+  bn.innerHTML="<span>⚔️ "+esc(pName(x.challenger))+" utmanar dig till duell! Tryck för att köra</span><b class='bx'>✕</b>";
+  bn.onclick=e=>{bn.style.display="none";DUEL_BANX[x.code]=1;if(e.target.closest(".bx"))return;acceptDuel(x.code);};
   el.style.display="";el.innerHTML="<span class='ic'>⚔️</span><span>"+esc(pEmoji(x.challenger)+" "+pName(x.challenger))+" utmanar dig!<br><small style='font-weight:600'>"+esc(sub)+"</small></span><span class='arr'>›</span>";
   el.onclick=()=>acceptDuel(x.code);const pc=$("playCard");if(el.nextElementSibling!==pc)pc.before(el);}
 $("duelRow").onclick=openDuelMenu;
