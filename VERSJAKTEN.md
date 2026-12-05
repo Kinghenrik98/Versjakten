@@ -126,6 +126,20 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   "Dina teckningar" visar status och hur många som gissat. Live-läget nås via "⚡ Rita live med kompisar".
   Tabeller `sketches`, `sketch_plays`; RPC `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`,
   `sketch_review_list`, `sketch_review` (intern `sketch_json`). Om RPC:erna saknas faller betan tillbaka till live-läget.
+- 🎲 Lekar (flaggan `NEWLEK` = bara betan, sedan 2026-12-05, `lek.sql`): "Mer att göra" → 🎲 Lekar → välj lek → rum, länk `?lek=KOD`.
+  Gemensamt rumssystem: tabeller `lek_rooms` (game, status, rev, `data` alla ser, `secret` bara värden), `lek_players`, `lek_moves`
+  (drag per steg); RPC `lek_create`, `lek_join`, `lek_state`, `lek_set` (bara värden, kräver aktuell `rev` → inga dubbla poäng;
+  `p_add` poäng, `p_reset` ny omgång), `lek_move`. Värdens app styr spelet (`lekHost`): går vidare när alla online svarat eller
+  tiden är slut. Värden borta 30 s → nästa spelare tar över. Sparas lokalt `vjb_lek` (6 h) + raden "🎲 Du är med i en lek".
+  Admin/testare kan testa ensam. "Spela igen" i samma rum.
+  - 🎭 Bluffversen: ett ord saknas i en vers (`bluffPick`, inga småord). Alla skriver ett blufford (60 s), sen röstar alla på det
+    riktiga (30 s, eget ord spärrat). +2 rätt ord, +1 per lurad, +2 om man själv skrev rätt ord. Fylls ut med låtsasord så det
+    finns minst 3 val. 3/5/8 rundor.
+  - 📜 Tidslinjen: `TEVENTS` (58 händelser i bibelns ordning, index = ordning, kapitel-referens). Startar med 2 kort; alla lägger
+    samma kort samtidigt (25 s), +2 rätt plats. 6/10/15 kort. Hela linjen visas på slutet.
+  - 💬 Viskleken: alla får en vers, skriver om med egna ord (90 s), texten går vidare och skrivs om (75 s), sist väljer någon
+    vilken av 4 verser det var (35 s). Kedjelängd = antal spelare, max 5. Hann man inte går texten vidare oförändrad (steg 1:
+    `notes`-raden). Rätt gissning: +2 gissaren, +1 alla i kedjan. Kedjorna visas en i taget (värden trycker Nästa).
 - 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO`, i båda sedan 2026-12-05): visas en gång
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
@@ -177,7 +191,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 Tabeller: `profiles` (koder dolda via kolumnrättigheter; `is_admin`, `is_tester`), `groups`, `group_members`,
 `beta_scores` (dagens verser), `marathon_runs`, `marathon_live`, `churches`, `group_scores` (gruppens extra verser, runda 4–5),
 `group_messages`, `message_reactions`, `duels`, `push_subs`, `draw_rooms`, `draw_players`, `draw_strokes`, `draw_guesses`,
-`sketches`, `sketch_plays` (de åtta sista utan direkt läsrätt – allt via RPC). Gamla tabellen `scores` hör till första versionen.
+`sketches`, `sketch_plays`, `lek_rooms`, `lek_players`, `lek_moves` (de elva sista utan direkt läsrätt – allt via RPC). Gamla tabellen `scores` hör till första versionen.
 All skrivning sker via RPC-funktioner (security definer) som kontrollerar personlig kod:
 `save_profile`, `login_profile`, `submit_score`, `submit_marathon`, `marathon_progress`, `create_group`, `join_group`, `leave_group`,
 `my_groups`, `submit_group_score`, `get_messages`, `send_message`, `react_message`, `delete_message`,
@@ -187,7 +201,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
