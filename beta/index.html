@@ -298,7 +298,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dfeed{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}.dfeed .ok{color:var(--green);font-weight:700}
 .vjbar,#verBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:96;background:#2c2418;border:1px solid var(--accent);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14.5px}.vjbar span{flex:1}.vjbar .go{background:var(--accent);color:#1a140c;border:none;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800}.vjbar .no{background:none;border:none;color:var(--muted);font-size:16px;padding:6px}
 #verBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:96;background:#2c2418;border:1px solid var(--accent);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14.5px}#verBar span{flex:1}#verBar #verGo{background:var(--accent);color:#1a140c;border:none;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800}#verBar #verNo{background:none;border:none;color:var(--muted);font-size:16px;padding:6px}
-#drawBooks .bkx{opacity:.3;text-decoration:line-through}#drawBooks{z-index:80;}.dmode{display:flex;gap:6px;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:4px}.dmode button{flex:1;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}.dmode button.on{background:var(--accent);color:#1a140c}
+#drawBooks .bkx{opacity:.25}#drawBooks .bkhint{background:#2c2418;border:1px solid var(--accent);border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14px}#drawBooks h4.bklit{color:var(--accent)}#drawBooks h4.bkdim{opacity:.35}#drawBooks{z-index:80;}.dmode{display:flex;gap:6px;background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:4px}.dmode button{flex:1;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}.dmode button.on{background:var(--accent);color:#1a140c}
 #drawBooks{z-index:80;background:rgba(0,0,0,.12);align-items:flex-end}#drawBooks .sheet{background:rgba(28,24,20,.62);max-height:52dvh;-webkit-backdrop-filter:none;backdrop-filter:none}
 .skctx{font-family:var(--sans,inherit);font-style:normal;font-size:14px;margin-top:4px;color:var(--text)}.sktxt{margin-top:6px}.sktxt small{color:var(--muted);font-style:normal;font-size:11px}.skv{font-style:normal}.skv .sktxt{font-style:italic}.skv a{display:block}
 #appIntro{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 22px 24px;overflow:auto}
@@ -2286,21 +2286,30 @@ function drawRedraw(){
     if(d.p.length===1)x.lineTo(d.p[0][0]*W+.1,d.p[0][1]*W);d.p.forEach(q=>x.lineTo(q[0]*W,q[1]*W));x.stroke();});
 }
 async function drawBookPicker(){
-  // bara 8 böcker att välja mellan (rita5.sql); felgissade tonas ner. Saknas funktionen → alla 66 som förut
+  // alla 66 böcker; varje fel gissning ger ledtråd (rita6.sql: 'dir') → böcker som inte kan vara rätt tonas ner,
+  // och ligger det som är kvar i ett testamente lyser det upp (som Blint bokmärke)
   const s=DRAW&&DRAW.state;if(!s)return;
-  if(!DRAW.bo||DRAW.bo.round!==s.round){let o=null;try{o=await rpc("draw_book_options",{p_code:ME.code,p_room:DRAW.code});}catch(e){}if(!DRAW)return;DRAW.bo={round:s.round,list:o,wrong:[]};}
-  const B=DRAW.bo,list=B.list&&B.list.length?B.list:[...Array(66).keys()];
-  const item=i=>"<button class='bk"+(B.wrong.includes(i)?" bkx":"")+"' data-db='"+i+"'"+(B.wrong.includes(i)?" disabled":"")+">"+BOOKS[i]+"</button>";
-  const ot=list.filter(i=>i<39),nt=list.filter(i=>i>=39);
-  let h=(ot.length?"<h4>Gamla testamentet</h4><div class='ot'>"+ot.map(item).join("")+"</div>":"")+(nt.length?"<h4>Nya testamentet</h4><div class='nt'>"+nt.map(item).join(""):"<div>");
+  if(!DRAW.bo||DRAW.bo.round!==s.round)DRAW.bo={round:s.round,wrong:[],lo:0,hi:65,hint:""};
+  const B=DRAW.bo,out=i=>i<B.lo||i>B.hi||B.wrong.includes(i),only=B.hi<39?"ot":B.lo>=39?"nt":"";
+  const item=i=>"<button class='bk"+(out(i)?" bkx":"")+"' data-db='"+i+"'"+(out(i)?" disabled":"")+">"+BOOKS[i]+"</button>";
+  let h=(B.hint?"<div class='bkhint'>💡 "+B.hint+"</div>":"")+
+    "<h4 class='"+(only==="ot"?"bklit":only==="nt"?"bkdim":"")+"'>Gamla testamentet"+(only==="ot"?" ✨":"")+"</h4><div class='ot'>";for(let i=0;i<39;i++)h+=item(i);
+  h+="</div><h4 class='"+(only==="nt"?"bklit":only==="ot"?"bkdim":"")+"'>Nya testamentet"+(only==="nt"?" ✨":"")+"</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);
   $("drawBookList").innerHTML=h+"</div><div class='pad-b'></div>";$("drawBooks").classList.add("on");if($("drGuess"))$("drGuess").style.visibility="hidden";
-  $("drawBookList").querySelectorAll("[data-db]").forEach(b=>b.onclick=async()=>{$("drawBooks").classList.remove("on");
-    try{const r=await rpc("draw_guess",{p_code:ME.code,p_room:DRAW.code,p_book:+b.dataset.db});
-      if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}else if(!r.skip&&!r.ok){toast("❌ Inte "+BOOKS[+b.dataset.db]);if(DRAW&&DRAW.bo)DRAW.bo.wrong.push(+b.dataset.db);}drawPoll();}catch(e){toast(e.message);}});
+  const first=$("drawBookList").querySelector(".bk:not(.bkx)");if(first&&B.lo>0)first.scrollIntoView({block:"center"});
+  $("drawBookList").querySelectorAll("[data-db]").forEach(b=>b.onclick=async()=>{const g=+b.dataset.db;$("drawBooks").classList.remove("on");
+    try{const r=await rpc("draw_guess",{p_code:ME.code,p_room:DRAW.code,p_book:g});
+      if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}
+      else if(!r.skip&&!r.ok){const B2=DRAW&&DRAW.bo;let t="";
+        if(B2){B2.wrong.push(g);if(r.dir==="later"){B2.lo=Math.max(B2.lo,g+1);t="Rätt bok ligger senare i Bibeln än "+BOOKS[g];}
+          else if(r.dir==="earlier"){B2.hi=Math.min(B2.hi,g-1);t="Rätt bok ligger tidigare i Bibeln än "+BOOKS[g];}
+          if(t){const o=B2.hi<39?" – det är i Gamla testamentet":B2.lo>=39?" – det är i Nya testamentet":"";B2.hint=t+o;}}
+        toast("❌ Inte "+BOOKS[g]+(t?" · "+(r.dir==="later"?"senare ⬇️":"tidigare ⬆️"):""),2500);}
+      drawPoll();}catch(e){toast(e.message);}});
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261205140050";
+const APP_VER="20261205141258";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
