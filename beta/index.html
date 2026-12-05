@@ -866,7 +866,7 @@ const NEWHOME=true; // klara verser → startsidan, stort maratonkort, maratonlo
 const NEWCMP=true; // andras gissningar först efter versen, jämför-raden överst, bläddra tillbaka – i båda versionerna sedan 2026-12-03
 const NEWUI=true; // nytt spelläge (bok-rad, jämför-pilar, vändanimation) – i båda versionerna
 if(NEWUI)document.body.classList.add("vb");
-const NOSEL=IS_BETA; // går inte att markera text av misstag (bara betan)
+const NOSEL=true; // går inte att markera text av misstag (båda versionerna sedan 2026-12-05)
 if(NOSEL)document.body.classList.add("nosel");
 if(NEWAPP)document.body.classList.add("fixv"); // hela sidan ska inte gå att dra i sidled/höjdled
 if(!IS_BETA){document.title="Versjakten";document.querySelectorAll("h1 .beta").forEach(e=>e.remove());const tn=document.getElementById("testNote");if(tn)tn.remove();}
@@ -2802,7 +2802,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261205212145";
+const APP_VER="20261205212228";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
