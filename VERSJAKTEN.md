@@ -153,13 +153,18 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     Egen logga (`lkLogo`: guldring, ikon + namn, snurrande strålar) och scen med guldpallar (`lkStage`/`qzStage`, `.pod`):
     ✓ när man svarat, fel → pallen blir ett hål och figuren ramlar ner (`.pod.fall`, vibrerar), ute = tomt hål,
     vinnaren står på hög pall med 👑. Alla Lekar-lobbyer har nu logga + scen i stället för chips.
-    📺 3D-studio (flaggan `NEW3D` = bara betan, sedan 2026-12-05): i betan ersätts scenen i Sist kvar av en 3D-studio (three.js r128 från
-    cdnjs, laddas först när leken öppnas). Publik på läktare som klappar/jublar/suckar, programledaren Anton går runt och går fram
-    till den som visas, stor frågeskärm med A–D (orange = ditt val, grönt/rött vid visning). Kameran: fågelperspektiv bakom ens eget
-    bås; vid visning zoomar den in på en själv (rätt: hopp + konfetti, fel: lampan släcks, skakar på huvudet och ramlar ner).
-    Dra för att titta runt (återgår efter 6 s). Faller tillbaka till 2D om WebGL/three.js saknas eller fel uppstår; knappen "2D"
-    och "📺 Studion i 3D: På/Av" i lobbyn (`vjb_no3d`). Kod: `q3d*`-funktionerna i mallen. Röst: manus för Anton i projektdokumentet
-    `Anton-manus.md` (filnamn `intro_1`, `namn_oskar`, `q001` …) – ljudfilerna är inte inlagda än.
+    📺 3D-studio (flaggan `NEW3D`, **i båda sedan 2026-12-05**): scenen i Sist kvar är en 3D-studio (three.js r128 från cdnjs, laddas
+    först när leken öppnas). Publik på läktare som klappar/jublar/suckar, programledaren Anton Fust (gul skylt "Anton Fust ▼" över
+    huvudet) går runt och går fram till den som visas, stor frågeskärm med A–D (orange = ditt val, grönt/rött vid visning).
+    Intro vid fråga 1 (om >12 s kvar): översikt av lokalen → kameran visar varje spelare med namn → Anton hälsar välkommen.
+    Antons repliker visas som pratbubbla (text, inget ljud; listorna i `AL` + `q3dSay`). Kameran: fågelperspektiv bakom ens eget bås;
+    vid visning zoomar den in (rätt: hopp + konfetti, fel: lampan släcks, skakar på huvudet och ramlar ner). Dra för att titta runt.
+    Faller tillbaka till 2D om WebGL/three.js saknas eller fel uppstår; knappen "2D" och "📺 Studion i 3D: På/Av" i lobbyn (`vjb_no3d`).
+    📸 Din figur (`avatar.sql`: kolumnen `profiles.avatar` jsonb + RPC `save_avatar`): knapp i lobbyn → selfie/bild → hud, hår (söks
+    uppåt från ansiktet), skägg och tröja hämtas ur bilden (`avSample`, ovalen i mitten), går att ändra med färgväljare + frisyr
+    (kort/hög panna/långt/flint), skägg, glasögon, 3D-förhandsvisning. Bilden sparas aldrig – bara `{s,h,b,sh,g,st}`. Lokalt i
+    `vjb_av`, andras laddas med `avLoad`. Kod: `q3d*`/`av*`-funktionerna i mallen. Röst: manus för Anton i projektdokumentet
+    `Anton-manus.md` – ljudfilerna är inte inlagda (text används i stället).
 - 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO`, i båda sedan 2026-12-05): visas en gång
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
@@ -237,7 +242,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer

@@ -295,7 +295,13 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 #lekScr{position:fixed;inset:0;z-index:71;background:var(--bg);display:none;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 16px;overflow:auto}#lekScr.on{display:flex}
 #lekScr .dhead{display:flex;align-items:center;justify-content:space-between;font-size:17px}#lekScr .dx{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:16px}
 .q3dslot{position:relative;flex:none;height:min(42vh,320px);margin:2px 0 6px;border-radius:14px;overflow:hidden;background:#030716}
-.q3dbox,.q3dbox canvas{display:block;width:100%;height:100%}.q3dmsg{color:#7fb2ff;text-align:center;padding-top:40%;font-size:14px}
+.q3dbox{position:relative}.q3dbox,.q3dbox canvas{display:block;width:100%;height:100%}
+.q3dcap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:88%;background:#fff;color:#24124a;border-radius:12px;padding:7px 12px;font-size:14px;line-height:1.3;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}.q3dcap.on{opacity:1}.q3dcap b{color:#7a3fd1}
+.q3dname{position:absolute;left:0;top:0;color:#ffd23f;font-size:12px;font-weight:700;text-align:center;pointer-events:none;white-space:nowrap;text-shadow:0 1px 3px #000;line-height:1.1;transition:opacity .2s}
+#avScr{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto}.avin{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 24px}
+#avScr .dhead{display:flex;align-items:center;justify-content:space-between;font-size:17px}#avScr .dx{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:16px}
+#avScr label.btn{line-height:46px;margin-top:0}.avrow{display:flex;gap:10px}.avprev{flex:1;border-radius:12px;overflow:hidden;background:#0a1640}.avprev canvas{display:block}.avph{flex:1;border-radius:12px;overflow:hidden;background:var(--cell);display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font-size:14px}.avph canvas{width:100%;height:auto;display:block;border-radius:10px}
+.avcols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.avcols label{display:flex;flex-direction:column;align-items:center;font-size:13px;gap:4px;color:var(--muted)}.avcols input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}.q3dmsg{color:#7fb2ff;text-align:center;padding-top:40%;font-size:14px}
 .q3d2d{position:absolute;right:8px;top:8px;border:1px solid #2f4fa0;background:rgba(8,20,64,.7);color:#bcd;border-radius:8px;font-size:12px;padding:4px 8px}
 #lekScr .skcard{flex:none}#lekScr .btn{flex:none}
 .lkverse{background:var(--cell);border:1px solid var(--line);border-radius:14px;padding:14px;font-family:var(--serif);font-size:18px;line-height:1.45;text-align:center}.lkverse small{display:block;font-family:system-ui,sans-serif;color:var(--muted);font-size:13px;margin-top:8px}.lkverse a{color:var(--accent)}.lkverse.lkplain{font-family:inherit;font-size:16px;text-align:left}
@@ -2802,7 +2808,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261205212228";
+const APP_VER="20261205212418";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3320,7 +3326,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duel
    Ett rum per lek (?lek=KOD). Värdens app styr: läser allas drag (lek_state → moves) och skriver nytt läge (lek_set).
    Alla pollar lek_state 1 gång/s. Är värden borta tar nästa spelare över (allt läge ligger i databasen). */
 const NEWLEK=IS_BETA;
-const NEW3D=IS_BETA; // 📺 Sist kvar i 3D-studio (bara betan)
+const NEW3D=true; // 📺 Sist kvar i 3D-studio (i båda sedan 2026-12-05)
 const NEWQZ=true; // 👑 Sist kvar – i båda versionerna (resten av Lekarna bara i betan)
 const NEWBLUFF=true; // 🎭 Bluffversen – i båda versionerna
 const LEKON=NEWLEK||NEWQZ||NEWBLUFF;
@@ -3696,8 +3702,7 @@ function q3dOk(){if(!NEW3D||Q3D.fail||store.get("vjb_no3d"))return false;
   return Q3D.gl;}
 function q3dSlot(){return "<div class='q3dslot' id='q3dSlot'><div class='q3dmsg'>Laddar studion…</div></div>";}
 function q3dAttach(s){const slot=$("q3dSlot");if(!slot)return;
-  if(!window.THREE){if(!Q3D.loading){Q3D.loading=true;const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-      sc.onload=()=>{Q3D.loading=false;if(LEK&&LEK.s)q3dAttach(LEK.s);};sc.onerror=()=>{Q3D.loading=false;Q3D.fail=true;if(LEK)lekRender();};document.head.appendChild(sc);}return;}
+  if(!window.THREE){q3dLoad(ok=>{if(!ok){Q3D.fail=true;if(LEK)lekRender();}else if(LEK&&LEK.s&&$("q3dSlot"))q3dAttach(LEK.s);});return;}
   try{if(!Q3D.el)q3dInit();}catch(e){console.log("3D",e);Q3D.fail=true;lekRender();return;}
   slot.innerHTML="";slot.appendChild(Q3D.el);
   const b=document.createElement("button");b.className="q3d2d";b.textContent="2D";b.onclick=()=>{store.set("vjb_no3d",1);lekRender();toast("3D avstängd – slå på igen i lobbyn");};slot.appendChild(b);
@@ -3705,7 +3710,7 @@ function q3dAttach(s){const slot=$("q3dSlot");if(!slot)return;
 function q3dHash(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);}
 function q3dInit(){const T=THREE,Z=Q3D;
   const el=document.createElement("div");el.className="q3dbox";Z.el=el;
-  const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));el.appendChild(R.domElement);Z.R=R;
+  const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));el.appendChild(R.domElement);Z.R=R;Z.capEl=document.createElement("div");Z.capEl.className="q3dcap";el.appendChild(Z.capEl);Z.nameEl=document.createElement("div");Z.nameEl.className="q3dname";Z.nameEl.innerHTML="Anton Fust<br>▼";el.appendChild(Z.nameEl);
   const S=new T.Scene();S.background=new T.Color(0x030716);S.fog=new T.Fog(0x030716,12,28);Z.S=S;
   Z.cam=new T.PerspectiveCamera(66,1,.05,80);
   S.add(new T.AmbientLight(0x8090ff,.6));const dl=new T.DirectionalLight(0xffffff,.7);dl.position.set(2,8,6);S.add(dl);
@@ -3747,7 +3752,7 @@ function q3dInit(){const T=THREE,Z=Q3D;
   // kamera + dra för att titta runt
   Z.pos=new T.Vector3(0,9,10);Z.yaw=Math.PI;Z.pitch=-.6;Z.tPos=new T.Vector3();Z.tYaw=0;Z.tPitch=0;Z.lastDrag=-99;Z.zoomUntil=0;Z.clock=new T.Clock();Z.last=0;
   const cv2=R.domElement;cv2.style.touchAction="none";let dr=false,lx=0,ly=0;
-  cv2.addEventListener("pointerdown",e=>{dr=true;lx=e.clientX;ly=e.clientY;try{cv2.setPointerCapture(e.pointerId)}catch(_){}});
+  cv2.addEventListener("pointerdown",e=>{dr=true;Z.intro=null;lx=e.clientX;ly=e.clientY;try{cv2.setPointerCapture(e.pointerId)}catch(_){}});
   cv2.addEventListener("pointermove",e=>{if(!dr)return;Z.tYaw-=(e.clientX-lx)*.005;Z.tPitch=Math.max(-1.45,Math.min(.8,Z.tPitch-(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY;Z.lastDrag=Z.clock.getElapsedTime();});
   ["pointerup","pointercancel"].forEach(k=>cv2.addEventListener(k,()=>dr=false));
   window.addEventListener("resize",q3dResize);}
@@ -3755,17 +3760,19 @@ function q3dPerson(o){const T=THREE,std=Q3D.std,g=new T.Group(),skin=std(o.skin)
   const to=new T.Mesh(new T.CylinderGeometry(.2,.24,.8,16),std(o.shirt));to.position.y=o.y0+.4;body.add(to);
   const sh=new T.Mesh(new T.SphereGeometry(.24,16,8),std(o.shirt));sh.scale.set(1.15,.45,.8);sh.position.y=o.y0+.78;body.add(sh);
   const head=new T.Group();head.position.y=o.y0+1.02;body.add(head);head.add(new T.Mesh(new T.SphereGeometry(.16,24,16),skin));
-  const hr=new T.Mesh(new T.SphereGeometry(.168,24,12,0,Math.PI*2,0,Math.PI/2.3),std(o.hair));hr.rotation.x=-.25;hr.position.z=-.01;head.add(hr);
+  const st=o.style||"k",hm=std(o.hair,{roughness:.9});if(st!=="f"){const hr=new T.Mesh(new T.SphereGeometry(.168,24,12,0,Math.PI*2,0,Math.PI/2.3),hm);hr.rotation.x=st==="h"?-.6:-.25;hr.position.z=-.01;head.add(hr);}
+  if(st!=="k"){const bk=new T.Mesh(new T.SphereGeometry(.166,24,16,0,Math.PI*2,0,Math.PI*.62),hm);bk.rotation.x=-1.25;bk.position.z=-.008;head.add(bk);}
+  if(st==="l"){const lg=new T.Mesh(new T.CylinderGeometry(.165,.19,.34,16,1,true,Math.PI/2,Math.PI),std(o.hair,{roughness:.9,side:T.DoubleSide}));lg.position.y=-.13;head.add(lg);}
   [-1,1].forEach(s=>{const e=new T.Mesh(new T.SphereGeometry(.018,8,8),std(0x1a1008));e.position.set(s*.055,.025,.148);head.add(e);const ea=new T.Mesh(new T.SphereGeometry(.04,8,8),skin);ea.scale.set(.5,1,.7);ea.position.set(s*.16,0,0);head.add(ea);});
-  if(o.beard){const b=new T.Mesh(new T.SphereGeometry(.158,20,14),std(0x3a281c));b.scale.set(1,.8,1);b.position.y=-.08;head.add(b);}
+  if(o.beard){const b=new T.Mesh(new T.SphereGeometry(.158,20,14),std(o.beardC||0x3a281c,{roughness:1}));b.scale.set(1,.8,1);b.position.y=-.08;head.add(b);}
   if(o.glasses)[-1,1].forEach(s=>{const r=new T.Mesh(new T.TorusGeometry(.045,.008,8,20),std(0xd8c8b4));r.position.set(s*.058,.028,.16);head.add(r);});
   const mo=new T.Mesh(new T.TorusGeometry(.045,.01,6,14,Math.PI),std(0x7a1e1e));mo.position.set(0,-.06,.168);mo.rotation.z=Math.PI;head.add(mo);
   const arms=[-1,1].map(s=>{const pv=new T.Group();pv.position.set(s*.27,o.y0+.74,0);const a=new T.Mesh(new T.CylinderGeometry(.055,.05,.55,10),std(o.shirt));a.position.y=-.27;pv.add(a);const h=new T.Mesh(new T.SphereGeometry(.06,10,8),skin);h.position.y=-.57;pv.add(h);pv.rotation.z=s*.12;body.add(pv);return pv;});
   let legs=null;if(o.legs)legs=[-1,1].map(s=>{const pv=new T.Group();pv.position.set(s*.1,o.y0,0);const l=new T.Mesh(new T.CylinderGeometry(.08,.065,o.y0-.05,10),std(o.pants));l.position.y=-(o.y0-.05)/2;pv.add(l);const f=new T.Mesh(new T.BoxGeometry(.12,.07,.25),std(0x1a1410));f.position.set(0,-o.y0+.035,.05);pv.add(f);body.add(pv);return pv;});
   g.userData={head,mouth:mo,arms,legs,body};return g;}
 function q3dResize(){const Z=Q3D;if(!Z.el||!Z.el.parentNode)return;const w=Z.el.parentNode.clientWidth||360,h=Z.el.parentNode.clientHeight||300;Z.R.setSize(w,h);Z.cam.aspect=w/h;Z.cam.updateProjectionMatrix();}
-function q3dPods(ids){const T=THREE,Z=Q3D,std=Z.std,emi=Z.emi;const key=ids.join(",");if(key===Z.podKey)return;Z.podKey=key;
-  Object.values(Z.pods).forEach(p=>Z.S.remove(p.g));Z.pods={};
+function q3dPods(ids){const T=THREE,Z=Q3D,std=Z.std,emi=Z.emi;avLoad(ids);const key=ids.map(id=>id+avSig(id)).join(",");if(key===Z.podKey)return;Z.podKey=key;const old=Z.pods;
+  Object.values(old).forEach(p=>Z.S.remove(p.g));Z.pods={};
   const n=ids.length,span=Math.min(130,32*(n-1))*Math.PI/180,R=4.2+Math.max(0,n-4)*.3;
   const sh=[0xd05a8a,0x3f8a5a,0x7a3fd1,0xe08a00,0x2fb8a8,0xd03a3a,0x3a6ad0,0xc0c4d0],sk=[0xf0c49c,0xe3b393,0xc98e62,0xb07a52,0x8a5a3a],hr=[0x241812,0xe0a030,0x5a3a22,0x1c1410,0x7a4a2a];
   ids.forEach((id,i)=>{const a=n>1?-span/2+span*i/(n-1):0,g=new T.Group();g.position.set(Math.sin(a)*R,0,Math.cos(a)*R);g.lookAt(0,0,0);Z.S.add(g);const h=q3dHash(id);
@@ -3774,9 +3781,9 @@ function q3dPods(ids){const T=THREE,Z=Q3D,std=Z.std,emi=Z.emi;const key=ids.join
     const ed=new T.Mesh(new T.BoxGeometry(1.22,.05,.05),emi(id===ME.id?0xffd23f:0x4fa3ff));ed.position.set(0,1.02,.31);g.add(ed);
     const btnM=emi(0xff2b2b),bt=new T.Mesh(new T.CylinderGeometry(.11,.13,.08,20),btnM);bt.position.set(0,1.14,.05);g.add(bt);
     const pt=Z.mkTex(256,112),pl=new T.Mesh(new T.PlaneGeometry(.95,.42),new T.MeshBasicMaterial({map:pt.t}));pl.position.set(0,.6,.305);g.add(pl);
-    const p=q3dPerson({skin:sk[h%5],shirt:sh[(h>>3)%8],hair:hr[(h>>6)%5],y0:.72});p.position.z=-.55;g.add(p);
+    const p=q3dPerson(avOpts(id,i));p.position.z=-.55;g.add(p);
     const lm=emi(0xffe66d),lp=new T.Mesh(new T.TorusGeometry(.28,.05,10,28),lm);lp.rotation.x=Math.PI/2;lp.position.set(0,2.6,-.55);g.add(lp);
-    Z.pods[id]={g,p,lm,btnM,pt,mode:"idle",t0:0,ph:i,lampOn:true,sc:null};});}
+    Z.pods[id]={g,p,lm,btnM,pt,mode:"idle",t0:0,ph:i,lampOn:true,sc:null};const o=old[id];if(o){Z.pods[id].mode=o.mode;Z.pods[id].t0=o.t0;q3dLamp(Z.pods[id],o.lampOn);}});}
 function q3dPlaque(id,score){const P=Q3D.pods[id];if(!P||P.sc===score)return;P.sc=score;const{g,t}=P.pt;
   g.fillStyle="#0c1a4d";g.fillRect(0,0,256,112);g.fillStyle="#fff";g.font="28px sans-serif";g.textAlign="center";g.fillText((id===ME.id?"Du":pName(id)).slice(0,14),128,40);
   g.fillStyle="#7cff9a";g.font="bold 40px monospace";g.fillText(score,128,92);t.needsUpdate=true;}
@@ -3808,14 +3815,19 @@ function q3dSync(s){const Z=Q3D,d=s.data||{},all=d.all||d.alive||s.players.map(p
   if(key===Z.key){if(s.status==="play"&&d.phase==="ask")all.forEach(id=>{const P=Z.pods[id];if(P)P.btnM.color.set(s.done.includes(id)?0x2bff6a:0xff2b2b),P.btnM.emissive.set(s.done.includes(id)?0x2bff6a:0xff2b2b);});return;}
   const first=Z.key==null;Z.key=key;Z.conf.visible=false;
   if(s.status==="done"){const w=d.winners||[];all.forEach(id=>{const P=Z.pods[id];P.mode=w.includes(id)?"happy":"gone";P.t0=t;q3dLamp(P,w.includes(id));});
-    Z.audMode=w.length?"cheer":"aww";if(w.includes(ME.id))q3dConfetti(ME.id);Z.aFocus=null;q3dHome();return;}
+    Z.audMode=w.length?"cheer":"aww";if(w.includes(ME.id))q3dConfetti(ME.id);Z.aFocus=null;Z.intro=null;q3dHome();
+    q3dSay(w.length?"Och vinnaren är… "+w.map(q3dNm).join(" och ")+"! Grattis!":"Ingen klarade sista frågan. Vi får försöka igen nästa gång!",5000);setTimeout(()=>{if(Q3D.key===key)q3dSay("Tack för ikväll! Jag heter Anton Fust – och glöm inte att läsa din Bibel.",6000);},5600);return;}
   if(d.phase==="ask"){all.forEach(id=>{const P=Z.pods[id],a=d.alive.includes(id);P.mode=a?"idle":"gone";q3dLamp(P,a);P.btnM.color.set(0xff2b2b);P.btnM.emissive.set(0xff2b2b);});
-    Z.audMode="clap";Z.aFocus=null;Z.aT=new THREE.Vector3(0,0,-2.6);if(first||Z.clock.getElapsedTime()>Z.zoomUntil)q3dHome();return;}
+    Z.audMode="clap";Z.aFocus=null;Z.aT=new THREE.Vector3(0,0,-2.6);const lv=SQ[d.q]?SQ[d.q][3]:1,now=lkNow();Z.introSeen=Z.introSeen||{};
+    if(d.round===1&&!Z.introSeen[LEK.code]&&d.ends-now>12000){Z.introSeen[LEK.code]=1;q3dIntroStart(all);}
+    else{if(first||t>Z.zoomUntil)q3dHome();q3dSay(d.round===1?"Första frågan!":d.round>=d.rounds?"Sista frågan!":lv>(Z.lastLv||1)?"Nu blir det svårare…":d.alive.length===2&&all.length>2?"Nu är det bara två kvar…":alR(AL.next),2600);}
+    Z.lastLv=lv;return;}
   if(d.phase==="show"){const right=k=>d.picks&&d.picks[k]===d.ans;
     all.forEach(id=>{const P=Z.pods[id];P.t0=t+.4;if(right(id)&&d.alive.includes(id))P.mode="happy";else if((d.outNow||[]).includes(id)){P.mode="fall";q3dLamp(P,false);}else if(d.alive.includes(id))P.mode="sad";else P.mode="gone";});
     const meIn=all.includes(ME.id),meOk=right(ME.id)&&d.alive.includes(ME.id),anyOk=all.some(id=>right(id));
     Z.audMode=(meIn?meOk:anyOk)?"cheer":"aww";if(meOk)setTimeout(()=>q3dConfetti(ME.id),400);
     const focus=meIn&&(d.alive.includes(ME.id)||(d.outNow||[]).includes(ME.id))?ME.id:(all.find(id=>right(id))||all[0]);
+    Z.intro=null;const tried=Object.keys(d.picks||{}).length;q3dSay(!tried?"Hallå? Sover ni?":d.allMiss?"Alla hade fel! Ni får stå kvar – av nåd.":right(focus)?"Åh, "+q3dNm(focus)+"! "+alR(AL.right):"Nej, "+q3dNm(focus)+" "+alR(AL.wrong),4500);
     if(Z.pods[focus]){q3dZoom(focus);Z.aFocus=Z.pods[focus].g.position;Z.aT=Z.pods[focus].g.position.clone().multiplyScalar(2.3/Z.pods[focus].g.position.length());}}}
 function q3dAng(a,b,k){let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k;}
 function q3dAnim(P,t){const u=P.p.userData,[aL,aR]=u.arms,dt=t-P.t0;P.p.visible=P.mode!=="gone";
@@ -3841,13 +3853,90 @@ function q3dLoop(){const Z=Q3D;if(!Z.el||!Z.el.isConnected||!LEK||!$("lekScr").c
 function q3dFrame(){const Z=Q3D;
   const t=Z.clock.getElapsedTime(),dt=Math.min(.05,t-Z.last);Z.last=t;const s=LEK.s;
   if(s){const d=s.data||{},sig=s.status+"|"+d.step+"|"+d.phase+"|"+(LEK.pick[d.step])+"|"+(LEK.ff&&LEK.ff[d.step]?1:0);if(sig!==Z.scrSig){Z.scrSig=sig;q3dScreen(s);}}
+  if(Z.intro)q3dIntroStep(t);else{
   if(t>Z.zoomUntil&&Z.zoomUntil>0){Z.zoomUntil=0;if(t-Z.lastDrag>1)q3dHome();}
-  if(t-Z.lastDrag>6&&Z.lastDrag>0){Z.lastDrag=-99;if(!Z.zoomUntil)q3dHome();}
+  if(t-Z.lastDrag>6&&Z.lastDrag>0){Z.lastDrag=-99;if(!Z.zoomUntil)q3dHome();}}
   q3dAnton(t,dt);const k=.06;Z.pos.lerp(Z.tPos,k);Z.yaw=q3dAng(Z.yaw,Z.tYaw,k);Z.pitch+=(Z.tPitch-Z.pitch)*k;
   Z.cam.position.copy(Z.pos);Z.cam.lookAt(Z.pos.x+Math.sin(Z.yaw)*Math.cos(Z.pitch),Z.pos.y+Math.sin(Z.pitch),Z.pos.z+Math.cos(Z.yaw)*Math.cos(Z.pitch));
   Z.beamMat.opacity=.06+.02*Math.sin(t*1.1);Object.values(Z.pods).forEach(P=>q3dAnim(P,t));q3dAud(t);
   if(Z.conf.visible){for(let i=0;i<Z.CN;i++){Z.cp[i*3]+=Z.cv[i].x*dt+Math.sin(t*3+i)*.004;Z.cp[i*3+1]=Math.max(.02,Z.cp[i*3+1]+Z.cv[i].y*dt);Z.cp[i*3+2]+=Z.cv[i].z*dt;}Z.cg.attributes.position.needsUpdate=true;}
-  Z.R.render(Z.S,Z.cam);}
+  q3dLabel();Z.R.render(Z.S,Z.cam);}
+
+/* --- 📸 Egen figur (avatar) + Antons repliker --- */
+const AVS={},AVTRIED={};
+function q3dLoad(cb){if(window.THREE){cb(true);return;}(Q3D.wait=Q3D.wait||[]).push(cb);if(Q3D.loading)return;Q3D.loading=true;
+  const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  sc.onload=()=>{Q3D.loading=false;const w=Q3D.wait;Q3D.wait=[];w.forEach(f=>f(true));};sc.onerror=()=>{Q3D.loading=false;const w=Q3D.wait;Q3D.wait=[];w.forEach(f=>f(false));};document.head.appendChild(sc);}
+function q3dMats(){const T=THREE,Z=Q3D;if(Z.std)return;Z.std=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.15},o));
+  Z.emi=c=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1});
+  Z.mkTex=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.anisotropy=4;return{c,g:c.getContext("2d"),t};};}
+function avOf(id){return (id===ME.id&&store.get("vjb_av"))||AVS[id]||null;}
+function avOpts(id,i){const av=avOf(id),h=q3dHash(id);
+  if(av)return{skin:av.s,shirt:av.sh,hair:av.h,beard:!!av.b,beardC:av.b||0,glasses:!!av.g,style:av.st||"k",y0:.72};
+  const sh=[0xd05a8a,0x3f8a5a,0x7a3fd1,0xe08a00,0x2fb8a8,0xd03a3a,0x3a6ad0,0xc0c4d0],sk=[0xf0c49c,0xe3b393,0xc98e62,0xb07a52,0x8a5a3a],hr=[0x241812,0xe0a030,0x5a3a22,0x1c1410,0x7a4a2a];
+  return{skin:sk[h%5],shirt:sh[(h>>3)%8],hair:hr[(h>>6)%5],style:"k",y0:.72};}
+function avSig(id){const a=avOf(id);return a?JSON.stringify(a):"";}
+function avLoad(ids){const need=ids.filter(id=>!AVTRIED[id]);if(!need.length||!DB_ON)return;need.forEach(id=>AVTRIED[id]=1);
+  get("profiles?select=id,avatar&id=in.("+need.join(",")+")").then(r=>{let ch=0;(r||[]).forEach(x=>{if(x.avatar){AVS[x.id]=x.avatar;ch=1;}});
+    if(ch&&Q3D.el){Q3D.podKey="";if(LEK&&LEK.s)try{q3dSync(LEK.s);}catch(e){}}}).catch(()=>{});}
+const AL={right:["Helt rätt!","Snyggt!","Där satt den!","Halleluja, rätt svar!","Ja men titta – någon har läst sin Bibel!","Klockrent!"],
+  wrong:["…det var fel.","Aj aj aj…","Ojdå. Där slocknade en lampa.","Det där får vi be för.","Nära – men inte riktigt."],
+  next:["Nästa fråga.","Okej, vi fortsätter!","Lätt som en plätt, eller?","Nästa fråga – håll i er!"]};
+const alR=a=>a[Math.floor(Math.random()*a.length)];
+function q3dNm(id){return id===ME.id?(ME.name||"Du"):pName(id);}
+function q3dSay(txt,ms){const Z=Q3D;if(!Z.capEl)return;Z.capEl.innerHTML="<b>Anton:</b> "+esc(txt);Z.capEl.classList.add("on");clearTimeout(Z.capT);Z.capT=setTimeout(()=>Z.capEl.classList.remove("on"),ms||4200);}
+function q3dIntroStart(ids){const Z=Q3D;Z.intro={t0:Z.clock.getElapsedTime(),ids:ids.slice(0,8),k:-2};q3dAim(new THREE.Vector3(0,11,8.5),new THREE.Vector3(0,.5,0));q3dSay("Välkomna till Sist kvar!",2200);}
+function q3dIntroStep(t){const Z=Q3D,I=Z.intro,dt=t-I.t0,n=I.ids.length,T0=2.2,step=1.3;
+  if(dt>=T0&&dt<T0+n*step){const k=Math.floor((dt-T0)/step);if(k!==I.k){I.k=k;const id=I.ids[k];q3dZoom(id);q3dSay((k===0?"Ikväll tävlar… ":"")+q3dNm(id)+"!",1500);}}
+  else if(dt>=T0+n*step&&I.k<n){I.k=n;const a=Z.anton.position;q3dAim(new THREE.Vector3(a.x+.6,2.1,a.z+2.6),new THREE.Vector3(a.x,1.75,a.z));
+    q3dSay("Hej och välkomna till Sist kvar! Jag heter Anton Fust – och nu kör vi!",3600);}
+  else if(dt>=T0+n*step+3.4){Z.intro=null;Z.zoomUntil=0;q3dHome();q3dSay("Första frågan!",2200);}}
+function q3dLabel(){const Z=Q3D;if(!Z.nameEl)return;const v=new THREE.Vector3();Z.anton.userData.head.getWorldPosition(v);v.y+=.42;v.project(Z.cam);
+  const w=Z.R.domElement.clientWidth,h=Z.R.domElement.clientHeight;if(v.z>1||v.x<-1.1||v.x>1.1||v.y<-1.1||v.y>1.1){Z.nameEl.style.opacity=0;return;}
+  Z.nameEl.style.opacity=1;Z.nameEl.style.transform="translate("+Math.round((v.x+1)/2*w)+"px,"+Math.round((1-v.y)/2*h)+"px) translate(-50%,-100%)";}
+/* selfie → figur */
+function avHex(n){return "#"+(n>>>0).toString(16).padStart(6,"0").slice(-6);}
+function avSample(img){const c=document.createElement("canvas");c.width=300;c.height=400;const g=c.getContext("2d",{willReadFrequently:true});
+  const s=Math.max(300/img.width,400/img.height),w=img.width*s,h=img.height*s;g.drawImage(img,(300-w)/2,(400-h)/2,w,h);
+  const ox=75,oy=60,ow=150,oh=280,patch=(rx,ry,r)=>{const x=Math.round(ox+rx*ow),y=Math.round(oy+ry*oh),d=g.getImageData(Math.max(0,x-r),Math.max(0,y-r),r*2,r*2).data;let R=0,G=0,B=0,n=0;
+    for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++;}return[R/n,G/n,B/n];};
+  const mix=a=>a.reduce((s,v)=>[s[0]+v[0]/a.length,s[1]+v[1]/a.length,s[2]+v[2]/a.length],[0,0,0]),toN=v=>(Math.round(v[0])<<16)|(Math.round(v[1])<<8)|Math.round(v[2]);
+  const skin=mix([patch(.3,.58,8),patch(.7,.58,8)]),scan=x=>{const d=g.getImageData(x,0,1,190).data;let run=0;for(let y=189;y>=0;y--){const i=y*4;if(Math.hypot(d[i]-skin[0],d[i+1]-skin[1],d[i+2]-skin[2])>70){if(++run>=4)return patch((x-ox)/ow,(Math.max(4,y-4)-oy)/oh,3);}else run=0;}return null;},
+    hs=[scan(146),scan(150),scan(154)].filter(Boolean),hair=hs.length?mix(hs):patch(.5,-.02,7),beard=mix([patch(.5,.93,6),patch(.35,.86,5),patch(.65,.86,5)]),shirt=patch(.5,1.12,10);
+  const dist=Math.hypot(beard[0]-skin[0],beard[1]-skin[1],beard[2]-skin[2]);
+  return{c,av:{s:toN(skin),h:toN(hair),b:dist>55?toN(beard):0,sh:toN(shirt),g:0,st:"k"}};}
+function avOpen(){q3dLoad(ok=>{if(!ok){toast("Kunde inte ladda 3D just nu");return;}q3dMats();avUI();});}
+function avUI(){let av=Object.assign({s:0xf0c49c,h:0x3a2414,b:0,sh:0x3a6ad0,g:0,st:"k"},avOf(ME.id)||{}),lastBeard=av.b||0xb5733f;
+  const el=document.createElement("div");el.id="avScr";document.body.appendChild(el);
+  el.innerHTML="<div class='avin'><div class='dhead'><button class='dx' id='avX'>✕</button><b>📸 Din figur</b><span></span></div>"+
+    "<div class='avrow'><div id='avPrev' class='avprev'></div><div id='avPh' class='avph'><div class='mut'>Ta en selfie så gör vi en figur som liknar dig.</div></div></div>"+
+    "<label class='btn' style='text-align:center'>📸 Ta en selfie<input type='file' accept='image/*' capture='user' id='avCam' hidden></label>"+
+    "<label class='btn ghost' style='text-align:center'>🖼️ Välj en bild<input type='file' accept='image/*' id='avFile' hidden></label>"+
+    "<div class='avcols'>"+[["s","Hud"],["h","Hår"],["b","Skägg"],["sh","Tröja"]].map(([k,l])=>"<label>"+l+"<input type='color' data-k='"+k+"'></label>").join("")+"</div>"+
+    "<div class='dlaps' id='avSt'>"+[["k","Kort hår"],["h","Hög panna"],["l","Långt hår"],["f","Flint"]].map(([k,l])=>"<button data-st='"+k+"'>"+l+"</button>").join("")+"</div>"+
+    "<div class='dlaps'><button id='avB'>🧔 Skägg</button><button id='avG'>👓 Glasögon</button></div>"+
+    "<div class='mut' style='text-align:center;font-size:13px'>Bilden sparas inte – bara färgerna och valen.</div>"+
+    "<button class='btn' id='avSave'>✓ Spara figuren</button></div>";
+  const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$("avPrev").appendChild(R.domElement);
+  const S=new T.Scene();S.background=new T.Color(0x0a1640);S.add(new T.AmbientLight(0x9aa8ff,.6));const L=new T.DirectionalLight(0xfff2e6,.9);L.position.set(2,4,5);S.add(L);
+  const cam=new T.PerspectiveCamera(32,1,.05,20);cam.position.set(0,1.72,1.7);cam.lookAt(0,1.62,0);let fig=null,alive=true;
+  const build=()=>{if(fig)S.remove(fig);fig=q3dPerson({skin:av.s,shirt:av.sh,hair:av.h,beard:!!av.b,beardC:av.b,glasses:!!av.g,style:av.st,y0:.72});S.add(fig);
+    el.querySelectorAll("[data-k]").forEach(i=>i.value=avHex(i.dataset.k==="b"?(av.b||lastBeard):av[i.dataset.k]));
+    el.querySelectorAll("[data-st]").forEach(b=>b.classList.toggle("on",b.dataset.st===av.st));$("avB").classList.toggle("on",!!av.b);$("avG").classList.toggle("on",!!av.g);};
+  const sz=()=>{const w=$("avPrev").clientWidth||160;R.setSize(w,w*1.2);cam.aspect=1/1.2;cam.updateProjectionMatrix();};sz();build();
+  const loop=()=>{if(!alive)return;requestAnimationFrame(loop);if(fig)fig.rotation.y=Math.sin(performance.now()/1500)*.6;R.render(S,cam);};loop();
+  const close=()=>{alive=false;R.dispose();el.remove();};
+  $("avX").onclick=close;
+  const pick=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const r=avSample(img);URL.revokeObjectURL(img.src);
+      r.av.g=av.g;av=Object.assign(av,r.av);if(av.b)lastBeard=av.b;const ph=$("avPh");ph.innerHTML="";ph.appendChild(r.c);
+      const g=r.c.getContext("2d");g.strokeStyle="rgba(255,210,63,.9)";g.lineWidth=3;g.beginPath();g.ellipse(150,200,75,140,0,0,Math.PI*2);g.stroke();build();};img.src=URL.createObjectURL(f);};
+  $("avCam").onchange=pick;$("avFile").onchange=pick;
+  el.querySelectorAll("[data-k]").forEach(i=>i.oninput=()=>{const v=parseInt(i.value.slice(1),16);if(i.dataset.k==="b"){lastBeard=v;av.b=v;}else av[i.dataset.k]=v;build();});
+  el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{av.st=b.dataset.st;build();});
+  $("avB").onclick=()=>{av.b=av.b?0:lastBeard;build();};$("avG").onclick=()=>{av.g=av.g?0:1;build();};
+  $("avSave").onclick=async()=>{const a={s:av.s,h:av.h,b:av.b,sh:av.sh,g:av.g,st:av.st};store.set("vjb_av",a);AVS[ME.id]=a;close();Q3D.podKey="";
+    try{await rpc("save_avatar",{p_code:ME.code,p_av:a});toast("✓ Din figur är sparad");}catch(e){toast("Sparad på den här mobilen");}
+    if(LEK&&LEK.s)lekRender();};}
 
 /* --- gemensam rendering --- */
 function lekGain(gain,title){const ks=Object.keys(gain||{}).filter(k=>gain[k]);if(!ks.length)return "";
@@ -3868,10 +3957,10 @@ function lekRender(){
         (val?"<div class='dlaps'>"+[1,2,3].map(l=>"<button data-bl='"+l+"' class='"+((d.lvl||2)===l?"on":"")+"'>"+BV_LVL[l].name+"</button>").join("")+"</div><div class='skhint'>"+BV_LVL[d.lvl||2].sub+"</div>":""):
         "<div class='mut' style='text-align:center'>"+(val?"🔤 Välj ordet · "+BV_LVL[d.lvl||2].name:"✍️ Hitta på bluff")+"</div>"):"")+lkStage(s.players.map(p=>p.id),id=>s.players.find(p=>p.id===id).online?"":"off")+
       (o?(host?"<div class='dlaps'><span>"+o.label+"</span>"+o.vals.map(v=>"<button data-r='"+v+"' class='"+((d.rounds||o.def)===v?"on":"")+"'>"+v+"</button>").join("")+"</div>":"<div class='mut' style='text-align:center'>"+o.label+": "+(d.rounds||o.def)+"</div>"):"")+
-      (NEW3D&&s.game==="qz"?"<button class='btn ghost' id='lk3d'>📺 Studion i 3D: "+(store.get("vjb_no3d")?"Av":"På")+"</button>":"")+"<button class='btn' id='lkInv'>📨 Bjud in (länk)</button>"+
+      (NEW3D&&s.game==="qz"?"<button class='btn ghost' id='lk3d'>📺 Studion i 3D: "+(store.get("vjb_no3d")?"Av":"På")+"</button>":"")+(NEW3D&&s.game==="qz"&&!store.get("vjb_no3d")?"<button class='btn ghost' id='lkAv'>📸 Din figur (selfie)</button>":"")+"<button class='btn' id='lkInv'>📨 Bjud in (länk)</button>"+
       (host?"<button class='btn' id='lkGo'"+(ok?"":" disabled")+">"+(n<(val?1:G.min)?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(!ok?"<div class='mut' style='text-align:center'>Ni behöver vara minst "+G.min+".</div>":""):
         "<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>"));
-    $("lkX").onclick=lekClose;$("lkInv").onclick=()=>lkShare(s.code,s.game);if($("lk3d"))$("lk3d").onclick=()=>{if(store.get("vjb_no3d"))store.del("vjb_no3d");else store.set("vjb_no3d",1);lekRender();};
+    $("lkX").onclick=lekClose;$("lkInv").onclick=()=>lkShare(s.code,s.game);if($("lkAv"))$("lkAv").onclick=avOpen;if($("lk3d"))$("lk3d").onclick=()=>{if(store.get("vjb_no3d"))store.del("vjb_no3d");else store.set("vjb_no3d",1);lekRender();};
     document.querySelectorAll("#lekScr .dlaps [data-r]").forEach(b=>b.onclick=()=>lekSet("lobby",{...d,rounds:+b.dataset.r},{}));
     document.querySelectorAll("#lekScr .dlaps [data-bm]").forEach(b=>b.onclick=()=>lekSet("lobby",{...d,mode:b.dataset.bm},{}));
     document.querySelectorAll("#lekScr .dlaps [data-bl]").forEach(b=>b.onclick=()=>lekSet("lobby",{...d,lvl:+b.dataset.bl},{}));
