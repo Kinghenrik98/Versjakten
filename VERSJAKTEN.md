@@ -130,12 +130,12 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
   till nu" om webbläsaren erbjuder installation; "Inte nu".
-- 📨 Inbjudan öppnad i webbläsaren (flaggan `NEWINV`, bara betan sedan 2026-12-05): öppnas en länk med `?grupp/spela/duell/rita`
+- 📨 Inbjudan öppnad i webbläsaren (flaggan `NEWINV`, i båda sedan 2026-12-05): öppnas en länk med `?grupp/spela/duell/rita`
   utanför appen (t.ex. Messengers inbyggda webbläsare eller gamla webbläsaren) visas först en helskärm (`invGate`):
   inloggad → "✅ Fortsätt som X" / "📲 Jag har Versjakten på hemskärmen" / "🔄 Det är inte jag – byt profil" (loggar ut);
   ej inloggad → "📲 Jag har appen" / "🔑 Logga in med min kod" / "🆕 Jag är ny". "Jag har appen": Android får
-  "Försök öppna appen direkt" (intent://-länk), alla får "Kopiera inbjudan" + steg. I appen: "📋 Har du fått en
-  inbjudningslänk? Klistra in den här" längst ner på startsidan (`pasteInvite`, läser urklipp eller frågar, tar länk eller
+  "Försök öppna appen direkt" (intent://-länk), alla får "Kopiera inbjudan" + steg. I appen: knappen "📋 Klistra in
+  inbjudningslänk" längst ner på startsidan (`pasteInvite`, läser urklipp eller frågar, tar länk eller
   gruppkod). Hemskärmsnotisen visas inte efter inbjudansrutan. Inloggning med kod tar nu också med duell-/rita-länken.
 - Duellbannern ("X utmanar dig! Tryck för att köra") har ✕, döljs efter 8 s och när en ruta är öppen (z-index under modaler)
   så den inte täcker hem-/stängknappar (sedan 2026-12-05, båda versionerna).

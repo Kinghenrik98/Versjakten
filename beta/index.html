@@ -502,7 +502,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
     <button class="mrow" id="groupRow" style="display:none"></button>
     <a class="mrow" id="tipRow" target="_blank" rel="noopener" style="display:none;text-decoration:none"><span class="ic">📱</span><span><small class="mut" style="font-size:11px;letter-spacing:1px">TIPS</small><br>Läs Bibeln i <b>Kärnbibeln</b>-appen – gratis och med förklaringar</span><span class="arr">›</span></a>
     <button class="mrow" id="churchRow" style="display:none;border-color:var(--accent)"><span class="ic">⛪</span><span>Nytt: välj din <b>församling</b> och <b>ort</b> i listan</span><span class="arr">›</span></button>
-    <button class="linkbtn" id="pasteInv" style="display:none;margin:16px auto 0;font-size:13px">📋 Har du fått en inbjudningslänk? Klistra in den här</button>
+    <button class="btn ghost" id="pasteInv" style="display:none;width:auto;height:40px;margin:18px auto 0;padding:0 16px;font-size:14px;font-weight:600">📋 Klistra in inbjudningslänk</button>
     <p class="mut" id="testNote" style="text-align:center;font-size:11px;margin-top:22px">Testversion · här provar vi nya saker innan de kommer ut till alla</p>
   </div>
 </section>
@@ -2323,7 +2323,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261205145345";
+const APP_VER="20261205145751";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -2352,7 +2352,7 @@ function appIntro(page){
 }
 
 /* ===== BETA: inbjudningslänk öppnad i webbläsaren (Messenger, gamla webbläsaren) i stället för appen ===== */
-const NEWINV=IS_BETA; // välj: fortsätt som X / byt profil / öppna i appen / ny – bara betan tills vidare
+const NEWINV=true; // välj: fortsätt som X / byt profil / öppna i appen / ny – i båda sedan 2026-12-05
 const INV_KEYS=["grupp","spela","duell","rita"];
 const INV=(()=>{const q=new URLSearchParams(location.search);for(const k of INV_KEYS){const v=(q.get(k)||"").trim();if(v)return {k,code:v};}return null;})();
 const INV_HREF=location.href;let INV_SHOWN=false;
