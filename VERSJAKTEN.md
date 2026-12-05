@@ -8,17 +8,20 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 - Betan: https://kinghenrik98.github.io/Versjakten/beta/
 - Admin: https://kinghenrik98.github.io/Versjakten/admin/ (känner igen admin-profilen på telefonen, annars personlig kod)
 - Repo: github.com/Kinghenrik98/Versjakten (GitHub Pages från `main`)
-- Databas: Supabase-projekt `qccrlaxzfiddgfsxozim` (SQL körs i Supabase → SQL Editor)
+- Databas: Supabase-projekt `qccrlaxzfiddgfsxozim` (SQL körs i Supabase → SQL Editor; Henrik är inloggad i sin Chrome på datorn
+  och på mobilen – direktlänk: https://supabase.com/dashboard/project/qccrlaxzfiddgfsxozim/sql/new)
 
 ## Filer i repot
-- `index.html` – vanliga versionen (byggd)
-- `beta/index.html` – betan (byggd)
+- `index.html` – vanliga versionen (byggd) + webbappfiler i roten: `manifest.json` (från `src/pwa/manifest_main.json`), `sw.js`, ikoner
+- `beta/index.html` – betan (byggd) + webbappfiler i `beta/`: `manifest.json`, `sw.js`, ikoner (kopior av `src/pwa/`)
 - `admin/index.html` – adminsidan (byggd)
 - `src/` – källkod:
   - `beta_template.html` – EN mall för både vanlig och beta. Flaggan `IS_BETA` styr skillnader.
   - `admin_template.html` – adminsidan
   - `build_beta.py` – bygger `beta_index.html`, `main_index.html` och `admin_index.html`
-  - `data.json` – 66 böcker, verser per kapitel, 426 verser (Svenska Folkbibeln 2015, SFB15) + `notes` (kort rad per vers)
+  - `data.json` – 66 böcker, verser per kapitel (`counts`), 426 verser (Svenska Folkbibeln 2015, SFB15) + `notes` (kort rad per vers)
+  - `pwa/` – manifest, service worker, ikoner (kopieras till `beta/` och roten; roten får `manifest_main.json` som `manifest.json`)
+  - `notify_function.ts` – källkoden till Supabase Edge Function `notify` (deployad via dashboarden)
   - `*.sql` – alla databasändringar i den ordning de kördes (se nedan)
   - `template.html` / `build.py` – den allra första versionen (används inte längre)
 
@@ -28,11 +31,19 @@ cd src
 python3 build_beta.py https://qccrlaxzfiddgfsxozim.supabase.co <publishable-nyckel>
 cp main_index.html ../index.html        # bara när något ska ut i vanliga
 cp beta_index.html ../beta/index.html
+cp pwa/* ../beta/                        # om webbappfilerna ändrats (+ till roten, manifest_main.json → ../manifest.json)
 cp admin_index.html ../admin/index.html
 git commit -am "..." && git push
 ```
 Publishable-nyckeln finns i de byggda html-filerna (den är publik, inte hemlig).
 Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
+OBS: `data.json` byggs in i båda versionerna – vanliga får nya texter först när `main_index.html` kopieras ut.
+Arbetssätt för nya saker: bygg bakom `IS_BETA`; när Henrik säger "lansera på riktiga" byts villkoret mot en egen flagga
+(t.ex. `NEWCMP`, `NEWHOME`, `NEWDUEL`, `NEWAPP`, `PUSHTIME`) som är `true` i båda.
+Kräver en ändring ny SQL/Edge Function: kör den i Supabase INNAN sidan publiceras (annars går RPC-anrop sönder).
+Har Henrik inte datorn igång kan han köra SQL:en från mobilen: öppna rå-filen på raw.githubusercontent.com, kopiera allt,
+radera det som står i SQL Editor, klistra in, Run.
+SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT …' $$` – allt rullas tillbaka.
 
 ## Spelet
 - 1 dagsvers för alla (sedan 2026-12-01, `DAYN=1`). Grupper: samma dagsvers + 4 extra (vers 2–3 = gamla dagsverserna, sparas
@@ -42,20 +53,87 @@ Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
 - Gissa bok + kapitel:vers (4 siffror), 5 försök. Färger som Wordle, pil tidigare/senare.
 - Poäng (alla verser sedan 2026-12-01): 80/50/40/30/20 på försök 1–5. Ej klarat: 8 (rätt bok+kapitel, eller rätt kapitel ELLER vers i fel bok), 5 (rätt bok), annars 0.
   Före 2026-12-01: 50/35/25/15/10.
-- Nytt spelläge (flaggan `NEWUI`, i båda versionerna sedan 2026-12-01): rakt in i gruppens nästa vers när appen öppnas,
-  smalare sifferrutor så boknamnet syns, mindre verstext, rutorna vänds en i taget,
-  under spelet en rad med en annans färger på samma försök (‹ › byter person). Efter versen: referens, poäng,
-  ‹ › som byter ut stora rutnätet mot en annans gissningar. Under rutnätet: kort rad om vem som talar och situationen
-  (`notes` i data.json, t.ex. "Predikaren, troligen Salomo, funderar på livet"; tryck → Ge kontext).
+- Nytt spelläge (flaggan `NEWUI`, i båda versionerna sedan 2026-12-01): smalare sifferrutor så boknamnet syns, mindre verstext,
+  rutorna vänds en i taget. Under rutnätet: kort rad om vem som talar och situationen + vem som skrev (`notes` i data.json,
+  t.ex. "Jesus undervisar i bergspredikan · av Matteus"; "troligen av …" när det är osäkert, "okänd författare" när ingen
+  vet – gissa aldrig; tryck → Ge kontext).
+- Jämföra (flaggan `NEWCMP`, i båda sedan 2026-12-03): inga andras gissningar alls förrän man klarat versen
+  (👥-knappen finns bara i betan och syns först då). Efter versen ligger jämför-raden ‹ namn · poäng › överst ovanför
+  rutnätet (`#cmpTop`) och byter stora rutnätet mot en annans gissningar. Bara dagens verser, inte tidigare dagar.
+- Start/hem (flaggan `NEWHOME`, i båda sedan 2026-12-03): ej klara gruppverser → appen öppnar rakt in i nästa vers.
+  Alla klara → startsidan; gruppkortet visar "Klart ✓ N p" + "Se dagens resultat →" (resultatrutan med topplista,
+  chatt och "Se hur alla gissade"). I spelvyn, när gruppens verser är klara: knappar Vers 1–5 (med poäng) längst ner
+  + Hem / Resultat & chatt. Gruppsidan: "Se hur alla gissade" och klickbara poängrutor.
+  Stort maratonkort direkt under gruppkortet (rekord + placering i gruppen). Maraton öppnar en lobby (`openMaraLobby`)
+  med Starta/Fortsätt och topplistan direkt (byt Hela Sverige/grupper).
+- Duell (flaggan `NEWDUEL`, i båda sedan 2026-12-03, `duell.sql` + `duell2.sql` + `duell3.sql`): ⚔️-kort på startsidan →
+  välj typ (⚡ Live / 🔖 Blint bokmärke / ♾️ Obegränsat), sen utmana direkt (senaste motståndare + gruppmedlemmar, utan
+  länk) eller skicka länk `?duell=KOD`. Motståndaren ser en pulserande rad/banner "X utmanar dig!" (pollar
+  `my_duel_invites` var 8:e s) och en push-notis om hen slagit på notiser. Kolumnen `duels.kind` = live | steg | fri.
+  - ⚡ Live: nedräkning 3-2-1 (servertid, `started_at` = now()+4 s), samma slumpade vers. Motståndarens alla rader syns
+    överst som färgrader (inga böcker/siffror). Först rätt vinner; missar båda vinner flest poäng. Revansch. Pollar 1,5 s.
+  - 🔖 Blint bokmärke (kind `steg`, ingen tid, 7 dagar; efter Versles "Blind Bookmark", sedan 2026-12-04): Gamla/Nya
+    testamentet (två stora knappar) → bok på en stapel utan namn (bredd = antal kapitel, färg per grupp i `BGROUPS`/`GCOL`
+    med förklaring under; namnet på vald bok visas ovanför markören) → kapitelstapel (bredd = antal verser) → versstapel.
+    Dra med fingret (vibrerar per segment) eller ← Föreg./Nästa →, sen Bekräfta. 3 försök per steg (`STEP_TRIES`) med
+    ledtråd "rätt ligger före/efter"; uteslutna delar tonas ner. Missar man boken/kapitlet 3 gånger tar det slut där; på
+    versen räknas närmaste försöket. Poäng: steg·100000 − missar·1000 − versavstånd → längst kommen, sen minst missar, sen
+    närmast versen vinner. Resultatet visar ✅❌ per steg. State i `st.bb`.
+  - ♾️ Obegränsat (ingen tid, 7 dagar): vanligt spel, obegränsat antal gissningar (5 senaste raderna visas), "Ge upp"
+    (tryck två gånger). Poäng 1000−antal gissningar; minst gissningar vinner.
+  - Utan tid: utmanaren spelar först, sen kan länken skickas; den andra spelar när hen vill. `duel_submit` sparar resultat
+    (`c_res`/`o_res`, `c_score`/`o_score`); motståndarens resultat syns först när man själv spelat. "Dina dueller" i
+    duellmenyn (`my_duels`, 14 dagar): Din tur / Väntar / vem vann (🆕 tills man sett det). Duellkortet visar
+    "N dueller väntar på dig" / "nytt resultat".
+  - Utmana flera (sedan 2026-12-04): efter att ha spelat finns "⚔️ Utmana fler med samma vers" (`duel_invite` klonar
+    duellen med utmanarens resultat till en ny motståndare). Samma länk kan öppnas av flera – första blir motståndare,
+    övriga får automatiskt en egen kopia (`join_duel` → `duel_clone`).
+  MODE="duel", sparas lokalt i `vjb_duel_<kod>`.
+- 🎨 Rita & gissa – live (`NEWRITA`, `rita.sql` + `rita2.sql`): live-rum. Rummet skapas, bjud in med
+  länk `?rita=KOD`, värden startar (minst 2; admin/testare kan testa ensam). Alla ritar en gång i tur och ordning: tecknaren väljer bland 3 motiv
+  (`RPROMPTS` i mallen, t.ex. "En orm i ett träd" → 1 Mosebok; vissa har flera godkända böcker som evangelierna) och ritar
+  på en canvas (7 färger, 2 tjocklekar, ångra, rensa, ✓ Klar); drag skickas i bitar var 400 ms (`draw_stroke`). De andra pollar
+  `draw_state` var 900 ms, ser teckningen växa och gissar boken i en boklista (`draw_guess`, max 12/runda). Poäng: först rätt
+  3, sen 2, sen 1; tecknaren +1 per rätt. Faser: choose 25 s → draw 80 s → reveal 6 s (eller direkt reveal när alla gissat
+  rätt / tecknaren tryckt Klar, `draw_finish`); servern flyttar fram faserna när någon frågar (`draw_tick`). Tabeller `draw_rooms`, `draw_players`,
+  `draw_strokes`, `draw_guesses` (allt via RPC). Svaret (`books`) skickas bara till tecknaren tills reveal.
+  Vanliga versionen: "Mer att göra" → Rita & gissa öppnar live-läget direkt. I betan nås det via skisserna (nedan).
+- 🎨 Rita & gissa – skisser (bara beta sedan 2026-12-05, `skiss.sql`, efter Versles "Sketch"): "Mer att göra" → Rita & gissa
+  öppnar `skHome()`. Dagens skisser = upp till 3 godkända teckningar av andra (de man spelat idag + nya, äldst först, aldrig egna).
+  Teckningen spelas upp drag för drag (`data.s[].p=[x,y,t]`, ritningar längre än 45 s komprimeras), klockan räknar upp och man
+  stavar ordet med bokstavsbrickor (ordets bokstäver + utfyllnad till 12). Fel = +3 s, 60 s = missad, ✕ två gånger = ge upp.
+  "✏️ Ritad av X" syns hela tiden. Efteråt: versen (text från data.json om den finns, annars bara referens) + "Läs i Bibeln"
+  (YouVersion), "X % klarade den", Anmäl teckningen.
+  Rita själv: välj bland 3 ord (`SKWORDS` – enkla svenska ord med vers, t.ex. SPARV Matt 10:29), 60 s, klockan startar vid första
+  draget; långa pauser kortas vid sparning. Admin/testare godkänns direkt; andras väntar på granskning ("🛡 Granska" i
+  skisshemmet, bara admin, tryck på bilden för uppspelning). Anmälan döljer teckningen tills admin tittat (admin: tas bort).
+  "Dina teckningar" visar status och hur många som gissat. Live-läget nås via "⚡ Rita live med kompisar".
+  Tabeller `sketches`, `sketch_plays`; RPC `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`,
+  `sketch_review_list`, `sketch_review` (intern `sketch_json`). Om RPC:erna saknas faller betan tillbaka till live-läget.
+- 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO` = bara beta, sedan 2026-12-05): visas en gång
+  per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
+  hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
+  till nu" om webbläsaren erbjuder installation; "Inte nu".
+- Webbapp + push (flaggan `NEWAPP`, i båda sedan 2026-12-03, `push.sql`, `push_tid.sql`): manifest + service worker (ingen
+  cache) gör sidan installerbar. Startsidan: rad "Lägg Versjakten som app" (dold när man öppnat som app) och "Slå på
+  notiser". `openPush()`: slå på/av, testnotis, installationshjälp (Android: Google Chrome → ⋮ → Installera app; iPhone:
+  ⋯ längst ner till höger → Dela → Lägg till på hemskärmen – notiser på iPhone bara från hemskärmen).
+  Valbar tid för "Dagens vers"-påminnelsen (flaggan `PUSHTIME`, 05:00–22:30 varje halvtimme, standard 08:00, kan stängas
+  av) via `set_push_time`/`my_push`. Prenumerationer i `push_subs` (`notify_time`, `last_daily`) via `save_push`/`delete_push`.
+  Edge Function `notify` (Verify JWT AV; hemligheter `VAPID_KEYS` och `NOTIFY_SECRET` i Edge Functions → Secrets; samma
+  NOTIFY_SECRET i Vault som `notify_secret`) skickar: duellutmaning (trigger på `duels` via `notify_push()`/pg_net, text
+  efter duelltyp), dagens vers (pg_cron `versjakten-dagens-vers` var 15:e min → de vars tid passerats, som inte fått den
+  idag och inte spelat) och testnotis. Notislänkar är relativa (`./`, `./?duell=KOD`) så de öppnar i rätt version.
+  Duellänkar öppnas i appen bara om den är installerad via Chrome (riktig app, inte genväg). Brave fungerade för Henrik.
+  `body.fixv` låser sidan så den inte går att dra i sid-/höjdled.
 - "Ge kontext"-knapp efter varje vers (ingen automatisk popup). Länk till kapitlet i YouVersion (SFB15, id 1223).
 - Färgförklaring visas en gång efter första gissningen.
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
-- Startsida: streak 🔥, veckoremsa, stor spelknapp, Maraton, gruppens rad.
+- Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
 - Meny: Spela, Topplista, (Utbildning – bara beta), Grupper, Jag.
 - Topplistor: Hela Sverige, Min församling, Min ort, Församlingsligan, grupper; Idag/Veckan/Totalt/Maraton.
-- Jämför gissningar med andra.
 - Maraton (Valters idé): slumpade verser i rad tills miss; rekord + topplista. Pågående lopp syns i topplistan ("🏃 på 49") via `marathon_live`.
 - Märken, bibelresa (66 böcker), statistik.
 - Församlingsregister: välj i lista, föreslå ny → admin godkänner.
@@ -64,22 +142,28 @@ Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
   - Chatt (bara medlemmar), reaktioner, böneämnen, spoilerskydd. Automatiska resultatinlägg sparas men visas inte; tydlig dagsrubrik.
   - 👑 dagens krona (bäst idag, annars gårdagens vinnare), 🔥 gruppens eld
 - Bjud in fler (dela-knapp), versionsbyte Vanlig/Beta/Admin för admin och testare.
-- Utbildning (bara beta): ramsa för Paulus brev, "sätt i ordning"-spel, alla 66 böcker med BibleProject-film, tips (TELOS, Kärnbibeln-appen, BibleProject).
-- Exempelreklam "Godispengen" finns bara i betan.
+- Bara i betan: Rita & gissa-skisser, hemskärms-notisen, Utbildning (Paulus-ramsa, "sätt i ordning", 66 böcker med BibleProject-film, tips),
+  👥-knappen, "Utmana med ditt resultat", exempelreklam "Godispengen".
 
 ## Databas (Supabase)
 Tabeller: `profiles` (koder dolda via kolumnrättigheter; `is_admin`, `is_tester`), `groups`, `group_members`,
 `beta_scores` (dagens verser), `marathon_runs`, `marathon_live`, `churches`, `group_scores` (gruppens extra verser, runda 4–5),
-`group_messages`, `message_reactions`. Gamla tabellen `scores` hör till första versionen.
+`group_messages`, `message_reactions`, `duels`, `push_subs`, `draw_rooms`, `draw_players`, `draw_strokes`, `draw_guesses`,
+`sketches`, `sketch_plays` (de åtta sista utan direkt läsrätt – allt via RPC). Gamla tabellen `scores` hör till första versionen.
 All skrivning sker via RPC-funktioner (security definer) som kontrollerar personlig kod:
 `save_profile`, `login_profile`, `submit_score`, `submit_marathon`, `marathon_progress`, `create_group`, `join_group`, `leave_group`,
 `my_groups`, `submit_group_score`, `get_messages`, `send_message`, `react_message`, `delete_message`,
-`my_group_activity`, `admin_*`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`
+`my_group_activity`, `create_duel` (p_kind), `get_duel`, `join_duel`, `cancel_duel`, `duel_move`, `duel_submit`, `duel_invite`,
+`my_duel_invites`, `my_duels`, `save_push` (p_time), `delete_push`, `set_push_time`, `my_push`,
+`draw_create`, `draw_join`, `draw_start`, `draw_pick`, `draw_stroke`, `draw_guess`, `draw_finish`, `draw_state`,
+`sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
+Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
+Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
-- Henrik (admin), Valter och Johan Öhrvall (betatestare).
+- Henrik (admin, Android), Valter och Johan Öhrvall (betatestare). Oskar Krantz spelar dueller.
 
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
@@ -87,6 +171,16 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 - Nya saker i betan först. Rör inte vanliga versionen utan att jag säger till.
 
 ## Idéer som inte är gjorda än
+- Skisser: topplista (snabbast idag), notis när någon gissat din teckning, fler ord, lansera på riktiga.
+- Hemskärms-notisen i vanliga versionen (byt `APPINTRO` till `true`).
+- Rita & gissa live: bjud in gruppmedlemmar direkt med notis, fler omgångar.
+- Notis när motståndaren spelat klart en duell utan tid (resultatet klart).
+- Lätt läge i Blint bokmärke (boknamn synliga) – kräver ny duelltyp i `create_duel`.
+- Dela-bild med ✅❌-stegen efter Blint bokmärke.
+- Fler notiser: nytt i gruppchatten, någon slog ditt rekord.
+- Fler spellägen: Lag-duell i gruppen, Blixt (60 s, så många verser som möjligt), Bok-gissaren (bara bok), Veckans turnering.
+- Se gissningar från tidigare dagar (finns bara för dagens verser nu).
 - Stänga luckan så att gruppnamn/medlemmar/gruppoäng bara syns för medlemmar.
 - Moderering av chatten (ordfilter / anmäl-knapp till admin).
-- Fler verser, "lägg till på hemskärmen", Swish-gåva, gratis/reklamfritt under 18.
+- Fler verser, Swish-gåva, gratis/reklamfritt under 18.
+- Liten datafix: Joh 4:24 har ett extra citattecken i verstexten.
