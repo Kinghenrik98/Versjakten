@@ -297,7 +297,8 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .lkverse{background:var(--cell);border:1px solid var(--line);border-radius:14px;padding:14px;font-family:var(--serif);font-size:18px;line-height:1.45;text-align:center}.lkverse small{display:block;font-family:system-ui,sans-serif;color:var(--muted);font-size:13px;margin-top:8px}.lkverse a{color:var(--accent)}.lkverse.lkplain{font-family:inherit;font-size:16px;text-align:left}
 .lkblank{color:var(--accent);font-weight:800}
 .lkin{display:block;width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:17px;padding:0 12px;box-sizing:border-box;flex:none}textarea.lkin{height:120px;padding:10px 12px;font:inherit;font-size:16px;resize:none}
-.lkopts{display:flex;flex-direction:column;gap:8px}.lkopts button,.lkres{border:1px solid var(--line);background:var(--cell);color:var(--text);border-radius:12px;padding:12px 14px;font-size:16px;text-align:left;font-family:inherit}.lkopts button.on{border-color:var(--accent);background:#2c2418;box-shadow:0 0 0 1px var(--accent)}.lkopts button:disabled{opacity:.45}.lkopts small,.lkres small{display:block;color:var(--muted);font-size:13px;margin-top:3px}.lkres.ok{border-color:var(--green);background:rgba(95,143,78,.22)}
+.lkopts{display:flex;flex-direction:column;gap:8px}.lkopts button,.lkres{border:1px solid var(--line);background:var(--cell);color:var(--text);border-radius:12px;padding:12px 14px;font-size:16px;text-align:left;font-family:inherit}.lkopts button.on{border-color:var(--accent);background:#2c2418;box-shadow:0 0 0 1px var(--accent)}.lkopts button:disabled{opacity:.45}.lkopts small,.lkres small{display:block;color:var(--muted);font-size:13px;margin-top:3px}.lkres.ok{border-color:var(--green);background:rgba(95,143,78,.22)}.lkres.bad{border-color:#b5543f;background:rgba(181,84,63,.2)}
+.qzlad{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:2px 0}.qzlad span{width:14px;height:6px;border-radius:3px;background:var(--line)}.qzlad span.ok{background:var(--green)}.qzlad span.on{background:var(--accent)}
 .lkline{display:flex;flex-direction:column;gap:6px}.lkev{background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}.lkev small{color:var(--muted);font-size:12px;margin-left:8px}.lkev.new{border-color:var(--green);background:rgba(95,143,78,.22);font-weight:700}
 .lkslot{width:100%;border:1px dashed var(--line);border-radius:10px;padding:7px;text-align:center;color:var(--muted);font-size:13px;background:none;font-family:inherit}.lkslot.on{border:1px solid var(--accent);color:var(--accent);background:#2c2418;font-weight:700}
 .lkend{text-align:center;font-size:12px;color:var(--muted)}
@@ -1053,7 +1054,7 @@ function renderHome(){
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
       mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==$("playCard"))$("playCard").after(mr);
       mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
-    $("moreRow").innerHTML=(IS_BETA?"<button data-more='kids'><span class='mi'>🧸</span><span><b>Versjakten för barn</b><small>4–12 år · lär dig Bibeln</small></span></button>":"")+(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+(NEWLEK?"<button data-more='lek'><span class='mi'>🎲</span><span><b>Lekar</b><small>Bluffversen · Tidslinjen · Viskleken</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
+    $("moreRow").innerHTML=(IS_BETA?"<button data-more='kids'><span class='mi'>🧸</span><span><b>Versjakten för barn</b><small>4–12 år · lär dig Bibeln</small></span></button>":"")+(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+(NEWLEK?"<button data-more='lek'><span class='mi'>🎲</span><span><b>Lekar</b><small>Sist kvar · Bluffversen · Tidslinjen · Viskleken</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
@@ -2560,7 +2561,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261205151231";
+const APP_VER="20261205151616";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3086,7 +3087,10 @@ const LEKAR={
     how:"En händelse i taget – t.ex. <i>Jona i den stora fisken</i>. Alla lägger den på rätt plats i tidslinjen samtidigt.<br>+2 p för rätt plats. Linjen växer och blir svårare.",
     opt:{label:"Kort",vals:[6,10,15],def:10}},
   visk:{ic:"💬",name:"Viskleken",min:2,sub:"Skriv om en vers med egna ord – känns den igen till slut?",
-    how:"Alla får en vers och skriver om den med egna ord. Texten går vidare och nästa skriver om <b>den</b> – utan att se versen. Sist gissar någon vilken vers det var.<br>Rätt: +2 p till den som gissar, +1 p till alla i kedjan."}
+    how:"Alla får en vers och skriver om den med egna ord. Texten går vidare och nästa skriver om <b>den</b> – utan att se versen. Sist gissar någon vilken vers det var.<br>Rätt: +2 p till den som gissar, +1 p till alla i kedjan."},
+  qz:{ic:"👑",name:"Sist kvar",min:2,sub:"Frågesport om Bibeln – svarar du fel åker du ut",
+    how:"Alla svarar på samma fråga (A–D). <b>Fel svar = du åker ut.</b> Frågorna blir svårare och svårare. Den som är sist kvar vinner äran!<br>Svarar alla fel åker ingen ut. En ✂️ 50/50 per person.",
+    opt:{label:"Frågor",vals:[10,15,20],def:15}}
 };
 // Tidslinjen: händelser i bibelns ordning (index = ordning). [text, bok, kapitel]
 const TEVENTS=[["Gud skapar himmel och jord",0,1],["Adam och Eva äter av den förbjudna frukten",0,3],["Kain dödar Abel",0,4],["Noa bygger arken",0,6],["Regnbågen efter floden",0,9],["Babels torn",0,11],["Gud kallar Abram att lämna sitt land",0,12],["Isak föds",0,21],["Jakob drömmer om en stege till himlen",0,28],["Josef säljs av sina bröder",0,37],["Josef blir härskare i Egypten",0,41],["Mose hittas i vassen",1,2],["Den brinnande busken",1,3],["Israel går genom Röda havet",1,14],["De tio budorden på Sinai",1,20],["Guldkalven",1,32],["Tolv spejare skickas in i Kanaan",3,13],["Jerikos murar faller",5,6],["Gideon segrar med 300 man",6,7],["Simson river templet",6,16],["Gud kallar på pojken Samuel",8,3],["Saul smörjs till Israels förste kung",8,10],["David besegrar Goliat",8,17],["David blir kung över hela Israel",9,5],["Salomo bygger templet",10,6],["Riket delas i Israel och Juda",10,12],["Elia och Baals profeter på Karmel",10,18],["Elia tas upp till himlen i en stormvind",11,2],["Jona i den stora fisken",31,2],["Nordriket Israel förs bort till Assyrien",11,17],["Babylon förstör Jerusalem",11,25],["Daniel i lejongropen",26,6],["Templet byggs upp igen",14,6],["Ester blir drottning",16,2],["Nehemja bygger upp Jerusalems murar",15,6],["Ängeln Gabriel besöker Maria",41,1],["Jesus föds i Betlehem",41,2],["De vise männen kommer med gåvor",39,2],["Tolvårige Jesus i templet",41,2],["Jesus döps i Jordan",39,3],["Jesus frestas i öknen",39,4],["Vatten blir vin i Kana",42,2],["Bergspredikan",39,5],["Jesus mättar 5 000 människor",42,6],["Jesus går på vattnet",39,14],["Jesus förklaras på berget",39,17],["Lasarus uppväcks från de döda",42,11],["Jesus rider in i Jerusalem",39,21],["Den sista måltiden",41,22],["Jesus korsfästs",41,23],["Den tomma graven",41,24],["Jesus far upp till himlen",43,1],["Anden kommer på pingstdagen",43,2],["Stefanus stenas",43,7],["Saulus möter Jesus på vägen till Damaskus",43,9],["Petrus hos Kornelius",43,10],["Paulus och Silas sjunger i fängelset",43,16],["Paulus lider skeppsbrott",43,27]];
@@ -3107,7 +3111,7 @@ function lekMenu(){if(!ME)return;
   lkShow(lkHead("🎲 Lekar")+"<div class='mut' style='text-align:center;font-size:14px'>Spela live med kompisar – skapa ett rum och skicka länken.</div>"+
     Object.keys(LEKAR).map(k=>"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join(""));
   $("lkX").onclick=lekHide;document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));}
-async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":e.message,3500);}}
+async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
 async function lekJoin(c,quiet){try{c=await rpc("lek_join",{p_code:ME.code,p_room:c});lekOpen(c);}catch(e){if(/finns inte|gått ut|fullt/i.test(e.message))store.del("vjb_lek");if(!quiet)toast(e.message,3000);}}
 // komma tillbaka till rummet (sparas lokalt i 6 h, som Rita & gissa)
 function lekSaved(){const r=store.get("vjb_lek");if(!r||Date.now()-r.t>6*3600e3){store.del("vjb_lek");return null;}return r;}
@@ -3133,9 +3137,9 @@ async function lekPoll(){
   if(full)lekRender();else lekTick();
   if(s.host===ME.id&&s.status==="play")lekHost();
 }
-function lekInput(s){const d=s.data||{};return s.status==="play"&&["write","vote","place","guess"].includes(d.phase);}
+function lekInput(s){const d=s.data||{};return s.status==="play"&&["write","vote","place","guess","ask"].includes(d.phase);}
 function lekLeft(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||!d.ends||s.status!=="play")return null;return Math.max(0,Math.ceil((d.ends-lkNow())/1000));}
-function lekChips(){const s=LEK.s,inp=lekInput(s);return s.players.map(p=>"<span class='"+(inp&&s.done.includes(p.id)?"ok":"")+(p.online?"":" off")+"'>"+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(inp&&s.done.includes(p.id)?" ✓":"")+"</span>").join("")}
+function lekChips(){const s=LEK.s,inp=lekInput(s);const qa=s.game==="qz"&&s.status==="play"&&s.data&&s.data.alive;return s.players.map(p=>"<span class='"+(inp&&s.done.includes(p.id)?"ok":"")+(p.online&&!(qa&&!qa.includes(p.id))?"":" off")+"'>"+(qa&&!qa.includes(p.id)?"❌ ":"")+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(inp&&s.done.includes(p.id)?" ✓":"")+"</span>").join("")}
 function lekTick(){if(!LEK||!LEK.s)return;if($("lkPl"))$("lkPl").innerHTML=lekChips();const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null?"":"⏱ "+l+" s";}
 setInterval(()=>{if(LEK&&$("lkTime")){const l=lekLeft();$("lkTime").textContent=l==null?"":"⏱ "+l+" s";}},500);
 async function lekMove(dd){const L=LEK,s=L.s;try{await rpc("lek_move",{p_code:ME.code,p_room:L.code,p_step:s.data.step,p_data:dd});if(LEK===L&&L.s===s&&!s.done.includes(ME.id))s.done.push(ME.id);lekTick();return true;}catch(e){toast(e.message);return false;}}
@@ -3147,10 +3151,11 @@ function lekExpected(s){const on=s.players.filter(p=>p.online).map(p=>p.id),o=s.
 function lekHost(force){const s=LEK.s,d=s.data;if(LEK.busy||!d||!d.phase||d.phase==="end")return;
   const late=d.ends&&lkNow()>=d.ends;
   if(!force){if(lekInput(s)){const ex=lekExpected(s);if(!late&&!(ex.length&&ex.every(id=>s.done.includes(id))))return;}else if(!late)return;}
-  ({bluff:bluffNext,tid:tidNext,visk:viskNext})[s.game](s);}
+  ({bluff:bluffNext,tid:tidNext,visk:viskNext,qz:qzNext})[s.game](s);}
 async function lekStart(){const s=LEK.s,d=s.data||{},G=LEKAR[s.game];let r;
   if(s.game==="bluff")r=bluffRound({step:0,round:0,rounds:d.rounds||G.opt.def},{used:[]});
   else if(s.game==="tid")r={data:tidStart(d.rounds||G.opt.def),secret:{}};
+  else if(s.game==="qz")r=qzStart(s,d.rounds||G.opt.def);
   else r=viskStart(s);
   await lekSet("play",r.data,r.secret,{},true);}
 
@@ -3272,6 +3277,116 @@ function viskWire(s){const d=s.data;
   document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(b=>b.onclick=async()=>{const v=+b.dataset.o;
     if(await lekMove({o:v})){LEK.pick[d.step]=v;document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(x=>x.classList.toggle("on",+x.dataset.o===v));}});}
 
+/* --- 👑 Sist kvar (frågesport – fel svar = ute) --- */
+// [fråga, [rätt, fel, fel, fel], referens, nivå 1–3]
+const SQ=[
+["Vem byggde arken?",["Noa","Mose","Abraham","David"],"1 Mos 6",1],
+["Hur många lärjungar valde Jesus ut?",["12","7","10","40"],"Mark 3:14",1],
+["I vilken stad föddes Jesus?",["Betlehem","Nasaret","Jerusalem","Kapernaum"],"Luk 2",1],
+["Vem besegrade Goliat?",["David","Saul","Simson","Jonatan"],"1 Sam 17",1],
+["Vem hamnade i magen på en stor fisk?",["Jona","Elia","Petrus","Daniel"],"Jona 2",1],
+["Vilken är Bibelns första bok?",["1 Mosebok","Matteusevangeliet","Psaltaren","Jesaja"],"1 Mos 1",1],
+["Vilken är Bibelns sista bok?",["Uppenbarelseboken","Judasbrevet","Malaki","Apostlagärningarna"],"Upp 22",1],
+["Vem kastades i lejongropen?",["Daniel","Josef","Jeremia","Jona"],"Dan 6",1],
+["På vilken dag vilade Gud efter skapelsen?",["Den sjunde","Den sjätte","Den första","Den tionde"],"1 Mos 2:2",1],
+["Vad hette Jesu mor?",["Maria","Marta","Elisabet","Hanna"],"Luk 1",1],
+["Vem förrådde Jesus?",["Judas Iskariot","Petrus","Tomas","Pilatus"],"Matt 26",1],
+["Vilket djur lurade Eva i Edens trädgård?",["Ormen","Åsnan","Lejonet","Korpen"],"1 Mos 3",1],
+["Vad gjorde Jesus vattnet till på bröllopet i Kana?",["Vin","Olja","Mjölk","Honung"],"Joh 2",1],
+["Hur många bud fick Mose på Sinai?",["10","7","12","5"],"2 Mos 20",1],
+["Vad hette Marias man?",["Josef","Jakob","Sakarias","Johannes"],"Matt 1",1],
+["Vem döpte Jesus?",["Johannes döparen","Petrus","Paulus","Elia"],"Matt 3",1],
+["Vem ledde israeliterna ut ur Egypten?",["Mose","Josua","Aron","Abraham"],"2 Mos 14",1],
+["Vem gick på vattnet tillsammans med Jesus?",["Petrus","Johannes","Andreas","Judas"],"Matt 14:29",1],
+["Vilken av Jakobs söner såldes av sina bröder?",["Josef","Benjamin","Ruben","Juda"],"1 Mos 37",1],
+["Vilken lärjunge förde sin bror Simon Petrus till Jesus?",["Andreas","Jakob","Johannes","Filippus"],"Joh 1:40–42",2],
+["Vem förnekade Jesus tre gånger?",["Petrus","Judas","Tomas","Johannes"],"Luk 22",2],
+["Vad hette Abrahams fru?",["Sara","Rebecka","Rakel","Lea"],"1 Mos 17",2],
+["Vem ville se Jesu sår innan han trodde?",["Tomas","Filippus","Bartolomeus","Matteus"],"Joh 20",2],
+["Vad arbetade Matteus med innan han följde Jesus?",["Tullindrivare","Fiskare","Tältmakare","Snickare"],"Matt 9:9",2],
+["Hur många söner hade Jakob?",["12","10","7","3"],"1 Mos 35",2],
+["Vem förlorade sin styrka när håret klipptes?",["Simson","Gideon","Saul","Absalom"],"Dom 16",2],
+["Vilken kung bad Gud om vishet?",["Salomo","David","Josia","Hiskia"],"1 Kung 3",2],
+["Vem uppväckte Jesus från de döda i Betania?",["Lasarus","Jairus","Sackeus","Nikodemus"],"Joh 11",2],
+["Vem klättrade upp i ett träd för att se Jesus?",["Sackeus","Nikodemus","Bartimeus","Lasarus"],"Luk 19",2],
+["Vad hette Moses bror?",["Aron","Josua","Kaleb","Levi"],"2 Mos 4:14",2],
+["Vilket är det sista brevet i Nya testamentet?",["Judasbrevet","3 Johannesbrevet","Hebreerbrevet","Jakobsbrevet"],"Jud",2],
+["Vem skrev flest brev i Nya testamentet?",["Paulus","Petrus","Johannes","Jakob"],"Rom–Filem",2],
+["Hur många böcker finns det i Bibeln?",["66","72","39","50"],"39 i GT + 27 i NT",2],
+["Vilken stads murar föll när israeliterna blåste i horn?",["Jeriko","Ai","Jerusalem","Babylon"],"Jos 6",2],
+["Vem blev Israels förste kung?",["Saul","David","Salomo","Samuel"],"1 Sam 10",2],
+["Hur många dagar fastade Jesus i öknen?",["40","7","12","3"],"Matt 4:2",2],
+["I vilken flod döptes Jesus?",["Jordan","Nilen","Eufrat","Tigris"],"Mark 1:9",2],
+["Vem blev blind på vägen till Damaskus?",["Saulus","Barnabas","Silas","Stefanus"],"Apg 9",2],
+["Vilken drottning räddade sitt folk i Persien?",["Ester","Rut","Debora","Mikal"],"Est 4–8",2],
+["Vad hette Ruts svärmor?",["Noomi","Orpa","Sara","Lea"],"Rut 1",2],
+["Vem blev den förste att dö för sin tro på Jesus?",["Stefanus","Jakob","Petrus","Johannes döparen"],"Apg 7",2],
+["Vilken psalm börjar med ”Herren är min herde”?",["Psalm 23","Psalm 1","Psalm 91","Psalm 119"],"Ps 23",2],
+["På vilket berg fick Mose lagen?",["Sinai","Karmel","Sion","Oljeberget"],"2 Mos 19–20",2],
+["Vem var romersk ståthållare när Jesus dömdes?",["Pontius Pilatus","Herodes","Kaifas","Augustus"],"Matt 27",2],
+["I vilket brev står ”Kärleken är tålmodig”?",["1 Korinthierbrevet","Romarbrevet","Efesierbrevet","Galaterbrevet"],"1 Kor 13",2],
+["Vem blev äldst av alla i Bibeln?",["Metusalem","Noa","Adam","Henok"],"1 Mos 5:27",3],
+["Vilken profet togs upp till himlen i en stormvind?",["Elia","Elisa","Henok","Jesaja"],"2 Kung 2:11",3],
+["Vilken är den kortaste boken i Gamla testamentet?",["Obadja","Rut","Jona","Haggai"],"Ob",3],
+["Vilken bok i Bibeln har flest kapitel?",["Psaltaren","Jesaja","Jeremia","1 Mosebok"],"150 psalmer",3],
+["I vilket evangelium står ”Jesus grät”?",["Johannes","Lukas","Markus","Matteus"],"Joh 11:35",3],
+["Vem var Davids bäste vän?",["Jonatan","Absalom","Natan","Joab"],"1 Sam 18",3],
+["Vilken profet konfronterade David efter det med Batseba?",["Natan","Gad","Samuel","Elia"],"2 Sam 12",3],
+["Vad hette Timoteus mormor?",["Lois","Eunike","Lydia","Priskilla"],"2 Tim 1:5",3],
+["Vem valdes till apostel i stället för Judas?",["Mattias","Barnabas","Matteus","Josef Barsabbas"],"Apg 1:26",3],
+["Till vilken stad skickades Jona för att predika?",["Nineve","Tarsis","Babylon","Jaffa"],"Jona 1:2",3],
+["Vad hette Rebeckas tvillingsöner?",["Esau och Jakob","Kain och Abel","Efraim och Manasse","Peres och Sera"],"1 Mos 25",3],
+["Vilken kvinna var domare i Israel?",["Debora","Jael","Mirjam","Hulda"],"Dom 4",3],
+["Vilket brev skrev Paulus om slaven Onesimos?",["Filemonbrevet","Titusbrevet","Kolosserbrevet","Filipperbrevet"],"Filem 10",3],
+["Hur gammal var Abraham när Isak föddes?",["100 år","75 år","90 år","120 år"],"1 Mos 21:5",3],
+["Vilken kung såg en hand skriva på väggen?",["Belsassar","Nebukadnessar","Darius","Kyros"],"Dan 5",3],
+["På vilken ö fick Johannes Uppenbarelsen?",["Patmos","Cypern","Kreta","Malta"],"Upp 1:9",3],
+["Vilken lärjunge kallades ”Tvillingen”?",["Tomas","Jakob","Andreas","Taddeus"],"Joh 11:16",3],
+["Hur många psalmer finns i Psaltaren?",["150","100","120","176"],"Ps 1–150",3],
+["Vem var kejsare i Rom när Jesus föddes?",["Augustus","Tiberius","Nero","Claudius"],"Luk 2:1",3],
+["Vilket evangelium är kortast?",["Markus","Lukas","Johannes","Matteus"],"16 kapitel",3],
+["Vilken stad kom Paulus från?",["Tarsus","Antiokia","Korint","Efesos"],"Apg 21:39",3]
+];
+const QZ_L=["A","B","C","D"];
+function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),a=Math.ceil(n/3),b=Math.round(n/3),c=n-a-b;
+  const lv=(l,k)=>lkShuf([...SQ.keys()].filter(i=>SQ[i][3]===l)).slice(0,k);
+  return qzAsk({step:0,round:0,rounds:n,start:alive.length,alive,out:[],used:[]},{list:[...lv(1,a),...lv(2,b),...lv(3,c)]});}
+function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
+  const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
+  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),start:d.start,phase:"ask",ends:lkNow()+(lvl===3?25e3:20e3),
+    q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used},secret:{...sec,ans}};}
+function qzNext(s){const d=s.data,sec=s.secret||{};
+  if(d.phase==="ask"){const ans=sec.ans,picks={},used=[...d.used];
+    (s.moves||[]).forEach(m=>{if(!d.alive.includes(m.p))return;const o=m.d&&m.d.o;if(o!=null&&o>=0)picks[m.p]=+o;if(m.d&&m.d.h&&!used.includes(m.p))used.push(m.p);});
+    const right=d.alive.filter(p=>picks[p]===ans),allMiss=!right.length&&d.alive.length>1;
+    const alive=allMiss?d.alive:right,outNow=d.alive.filter(p=>!alive.includes(p)),add={};right.forEach(p=>add[p]=1);
+    const final=!alive.length||(d.start>1&&alive.length<=1)||d.round>=d.rounds;
+    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+9e3,ans,picks,alive,order:alive,out:[...d.out,...outNow],outNow,allMiss,used,final,gain:add},sec,add);return;}
+  if(d.phase==="show"){if(d.final){lekSet("done",{...d,phase:"end",winners:d.alive},sec);return;}
+    const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);}}
+function qzLad(d){let h="";for(let i=1;i<=d.rounds;i++)h+="<span class='"+(i<d.round?"ok":i===d.round?"on":"")+"'></span>";
+  const lv=SQ[d.q][3];return "<div class='qzlad'>"+h+"</div><div class='skhint'>"+["","🟢 Lätt","🟡 Medel","🔴 Svår"][lv]+" · "+d.alive.length+" kvar i spelet</div>";}
+function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=SQ[d.q];
+  const card="<div class='lkcard'>"+esc(Q[0])+"</div>";
+  if(d.phase==="ask"){const inGame=d.alive.includes(me),pk=LEK.pick[d.step],ff=LEK.ff&&LEK.ff[d.step],canFF=inGame&&!ff&&!d.used.includes(me);
+    return qzLad(d)+card+"<div class='lkopts'>"+d.opts.map((o,k)=>"<button data-o='"+k+"' class='"+(pk===k?"on":"")+"'"+(!inGame||(ff&&d.half.includes(k))?" disabled":"")+"><b>"+QZ_L[k]+"</b> · "+esc(o)+"</button>").join("")+"</div>"+
+      (canFF?"<button class='btn ghost' id='qzFF'>✂️ 50/50 – ta bort två fel svar (en gång per spel)</button>":"")+
+      "<div class='skhint'>"+(!inGame?"👀 Du är ute – titta på hur det går!":pk!=null?"✓ Låst – du kan byta tills tiden är slut.":"Välj ett svar. Fel svar = du åker ut!")+"</div>";}
+  if(d.phase==="show"){const inGame=d.alive.includes(me),wasIn=inGame||(d.outNow||[]).includes(me),mine=d.picks[me];
+    const who=k=>Object.keys(d.picks).filter(p=>d.picks[p]===k).map(nm).join(", ");
+    const msg=!wasIn?"👀 Du tittar på":d.allMiss?"😅 Alla svarade fel – ingen åker ut!":mine===d.ans?(d.final&&d.start>1?"👑 Rätt – du är sist kvar!":"✅ Rätt! Du är kvar"):mine==null?"⏱ Du hann inte svara – du är ute":"❌ Fel – du är ute";
+    return qzLad(d)+card+"<div class='dtask'>"+msg+"</div><div class='lkopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b> · "+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</div>").join("")+"</div>"+
+      "<div class='skhint'>📖 "+esc(Q[2])+"</div>"+
+      ((d.outNow||[]).length&&!d.allMiss?"<div class='skhint'>Åker ut: "+d.outNow.map(nm).join(", ")+"</div>":"")+
+      (d.final?"<div class='skhint'>"+(d.alive.length?"👑 Sist kvar: "+d.alive.map(nm).join(", "):"Ingen klarade sista frågan")+"</div>":"");}
+  return "";}
+function qzWire(s){const d=s.data;
+  document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.o;
+    if(await lekMove({o:k,h:LEK.ff&&LEK.ff[d.step]?1:0})){LEK.pick[d.step]=k;document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(x=>x.classList.toggle("on",+x.dataset.o===k));
+      const h=document.querySelector("#lekScr .lkopts + .skhint, #lekScr #qzFF + .skhint");if(h)h.textContent="✓ Låst – du kan byta tills tiden är slut.";}});
+  if($("qzFF"))$("qzFF").onclick=async()=>{const pk=LEK.pick[d.step];
+    if(await lekMove({o:pk==null?-1:pk,h:1})){LEK.ff=LEK.ff||{};LEK.ff[d.step]=true;if(d.half.includes(pk))delete LEK.pick[d.step];lekRender();}};}
+
 /* --- gemensam rendering --- */
 function lekGain(gain,title){const ks=Object.keys(gain||{}).filter(k=>gain[k]);if(!ks.length)return "";
   return "<div class='skhint'>"+(title?esc(title)+": ":"")+ks.sort((a,b)=>gain[b]-gain[a]).map(k=>esc((k===ME.id?"Du":pName(k))+" +"+gain[k])).join(" · ")+"</div>";}
@@ -3291,18 +3406,19 @@ function lekRender(){
   if(s.status==="done"){store.del("vjb_lek");const L=[...s.players].sort((a,b)=>b.score-a.score);
     lkShow(lkHead(G.ic+" "+G.name)+(s.game==="tid"&&d.line?"":"")+"<div class='over' style='margin-top:6px'><div class='big'>🏆</div><h2>"+esc(L.length>1&&L[0].score===L[1].score?"Delad seger!":L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
       "<div class='mlb'>"+L.map((p,i)=>"<div style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
+      (s.game==="qz"&&d.winners?"<div class='skhint'>"+(d.winners.length?"👑 Sist kvar: "+d.winners.map(id=>esc(id===ME.id?"Du":pName(id))).join(", "):"Ingen klarade sista frågan")+" · "+d.round+" frågor</div>":"")+
       (s.game==="tid"&&d.line?"<h4 class='skh'>Hela tidslinjen</h4><div class='lkline'>"+(()=>{const l=[...d.line];if(d.pos!=null&&!l.includes(d.card))l.splice(d.pos,0,d.card);return l.map(x=>tidEv(x)).join("");})()+"</div>":"")+
       (host?"<button class='btn' id='lkAgain'>▶ Spela igen</button>":"<div class='mut' style='text-align:center;margin-top:8px'>"+esc(pName(s.host))+" kan starta en ny omgång…</div>")+
       "<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>");
     $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{rounds:d.rounds},{},{},true);
     $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
-  const body=({bluff:bluffBody,tid:tidBody,visk:viskBody})[s.game](s);
-  const show=d.phase==="show",last=show&&(s.game==="visk"?d.ci+1>=d.chains.length:d.round>=d.rounds);
-  const title=s.game==="visk"?(d.phase==="show"?"Kedjorna":d.phase==="guess"?"Gissa versen":"Steg "+((d.k||0)+1)+" av "+d.L):"Runda "+d.round+" av "+d.rounds;
+  const body=({bluff:bluffBody,tid:tidBody,visk:viskBody,qz:qzBody})[s.game](s);
+  const show=d.phase==="show",last=show&&(s.game==="qz"?!!d.final:s.game==="visk"?d.ci+1>=d.chains.length:d.round>=d.rounds);
+  const title=s.game==="visk"?(d.phase==="show"?"Kedjorna":d.phase==="guess"?"Gissa versen":"Steg "+((d.k||0)+1)+" av "+d.L):(s.game==="qz"?"Fråga ":"Runda ")+d.round+" av "+d.rounds;
   lkShow(lkHead(G.ic+" "+title)+chips+body+(show&&host?"<button class='btn' id='lkNext'>"+(last?"🏆 Resultat":"Nästa ▶")+"</button>":show?"<div class='mut' style='text-align:center'>Nästa kommer strax…</div>":""));
   $("lkX").onclick=lekClose;if($("lkNext"))$("lkNext").onclick=()=>{$("lkNext").disabled=true;lekHost(true);};
   if(keep&&keep.st===d.step&&$("lkIn"))$("lkIn").value=keep.v;
-  ({bluff:bluffWire,tid:tidWire,visk:viskWire})[s.game](s);lekTick();
+  ({bluff:bluffWire,tid:tidWire,visk:viskWire,qz:qzWire})[s.game](s);lekTick();
 }
 
 (async()=>{
