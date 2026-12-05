@@ -174,6 +174,13 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   Knappar: Ett ord till, Läs i Bibeln, Skicka till någon (dela), byt känsla. Första rutan visar BRIS 116 111 / Självmordslinjen 90101 / 112.
 - "Ge kontext"-knapp efter varje vers (ingen automatisk popup). Länk till kapitlet i YouVersion (SFB15, id 1223).
 - Färgförklaring visas en gång efter första gissningen.
+- 🧸 Versjakten för barn (bara betan via `IS_BETA`, sedan 2026-12-05, ingen SQL): första rutan i "Mer att göra" → skärmen
+  `s-kids` (`renderKids`, state `KIDS`). Fyra lärospel, allt lokalt: 🖼️ Vilken bild? (`KPIC`, 4–7 år, 3 bilder, kort rad
+  om berättelsen + länk till kapitlet), 🔢 Berättelsen i ordning (`KORD`, tryck 4 händelser i rätt ordning), ✏️ Vilket ord
+  fattas? (`KFILL`, versen hämtas ur data.json och ordet blir en lucka – bara verser som finns där), 📚 Var står det?
+  (`KBOOK`, händelse → bok av 4, ledtråd GT/NT vid fel, "Mer om boken" via `openBook`). 5 frågor per runda (3 i ordningen),
+  1–3 stjärnor per runda (`vjb_kids_stars`). Uppläsning med webbläsarens talsyntes sv-SE (`kSay`, 🔊/🔇 uppe till höger,
+  `vjb_kids_tts`) – rösten beror på telefonen.
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
