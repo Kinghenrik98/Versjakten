@@ -493,6 +493,30 @@ body.vb #s-play .c.book .bx{font-size:0;padding:2px 5px}body.vb #s-play .c.book 
 body.vb .donebar{padding:8px 10px}body.vb .donebar .l1{font-size:16px;margin-bottom:6px}body.vb .donebar .note{margin:2px 0 6px;font-size:13px}body.vb .donebar .btn{height:42px}
 body.vb .cday{font-size:12.5px;font-weight:700;color:var(--accent);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
 body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background:var(--line)}
+/* Versjakten för barn (beta) */
+.kd-top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}.kd-top .st{font-weight:700;font-size:17px}
+.kd-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kd-menu button{min-height:150px;border-radius:20px;background:var(--panel);border:1px solid var(--line);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;color:var(--text)}
+.kd-menu .e{font-size:38px;line-height:1}.kd-menu b{font-size:17px}.kd-menu small{color:var(--muted);font-size:12.5px;line-height:1.3}.kd-menu .age{margin-top:auto;align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--cell);color:var(--accent)}
+.kd-dots{display:flex;gap:6px;margin-bottom:10px}.kd-dots i{flex:1;height:7px;border-radius:4px;background:var(--cell)}.kd-dots i.r{background:var(--green)}.kd-dots i.c{background:var(--accent)}.kd-dots i.w{background:var(--yellow)}
+.kd-q{font-family:var(--serif);font-size:23px;line-height:1.3;margin:4px 0 14px;display:flex;gap:10px;align-items:flex-start}.kd-q .say{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:20px}
+.kd-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kd-pics button{aspect-ratio:1/1.15;border-radius:18px;border:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}
+.kd-pics .e{font-size:48px;line-height:1}.kd-pics small{font-size:13.5px;font-weight:700;color:var(--text);text-align:center;line-height:1.2}
+.kd-pics button.right,.kd-opts button.right{border-color:var(--green);background:#24361f;animation:pop .25s}
+.kd-pics button.wrong,.kd-opts button.wrong{border-color:var(--red);opacity:.45;animation:sh .35s}
+.kd-more{margin-top:14px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-size:16px;line-height:1.45}.kd-more .ref{display:block;color:var(--accent);font-weight:700;font-size:13px;margin-bottom:4px}
+.kd-more a{color:var(--accent);font-weight:700;font-size:14px;display:inline-block;margin-top:8px}
+.kd-done{text-align:center;padding:20px 8px}.kd-done .big{font-size:64px}.kd-done .stars{font-size:34px;letter-spacing:4px;margin:8px 0}
+.kd-ord{display:grid;gap:8px}
+.kd-ord button{display:flex;align-items:center;gap:12px;min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--panel);padding:8px 12px;text-align:left;font-size:16px;font-weight:600;color:var(--text)}
+.kd-ord button .e{font-size:34px;flex:none}.kd-ord button .n{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-weight:800}
+.kd-ord button.ok{border-color:var(--green);background:#24361f}.kd-ord button.no{animation:sh .35s;border-color:var(--red)}
+.kd-verse{font-family:var(--serif);font-size:21px;line-height:1.45;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin-bottom:14px}
+.kd-verse .gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--accent);color:var(--accent);text-align:center}.kd-verse .ref{display:block;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.kd-opts{display:grid;gap:8px}
+.kd-opts button{display:flex;align-items:center;gap:12px;min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--panel);padding:8px 14px;font-size:17px;font-weight:700;color:var(--text);text-align:left}.kd-opts .e{font-size:30px}
+.kd-hint{margin-top:10px;font-size:14.5px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -577,6 +601,16 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
     <div class="lrn-tabs" id="lrnTabs"><button data-l="order" class="on"><span class="li">🔢</span>Ordningen<small>Lär dig böckernas ordning</small></button><button data-l="books"><span class="li">📚</span>Böckerna<small>Fakta och film om alla 66</small></button><button data-l="tips"><span class="li">🎓</span>Fördjupning<small>Appar, kurser och filmer</small></button><button data-l="quiz"><span class="li">❓</span>Snabbquiz<small>5 frågor om böckerna</small></button></div>
     <div id="learnBody"></div>
   </div>
+</section>
+
+<!-- ===== VERSJAKTEN FÖR BARN (beta) ===== -->
+<section class="screen" id="s-kids">
+  <header>
+    <button class="iconbtn" id="kidsBack" aria-label="Tillbaka">←</button>
+    <h1 style="font-size:21px">Versjakten för barn</h1>
+    <button class="iconbtn" id="kidsTts" aria-label="Uppläsning">🔊</button>
+  </header>
+  <div class="scroll" id="kidsBody"></div>
 </section>
 
 <!-- ===== GRUPPSIDA (beta) ===== -->
@@ -956,6 +990,7 @@ function go(name){
   if(name==="groups") renderGroups();
   if(name==="board") renderBoard();
   if(name==="learn") renderLearn();
+  if(name==="kids") renderKids(); else if(typeof kHush==="function") kHush();
   if(name==="group") renderGroupPage();
   if(name!=="group") clearInterval(chatTimer);
   if(name==="onboard") renderOnboard();
@@ -1018,7 +1053,7 @@ function renderHome(){
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
       mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==$("playCard"))$("playCard").after(mr);
       mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
-    $("moreRow").innerHTML=(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+(NEWLEK?"<button data-more='lek'><span class='mi'>🎲</span><span><b>Lekar</b><small>Bluffversen · Tidslinjen · Viskleken</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
+    $("moreRow").innerHTML=(IS_BETA?"<button data-more='kids'><span class='mi'>🧸</span><span><b>Versjakten för barn</b><small>4–12 år · lär dig Bibeln</small></span></button>":"")+(IS_BETA||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+(NEWLEK?"<button data-more='lek'><span class='mi'>🎲</span><span><b>Lekar</b><small>Bluffversen · Tidslinjen · Viskleken</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
@@ -1057,6 +1092,7 @@ $("playCard").onclick=e=>{const gid=$("playCard").dataset.gid;
 $("maraRow").onclick=()=>NEWHOME?openMaraLobby():go("mara");
 $("moreRow").onclick=e=>{const b=e.target.closest("button[data-more]");if(!b)return;const k=b.dataset.more;
   if(k==="mara"){NEWHOME?openMaraLobby():go("mara");return;}
+  if(k==="kids"){KIDS.view="menu";go("kids");return;}
   if(k==="lek"){lekMenu();return;}
   if(k==="rita"){NEWSKISS?skHome():drawNew();return;}
   if(k==="remind"){NEWAPP?openPush():openRemind();return;}
@@ -1976,6 +2012,157 @@ function openBook(i){const info=BOOKINFO[i];
     "<a class='btn' href='"+ytOverview(i)+"' target='_blank' rel='noopener'>▶ Kort film om boken (BibleProject)</a><a class='btn ghost' href='"+yvUrl(i,1)+"' target='_blank' rel='noopener'>📖 Börja läsa kapitel 1</a><button class='btn ghost' data-close>Stäng</button>";
   $("ctxModal").classList.add("on");}
 function ordBest(){return store.get("vjb_ord_best")||{}}
+/* ===== VERSJAKTEN FÖR BARN (beta) ===== */
+// Bokindex 0-baserade som i BOOKS (0 = 1 Mosebok, 39 = Matteus). r = [bok, kapitel] för länken till Bibeln.
+const KPIC=[ // Vilken bild? – svaret är alltid första alternativet (blandas vid visning)
+ {q:"Vad byggde Noa för att rädda djuren?",o:[["🚢","En stor båt"],["🏰","Ett slott"],["🚗","En bil"]],m:"Gud sa åt Noa att bygga en ark – en jättestor båt. Djuren gick in två och två.",r:[0,6]},
+ {q:"Vilken fågel kom tillbaka till Noa med ett olivblad?",o:[["🕊️","En duva"],["🦅","En örn"],["🦆","En anka"]],m:"Duvan kom med ett olivblad i näbben. Då förstod Noa att vattnet hade sjunkit.",r:[0,8]},
+ {q:"Vad satte Gud på himlen som ett löfte efter floden?",o:[["🌈","En regnbåge"],["⭐","En stjärna"],["🌙","En måne"]],m:"Regnbågen är Guds löfte: det ska aldrig mer komma en flod över hela jorden.",r:[0,9]},
+ {q:"Vad brann utan att brinna upp när Gud talade till Mose?",o:[["🌳","En buske"],["🏠","Ett hus"],["⛵","En båt"]],m:"Busken brann men brann inte upp. Där sa Gud till Mose att han skulle leda folket ut ur Egypten.",r:[1,3]},
+ {q:"Vad delade sig så att Israels folk kunde gå över på torr mark?",o:[["🌊","Havet"],["⛰️","Ett berg"],["🌲","En skog"]],m:"Gud lät vattnet dela sig i Röda havet, och folket gick över på torr mark.",r:[1,14]},
+ {q:"Vad kastade David mot jätten Goljat?",o:[["🪨","En sten"],["⚽","En boll"],["🍎","Ett äpple"]],m:"David var en ung herde. Med sin slunga och en sten besegrade han jätten Goljat.",r:[8,17]},
+ {q:"Vilka djur var Daniel instängd hos en hel natt?",o:[["🦁","Lejon"],["🐊","Krokodiler"],["🐻","Björnar"]],m:"Gud sände sin ängel som stängde lejonens gap. Daniel klarade sig!",r:[26,6]},
+ {q:"Vad slukade Jona när han försökte fly från Gud?",o:[["🐟","En stor fisk"],["🐘","En elefant"],["🐦","En fågel"]],m:"Jona var inne i fisken i tre dagar. Sedan spottade fisken ut honom på land.",r:[31,2]},
+ {q:"Var lades Jesus när han var nyfödd?",o:[["🌾","I en krubba"],["🛏️","I en säng"],["🚣","I en båt"]],m:"Det fanns ingen plats för dem på härbärget, så Maria lade Jesus i en krubba.",r:[41,2]},
+ {q:"Vad följde de vise männen för att hitta Jesus?",o:[["⭐","En stjärna"],["🗺️","En karta"],["🐕","En hund"]],m:"Stjärnan gick före de vise männen tills den stannade där barnet var.",r:[39,2]},
+ {q:"Vad blev vattnet till på bröllopet i Kana?",o:[["🍷","Vin"],["🥛","Mjölk"],["🧃","Saft"]],m:"Det var det första tecknet Jesus gjorde. Vinet hade tagit slut, och Jesus gjorde vatten till vin.",r:[42,2]},
+ {q:"Vad hade pojken med sig som Jesus mättade 5000 personer med?",o:[["🍞","Bröd och fisk"],["🍕","Pizza"],["🍦","Glass"]],m:"Fem bröd och två fiskar räckte till alla – och det blev tolv korgar över!",r:[42,6]},
+ {q:"Vad gick Jesus på mitt i natten?",o:[["🌊","Vattnet"],["🌈","Regnbågen"],["☁️","Molnen"]],m:"Lärjungarna satt i en båt. Jesus kom gående till dem på vattnet.",r:[39,14]},
+ {q:"Vad klättrade Sackeus upp i för att se Jesus?",o:[["🌳","Ett träd"],["🏠","Ett tak"],["🪜","En stege"]],m:"Sackeus var kort. Jesus såg honom i trädet och sa: Kom ner, jag ska vara hos dig i dag!",r:[41,19]},
+ {q:"Vilket djur letade herden efter tills han hittade det?",o:[["🐑","Ett får"],["🐐","En get"],["🐄","En ko"]],m:"Herden hade hundra får och letade efter det enda som var borta. Så glad är Gud över varje människa som kommer hem.",r:[41,15]},
+ {q:"Vilket djur red Jesus på in i Jerusalem?",o:[["🫏","En åsna"],["🐎","En häst"],["🐪","En kamel"]],m:"Folket viftade med palmkvistar och ropade Hosianna när Jesus red in på en åsna.",r:[42,12]},
+ {q:"Vad föll ner från himlen som mat till folket i öknen?",o:[["🍞","Manna"],["🍬","Godis"],["❄️","Snö"]],m:"Varje morgon gav Gud folket manna. Det smakade som tunna kakor med honung.",r:[1,16]}
+];
+const KORD=[ // Berättelsen i ordning – stegen i rätt ordning
+ {t:"Skapelsen",r:[0,1],s:[["💡","Gud skapar ljuset"],["🌳","Land och växter kommer fram"],["🐟","Fiskar och fåglar"],["👫","Djur och människor"]]},
+ {t:"Noa och arken",r:[0,7],s:[["🔨","Noa bygger arken"],["🦒","Djuren går in två och två"],["🌧️","Det regnar och regnar"],["🌈","Gud sätter regnbågen på himlen"]]},
+ {t:"David och Goljat",r:[8,17],s:[["😠","Jätten Goljat hånar Israels folk"],["🪨","David tar fem stenar ur bäcken"],["🎯","Stenen träffar Goljat i pannan"],["🎉","Israel vinner"]]},
+ {t:"Jona",r:[31,1],s:[["⛵","Jona flyr från Gud på en båt"],["⛈️","En stor storm kommer"],["🐟","En stor fisk slukar Jona"],["🏖️","Fisken spottar ut Jona på land"]]},
+ {t:"Jesus föds",r:[41,2],s:[["🚶","Maria och Josef reser till Betlehem"],["👶","Jesus föds och läggs i en krubba"],["👼","Änglar berättar för herdarna"],["🐑","Herdarna skyndar sig att se Jesus"]]},
+ {t:"Fem bröd och två fiskar",r:[42,6],s:[["👦","En pojke har fem bröd och två fiskar"],["🙏","Jesus tackar Gud för maten"],["🍞","Alla 5000 får äta sig mätta"],["🧺","Det blir tolv korgar över"]]},
+ {t:"Sackeus",r:[41,19],s:[["🌳","Sackeus klättrar upp i ett träd"],["👀","Jesus ser honom och säger: Kom ner!"],["🏠","Jesus äter hemma hos Sackeus"],["💰","Sackeus ger tillbaka det han tagit"]]},
+ {t:"Den förlorade sonen",r:[41,15],s:[["💰","Sonen tar sitt arv och reser bort"],["🐖","Pengarna tar slut – han får vakta grisar"],["🚶","Han går hem till sin pappa"],["🤗","Pappan springer emot honom och kramar honom"]]},
+ {t:"Påsken",r:[41,24],s:[["🍞","Jesus äter sista måltiden med lärjungarna"],["✝️","Jesus dör på korset"],["🪨","Jesus läggs i en grav"],["☀️","Graven är tom – Jesus har uppstått!"]]}
+];
+const KFILL=[ // Lucktext – versen hämtas ur data.json, ordet byts mot en lucka
+ {r:[0,1,3],w:"ljus",e:"💡",x:[["🌙","måne"],["🎵","sång"]]},
+ {r:[39,5,14],w:"ljus",e:"💡",x:[["🍞","bröd"],["🌊","hav"]]},
+ {r:[42,6,35],w:"bröd",e:"🍞",x:[["🌳","träd"],["⭐","stjärna"]]},
+ {r:[42,10,11],w:"herden",e:"🧑‍🌾",x:[["👑","kungen"],["🧑‍🍳","kocken"]]},
+ {r:[39,19,14],w:"barnen",e:"🧒",x:[["🐑","fåren"],["👑","kungarna"]]},
+ {r:[40,4,39],w:"vinden",e:"💨",x:[["🔥","elden"],["🐟","fisken"]]},
+ {r:[0,9,13],w:"båge",e:"🌈",x:[["⭐","stjärna"],["☀️","sol"]]},
+ {r:[42,1,29],w:"Lamm",e:"🐑",x:[["🦁","Lejon"],["🕊️","Duva"]]},
+ {r:[18,23,2],w:"ängar",e:"🌿",x:[["🍏","äpplen"],["🚪","dörrar"]]},
+ {r:[45,13,13],w:"kärlek",e:"❤️",x:[["💰","pengar"],["🍞","bröd"]]},
+ {r:[48,6,1],w:"föräldrar",e:"👨‍👩‍👧",x:[["🐶","hundar"],["👫","kompisar"]]},
+ {r:[42,15,13],w:"vänner",e:"🤝",x:[["🐑","får"],["🏠","hus"]]},
+ {r:[18,96,1],w:"sång",e:"🎵",x:[["📚","bok"],["👟","sko"]]},
+ {r:[39,7,7],w:"dörren",e:"🚪",x:[["🪟","fönstret"],["📦","lådan"]]},
+ {r:[5,1,9],w:"rädd",e:"😨",x:[["😴","trött"],["😋","hungrig"]]},
+ {r:[22,40,31],w:"örnar",e:"🦅",x:[["🐔","höns"],["🦋","fjärilar"]]}
+];
+const KBOOK=[ // Var står berättelsen? – bara händelser som står i en enda bok
+ ["🌍","Gud skapar himmel och jord",0],["🚢","Noa bygger arken",0],["🧥","Josef säljs av sina bröder",0],
+ ["🧺","Baby-Mose läggs i en korg i floden",1],["🔥","Gud talar till Mose ur en brinnande buske",1],["📜","Gud ger Mose de tio budorden",1],
+ ["🎺","Jerikos murar faller",5],["💪","Simson är jättestark",6],["🌾","Rut följer med Noomi till Betlehem",7],
+ ["🪨","David besegrar Goljat",8],["🌙","Gud ropar på pojken Samuel om natten",8],["🐦","Korpar ger Elia mat",10],
+ ["🔥","Elia far upp till himlen i en eldvagn",11],["👑","Drottning Ester räddar sitt folk",16],["🐑","Sången ”Herren är min herde”",18],
+ ["🦁","Daniel i lejongropen",26],["🐟","Jona slukas av en stor fisk",31],["⭐","De vise männen följer stjärnan",39],
+ ["👼","Änglar berättar för herdarna att Jesus är född",41],["🌳","Sackeus klättrar upp i ett träd",41],["🤕","Den barmhärtige samariern hjälper en skadad man",41],
+ ["🍷","Jesus gör vatten till vin",42],["🙌","Jesus väcker Lasarus från de döda",42],["🔥","Den helige Ande kommer på pingstdagen",43],
+ ["⚡","Saulus blir blind på vägen till Damaskus",43],["✨","Johannes ser en ny himmel och en ny jord",65]
+];
+const KIDS={view:"menu",g:null};
+function kStars(){return store.get("vjb_kids_stars")||0}
+function kAddStars(n){store.set("vjb_kids_stars",kStars()+n)}
+function kTtsOn(){return store.get("vjb_kids_tts")!==0}
+function kSay(t){if(!kTtsOn())return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[_]+/g," pip "));u.lang="sv-SE";const v=s.getVoices().find(x=>/^sv/i.test(x.lang));if(v)u.voice=v;u.rate=.92;s.speak(u);}catch(e){}}
+function kHush(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
+function kRef(r){return BOOKS[r[0]]+" "+r[1]+(r[2]?":"+r[2]:"")}
+function kLink(r){return "<a href='"+yvUrl(r[0],r[1])+"' target='_blank' rel='noopener'>📖 Läs i Bibeln – "+esc(BOOKS[r[0]]+" "+r[1])+" →</a>"}
+function kVerse(r){const v=VERSES.find(x=>x[0]===r[0]&&x[1]===r[1]&&x[2]===r[2]);return v?v[3]:null}
+function kWordRe(w){return new RegExp("(?<![\\p{L}])"+w+"(?![\\p{L}])","gu")}
+function kPick(arr,n){return qShuffle(arr).slice(0,n)}
+function kDots(n,i,res){return "<div class='kd-dots'>"+Array.from({length:n},(_,k)=>"<i class='"+(k<res.length?(res[k]?"r":"w"):k===i?"c":"")+"'></i>").join("")+"</div>"}
+function kStarRow(n){return "⭐".repeat(n)+"<span style='opacity:.25'>"+"⭐".repeat(Math.max(0,3-n))+"</span>"}
+const KGAMES=[
+ {k:"pic",e:"🖼️",n:"Vilken bild?",d:"Lyssna och tryck på rätt bild",age:"4–7 år"},
+ {k:"ord",e:"🔢",n:"Berättelsen i ordning",d:"Vad hände först, sen och sist?",age:"5–9 år"},
+ {k:"fill",e:"✏️",n:"Vilket ord fattas?",d:"Lär dig bibelverser ord för ord",age:"7–10 år"},
+ {k:"book",e:"📚",n:"Var står det?",d:"Gissa vilken bok berättelsen finns i",age:"9–12 år"}
+];
+function renderKids(){
+  const el=$("kidsBody");$("kidsTts").textContent=kTtsOn()?"🔊":"🔇";
+  if(KIDS.view==="menu"){kHush();
+    el.innerHTML="<div class='kd-top'><span class='mut'>Lär dig mer av Bibeln!</span><span class='st'>⭐ "+kStars()+"</span></div><div class='kd-menu'>"+
+      KGAMES.map(g=>"<button data-kg='"+g.k+"'><span class='e'>"+g.e+"</span><b>"+g.n+"</b><small>"+g.d+"</small><span class='age'>"+g.age+"</span></button>").join("")+"</div>"+
+      "<p class='mut' style='margin-top:14px;line-height:1.45'>Små barn spelar bäst med en vuxen bredvid. Tryck på 🔊 för att höra frågan uppläst.</p>";return;}
+  const G=KIDS.g;
+  if(G.i>=G.n){const ok=G.res.filter(Boolean).length,st=ok===G.n?3:ok>=G.n-2?2:1;if(!G.paid){G.paid=1;kAddStars(st);}
+    el.innerHTML="<div class='kd-done'><div class='big'>"+(st===3?"🏆":st===2?"🎉":"👏")+"</div><h2 style='margin:6px 0'>Bra jobbat!</h2><div class='stars'>"+kStarRow(st)+"</div><div class='mut'>"+ok+" av "+G.n+" rätt · totalt ⭐ "+kStars()+"</div>"+
+      "<button class='btn' data-kg='"+KIDS.view+"'>Spela igen</button><button class='btn ghost' id='kdMenu'>Välj ett annat spel</button></div>";
+    kSay("Bra jobbat! Du fick "+st+" stjärnor.");return;}
+  el.innerHTML=kDots(G.n,G.i,G.res)+(KIDS.view==="pic"?kPicHTML(G):KIDS.view==="ord"?kOrdHTML(G):KIDS.view==="fill"?kFillHTML(G):kBookHTML(G));
+}
+function kStart(k){kHush();KIDS.view=k;
+  const n=k==="ord"?3:5;
+  const src=k==="pic"?KPIC:k==="ord"?KORD:k==="fill"?KFILL.filter(f=>{const t=kVerse(f.r);return t&&kWordRe(f.w).test(t)}):KBOOK;
+  const items=kPick(src,n).map(it=>{
+    if(k==="pic")return {it,o:qShuffle(it.o.map((x,j)=>[x,j===0]))};
+    if(k==="ord")return {it,o:qShuffle(it.s.map((x,j)=>[x,j])),done:[],miss:0};
+    if(k==="fill")return {it,o:qShuffle([[[it.e,it.w],true],...it.x.map(x=>[x,false])])};
+    const others=kPick([...new Set(KBOOK.map(x=>x[2]))].filter(b=>b!==it[2]),3);return {it,o:qShuffle([it[2],...others]),miss:[]};});
+  KIDS.g={n:items.length,i:0,res:[],items,ans:null,tries:0,paid:0};go("kids");
+  setTimeout(()=>kSay(kSpeak()),150);}
+function kCur(){return KIDS.g.items[KIDS.g.i]}
+function kSpeak(){const c=kCur();if(!c)return "";const v=KIDS.view;
+  if(v==="pic")return c.it.q+" "+c.o.map(x=>x[0][1]).join(", eller ")+"?";
+  if(v==="ord")return c.it.t+". Vad hände först?";
+  if(v==="fill")return (kVerse(c.it.r)||"").replace(kWordRe(c.it.w),"pip")+" Vilket ord fattas?";
+  return "Var står det i Bibeln? "+c.it[1];}
+function kNext(){const G=KIDS.g;G.i++;G.ans=null;G.tries=0;renderKids();if(G.i<G.n)setTimeout(()=>kSay(kSpeak()),150);}
+function kAnswerBar(){return "<button class='btn' id='kdNext'>"+(KIDS.g.i===KIDS.g.n-1?"Se resultat ⭐":"Nästa →")+"</button>"}
+function kPicHTML(G){const c=kCur(),done=G.ans!==null;
+  return "<div class='kd-q'><button class='say' data-ksay>🔊</button><span>"+esc(c.it.q)+"</span></div><div class='kd-pics'>"+
+    c.o.map((x,j)=>"<button data-kp='"+j+"' class='"+(done&&x[1]?"right":c.wr&&c.wr.includes(j)?"wrong":"")+"'"+(done?" disabled":"")+"><span class='e'>"+x[0][0]+"</span><small>"+esc(x[0][1])+"</small></button>").join("")+"</div>"+
+    (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[c.it.r[0]]+" "+c.it.r[1])+"</span>"+esc(c.it.m)+"<br>"+kLink(c.it.r)+"</div>"+kAnswerBar():"");}
+function kOrdHTML(G){const c=kCur(),n=c.it.s.length,done=c.done.length===n;
+  return "<div class='kd-q'><button class='say' data-ksay>🔊</button><span>"+esc(c.it.t)+"<br><small class='mut' style='font-family:var(--sans);font-size:14px'>"+(done?"Rätt ordning!":c.done.length?"Vad hände sen?":"Tryck på det som hände först")+"</small></span></div><div class='kd-ord'>"+
+    c.o.map((x,j)=>{const pos=c.done.indexOf(x[1]);return "<button data-ko='"+j+"' class='"+(pos>=0?"ok":"")+"'"+(pos>=0||done?" disabled":"")+"><span class='e'>"+x[0][0]+"</span><span>"+esc(x[0][1])+"</span>"+(pos>=0?"<span class='n'>"+(pos+1)+"</span>":"")+"</button>";}).join("")+"</div>"+
+    (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[c.it.r[0]]+" "+c.it.r[1])+"</span>"+(c.miss?"Du klarade det!":"Helt rätt på första försöket!")+"<br>"+kLink(c.it.r)+"</div>"+kAnswerBar():"");}
+function kFillHTML(G){const c=kCur(),done=G.ans!==null,t=kVerse(c.it.r)||"";
+  const shown=done?esc(t).replace(kWordRe(esc(c.it.w)),"<b style='color:var(--green)'>"+esc(c.it.w)+"</b>"):esc(t).replace(kWordRe(esc(c.it.w)),"<span class='gap'>?</span>");
+  return "<div class='kd-verse'><span class='ref'>📖 "+esc(kRef(c.it.r))+"</span>"+shown+"</div><div class='kd-q' style='font-size:19px'><button class='say' data-ksay>🔊</button><span>Vilket ord fattas?</span></div><div class='kd-opts'>"+
+    c.o.map((x,j)=>"<button data-kf='"+j+"' class='"+(done&&x[1]?"right":c.wr&&c.wr.includes(j)?"wrong":"")+"'"+(done?" disabled":"")+"><span class='e'>"+x[0][0]+"</span>"+esc(x[0][1])+"</button>").join("")+"</div>"+
+    (done?"<div class='kd-more'>"+kLink(c.it.r)+"</div>"+kAnswerBar():"");}
+function kBookHTML(G){const c=kCur(),done=G.ans!==null,b=c.it[2];
+  return "<div class='kd-q'><button class='say' data-ksay>🔊</button><span><span style='font-size:40px;display:block'>"+c.it[0]+"</span>"+esc(c.it[1])+"<br><small class='mut' style='font-family:var(--sans);font-size:14px'>Vilken bok står det i?</small></span></div><div class='kd-opts'>"+
+    c.o.map(x=>"<button data-kb='"+x+"' class='"+(done&&x===b?"right":c.miss.includes(x)?"wrong":"")+"'"+(done||c.miss.includes(x)?" disabled":"")+"><span class='e'>"+(x<39?"📜":"✝️")+"</span>"+esc(BOOKS[x])+"</button>").join("")+"</div>"+
+    (!done&&c.miss.length?"<div class='kd-hint'>💡 Den står i "+(b<39?"Gamla":"Nya")+" testamentet"+(b<39?" 📜":" ✝️")+"</div>":"")+
+    (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[b])+" · "+esc(BOOKINFO[b][1])+"</span>"+esc(BOOKINFO[b][2])+"<br><button class='btn ghost' data-bk='"+b+"' style='margin-top:10px'>Mer om "+esc(BOOKS[b])+"</button></div>"+kAnswerBar():"");}
+$("kidsBack").onclick=()=>{if(KIDS.view==="menu"){kHush();go("home");}else{KIDS.view="menu";renderKids();}};
+$("kidsTts").onclick=()=>{store.set("vjb_kids_tts",kTtsOn()?0:1);if(!kTtsOn())kHush();renderKids();if(kTtsOn())kSay("Uppläsning på");};
+$("kidsBody").addEventListener("click",e=>{const t=e.target;const G=KIDS.g;
+  const kg=t.closest("[data-kg]");if(kg){kStart(kg.dataset.kg);return;}
+  if(t.closest("#kdMenu")){KIDS.view="menu";renderKids();return;}
+  if(t.closest("[data-ksay]")){kSay(kSpeak());return;}
+  if(t.closest("#kdNext")){kNext();return;}
+  const bk=t.closest("[data-bk]");if(bk){openBook(+bk.dataset.bk);return;}
+  if(!G)return;const c=kCur();if(!c)return;
+  const right=()=>{G.ans=true;G.res[G.i]=G.tries===0;renderKids();};
+  const p=t.closest("[data-kp]");if(p&&G.ans===null){const j=+p.dataset.kp,x=c.o[j];kSay(x[0][1]);
+    if(x[1]){right();setTimeout(()=>kSay("Rätt! "+c.it.m),900);}else{G.tries++;(c.wr=c.wr||[]).push(j);renderKids();}return;}
+  const f=t.closest("[data-kf]");if(f&&G.ans===null){const j=+f.dataset.kf,x=c.o[j];
+    if(x[1]){right();kSay("Rätt! "+kVerse(c.it.r));}else{G.tries++;(c.wr=c.wr||[]).push(j);kSay("Inte "+x[0][1]+". Försök igen!");renderKids();}return;}
+  const o=t.closest("[data-ko]");if(o){const x=c.o[+o.dataset.ko];
+    if(x[1]===c.done.length){c.done.push(x[1]);kSay(x[0][1]);if(c.done.length===c.it.s.length){G.ans=true;G.res[G.i]=c.miss===0;}renderKids();}
+    else{c.miss++;o.classList.remove("no");void o.offsetWidth;o.classList.add("no");kSay("Inte riktigt. Vad hände "+(c.done.length?"sen":"först")+"?");}return;}
+  const b=t.closest("[data-kb]");if(b&&G.ans===null){const x=+b.dataset.kb;
+    if(x===c.it[2]){G.ans=true;G.res[G.i]=c.miss.length===0;renderKids();kSay("Rätt! Det står i "+BOOKS[x]+".");}
+    else{c.miss.push(x);renderKids();kSay("Nej, inte "+BOOKS[x]+". Den står i "+(c.it[2]<39?"Gamla":"Nya")+" testamentet.");}return;}
+});
+
 /* snabbquiz */
 const QZ={qs:[],i:0,ans:[],pick:null};
 function qShuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
