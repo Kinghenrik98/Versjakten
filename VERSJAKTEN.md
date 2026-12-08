@@ -155,7 +155,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - 💬 Viskleken: alla får en vers, skriver om med egna ord (90 s), texten går vidare och skrivs om (75 s), sist väljer någon
     vilken av 4 verser det var (35 s). Kedjelängd = antal spelare, max 5. Hann man inte går texten vidare oförändrad (steg 1:
     `notes`-raden). Rätt gissning: +2 gissaren, +1 alla i kedjan. Kedjorna visas en i taget (värden trycker Nästa).
-  - 👑 Sist kvar (`lek2.sql`, game `qz`): frågesport à la Postkodmiljonären. Alla svarar på samma fråga A–D (25 s sedan 2026-12-08, stor rund timer uppe till höger `#qzT`, röd sista 5 s);
+  - 👑 Sist kvar (`lek2.sql`, game `qz`): frågesport à la Postkodmiljonären. Alla svarar på samma fråga A–D (25 s, stor rund timer `#qzT` uppe till höger; sedan 2026-12-08 startar tiden först när Anton läst frågan: `d.go` = nu + `qzRead(q)` 3,5–8 s, knapparna låsta till dess, `LEK.readUntil` ritar om). **Tre liv** (`QZ_LIVES`, `d.lives`, ❤️ i raden under frågestegen): fel/inget svar = −1 liv, 0 liv = ramlar ner. Har alla som svarade fel förlorar bara de som inte svarade. **Snabbhetspoäng**: rätt svar = 100 → 10 p efter svarstiden (`lekMove` skickar `t:lkNow()`, senaste valet räknas). Vid slutet vinner de som står kvar, vid lika flest poäng;
     fel/inget svar = ute (tittar på resten). Har alla som svarade fel står de kvar, men de som inte svarade ramlar ändå (annars åkte ingen ut när en spelare var inaktiv). Solo: fel = slut. Frågorna i `SQ` i mallen
     ([fråga, [rätt, 3 fel], referens, nivå 1–3]) – 101 st: 2 lätta (nivå 1, 33 st), 3 medel (2, 29 st – gjorda svårare 2026-12-05), sen hälften svåra (3) och sist mycket svåra (4). 10/15/20 frågor.
     En ✂️ 50/50 per person (`data.half`). Rätt svar ligger i `secret` tills visning. +1 p per rätt; sist kvar vinner.
@@ -188,6 +188,11 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
       ur tunneln till sin pall (`q3dPath`; i din egen app går du först, med grön "DU ▼" `Z.meEl`), Anton: "Hej, jag är Anton Fust – och idag spelar
       alla de här!", kameran zoomar på varje spelare med namnet, sist "Nu börjar första frågan!". 2D-läget visar "🎬 Spelarna går in i studion…".
       Gamla appversioner klarar inte intro-fasen (de får starta om via uppdateringsraden).
+      Ordning sedan 2026-12-08 kl 19 (`q3dIntroLen`, ~33 s för 6 spelare): jingel `ljud/jingel.mp3` (5,3 s, Henriks egen) → Anton "Hej och välkomna! Nu kör vi –
+      välkomna till Sist kvar!" → "Här är de som spelar idag!" + entrén → namn för namn, och spelaren gör en rörelse (`q3dGest`: vinkar/hoppar/snurrar/dabbar/klappar,
+      efter `q3dHash(id)%5`) → regler (tre liv, snabbhet) → "Då kör vi – här kommer första frågan!". Lampringen visar liven (gul/orange/röd/släckt, `q3dLamp`).
+    - Ljud: `vjPlay` (jingeln), `antonSnd(keys)` spelar `ljud/anton/<nyckel>.mp3` för nycklar som finns i `ANTON_SND` (tom tills Antons filer läggs in;
+      manus med filnamn i projektdokumentet `claude/Anton-manus.md`). `q3dSay(txt,ms,key)`. Ljudet låses upp vid första tryck (tyst data-mp3). 🔊/🔇-knapp i 3D-rutan (`vjb_mute`).
     - Frågevyn utan scroll (`#lekScr.qzplay`): 3D-remsan krymper (min 150 px), svaren 2×2, 2D-knappen uppe till vänster.
     - Figurer `vjFig()` (`mkPerson`, `bake` slår ihop delar per material): ögon, ögonbryn, mun, 7 frisyrer (kort/hög panna/långt/lockigt/hästsvans/
       knut/flint), skägg (hel/mustasch/stubb), fräknar, läppstift, glasögon (runda/fyrkantiga), hattar (keps/mössa/cowboyhatt/krona/tomteluva),

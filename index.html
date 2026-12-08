@@ -382,6 +382,9 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .avsw b.on{outline:2.5px solid #fff;outline-offset:2px}.avsw b.no{background:#2a2420;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;font-weight:400}
 .avfoot{display:flex;gap:8px;margin-top:16px}.avfoot .btn{margin-top:0}.avself{flex:none;width:112px;line-height:46px;text-align:center}
 #avScr .avgo{flex:1;background:linear-gradient(#ffe27a,#ffd23f 50%,#eab21f);color:#2b1c00;font-weight:800}
+#qzT.rd b{opacity:.55;font-size:22px}
+.q3dsnd{position:absolute;left:8px;bottom:8px;border:1px solid #2f4fa0;background:rgba(8,20,64,.7);color:#fff;border-radius:8px;font-size:14px;padding:3px 7px;z-index:3}
+#lekScr.qzintro .q3dsnd{bottom:auto;top:calc(env(safe-area-inset-top) + 62px);left:auto;right:12px}
 
 #qzT{position:fixed;z-index:75;top:calc(env(safe-area-inset-top) + 60px);right:16px;width:68px;height:68px;display:none;background:rgba(6,10,34,.78);border-radius:50%;box-shadow:0 0 0 2px rgba(255,210,63,.35),0 4px 16px rgba(0,0,0,.5);pointer-events:none}#qzT.on{display:block}#qzT svg{width:100%;height:100%;transform:rotate(-90deg)}#qzT circle{fill:none;stroke-width:6}#qzT .bg{stroke:rgba(255,255,255,.14)}#qzT .fg{stroke:#ffd23f;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}#qzT b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 26px var(--sans);color:#fff;text-shadow:0 1px 4px #000}#qzT.low .fg{stroke:#ff4f4f}#qzT.low{animation:qzTp .5s ease-in-out infinite alternate}@keyframes qzTp{to{transform:scale(1.12)}}
 .dplayers{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.dplayers span{background:var(--cell);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.dplayers span.drw{border-color:var(--accent)}.dplayers span.ok{background:var(--green);color:#fff;border-color:var(--green)}.dplayers span.off{opacity:.45}
@@ -3139,7 +3142,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261208184949";
+const APP_VER="20261208185403";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -4262,7 +4265,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duel
    Ett rum per lek (?lek=KOD). Värdens app styr: läser allas drag (lek_state → moves) och skriver nytt läge (lek_set).
    Alla pollar lek_state 1 gång/s. Är värden borta tar nästa spelare över (allt läge ligger i databasen). */
 const NEWLEK=true; // alla lekar i båda sedan 2026-12-08
-const QZINTRO=true; // 🎬 entré + Antons presentation före första frågan (2026-12-08)
+const QZINTRO=true;
+const QZ_LIVES=3; // ❤️ tre liv i Sist kvar (2026-12-08)
+function qzRead(q){return Math.min(8000,Math.max(3500,1500+String(SQ[q][0]).length*65));}
+function qzTimes(q){const go=lkNow()+qzRead(q);return{go,ends:go+25e3};}
+function qzHearts(n){return "❤️".repeat(Math.max(0,n))+"🤍".repeat(Math.max(0,QZ_LIVES-n));} // 🎬 entré + Antons presentation före första frågan (2026-12-08)
 const NEW3D=true; // 📺 Sist kvar i 3D-studio (i båda sedan 2026-12-05)
 const NEWQZ=true; // 👑 Sist kvar – i båda versionerna (resten av Lekarna bara i betan)
 const NEWBLUFF=true; // 🎭 Bluffversen – i båda versionerna
@@ -4277,8 +4284,8 @@ const LEKAR={
     opt:{label:"Kort",vals:[6,10,15],def:10}},
   visk:{ic:"💬",name:"Viskleken",min:2,sub:"Skriv om en vers med egna ord – känns den igen till slut?",
     how:"Alla får en vers och skriver om den med egna ord. Texten går vidare och nästa skriver om <b>den</b> – utan att se versen. Sist gissar någon vilken vers det var.<br>Rätt: +2 p till den som gissar, +1 p till alla i kedjan."},
-  qz:{ic:"👑",name:"Sist kvar",min:2,sub:"Frågesport om Bibeln – svarar du fel ramlar du ner",
-    how:"Alla svarar på samma fråga. <b>Fel svar – du ramlar ner!</b><br>2 lätta, 3 medel – sen svårare och svårare. Sist kvar på scenen vinner.<br><small>Svarar alla fel ramlar ingen. En ✂️ 50/50 per person.</small>",
+  qz:{ic:"👑",name:"Sist kvar",min:2,sub:"Frågesport om Bibeln – tre liv, snabbast får flest poäng",
+    how:"Alla svarar på samma fråga – 25 s när Anton har läst den. <b>Tre liv:</b> fel svar släcker en lampa, vid tredje felet ramlar du ner!<br>Ju snabbare rätt svar, desto fler poäng (100–10). 2 lätta, 3 medel – sen svårare och svårare. Sist kvar vinner (lika: flest poäng).<br><small>Svarar alla fel förlorar ingen liv. En ✂️ 50/50 per person.</small>",
     opt:{label:"Frågor",vals:[10,15,20],def:15}}
 };
 // Tidslinjen: händelser i bibelns ordning (index = ordning). [text, bok, kapitel]
@@ -4327,13 +4334,13 @@ async function lekPoll(){
   if(s.host===ME.id&&s.status==="play")lekHost();
 }
 function lekInput(s){const d=s.data||{};return s.status==="play"&&["write","vote","place","guess","ask","pick"].includes(d.phase);}
-function lekLeft(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||!d.ends||s.status!=="play")return null;return Math.max(0,Math.ceil((d.ends-lkNow())/1000));}
+function lekLeft(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||!d.ends||s.status!=="play")return null;if(d.go&&lkNow()<d.go)return Math.round((d.ends-d.go)/1000);return Math.max(0,Math.ceil((d.ends-lkNow())/1000));}
 function lekChips(){const s=LEK.s,inp=lekInput(s);const qa=s.game==="qz"&&s.status==="play"&&s.data&&s.data.alive;return s.players.map(p=>"<span class='"+(inp&&s.done.includes(p.id)?"ok":"")+(p.online&&!(qa&&!qa.includes(p.id))?"":" off")+"'>"+(qa&&!qa.includes(p.id)?"❌ ":"")+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(inp&&s.done.includes(p.id)?" ✓":"")+"</span>").join("")}
 function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",LEK.s.done.includes(id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null?"":"⏱ "+l+" s";}
 setInterval(()=>{if(LEK&&$("lkTime")){const l=lekLeft();$("lkTime").textContent=l==null?"":"⏱ "+l+" s";}},500);
-setInterval(()=>{const s=LEK&&LEK.s,on=!!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="ask"&&s.data.ends&&$("lekScr")&&$("lekScr").classList.contains("on"));let qt=$("qzT");
+setInterval(()=>{if(LEK&&LEK.readUntil&&lkNow()>=LEK.readUntil){LEK.readUntil=0;lekRender();}const s=LEK&&LEK.s,on=!!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="ask"&&s.data.ends&&$("lekScr")&&$("lekScr").classList.contains("on"));let qt=$("qzT");
   if(!qt){if(!on)return;qt=document.createElement("div");qt.id="qzT";qt.innerHTML="<svg viewBox='0 0 70 70'><circle class='bg' cx='35' cy='35' r='30'/><circle class='fg' cx='35' cy='35' r='30' stroke-dasharray='188.5'/></svg><b></b>";document.body.appendChild(qt);}
-  qt.classList.toggle("on",on);if(!on)return;const ms=Math.max(0,s.data.ends-lkNow()),l=Math.ceil(ms/1000);qt.querySelector("b").textContent=l;qt.querySelector(".fg").style.strokeDashoffset=188.5*(1-Math.min(1,ms/25e3));qt.classList.toggle("low",l<=5);},250);
+  qt.classList.toggle("on",on);if(!on)return;const rd=s.data.go&&lkNow()<s.data.go,ms=rd?s.data.ends-s.data.go:Math.max(0,s.data.ends-lkNow()),l=Math.ceil(ms/1000);qt.classList.toggle("rd",!!rd);qt.querySelector("b").textContent=l;qt.querySelector(".fg").style.strokeDashoffset=188.5*(1-Math.min(1,ms/25e3));qt.classList.toggle("low",l<=5);},250);
 async function lekMove(dd){const L=LEK,s=L.s;try{await rpc("lek_move",{p_code:ME.code,p_room:L.code,p_step:s.data.step,p_data:dd});if(LEK===L&&L.s===s&&!s.done.includes(ME.id))s.done.push(ME.id);lekTick();return true;}catch(e){toast(e.message);return false;}}
 async function lekSet(status,data,secret,add,reset){const L=LEK;if(!L||L.busy)return false;L.busy=true;
   try{return await rpc("lek_set",{p_code:ME.code,p_room:L.code,p_rev:L.s.rev,p_status:status,p_data:data,p_secret:secret||{},p_add:add||{},p_reset:!!reset});}
@@ -4611,43 +4618,49 @@ const SQ=[
 const QZ_L=["A","B","C","D"];
 function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),a=2,b=3,c=Math.ceil((n-5)/2),e=n-5-c;
   const lv=(l,k)=>lkShuf([...SQ.keys()].filter(i=>SQ[i][3]===l)).slice(0,k);
-  const base={step:0,round:0,rounds:n,start:alive.length,all:alive,alive,out:[],used:[]},sec={list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]};
+  const base={step:0,round:0,rounds:n,start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]};
   if(!QZINTRO)return qzAsk(base,sec);const t0=lkNow();return {data:{...base,step:1,phase:"intro",t0,ends:t0+Math.round(q3dIntroLen(alive.length).total*1000),order:alive},secret:sec};}
 function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
   const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
-  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),start:d.start,all:d.all,phase:"ask",ends:lkNow()+25e3,
-    q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used},secret:{...sec,ans}};}
+  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),start:d.start,all:d.all,phase:"ask",...qzTimes(q),
+    q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used,lives:d.lives},secret:{...sec,ans}};}
 function qzNext(s){const d=s.data,sec=s.secret||{};
   if(d.phase==="intro"){const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);return;}
-  if(d.phase==="ask"){const ans=sec.ans,picks={},used=[...d.used];
-    (s.moves||[]).forEach(m=>{if(!d.alive.includes(m.p))return;const o=m.d&&m.d.o;if(o!=null&&o>=0)picks[m.p]=+o;if(m.d&&m.d.h&&!used.includes(m.p))used.push(m.p);});
+  if(d.phase==="ask"){const ans=sec.ans,picks={},pt={},used=[...d.used];
+    (s.moves||[]).forEach(m=>{if(!d.alive.includes(m.p))return;const o=m.d&&m.d.o,t=m.d&&m.d.t!=null?+m.d.t:null;
+      if(o!=null&&o>=0&&(pt[m.p]==null||t==null||t>=pt[m.p])){picks[m.p]=+o;pt[m.p]=t;}if(m.d&&m.d.h&&!used.includes(m.p))used.push(m.p);});
     const right=d.alive.filter(p=>picks[p]===ans),tried=d.alive.filter(p=>picks[p]!=null),allMiss=!right.length&&d.alive.length>1&&tried.length>0;
-    // fel eller inget svar = ute. Bara om ALLA som svarade hade fel får de som svarade stå kvar (inte de som inte svarade)
-    const alive=allMiss?tried:right,outNow=d.alive.filter(p=>!alive.includes(p)),add={};right.forEach(p=>add[p]=1);
+    // fel eller inget svar = ett liv mindre (tre liv). Har ALLA som svarade fel förlorar bara de som inte svarade ett liv.
+    const lives={...(d.lives||{})};d.alive.forEach(p=>{if(lives[p]==null)lives[p]=d.lives?QZ_LIVES:1;});
+    const wrong=d.alive.filter(p=>picks[p]!==ans&&!(allMiss&&picks[p]!=null));wrong.forEach(p=>lives[p]=Math.max(0,lives[p]-1));
+    const alive=d.alive.filter(p=>lives[p]>0),outNow=d.alive.filter(p=>lives[p]<=0),add={},go=d.go||(d.ends-25e3),T=Math.max(1,d.ends-go);
+    right.forEach(p=>{const t=pt[p];add[p]=t==null?50:Math.round(100-90*Math.min(1,Math.max(0,(t-go)/T)));});
     const final=!alive.length||(d.start>1&&alive.length<=1)||d.round>=d.rounds;
-    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+9e3,ans,picks,alive,order:alive,out:[...d.out,...outNow],outNow,allMiss,used,final,gain:add},sec,add);return;}
-  if(d.phase==="show"){if(d.final){lekSet("done",{...d,phase:"end",winners:d.alive},sec);return;}
+    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+9e3,ans,picks,alive,order:alive,out:[...d.out,...outNow],outNow,lost:wrong.filter(p=>lives[p]>0),lives,allMiss,used,final,gain:add},sec,add);return;}
+  if(d.phase==="show"){if(d.final){const sc=id=>{const p=s.players.find(x=>x.id===id);return p?p.score:0;},top=d.alive.length?Math.max(...d.alive.map(sc)):0;
+      lekSet("done",{...d,phase:"end",winners:d.alive.filter(id=>sc(id)===top)},sec);return;}
     const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);}}
 function qzLad(d){let h="";for(let i=1;i<=d.rounds;i++)h+="<span class='"+(i<d.round?"ok":i===d.round?"on":"")+"'></span>";
-  const lv=SQ[d.q][3];return "<div class='qzlad'>"+h+"</div><div class='skhint'>"+["","🟢 Lätt","🟡 Medel","🔴 Svår","🟣 Mycket svår"][lv]+" · "+d.alive.length+" kvar i spelet</div>";}
+  const lv=SQ[d.q][3];return "<div class='qzlad'>"+h+"</div><div class='skhint'>"+["","🟢 Lätt","🟡 Medel","🔴 Svår","🟣 Mycket svår"][lv]+" · "+d.alive.length+" kvar"+(d.lives&&d.lives[ME.id]!=null&&(d.alive.includes(ME.id)||(d.outNow||[]).includes(ME.id))?" · "+qzHearts(d.lives[ME.id]):"")+"</div>";}
 function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=SQ[d.q];
   if(d.phase==="intro")return "<div class='lkcard'>🎬 Spelarna går in i studion…</div><div class='skhint'>Första frågan kommer strax – tiden syns uppe till höger.</div>";
   const card="<div class='lkcard'>"+esc(Q[0])+"</div>";
-  if(d.phase==="ask"){const inGame=d.alive.includes(me),pk=LEK.pick[d.step],ff=LEK.ff&&LEK.ff[d.step],canFF=inGame&&!ff&&!d.used.includes(me);
-    return qzLad(d)+card+"<div class='lkopts'>"+d.opts.map((o,k)=>"<button data-o='"+k+"' class='"+(pk===k?"on":"")+"'"+(!inGame||(ff&&d.half.includes(k))?" disabled":"")+"><b>"+QZ_L[k]+"</b> · "+esc(o)+"</button>").join("")+"</div>"+
+  if(d.phase==="ask"){const inGame=d.alive.includes(me),pk=LEK.pick[d.step],ff=LEK.ff&&LEK.ff[d.step],canFF=inGame&&!ff&&!d.used.includes(me),rd=d.go&&lkNow()<d.go;if(rd)LEK.readUntil=d.go;
+    return qzLad(d)+card+"<div class='lkopts'>"+d.opts.map((o,k)=>"<button data-o='"+k+"' class='"+(pk===k?"on":"")+"'"+(rd||!inGame||(ff&&d.half.includes(k))?" disabled":"")+"><b>"+QZ_L[k]+"</b> · "+esc(o)+"</button>").join("")+"</div>"+
       (canFF?"<button class='btn ghost' id='qzFF'>✂️ 50/50 <small style='font-weight:400;opacity:.7'>· en gång per spel</small></button>":"")+
-      "<div class='skhint'>"+(!inGame?"👀 Du är ute – titta på hur det går!":pk!=null?"✓ Låst – du kan byta tills tiden är slut.":"Välj ett svar. Fel svar – du ramlar ner!")+"</div>";}
+      "<div class='skhint'>"+(!inGame?"👀 Du är ute – titta på hur det går!":rd?"🎙️ Anton läser frågan – svara när klockan startar!":pk!=null?"✓ Låst – du kan byta tills tiden är slut.":"Svara snabbt – ju snabbare, desto fler poäng!")+"</div>";}
   if(d.phase==="show"){const inGame=d.alive.includes(me),wasIn=inGame||(d.outNow||[]).includes(me),mine=d.picks[me];
     const who=k=>Object.keys(d.picks).filter(p=>d.picks[p]===k).map(nm).join(", ");
-    const msg=!wasIn?"👀 Du tittar på":d.allMiss?(mine==null?"⏱ Du hann inte svara – du ramlar ner!":"😅 Alla svarade fel – ni står kvar!"):mine===d.ans?(d.final&&d.start>1?"👑 Rätt – du är sist kvar!":"✅ Rätt! Du är kvar"):mine==null?"⏱ Du hann inte svara – du ramlar ner!":"❌ Fel – du ramlar ner!";
+    const lv=d.lives?d.lives[me]:0,outMe=(d.outNow||[]).includes(me),gp=d.gain&&d.gain[me],tail=outMe||!d.lives?" – du ramlar ner!":" – "+(lv===1?"sista livet!":lv+" liv kvar");
+    const msg=!wasIn?"👀 Du tittar på":mine===d.ans?(d.final&&d.start>1&&d.alive.length===1?"👑 Rätt – du är sist kvar!":"✅ Rätt!"+(gp?" +"+gp+" p":"")+" Du är kvar"):d.allMiss&&mine!=null?"😅 Alla svarade fel – ingen förlorar liv!":mine==null?"⏱ Du hann inte svara"+tail:"❌ Fel"+tail;
     return qzLad(d)+card+"<div class='dtask'>"+msg+"</div><div class='lkopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b> · "+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</div>").join("")+"</div>"+
-      "<div class='skhint'>📖 "+esc(Q[2])+"</div>"+
+      lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+
       ((d.outNow||[]).length?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
       (d.final?"<div class='skhint'>"+(d.alive.length?"👑 Sist kvar: "+d.alive.map(nm).join(", "):"Ingen klarade sista frågan")+"</div>":"");}
   return "";}
 function qzWire(s){const d=s.data;if(d.phase==="show"&&(d.outNow||[]).includes(ME.id))setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,200]);}catch(e){}},500);
   document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(b=>b.onclick=async()=>{const k=+b.dataset.o;
-    if(await lekMove({o:k,h:LEK.ff&&LEK.ff[d.step]?1:0})){LEK.pick[d.step]=k;document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(x=>x.classList.toggle("on",+x.dataset.o===k));
+    if(await lekMove({o:k,h:LEK.ff&&LEK.ff[d.step]?1:0,t:lkNow()})){LEK.pick[d.step]=k;document.querySelectorAll("#lekScr .lkopts button[data-o]").forEach(x=>x.classList.toggle("on",+x.dataset.o===k));
       const h=document.querySelector("#lekScr .lkopts + .skhint, #lekScr #qzFF + .skhint");if(h)h.textContent="✓ Låst – du kan byta tills tiden är slut.";}});
   if($("qzFF"))$("qzFF").onclick=async()=>{const pk=LEK.pick[d.step];
     if(await lekMove({o:pk==null?-1:pk,h:1})){LEK.ff=LEK.ff||{};LEK.ff[d.step]=true;if(d.half.includes(pk))delete LEK.pick[d.step];lekRender();}};}
@@ -4663,6 +4676,7 @@ function q3dAttach(s){const slot=$("q3dSlot");if(!slot)return;
   try{if(!Q3D.el)q3dInit();}catch(e){console.log("3D",e);Q3D.fail=true;lekRender();return;}
   slot.innerHTML="";slot.appendChild(Q3D.el);
   const b=document.createElement("button");b.className="q3d2d";b.textContent="2D";b.onclick=()=>{store.set("vjb_no3d",1);lekRender();toast("3D avstängd – slå på igen i lobbyn");};slot.appendChild(b);
+  const sb=document.createElement("button");sb.className="q3dsnd";const sl=()=>sb.textContent=store.get("vjb_mute")?"🔇":"🔊";sl();sb.onclick=()=>{if(store.get("vjb_mute"))store.del("vjb_mute");else{store.set("vjb_mute",1);try{VJA.el&&VJA.el.pause();}catch(e){}}sl();};slot.appendChild(sb);
   q3dResize();try{q3dSync(s);}catch(e){console.log("3D",e);Q3D.fail=true;lekRender();return;}if(!Q3D.on){Q3D.on=true;requestAnimationFrame(q3dLoop);}}
 function q3dHash(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);}
 /* ===== 3D v2 (2026-12-08 kväll): figurbibliotek ===== */
@@ -5273,7 +5287,6 @@ function q3dPlaque(id,score){const P=Q3D.pods[id];if(!P||P.sc===score)return;P.s
   const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#14246e");bg.addColorStop(1,"#060d33");g.fillStyle=bg;g.fillRect(0,0,w,h);
   g.fillStyle=id===ME.id?"#ffd23f":"#7fb2ff";g.fillRect(0,0,w,14);g.textAlign="center";g.fillStyle="#fff";g.font="800 60px system-ui, sans-serif";g.fillText((id===ME.id?"Du":pName(id)).slice(0,11).toUpperCase(),w/2,100);
   g.fillStyle="#ffd23f";g.font="72px Anton, Impact, sans-serif";g.fillText(score+" P",w/2,188);t.needsUpdate=true;}
-function q3dLamp(P,on){if(P.lampOn===on)return;P.lampOn=on;P.lm.color.copy(Q3D.F.C(on?0xffe27a:0x2a2a3a));P.lg.visible=on;}
 function q3dHome(){const T=THREE,Z=Q3D,P=Z.pods[ME.id];
   if(P){const a=P.a+(P.a>Math.PI?-.24:.24),r=P.R+3.6;q3dAim(new T.Vector3(Math.sin(a)*r,4.6,Math.cos(a)*r),new T.Vector3(0,3.1,0));}
   else q3dAim(new T.Vector3(0,6.8,10.5),new T.Vector3(0,2.2,-1));}
@@ -5289,17 +5302,19 @@ function q3dSync(s){const Z=Q3D,F=Z.F,d=s.data||{},all=d.all||d.alive||s.players
   if(s.status==="done"){const w=d.winners||[];all.forEach(id=>{const P=Z.pods[id];P.mode=w.includes(id)?"happy":"gone";P.t0=t;q3dLamp(P,w.includes(id));});
     Z.audMode=w.length?"cheer":"aww";if(w.includes(ME.id))q3dConfetti(ME.id);Z.aFocus=null;q3dHome();
     q3dSay(w.length?"Och vinnaren är… "+w.map(q3dNm).join(" och ")+"! Grattis!":"Ingen klarade sista frågan. Vi får försöka igen nästa gång!",5000);setTimeout(()=>{if(Q3D.key===key)q3dSay("Tack för ikväll! Jag heter Anton Fust – och glöm inte att läsa din Bibel.",6000);},5600);return;}
-  if(d.phase==="intro"){all.forEach(id=>{const P=Z.pods[id];P.mode="idle";q3dLamp(P,true);btn(P,false);});Z.aT=new THREE.Vector3(0,0,.3);Z.aFocus=new THREE.Vector3(0,0,-6);Z.audMode="cheer";return;}
-  if(d.phase==="ask"){all.forEach(id=>{const P=Z.pods[id],a=d.alive.includes(id);P.mode=a?"idle":"gone";q3dLamp(P,a);btn(P,false);});
+  const lives=id=>d.lives&&d.lives[id]!=null?d.lives[id]:3;
+  if(d.phase==="intro"){all.forEach(id=>{const P=Z.pods[id];P.mode="idle";q3dLamp(P,lives(id));btn(P,false);});Z.aT=new THREE.Vector3(0,0,.3);Z.aFocus=new THREE.Vector3(0,0,-6);Z.audMode="cheer";return;}
+  if(d.phase==="ask"){all.forEach(id=>{const P=Z.pods[id],a=d.alive.includes(id);P.mode=a?"idle":"gone";q3dLamp(P,a?lives(id):0);btn(P,false);});
     Z.audMode="clap";Z.aFocus=null;Z.aT=new THREE.Vector3(0,0,.3);const lv=SQ[d.q]?SQ[d.q][3]:1;
-    if(first||t>Z.zoomUntil)q3dHome();q3dSay(d.round===1?"Första frågan – lycka till!":d.round>=d.rounds?"Sista frågan!":lv>(Z.lastLv||1)?"Nu blir det svårare…":d.alive.length===2&&all.length>2?"Nu är det bara två kvar…":alR(AL.next),2600);
+    if(first||t>Z.zoomUntil)q3dHome();const pre=d.round===1?["Första frågan: ","forsta_fragan"]:d.round>=d.rounds?["Sista frågan: ","sista_fragan"]:lv>(Z.lastLv||1)?["Nu blir det svårare… ","svarare"]:["",null];
+    q3dSay(pre[0]+(SQ[d.q]?SQ[d.q][0]:""),Math.max(3000,(d.go||lkNow())-lkNow()+2200),[pre[1],"q"+String(d.q+1).padStart(3,"0")]);
     Z.lastLv=lv;return;}
   if(d.phase==="show"){const right=k=>d.picks&&d.picks[k]===d.ans;
-    all.forEach(id=>{const P=Z.pods[id];P.t0=t+.4;if(right(id)&&d.alive.includes(id))P.mode="happy";else if((d.outNow||[]).includes(id)){P.mode="fall";q3dLamp(P,false);}else if(d.alive.includes(id))P.mode="sad";else P.mode="gone";});
+    all.forEach(id=>{const P=Z.pods[id];P.t0=t+.4;if(right(id)&&d.alive.includes(id))P.mode="happy";else if((d.outNow||[]).includes(id)){P.mode="fall";q3dLamp(P,false);}else if(d.alive.includes(id)){P.mode="sad";q3dLamp(P,lives(id));}else P.mode="gone";});
     const meIn=all.includes(ME.id),meOk=right(ME.id)&&d.alive.includes(ME.id),anyOk=all.some(id=>right(id));
     Z.audMode=(meIn?meOk:anyOk)?"cheer":"aww";if(meOk)setTimeout(()=>q3dConfetti(ME.id),400);
     const focus=meIn&&(d.alive.includes(ME.id)||(d.outNow||[]).includes(ME.id))?ME.id:(all.find(id=>right(id))||all[0]);
-    const tried=Object.keys(d.picks||{}).length;q3dSay(!tried?"Hallå? Sover ni?":d.allMiss?"Alla hade fel! Ni får stå kvar – av nåd.":right(focus)?"Åh, "+q3dNm(focus)+"! "+alR(AL.right):"Nej, "+q3dNm(focus)+" "+alR(AL.wrong),4500);
+    const tried=Object.keys(d.picks||{}).length;q3dSay(!tried?"Hallå? Sover ni?":d.allMiss?"Alla hade fel! Ni får stå kvar – av nåd.":right(focus)?"Åh, "+q3dNm(focus)+"! "+alR(AL.right):(d.outNow||[]).includes(focus)?"Nej, "+q3dNm(focus)+" "+alR(AL.wrong):"Aj, "+q3dNm(focus)+" – där gick ett liv!",4500);
     if(Z.pods[focus]){q3dZoom(focus);Z.aFocus=Z.pods[focus].g.position;Z.aT=Z.pods[focus].g.position.clone().multiplyScalar(2.1/Z.pods[focus].g.position.length());}}}
 function q3dAnton(t,dt){const T=THREE,Z=Q3D,A=Z.anton,p=A.position,u=A.userData,d=Z.aT.clone().sub(p);d.y=0;const dist=d.length();let wk=false;
   if(dist>.05){wk=true;A.rotation.y=q3dAng(A.rotation.y,Math.atan2(d.x,d.z),.12);p.add(d.normalize().multiplyScalar(Math.min(dist,1.1*dt)));}
@@ -5330,30 +5345,53 @@ function q3dFrame(){const Z=Q3D;
   q3dLabel();Z.R.render(Z.S,Z.cam);}
 
 /* --- entré + Antons presentation (fasen "intro" före första frågan, synkad med d.t0) --- */
-function q3dIntroLen(n){const st=n>6?.55:.8,zp=n>6?.9:1.15,walkEnd=1.4+Math.max(0,n-1)*st+5.4,speechEnd=walkEnd+3,namesEnd=speechEnd+n*zp;return{st,zp,walkEnd,speechEnd,namesEnd,total:namesEnd+2.6};}
-function q3dPath(P){if(P.path)return P.path;const T=THREE,Z=Q3D,SH=Z.SH,Rb=P.R+1.15,pts=[new T.Vector3(0,0,Z.doorZ+.4),new T.Vector3(0,0,-6.5),new T.Vector3(0,SH,-5.0),new T.Vector3(0,SH,-Rb)];
-  const da=P.a-Math.PI,nn=Math.max(1,Math.ceil(Math.abs(da)/.15));for(let i=1;i<=nn;i++){const a=Math.PI+da*i/nn;pts.push(new T.Vector3(Math.sin(a)*Rb,SH,Math.cos(a)*Rb));}
-  pts.push(P.g.localToWorld(new T.Vector3(0,0,-.62)));const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+pts[i].distanceTo(pts[i-1]));return P.path={pts,L,len:L[L.length-1]};}
+const QZ_JINGLE=5.3;
+function q3dIntroLen(n){const J=QZ_JINGLE,st=n>6?.5:.65,zp=n>6?1.2:1.5,hejEnd=J+4.2,w0=hejEnd+.3,walkEnd=w0+Math.max(0,n-1)*st+4.6,namesEnd=walkEnd+n*zp,rulesEnd=namesEnd+4.4;
+  return{J,st,zp,hejEnd,w0,walkEnd,namesEnd,rulesEnd,total:rulesEnd+2.4};}
+function q3dNameKey(id){return "namn_"+String(q3dNm(id)).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");}
+/* varje spelare gör en rörelse när Anton ropar namnet: 0 vinkar, 1 hoppar och jublar, 2 snurrar, 3 dabbar, 4 klappar */
+function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin;
+  if(k===0){R.rotation.set(-.15,0,2.5);eR.rotation.set(0,0,.6+.5*s(dt*14));}
+  else if(k===1){u.body.position.y=Math.abs(s(dt*7))*.28;L.rotation.set(-.1,0,-2.6-.2*s(dt*16));R.rotation.set(-.1,0,2.6+.2*s(dt*16));eL.rotation.set(0,0,0);eR.rotation.set(0,0,0);}
+  else if(k===2){u.body.rotation.y=Math.min(1,dt/.9)*Math.PI*2;L.rotation.set(0,0,-1.3);R.rotation.set(0,0,1.3);eL.rotation.set(0,0,0);eR.rotation.set(0,0,0);}
+  else if(k===3){u.head.rotation.set(.35,0,.35);L.rotation.set(-.4,0,-2.2);R.rotation.set(-1.3,0,-.6);eR.rotation.set(-1.4,0,0);eL.rotation.set(0,0,0);}
+  else{const c=Math.abs(s(dt*10));L.rotation.set(-1.25,0,.25+.25*c);R.rotation.set(-1.25,0,-.25-.25*c);eL.rotation.set(-.3,0,0);eR.rotation.set(-.3,0,0);u.body.position.y=Math.abs(s(dt*5))*.08;}}
 function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z.pods[id]),n=all.length,it=(lkNow()-d.t0)/1000,L=q3dIntroLen(n),free=t-Z.lastDrag>4;
-  Z.doorOpen=it>.5&&it<L.walkEnd;let myPos=null;const v=new T.Vector3();
-  all.forEach(id=>{const P=Z.pods[id],u=P.p.userData,path=q3dPath(P),dist=(it-1.4-P.rank*L.st)*3.0;
+  if(Z.jgl!==d.t0){Z.jgl=d.t0;if(it<L.J-.4)vjPlay("ljud/jingel.mp3",Math.max(0,it));}
+  Z.doorOpen=it>L.w0-.3&&it<L.walkEnd;let myPos=null;const v=new T.Vector3();
+  all.forEach(id=>{const P=Z.pods[id],u=P.p.userData,path=q3dPath(P),dist=(it-L.w0-P.rank*L.st)*3.4;
     if(dist<0){P.p.visible=false;return;}
     if(dist>=path.len){if(P.walk){P.walk=0;P.p.position.set(0,0,-.62);P.p.rotation.y=0;q3dRest(u);}if(id===ME.id)myPos=P.p.getWorldPosition(v.clone());return;}
     P.walk=1;P.p.visible=true;let i=1;while(i<path.L.length-1&&path.L[i]<dist)i++;const a=path.pts[i-1],b=path.pts[i],f=(dist-path.L[i-1])/Math.max(1e-6,path.L[i]-path.L[i-1]);
     const w=a.clone().lerp(b,f),dir=b.clone().sub(a);P.p.position.copy(P.g.worldToLocal(w.clone()));const dl=P.g.worldToLocal(w.clone().add(dir)).sub(P.p.position);P.p.rotation.y=Math.atan2(dl.x,dl.z);
     const sw=Math.sin(dist*2.6)*.55;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw*.7;u.arms[1].rotation.x=sw*.7;u.els.forEach(e=>e.rotation.x=-.25);u.body.position.y=Math.abs(Math.sin(dist*2.6))*.04;
     if(id===ME.id)myPos=w;});
+  all.forEach((id,k)=>{const P=Z.pods[id],u=P.p.userData,dt=it-(L.walkEnd+k*L.zp);
+    if(dt>=0&&dt<L.zp-.1&&!P.walk){P.gest=1;q3dGest(u,q3dHash(id)%5,dt);}else if(P.gest){P.gest=0;q3dRest(u);u.body.rotation.y=0;u.head.rotation.set(0,0,0);}});
   if(Z.meEl){if(myPos){const q=myPos.clone();q.y+=2.0;q.project(Z.cam);const W=Z.R.domElement.clientWidth,H=Z.R.domElement.clientHeight;
       Z.meEl.style.opacity=q.z<1&&Math.abs(q.x)<1.1&&Math.abs(q.y)<1.1?1:0;Z.meEl.style.transform="translate("+Math.round((q.x+1)/2*W)+"px,"+Math.round((1-q.y)/2*H)+"px) translate(-50%,-100%)";}
     else Z.meEl.style.opacity=0;}
-  const ph=it<L.walkEnd?0:it<L.speechEnd?1:it<L.namesEnd?2:3;
-  if(ph===0){if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
-    if(Z.iph!==0){Z.iph=0;Z.audMode="cheer";q3dSay("Välkomna till Sist kvar! Här kommer kvällens tävlande…",Math.round(Math.max(2,L.walkEnd-it)*1000));}}
-  else if(ph===1){if(Z.iph!==1){Z.iph=1;Z.audMode="clap";Z.aFocus=null;}const a=Z.anton.position;if(free)q3dAim(new T.Vector3(a.x+.5,2.3,a.z+2.9),new T.Vector3(a.x,1.9,a.z));
-    if(Z.said!==d.t0){Z.said=d.t0;q3dSay("Hej, jag är Anton Fust – och idag spelar alla de här!",Math.round((L.speechEnd-it)*1000)+400);}}
-  else if(ph===2){const k=Math.min(n-1,Math.floor((it-L.speechEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000));}}
-  else if(Z.iph!==3){Z.iph=3;Z.aFocus=null;Z.zoomUntil=0;Z.audMode="clap";q3dHome();q3dSay("Nu börjar första frågan!",2800);}}
-
+  const ph=it<L.J?0:it<L.hejEnd?1:it<L.walkEnd?2:it<L.namesEnd?3:it<L.rulesEnd?4:5,ms=x=>Math.round(Math.max(1.2,x-it)*1000),A=Z.anton.position,onAnton=()=>{if(free)q3dAim(new T.Vector3(A.x+.5,2.3,A.z+2.9),new T.Vector3(A.x,1.9,A.z));};
+  if(ph===0){if(free)q3dAim(new T.Vector3(Math.sin(it*.08)*3,8.4,11.8),new T.Vector3(0,3.4,0));if(Z.iph!==0){Z.iph=0;Z.audMode="cheer";Z.aFocus=null;}}
+  else if(ph===1){onAnton();if(Z.iph!==1){Z.iph=1;Z.audMode="clap";Z.aFocus=null;q3dSay("Hej och välkomna! Nu kör vi – välkomna till Sist kvar!",ms(L.hejEnd),"hej");}}
+  else if(ph===2){if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
+    if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);q3dSay("Här är de som spelar idag!",ms(L.walkEnd),"spelare");}}
+  else if(ph===3){const k=Math.min(n-1,Math.floor((it-L.walkEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}}
+  else if(ph===4){onAnton();if(Z.iph!==4){Z.iph=4;Z.aFocus=null;Z.audMode="clap";q3dSay("Ni har tre liv – svarar du fel släcks en lampa. Och ju snabbare du svarar, desto fler poäng!",ms(L.rulesEnd),"regler");}}
+  else if(Z.iph!==5){Z.iph=5;Z.aFocus=null;Z.zoomUntil=0;q3dHome();q3dSay("Då kör vi – här kommer första frågan!",2600,"kor_vi");}}
+function q3dLamp(P,v){const lv=v===true?3:v===false?0:Math.max(0,Math.min(3,v|0));if(P.lampOn===lv)return;P.lampOn=lv;const c=[0x2a2a3a,0xff4a3a,0xffa53a,0xffe27a][lv];
+  P.lm.color.copy(Q3D.F.C(c));P.lg.visible=lv>0;if(lv>0)P.lg.material.color.copy(Q3D.F.C(c));}
+/* --- ljud: jingel + Antons röst (filerna i ljud/; Antons rader läggs till i ANTON_SND när de finns) --- */
+const ANTON_SND=new Set([]);
+const VJA={el:null,q:[]};
+function vjAudio(){if(!VJA.el){VJA.el=new Audio();VJA.el.preload="auto";VJA.el.addEventListener("ended",()=>{const n=VJA.q.shift();if(n)vjPlayNow(n);});}return VJA.el;}
+function vjPlayNow(src,off){const a=vjAudio();try{a.muted=false;a.src=(src.startsWith("data:")?"":siteBase())+src;const p=a.play();if(p&&p.then)p.then(()=>{if(off>.2)try{a.currentTime=off;}catch(e){}}).catch(()=>{});}catch(e){}}
+function vjPlay(src,off){if(store.get("vjb_mute"))return;VJA.q=[];vjPlayNow(src,off);}
+function antonSnd(keys){if(store.get("vjb_mute"))return;const ks=[].concat(keys||[]).filter(k=>ANTON_SND.has(k)).map(k=>"ljud/anton/"+k+".mp3");if(!ks.length)return;VJA.q=ks.slice(1);vjPlayNow(ks[0]);}
+document.addEventListener("pointerdown",function vjUnlock(){document.removeEventListener("pointerdown",vjUnlock,true);try{const a=vjAudio();a.muted=true;a.src="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABAAAAlgAenp6enp6enp6enp6enp6enp6enp6enp6pqampqampqampqampqampqampqampqamptPT09PT09PT09PT09PT09PT09PT09PT09P/////////////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCcQAAAAAAAAJY+/rsqgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.muted=false;}).catch(()=>{a.muted=false;});}catch(e){}},true);
+function q3dPath(P){if(P.path)return P.path;const T=THREE,Z=Q3D,SH=Z.SH,Rb=P.R+1.15,pts=[new T.Vector3(0,0,Z.doorZ+.4),new T.Vector3(0,0,-6.5),new T.Vector3(0,SH,-5.0),new T.Vector3(0,SH,-Rb)];
+  const da=P.a-Math.PI,nn=Math.max(1,Math.ceil(Math.abs(da)/.15));for(let i=1;i<=nn;i++){const a=Math.PI+da*i/nn;pts.push(new T.Vector3(Math.sin(a)*Rb,SH,Math.cos(a)*Rb));}
+  pts.push(P.g.localToWorld(new T.Vector3(0,0,-.62)));const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+pts[i].distanceTo(pts[i-1]));return P.path={pts,L,len:L[L.length-1]};}
 /* --- 💄 Sminkrummet: lobbyn + redigeraren (ersätter 📸 Din figur) --- */
 const AVDEF={s:0xf0c49c,h:0x3a2414,st:"k",e:0x5a3a22,b:0,bs:"h",g:0,gc:0x1c1c22,tp:"t",sh:0x3a6ad0,s2:0xffffff,pt:"",pr:"",pa:0x34507e,bo:"p",so:0xf2f2f2,sk:"sn",ht:"",hc:0xd03a3a,hp:0,sc:0,ti:"",tc:0xc0303a,fr:0,lp:0};
 const AVP={col:[0xd03a3a,0xe08a00,0xf2d14b,0x7cc242,0x2f8f83,0x3fa8d8,0x3a6ad0,0x26324d,0x7a3fd1,0xd24b6a,0xff8fb0,0x8a5a3a,0xc9a27a,0xf2efe8,0x9a9aa2,0x222226],
@@ -5517,7 +5555,7 @@ const AL={right:["Helt rätt!","Snyggt!","Där satt den!","Halleluja, rätt svar
   next:["Nästa fråga.","Okej, vi fortsätter!","Lätt som en plätt, eller?","Nästa fråga – håll i er!"]};
 const alR=a=>a[Math.floor(Math.random()*a.length)];
 function q3dNm(id){return id===ME.id?(ME.name||"Du"):pName(id);}
-function q3dSay(txt,ms){const Z=Q3D;if(!Z.capEl)return;Z.capEl.innerHTML="<b>Anton:</b> "+esc(txt);Z.capEl.classList.add("on");clearTimeout(Z.capT);Z.capT=setTimeout(()=>Z.capEl.classList.remove("on"),ms||4200);}
+function q3dSay(txt,ms,key){const Z=Q3D;if(key)antonSnd(key);if(!Z.capEl)return;Z.capEl.innerHTML="<b>Anton:</b> "+esc(txt);Z.capEl.classList.add("on");clearTimeout(Z.capT);Z.capT=setTimeout(()=>Z.capEl.classList.remove("on"),ms||4200);}
 function q3dLabel(){const Z=Q3D;if(!Z.nameEl)return;const v=new THREE.Vector3();Z.anton.userData.head.getWorldPosition(v);v.y+=.42;v.project(Z.cam);
   const w=Z.R.domElement.clientWidth,h=Z.R.domElement.clientHeight;if(v.z>1||v.x<-1.1||v.x>1.1||v.y<-1.1||v.y>1.1){Z.nameEl.style.opacity=0;return;}
   Z.nameEl.style.opacity=1;Z.nameEl.style.transform="translate("+Math.round((v.x+1)/2*w)+"px,"+Math.round((1-v.y)/2*h)+"px) translate(-50%,-100%)";}
