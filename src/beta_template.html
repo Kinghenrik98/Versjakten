@@ -573,6 +573,11 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .fl-list{display:grid;gap:10px}.fl-list button{display:flex;align-items:center;gap:14px;min-height:76px;border-radius:18px;border:1px solid var(--line);background:var(--panel);padding:12px 16px;text-align:left;color:var(--text)}
 .fl-list .e{font-size:34px}.fl-list b{display:block;font-size:17px}.fl-list small{color:var(--muted);font-size:13px}.fl-list .arr{margin-left:auto;color:var(--muted);font-size:22px}
 .kd-hint{margin-top:10px;font-size:14.5px;color:var(--accent)}
+.standgap{background:var(--cell);border-radius:10px;padding:9px 12px;margin:8px 0 10px;font-size:15px;text-align:center}.standgap b{color:var(--accent)}
+#standSeg{display:flex;gap:6px;margin-top:8px}#standSeg button{flex:1;padding:7px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text);font:inherit}#standSeg button.on{background:var(--accent);color:#1a1410;border-color:var(--accent);font-weight:700}
+.donebar .vnote2{font-size:12.5px;color:var(--muted);margin:0 0 6px;line-height:1.3}
+.lkslot small{font-weight:400;color:var(--muted)}
+.drtype{display:flex;gap:8px;margin:8px 0 4px}.drtype input{flex:1;min-width:0;font:inherit;font-size:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:2px solid var(--accent);background:var(--cell);color:var(--text)}.drtype .btn{width:auto;margin:0;padding:0 18px}
 </style>
 </head>
 <body>
@@ -609,7 +614,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
   <header>
     <button class="iconbtn" id="playHome" aria-label="Hem">🏠</button>
     <div id="fdots"></div><h1 id="playTitle">Vers<span>jakten</span><i class="beta">BETA</i></h1>
-    <div class="hdrR"><button class="iconbtn" id="cmpNow" aria-label="Jämför med andra" style="display:none">👥</button><button class="iconbtn" data-open="infoModal" aria-label="Regler">?</button></div>
+    <div class="hdrR"><button class="iconbtn" id="cmpNow" aria-label="Jämför med andra" style="display:none">👥</button><button class="iconbtn" id="standBtn" aria-label="Ställning" style="display:none">🏆</button><button class="iconbtn" data-open="infoModal" aria-label="Regler">?</button></div>
   </header>
   <div class="rounds" id="rounds"></div>
   <div class="verseBox" id="verseBox"><p class="verse" id="verse"></p><div id="legendBox"></div></div>
@@ -793,6 +798,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 
 <div class="modal" id="ctxModal"><div class="sheet" id="ctxBody"></div></div>
 
+<div class="modal" id="standModal"><div class="sheet" id="standBody"></div></div>
 <div class="modal" id="resModal"><div class="sheet" id="resBody"></div></div>
 
 <div class="modal" id="othModal"><div class="sheet" id="othBody"></div></div>
@@ -868,6 +874,7 @@ const NEWSKISS=true; // Rita & gissa som skisser – i båda sedan 2026-12-05 (l
 const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
 const NEWKIDS=true; // Versjakten för barn (lär dig versen, flanelltavlan, lärospel) – i båda sedan 2026-12-05
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
+const NEWDEC=IS_BETA; // dec-önskemål: svarta böcker spärrade, större vers, rätt bok ifylld, ställning under spel, hemskärm först (?gissa), Kör dagens vers
 const NEWHOME=true; // klara verser → startsidan, stort maratonkort, maratonlobby, Vers 1–5-knappar – i båda versionerna sedan 2026-12-03
 const NEWCMP=true; // andras gissningar först efter versen, jämför-raden överst, bläddra tillbaka – i båda versionerna sedan 2026-12-03
 const NEWUI=true; // nytt spelläge (bok-rad, jämför-pilar, vändanimation) – i båda versionerna
@@ -967,7 +974,9 @@ function dayNum(s){const [y,m,d]=s.split("-").map(Number);return Math.round(Date
 function addDays(s,n){return new Date((dayNum(s)+n)*864e5).toISOString().slice(0,10)}
 function weekStart(s){const wd=(new Date(dayNum(s)*864e5).getUTCDay()+6)%7;return addDays(s,-wd)}
 const TODAY=sthlmDate();
-function ansForDay(day,r){const dn=dayNum(day)-dayNum(START_DAY);const i=((dn*ROUNDS+r)%VERSES.length+VERSES.length)%VERSES.length;const [b,c,v,t]=VERSES[i];return {b,c,v,t,n:NOTES[i]||""}}
+const VMORE_FROM=null; // dag ("2026-12-15") då de nya verserna (index ≥ 426) börjar ingå i dagens/gruppens verser – sätts när det lanseras i båda
+function vlen(day){return VMORE_FROM&&day>=VMORE_FROM?VERSES.length:Math.min(426,VERSES.length)}
+function ansForDay(day,r){const dn=dayNum(day)-dayNum(START_DAY),L=vlen(day);const i=((dn*ROUNDS+r)%L+L)%L;const [b,c,v,t]=VERSES[i];return {b,c,v,t,n:NOTES[i]||""}}
 const ansFor=r=>ansForDay(TODAY,r);
 function prettyDate(s){return new Intl.DateTimeFormat("sv-SE",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(dayNum(s)*864e5)).replace(/^./,c=>c.toUpperCase())}
 
@@ -1025,6 +1034,10 @@ function score(g,a=ANS){
   return {book:g.b===a.b?"g":"x",digits:res};
 }
 function cmp(g,a=ANS){const x=[a.b,a.c,a.v],y=[g.b,g.c,g.v];for(let i=0;i<3;i++){if(x[i]<y[i])return -1;if(x[i]>y[i])return 1;}return 0}
+function autoBook(keep){ // rätt bok redan gissad → fyll i den; bara en bok kvar → den
+  if(!NEWDEC)return keep!=null&&possibleBooks()[keep]?keep:null;
+  if(st.guesses.some(g=>g.b===ANS.b))return ANS.b;const ok=possibleBooks(),left=ok.map((x,i)=>x?i:-1).filter(i=>i>=0);
+  if(left.length===1)return left[0];return keep!=null&&ok[keep]?keep:null;}
 function possibleBooks(){
   let lo=0,hi=BOOKS.length-1;const no=new Set();
   st.guesses.forEach(g=>{const d=cmp(g);if(g.b!==ANS.b)no.add(g.b);if(d>0)lo=Math.max(lo,g.b);if(d<0)hi=Math.min(hi,g.b);});
@@ -1097,7 +1110,7 @@ function renderHome(){
   if(n) today.add(ME.id);
   const cnt=today.size+" har spelat idag";
   $("playCard").innerHTML=done?"Dagens vers klar ✓<small>"+dayTotal()+" p · se resultat & topplista · "+cnt+"</small>"
-    :"Spela dagens vers<small>"+cnt+"</small>";
+    :(NEWDEC&&!homeGroup()?"Kör dagens vers":"Spela dagens vers")+"<small>"+cnt+"</small>";
   const run=store.get("vjb_mara"), best=maraBest();
   $("maraRow").innerHTML="<span class='ic'>🏃</span><span>"+(run&&!run.over&&run.n>0?"Fortsätt maraton · <b>"+run.n+"</b> i rad":"Maraton · "+(best?"rekord <b>"+best+"</b> i rad":"hur många verser klarar du i rad?"))+"</span><span class='arr'>›</span>";
   // bästa placering idag i en grupp
@@ -1217,7 +1230,7 @@ function renderHint(){
   else if(cur.d.length<4)h.innerHTML="<span class='guide'>Skriv <b>kapitel</b> och <b>vers</b> med siffrorna, t.ex. <b>06 03</b></span>";
   else h.innerHTML="<span class='guide'>Tryck på <b>✓</b> för att gissa</span>";
 }
-function fitVerse(){const box=$("verseBox"),v=$("verse");let s=NEWUI?18:document.body.classList.contains("focus")?26:21;v.style.fontSize=s+"px";while(s>12&&v.scrollHeight>box.clientHeight-6){s-=.5;v.style.fontSize=s+"px";}}
+function fitVerse(){const box=$("verseBox"),v=$("verse");let s=NEWUI?(NEWDEC?22:18):document.body.classList.contains("focus")?26:21;v.style.fontSize=s+"px";while(s>12&&v.scrollHeight>box.clientHeight-6){s-=.5;v.style.fontSize=s+"px";}}
 addEventListener("resize",()=>{if(SCREEN==="play")fitVerse()});
 function buildPad(){
   const p=$("pad");
@@ -1246,7 +1259,7 @@ function submit(){
   const won=cmp(g)===0;
   if(won||(!isFree()&&st.guesses.length>=MAX)){st.done=true;st.won=won;st.points=calcPoints();}
   saveSt();
-  cur={b:possibleBooks()[cur.b]?cur.b:null,d:""};
+  cur={b:autoBook(cur.b),d:""};
   busy=true;renderGrid({row:st.guesses.length-1,win:won});
   const wait=NEWUI?4*FLIP+520:won?650:4*STAGGER+DROP_MS;
   setTimeout(()=>{busy=false;renderGrid();renderRounds();updateCmpBtn(true);
@@ -1257,14 +1270,14 @@ function submit(){
 function openBooks(){
   if(st.done||busy)return;
   const ok=possibleBooks();
-  const item=i=>"<button class='bk"+(ok[i]?"":" dim")+(cur.b===i?" sel":"")+"' data-b='"+i+"'>"+BOOKS[i]+"</button>";
+  const item=i=>"<button class='bk"+(ok[i]?"":" dim")+(cur.b===i?" sel":"")+"' data-b='"+i+"'"+(NEWDEC&&!ok[i]?" disabled":"")+">"+BOOKS[i]+"</button>";
   let h="<h4>Gamla testamentet</h4><div class='ot'>";for(let i=0;i<39;i++)h+=item(i);
   h+="</div><h4>Nya testamentet</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);h+="</div><div class='pad-b'></div>";
   $("bookList").innerHTML=h;$("bookModal").classList.add("on");
   const first=cur.b!==null?cur.b:ok.indexOf(true);const el=$("bookList").querySelector("[data-b='"+first+"']");
   $("bookSheet").scrollTop=el&&st.guesses.length?Math.max(0,el.offsetTop-90):0;
 }
-$("bookList").onclick=e=>{const b=e.target.closest("button[data-b]");if(!b)return;cur.b=+b.dataset.b;$("bookModal").classList.remove("on");renderGrid();};
+$("bookList").onclick=e=>{const b=e.target.closest("button[data-b]");if(!b||b.disabled)return;cur.b=+b.dataset.b;$("bookModal").classList.remove("on");renderGrid();};
 
 /* färgförklaring */
 function legendHTML(){return "<div class='legend'><button class='lx' aria-label='Stäng'>✕</button><b style='font-size:14px'>Så läser du färgerna</b>"+
@@ -1299,6 +1312,7 @@ function renderRounds(){
     b.disabled=!unlocked;b.onclick=()=>{if(!busy&&unlocked&&r!==R)loadRound(r);};el.appendChild(b);}
 }
 function setPlayHeader(){
+  standShow();
   if($("cmpTop"))$("cmpTop").innerHTML="";
   if($("cmpNow"))$("cmpNow").style.display="none";
   if(MODE==="group"){const g=grpInfo(GID);$("playTitle").textContent=(g.emoji||"👥")+" "+g.name;$("playTitle").style.fontSize="19px";$("playHome").textContent="🏠";return;}
@@ -1308,9 +1322,37 @@ function setPlayHeader(){
   $("playHome").textContent=MODE==="mara"?"✕":"🏠";
 }
 $("playHome").onclick=()=>go("home");
+
+/* ställning medan man spelar (NEWDEC) */
+let STAND={per:"day"};
+function standShow(){const b=$("standBtn");if(b)b.style.display=NEWDEC&&ME&&MODE!=="duel"?"":"none";}
+function standGap(rows){const i=rows.findIndex(r=>ME&&r.id===ME.id);if(i<0)return rows.length?"Du har inte fått poäng än – "+esc(pName(rows[0].id))+" leder med <b>"+rows[0].pts+" p</b>":"Ingen har poäng än";
+  if(i===0)return rows.length>1?"🥇 Du leder med <b>"+(rows[0].pts-rows[1].pts)+" p</b> före "+esc(pName(rows[1].id)):"🥇 Du leder!";
+  const a=rows[i-1];return "Du är <b>"+(i+1)+":a</b> · <b>"+(a.pts-rows[i].pts)+" p</b> efter "+esc(pName(a.id));}
+async function openStand(){
+  $("standBody").innerHTML="<div class='mut' style='text-align:center;padding:20px'>Hämtar ställningen…</div>";$("standModal").classList.add("on");
+  try{const sc=await get("beta_scores?select=profile_id,day,round,attempts,solved,points,guesses&day=gte."+weekStart(TODAY)+"&limit=20000");
+    SCORES=SCORES.filter(x=>x.day<weekStart(TODAY)).concat(sc.filter(x=>!hidden(PROFILES[x.profile_id])));}catch(e){}
+  await loadGroupData().catch(()=>{});renderStand();}
+function renderStand(){
+  const gid=MODE==="group"?GID:homeGroup();let h="",rows;
+  if(MODE==="mara"){const sc=gid?"g"+gid:"all";rows=maraRows(sc).map(r=>({id:r.id,pts:Math.max(r.len,r.live)}));
+    h="<h3 style='margin:0 0 4px'>🏃 Maraton · "+esc(gid?grpInfo(gid).name:"Hela Sverige")+"</h3>";}
+  else if(gid){const from=STAND.per==="week"?weekStart(TODAY):TODAY;rows=gRows(gid,from,TODAY,true);
+    h="<h3 style='margin:0 0 4px'>"+esc((grpInfo(gid).emoji||"👥")+" "+grpInfo(gid).name)+"</h3>";}
+  else{rows=aggregate("all",STAND.per);h="<h3 style='margin:0 0 4px'>🇸🇪 Hela Sverige</h3>";}
+  if(MODE!=="mara")h+="<div class='seg' id='standSeg'><button data-per='day' class='"+(STAND.per==="day"?"on":"")+"'>Idag</button><button data-per='week' class='"+(STAND.per==="week"?"on":"")+"'>Veckan</button></div>";
+  h+="<div class='standgap'>"+standGap(rows)+"</div>";
+  const i=ME?rows.findIndex(r=>r.id===ME.id):-1;let show=rows.slice(0,8);if(i>=8)show=show.concat(rows.slice(i-1,i+2));
+  h+="<table>"+show.map(a=>{const k=rows.indexOf(a);return "<tr class='"+(ME&&a.id===ME.id?"me":"")+"'><td class='rank'>"+(k+1)+"</td><td><span class='pl'><span class='em'>"+esc(pEmoji(a.id))+"</span><span>"+esc(pName(a.id))+"</span></span></td><td class='n'>"+a.pts+"</td></tr>";}).join("")+"</table>";
+  if(!rows.length)h+="<div class='empty'>Ingen har spelat än – bli först!</div>";
+  h+="<p class='mut' style='font-size:12px;margin:8px 0 0'>Poängen räknas för verser som är klara. Din pågående vers räknas när du är klar.</p><button class='btn' data-close>Fortsätt gissa</button>";
+  $("standBody").innerHTML=h;const sg=$("standSeg");if(sg)sg.onclick=e=>{const b=e.target.closest("[data-per]");if(b){STAND.per=b.dataset.per;renderStand();}};
+}
+$("standBtn").onclick=openStand;
 function loadRound(r){
   MODE="day";setPlayHeader();
-  R=r;ANS=ansFor(r);st=loadSt(r);cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
+  R=r;ANS=ansFor(r);st=loadSt(r);cur={b:null,d:""};cur.b=autoBook(null);busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
   $("verse").textContent="”"+ANS.t+"”";renderRounds();renderGrid();maybeIntro();updateCmpBtn(false);
   if(st.done)finish(false);else{$("controls").style.display="";$("donebar").style.display="none";}
   fitVerse();
@@ -1382,7 +1424,7 @@ function tick(){
 /* ===== MARATON ===== */
 function maraBest(){const loc=store.get("vjb_mara_best")||0;let srv=0;if(ME)MRUNS.forEach(m=>{if(m.profile_id===ME.id&&m.length>srv)srv=m.length;});return Math.max(loc,srv)}
 function verseObj(i){const [b,c,v,t]=VERSES[i];return {b,c,v,t,n:NOTES[i]||""}}
-function todayIdx(){const dn=dayNum(TODAY)-dayNum(START_DAY);return [0,1,2].map(r=>((dn*ROUNDS+r)%VERSES.length+VERSES.length)%VERSES.length)}
+function todayIdx(){return dayIdx(TODAY)}
 function pickMaraVerse(used){
   const ban=new Set(todayIdx().concat(used));let i,tries=0;
   do{i=Math.floor(Math.random()*VERSES.length);tries++;}while(ban.has(i)&&tries<1000);
@@ -1394,7 +1436,7 @@ function loadMara(){
   MODE="mara";setPlayHeader();
   RUN=store.get("vjb_mara");
   if(!RUN||RUN.over||!RUN.st)newRun();
-  ANS=verseObj(RUN.cur);st=RUN.st;cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
+  ANS=verseObj(RUN.cur);st=RUN.st;cur={b:null,d:""};cur.b=autoBook(null);busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
   $("verse").textContent="”"+ANS.t+"”";renderRounds();renderGrid();
   if(st.done&&st.won)maraDone(false);else{$("controls").style.display="";$("donebar").style.display="none";}
   fitVerse();
@@ -1409,11 +1451,11 @@ function maraDone(fresh){
   if(st.won){
     if(fresh){RUN.n++;store.set("vjb_mara",RUN);if(RUN.n>(store.get("vjb_mara_best")||0))store.set("vjb_mara_best",RUN.n);maraLive(RUN.n);}
     renderRounds();
-    d.innerHTML="<div class='l1'>✓ "+ref+" · <b>"+RUN.n+" i rad</b></div><div class='l2'>"+(RUN.n>RUN.startBest?"🎉 Nytt rekord!":"Rekord: <b>"+maraBest()+"</b> · "+(maraBest()-RUN.n+1)+" kvar till nytt rekord")+"</div>"+
+    d.innerHTML="<div class='l1'>✓ "+ref+" · <b>"+RUN.n+" i rad</b></div>"+(NEWDEC&&ANS.n?"<div class='note vnote2'>"+esc(ANS.n)+"</div>":"")+"<div class='l2'>"+(RUN.n>RUN.startBest?"🎉 Nytt rekord!":"Rekord: <b>"+maraBest()+"</b> · "+(maraBest()-RUN.n+1)+" kvar till nytt rekord")+"</div>"+
       "<div class='btnrow'><button class='btn ghost' id='ctxBtn'>📖 Ge kontext</button><button class='btn' id='nextBtn'>Nästa vers →</button></div>";
     $("ctxBtn").onclick=()=>openCtx(ANS);$("nextBtn").onclick=maraNext;
   } else {
-    d.innerHTML="<div class='l1'>Slut! Rätt svar: "+ref+"</div><div class='l2'>Du klarade <b>"+RUN.n+"</b> i rad</div>"+
+    d.innerHTML="<div class='l1'>Slut! Rätt svar: "+ref+"</div>"+(NEWDEC&&ANS.n?"<div class='note vnote2'>"+esc(ANS.n)+"</div>":"")+"<div class='l2'>Du klarade <b>"+RUN.n+"</b> i rad</div>"+
       "<div class='btnrow'><button class='btn ghost' id='ctxBtn'>📖 Ge kontext</button><button class='btn' id='againBtn'>Kör igen</button></div>";
     $("ctxBtn").onclick=()=>openCtx(ANS);$("againBtn").onclick=()=>{newRun();loadMara();};
     if(fresh)maraOver();
@@ -1756,8 +1798,8 @@ function vSwitchHTML(){
 const GROUND=5;
 let GID=null, GRP={tab:"verses",btab:"g"}, GSCORES=[], GACT={}, CHAT={msgs:[],gid:null,prayer:false,pick:null}, chatTimer=null;
 function hstr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0}
-function dayIdx(day){const dn=dayNum(day)-dayNum(START_DAY);return [0,1,2].map(r=>((dn*ROUNDS+r)%VERSES.length+VERSES.length)%VERSES.length)}
-function groupVerses(gid,day=TODAY){const pub=dayIdx(day),ban=new Set(pub),out=pub.slice();let k=0;while(out.length<GROUND){const i=hstr(gid+"|"+day+"|"+k)%VERSES.length;k++;if(!ban.has(i)&&!out.includes(i))out.push(i);}return out}
+function dayIdx(day){const dn=dayNum(day)-dayNum(START_DAY),L=vlen(day);return [0,1,2].map(r=>((dn*ROUNDS+r)%L+L)%L)}
+function groupVerses(gid,day=TODAY){const pub=dayIdx(day),ban=new Set(pub),out=pub.slice();let k=0;while(out.length<GROUND){const i=hstr(gid+"|"+day+"|"+k)%vlen(day);k++;if(!ban.has(i)&&!out.includes(i))out.push(i);}return out}
 const gkey=(gid,r,day=TODAY)=>"vjb_g"+gid+"_"+day+"_"+r;
 const gLoad=(gid,r)=>{const x=r<ROUNDS?loadSt(r):(store.get(gkey(gid,r))||{guesses:[],done:false,saved:false});
   if(r>=DAYN&&x.done&&x.won&&x.guesses.length)x.points=PTS_WIN_G[x.guesses.length-1];return x;}; // gruppens extra: nya poäng (även för de som spelade innan bytet)
@@ -1878,7 +1920,7 @@ async function postResult(gid,kind,text){ // automatiskt resultatinlägg, en gå
 function loadGroupRound(gid,r){
   MODE="group";GID=gid;SCREEN="play";if(GROUP_FIRST)store.set("vjb_lastgroup",gid);
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-play"));document.body.classList.remove("nav-on");
-  setPlayHeader();R=r;ANS=verseObj(groupVerses(gid)[r]);st=gLoad(gid,r);cur={b:null,d:""};busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
+  setPlayHeader();R=r;ANS=verseObj(groupVerses(gid)[r]);st=gLoad(gid,r);cur={b:null,d:""};cur.b=autoBook(null);busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
   $("verse").textContent="”"+ANS.t+"”";renderRounds();renderGrid();maybeIntro();updateCmpBtn(false);
   if(st.done)groupRoundDone(false);else{$("controls").style.display="";$("donebar").style.display="none";}
   fitVerse();
@@ -2617,6 +2659,9 @@ if(NEWAPP&&ME&&pushOn())navigator.serviceWorker.ready.then(r=>r.pushManager.getS
 
 /* ===== BETA: Rita & gissa (live) – en ritar, de andra gissar boken ===== */
 const EV=[39,40,41,42]; // evangelierna
+// 📚 Berättelser (NEWDEC): [huvudord, bok, kap, vers, kort rad, rubrik att rita, andra godkända svar]. Live-ordläget: prompt = 2000 + index. Bokläget: läggs sist i RPROMPTS.
+const RSTORY=[["GOLIAT",8,17,49,"Herdepojken David besegrar jätten Goliat med en sten.","David mot Goliat",["DAVID","SLANGBELLA","SLUNGA","STEN","JÄTTE","JÄTTEN"]],["ARK",0,6,14,"Gud säger åt Noa att bygga en ark inför floden.","Noas ark med djuren",["NOA","NOAS","ARKEN","FLODEN","DJUREN","REGNBÅGE"]],["JONA",31,2,1,"Jona flyr från Gud och blir uppslukad av en stor fisk.","Jona i den stora fisken",["FISK","FISKEN","VAL","VALFISK","VALEN"]],["DANIEL",26,6,22,"Gud stänger lejonens gap när Daniel kastas i gropen.","Daniel i lejongropen",["LEJON","LEJONEN","LEJONGROP","LEJONGROPEN"]],["JERIKO",5,6,20,"Murarna rasar när folket blåser i hornen och ropar.","Jerikos murar rasar",["MURAR","MURARNA","MUR","BASUNER","BASUN","HORN","JOSUA"]],["RÖDAHAVET",1,14,21,"Gud delar havet så att Israel kan gå över på torr mark.","Röda havet delas",["HAVET","MOSE","MOSES","VATTEN","RÖDA HAVET"]],["BUSKE",1,3,2,"Gud talar till Mose ur en buske som brinner utan att brinna upp.","Den brinnande busken",["BUSKEN","BRINNANDEBUSKEN","MOSE","MOSES","ELD"]],["TORN",0,11,4,"Människorna vill bygga ett torn upp till himlen.","Babels torn",["BABEL","BABELSTORN","TORNET"]],["STEGE",0,28,12,"Jakob drömmer om en stege upp till himlen med änglar på.","Jakobs stege",["JAKOB","ÄNGLAR","ÄNGEL","DRÖM","STEGEN"]],["SIMSON",6,16,30,"Den starke Simson river templet med sina sista krafter.","Simson river templet",["PELARE","PELARNA","TEMPLET","HÅR"]],["SACKEUS",41,19,4,"Den lille tullmannen klättrar upp i ett träd för att se Jesus.","Sackeus i trädet",["TRÄD","TRÄDET","FIKONTRÄD","MULLBÄRSFIKONTRÄD","TULLINDRIVARE"]],["VATTNET",39,14,29,"Jesus går på sjön och Petrus försöker gå till honom.","Jesus går på vattnet",["JESUS","PETRUS","BÅT","STORM","SJÖN","VATTEN"]],["BRÖD",42,6,9,"En pojke har fem bröd och två fiskar – och tusentals blir mätta.","Fem bröd och två fiskar",["FISKAR","FISK","BRÖDEN","PILTEN","POJKEN"]],["SONEN",41,15,20,"Pappan springer emot sonen som kommer hem.","Den förlorade sonen",["FÖRLORADESONEN","GRISAR","SVIN","GRIS","FADERN","PAPPA"]],["SAMARIER",41,10,33,"En främling stannar och hjälper mannen vid vägen.","Den barmhärtige samariern",["SAMARIERN","ÅSNA","BARMHÄRTIGE","RÖVARE"]],["MANTEL",0,37,3,"Jakob ger Josef en fin mantel – och bröderna blir avundsjuka.","Josefs fina mantel",["JOSEF","ROCK","BRÖDER","BRÖDERNA"]],["KORG",1,2,3,"Moses mamma gömmer honom i en korg vid Nilen.","Mose i korgen",["MOSE","MOSES","NILEN","VASS","KORGEN","PRINSESSA"]],["KORPAR",10,17,6,"Korparna kommer med bröd och kött till Elia vid bäcken.","Elia och korparna",["ELIA","KORP","FÅGLAR","KORPARNA"]],["VAGN",11,2,11,"En vagn av eld kommer och Elia far upp i en stormvind.","Elia far till himlen",["ELIA","ELDVAGN","HÄSTAR","STORMVIND","VAGNEN"]],["ÅSNA",3,22,28,"Bileams åsna ser ängeln och börjar prata.","Bileams talande åsna",["BILEAM","ÅSNAN","ÄNGEL"]],["GIDEON",6,7,20,"Gideons 300 man blåser i horn och lyfter facklor.","Gideon och facklorna",["FACKLOR","FACKLA","KRUKOR","HORN"]],["ORM",0,3,1,"Ormen frestar Eva i Edens lustgård.","Ormen i lustgården",["ORMEN","EDEN","ÄPPLE","FRUKT","EVA","ADAM","TRÄD"]],["LASARUS",42,11,43,"Jesus ropar och den döde Lasarus kommer ut ur graven.","Lasarus kommer ut ur graven",["GRAV","GRAVEN"]],["KRUBBA",41,2,7,"Jesus föds och läggs i en krubba.","Jesus i krubban",["STALL","JESUS","BETLEHEM","HERDAR","KRUBBAN","JULEN"]],["STJÄRNA",39,2,9,"Stjärnan leder de vise männen till barnet.","De vise männen följer stjärnan",["VISEMÄNNEN","VISE","KAMELER","KAMEL","GÅVOR","STJÄRNAN"]],["TUPP",39,26,75,"Petrus minns Jesu ord när tuppen gal.","Petrus och tuppen",["PETRUS","TUPPEN","HANE"]],["DAMASKUS",43,9,3,"Ett ljus från himlen omstrålar Saulus på vägen.","Saulus på vägen till Damaskus",["SAULUS","PAULUS","LJUS","BLIND"]],["SKEPP",43,27,41,"Paulus skepp går på grund och bryts sönder av vågorna.","Paulus lider skeppsbrott",["PAULUS","SKEPPSBROTT","STORM","BÅT"]],["VIN",42,2,9,"På bröllopet i Kana blir vatten till vin.","Vatten blir vin",["KANA","BRÖLLOP","KRUKOR","VATTEN"]],["KLIPPAN",39,7,24,"Den kloke bygger sitt hus på klippan.","Huset på klippan",["HUS","HUSET","KLIPPA","BERGET","SAND"]],["HERDE",42,10,11,"Jesus är den gode herden som ger sitt liv för fåren.","Den gode herden",["FÅR","FÅREN","LAMM","GODEHERDEN","HERDEN"]],["GRAVEN",41,24,2,"Kvinnorna hittar stenen bortrullad – graven är tom.","Den tomma graven",["STEN","GRAV","UPPSTÅNDELSEN","TOMMAGRAVEN"]],["YXA",11,6,6,"Elisha får järnet från yxan att flyta upp.","Yxan som flöt",["YXAN","ELISHA","JÄRN"]],["ELD",43,2,3,"På pingstdagen kommer tungor som av eld över lärjungarna.","Pingst – tungor av eld",["TUNGOR","PINGST","ANDEN","ELDSTUNGOR","HELIGAANDEN"]],["ABEL",0,4,8,"Kain blir avundsjuk och dödar sin bror Abel.","Kain och Abel",["KAIN","BRÖDER"]],["BRUNN",42,4,7,"Jesus ber en kvinna vid brunnen om vatten.","Kvinnan vid brunnen",["BRUNNEN","VATTEN","KVINNAN","SAMARISKA"]]];
+const RSTORY_BOOK=[["David mot Goliat",[8]],["Noas ark med djuren",[0]],["Jona i den stora fisken",[31]],["Daniel i lejongropen",[26]],["Jerikos murar rasar",[5]],["Röda havet delas",[1]],["Den brinnande busken",[1]],["Babels torn",[0]],["Jakobs stege",[0]],["Simson river templet",[6]],["Sackeus i trädet",[41]],["Jesus går på vattnet",[39]],["Fem bröd och två fiskar",[42]],["Den förlorade sonen",[41]],["Den barmhärtige samariern",[41]],["Josefs fina mantel",[0]],["Mose i korgen",[1]],["Elia och korparna",[10]],["Elia far till himlen",[11]],["Bileams talande åsna",[3]],["Gideon och facklorna",[6]],["Ormen i lustgården",[0]],["Lasarus kommer ut ur graven",[42]],["Jesus i krubban",[41]],["De vise männen följer stjärnan",[39]],["Petrus och tuppen",[39]],["Saulus på vägen till Damaskus",[43]],["Paulus lider skeppsbrott",[43]],["Vatten blir vin",[42]],["Huset på klippan",[39]],["Den gode herden",[42]],["Den tomma graven",[41]],["Yxan som flöt",[11]],["Pingst – tungor av eld",[43]],["Kain och Abel",[0]],["Kvinnan vid brunnen",[42]]];
 const RPROMPTS=[["En orm i ett träd",[0]],["Noaks ark",[0]],["En regnbåge",[0]],["Babels torn",[0]],["Abraham räknar stjärnor",[0]],["Jakobs stege",[0]],["Josefs färgglada mantel",[0]],["Ett äpple i lustgården",[0]],
   ["Den brinnande busken",[1]],["Mose i en korg",[1]],["Röda havet delar sig",[1]],["Stentavlorna",[1]],["Guldkalven",[1]],["Manna från himlen",[1]],["Grodor överallt",[1]],
   ["Kopparormen på en stång",[3]],["Bileams talande åsna",[3]],["Jerikos murar rasar",[5]],["Simsons långa hår",[6]],["Gideons krukor och facklor",[6]],["Rut plockar ax",[7]],
@@ -2637,6 +2682,9 @@ const RPROMPTS=[["En orm i ett träd",[0]],["Noaks ark",[0]],["En regnbåge",[0]
   ["Det förlorade fåret",[39,41]],["Jesus tvättar lärjungarnas fötter",[42]],["Tomas känner på såren",[42]],["Kvinnan vid brunnen",[42]],["Jesus är vinstocken",[42]],
   ["Jesus döps (en duva)",EV],["Jesus rider in på en åsna",EV],["Tornkronan",[39,40,42]],["Jesus far upp till himlen",[41,43]],
   ["En ängel befriar Petrus ur fängelset",[43]],["Livets träd vid floden",[65]],["Lammet på tronen",[65]]];
+RPROMPTS.push(...RSTORY_BOOK); // index 110+ (nya läggs alltid sist)
+
+const GISSA_LINK=new URLSearchParams(location.search).has("gissa");
 let DRAW=null,DRAW_T=null,DRAW_LINK=new URLSearchParams(location.search).get("rita");
 function drawUrl(c){return location.origin+siteBase()+(IS_BETA?"beta/":"")+"?rita="+encodeURIComponent(c)}
 function drawShare(c){const txt="🎨 Rita & gissa i Versjakten! Någon ritar något ur Bibeln – gissa vilken bok: "+drawUrl(c);
@@ -2653,15 +2701,17 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function drawOpen(code){
   store.set("vjb_rita",{code,t:(ritaSaved()&&ritaSaved().code===code)?ritaSaved().t:Date.now()});if($("ritaBar"))$("ritaBar").remove();
   DRAW={code,since:0,state:null,strokes:[],pend:[],cur:null,color:"#111",width:5,round:-1,feedSeen:0};
-  $("drawScr").classList.add("on");document.body.classList.add("drawing");drawRender();drawPoll();clearInterval(DRAW_T);DRAW_T=setInterval(drawPoll,900);
+  $("drawScr").classList.add("on");document.body.classList.add("drawing");drawRender();drawPoll();clearInterval(DRAW_T);DRAW_T=setInterval(drawPoll,NEWDEC?380:900);
 }
 function drawClose(){const r=store.get("vjb_rita");if(r&&DRAW&&r.code===DRAW.code){if(DRAW.state&&DRAW.state.status==="done")store.del("vjb_rita");else{r.closed=true;store.set("vjb_rita",r);setTimeout(ritaBar,50);}}clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");$("drawBooks").classList.remove("on");}
 async function drawPoll(){
+  if(!DRAW||DRAW.polling)return;DRAW.polling=true;try{await drawPoll2();}finally{if(DRAW)DRAW.polling=false;}}
+async function drawPoll2(){
   if(!DRAW)return;let s;try{s=await rpc("draw_state",{p_code:ME.code,p_room:DRAW.code,p_since:DRAW.since});}catch(e){toast(e.message,3000);if(/finns inte|inte med|slut|gått ut/i.test(e.message))store.del("vjb_rita");return drawClose();}
   if(!DRAW)return;const newRound=s.round!==DRAW.round;
   if(newRound){DRAW.round=s.round;DRAW.since=0;DRAW.strokes=[];DRAW.view={s:1,x:0,y:0};DRAW.choices=null;DRAW.lt=null;DRAW.ltLoading=false;if(s.status==="play"&&DRAW.state)try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
   const mine=s.drawer===ME.id&&s.phase==="draw";
-  if(!mine)(s.strokes||[]).forEach(x=>{DRAW.strokes.push(x.d);DRAW.since=Math.max(DRAW.since,x.id);});
+  if(!mine){const got=(s.strokes||[]);if(NEWDEC&&!newRound)drawAnimIn(got.map(x=>x.d));got.forEach(x=>{DRAW.strokes.push(x.d);DRAW.since=Math.max(DRAW.since,x.id);});}
   else (s.strokes||[]).forEach(x=>{DRAW.since=Math.max(DRAW.since,x.id);});
   const prev=DRAW.state;DRAW.state=s;DRAW.t0=Date.now();
   (s.feed||[]).forEach(f=>{if(f.id>DRAW.feedSeen){DRAW.feedSeen=f.id;if(f.ok&&f.p!==ME.id&&prev)toast("🎉 "+pName(f.p)+" gissade rätt!");}});
@@ -2675,8 +2725,8 @@ function drawRender(full){
   if(s.status==="lobby"){
     const host=s.host===ME.id,pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length;
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span class='mut'>"+esc(s.code)+"</span></div>"+
-      "<div class='over' style='margin-top:10px'><div class='big'>🎨</div><h2>Väntar på spelare</h2><div class='died'>"+(liveWord()?"En i taget ritar ett ord ur Bibeln – t.ex. SPARV 🐦.<br>De andra ser teckningen växa fram och <b>stavar ordet</b> med bokstavsbrickor. Snabbast får mest poäng.":"En i taget ritar något ur Bibeln – t.ex. en orm 🐍 → 1 Mosebok.<br>De andra ser teckningen växa fram och gissar <b>boken</b>. Snabbast får mest poäng.")+"</div></div>"+
-      players+(host?"<div class='dlaps'><span>Alla ritar</span>"+[1,2,3].map(n=>"<button data-l='"+n+"' class='"+((s.laps||1)===n?"on":"")+"'>"+n+" "+(n===1?"gång":"gånger")+"</button>").join("")+"</div>":"<div class='mut' style='text-align:center;font-size:13px'>Alla ritar "+(s.laps||1)+" "+((s.laps||1)===1?"gång":"gånger")+"</div>")+(host?"<div class='dmode'><button data-m='bok' class='"+(liveWord()?"":"on")+"'>📖 Gissa bok</button><button data-m='ord' class='"+(liveWord()?"on":"")+"'>🔤 Stava ordet</button></div>":"<div class='mut' style='text-align:center;font-size:13px'>Läge: "+(liveWord()?"🔤 Stava ordet":"📖 Gissa bok")+"</div>")+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(n<2&&!tester?" disabled":"")+">"+(n<2&&tester?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(n<2&&tester?"<div class='mut' style='text-align:center;font-size:12.5px'>Testläge (bara admin/testare): du ritar själv. För att testa gissandet behövs en till person.</div>":""):"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
+      "<div class='over' style='margin-top:10px'><div class='big'>🎨</div><h2>Väntar på spelare</h2><div class='died'>"+(liveWord()?(NEWDEC?"En i taget ritar en bibelberättelse – t.ex. David mot Goliat.<br>De andra ser teckningen växa fram och <b>skriver</b> vad det är: GOLIAT, DAVID eller SLANGBELLA räknas alla. Snabbast får mest poäng.":"En i taget ritar ett ord ur Bibeln – t.ex. SPARV 🐦.<br>De andra ser teckningen växa fram och <b>stavar ordet</b> med bokstavsbrickor. Snabbast får mest poäng."):"En i taget ritar något ur Bibeln – t.ex. en orm 🐍 → 1 Mosebok.<br>De andra ser teckningen växa fram och gissar <b>boken</b>. Snabbast får mest poäng.")+"</div></div>"+
+      players+(host?"<div class='dlaps'><span>Alla ritar</span>"+[1,2,3].map(n=>"<button data-l='"+n+"' class='"+((s.laps||1)===n?"on":"")+"'>"+n+" "+(n===1?"gång":"gånger")+"</button>").join("")+"</div>":"<div class='mut' style='text-align:center;font-size:13px'>Alla ritar "+(s.laps||1)+" "+((s.laps||1)===1?"gång":"gånger")+"</div>")+(host?"<div class='dmode'><button data-m='bok' class='"+(liveWord()?"":"on")+"'>📖 Gissa bok</button><button data-m='ord' class='"+(liveWord()?"on":"")+"'>"+(NEWDEC?"⌨️ Skriv vad det är":"🔤 Stava ordet")+"</button></div>":"<div class='mut' style='text-align:center;font-size:13px'>Läge: "+(liveWord()?(NEWDEC?"⌨️ Skriv vad det är":"🔤 Stava ordet"):"📖 Gissa bok")+"</div>")+"<button class='btn' id='drInv'>📨 Bjud in (länk)</button>"+(host?"<button class='btn' id='drGo'"+(n<2&&!tester?" disabled":"")+">"+(n<2&&tester?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(n<2&&tester?"<div class='mut' style='text-align:center;font-size:12.5px'>Testläge (bara admin/testare): du ritar själv. För att testa gissandet behövs en till person.</div>":""):"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>");
     $("drX").onclick=drawClose;$("drInv").onclick=()=>drawShare(s.code);
     el.querySelectorAll(".dlaps [data-l]").forEach(b=>b.onclick=async()=>{if(s.laps===undefined){toast("Kör rita7.sql i Supabase först",3000);return;}try{await rpc("draw_set_laps",{p_code:ME.code,p_room:s.code,p_laps:+b.dataset.l});s.laps=+b.dataset.l;drawRender(true);drawPoll();}catch(e){toast(e.message,3000);}});
     el.querySelectorAll(".dmode [data-m]").forEach(b=>b.onclick=async()=>{if(s.mode===undefined){toast("Kör rita4.sql i Supabase först",3000);return;}try{await rpc("draw_set_mode",{p_code:ME.code,p_room:s.code,p_mode:b.dataset.m});s.mode=b.dataset.m;drawRender(true);drawPoll();}catch(e){toast(e.message,3000);}});if($("drGo"))$("drGo").onclick=async()=>{try{await rpc("draw_start",{p_code:ME.code,p_room:s.code});drawPoll();}catch(e){toast(e.message,3000);}};return;}
@@ -2686,20 +2736,21 @@ function drawRender(full){
       "<div class='mlb'>"+L.map((p,i)=>"<div class='row2' style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
       "<button class='btn' id='drAgain'>🎨 Ny omgång</button><button class='btn ghost' id='drX2'>Stäng</button>";
     $("drX").onclick=drawClose;$("drX2").onclick=drawClose;$("drAgain").onclick=()=>{drawClose();drawNew();};return;}
-  const me=s.drawer===ME.id,ph=s.phase,PW=s.prompt>=1000?SKWORDS[s.prompt-1000]:null,P=PW?[PW[0]]:s.prompt!=null?RPROMPTS[s.prompt]:null,left=drawLeft();
+  const me=s.drawer===ME.id,ph=s.phase,PW=s.prompt>=2000?RSTORY[s.prompt-2000]:s.prompt>=1000?SKWORDS[s.prompt-1000]:null,P=PW?[PW[5]||PW[0]]:s.prompt!=null?RPROMPTS[s.prompt]:null,left=drawLeft();
   const guessed=!!s.players.find(p=>p.id===ME.id)?.guessed,lt=DRAW.lt&&DRAW.lt.round===s.round?DRAW.lt:null;
   if(liveWord()&&!me&&ph==="draw"&&!lt&&!DRAW.ltLoading){DRAW.ltLoading=true;rpc("draw_letters",{p_code:ME.code,p_room:DRAW.code}).then(r=>{if(!DRAW)return;DRAW.ltLoading=false;DRAW.lt={round:s.round,word:!!r,len:r?r.len:0,tiles:r?r.tiles:[],typed:[],lock:0};drawRender(true);}).catch(()=>{if(DRAW)DRAW.ltLoading=false;});}
-  if(!full&&guessed&&$("drTiles"))full=true;
+  if(!full&&guessed&&($("drTiles")||$("drType")))full=true;
   if(full||!$("drCanvas")){
     let top="";
     if(ph==="choose")top=me?"<div class='dtask'>Välj vad du vill rita:</div><div class='dchoose' id='drChoose'></div>":"<div class='dtask'>"+esc(pName(s.drawer))+" väljer vad hen ska rita…</div>";
     else if(ph==="draw")top=me?"<div class='dtask'>Rita: <b>"+esc(P?P[0]:"")+"</b><small>Inga bokstäver eller siffror 😉</small></div>":"<div class='dtask'>"+(lt&&lt.word?"Vad ritar "+esc(pName(s.drawer))+"?":"Vilken bok? "+esc(pName(s.drawer))+" ritar…")+"</div>";
-    else top=PW?"<div class='dtask'>Det var <b>"+esc(PW[0])+"</b><small>✏️ Ritad av "+esc(pName(s.drawer))+"</small></div>":"<div class='dtask'>Det var <b>"+esc(P?P[0]:"?")+"</b> → "+esc((s.books||[]).map(b=>BOOKS[b]).join(" / "))+"</div>";
+    else top=PW?"<div class='dtask'>Det var <b>"+esc(PW[5]?PW[5]:PW[0])+"</b>"+(PW[6]?"<small>Rätt svar: "+esc([PW[0]].concat(PW[6]).join(", "))+"</small>":"")+"<small>✏️ Ritad av "+esc(pName(s.drawer))+"</small></div>":"<div class='dtask'>Det var <b>"+esc(P?P[0]:"?")+"</b> → "+esc((s.books||[]).map(b=>BOOKS[b]).join(" / "))+"</div>";
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>Runda "+s.round+" av "+s.rounds+"</b><span class='dtime' id='drTime'></span></div>"+players+top+
       "<div class='dcanvas'><canvas id='drCanvas' width='1200' height='1200'></canvas><button id='drZoom' class='dzoom' style='display:none'>⤢ Visa allt</button></div>"+
       (me&&ph==="draw"?"<div class='dtools'>"+["#111","#8a5a3c","#e0a854","#f08a24","#d9534f","#4caf50","#3f7fd0"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
         "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drUndo' class='w'>↶</button><button id='drClear' class='w'>🗑</button><button id='drDone' class='w' style='width:auto;padding:0 12px'>✓ Klar</button></div>":"")+
-      (!me&&ph==="draw"&&lt&&lt.word?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<div class='skboxes' id='drBoxes'></div><div class='skhint' id='drHint'>Tryck på bokstäverna och stava det som ritas.</div><div class='sktiles' id='drTiles'></div>"):"")+
+      (!me&&ph==="draw"&&lt&&lt.word&&NEWDEC?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<form class='drtype' id='drType' autocomplete='off'><input id='drIn' type='text' inputmode='text' autocapitalize='characters' spellcheck='false' placeholder='Skriv din gissning…' maxlength='24'><button class='btn' type='submit'>Gissa</button></form><div class='skhint' id='drHint'>"+(PW&&PW[6]?"Skriv ett namn eller en sak ur berättelsen – flera svar räknas.":"Skriv ordet som ritas.")+"</div>"):"")+
+      (!me&&ph==="draw"&&lt&&lt.word&&!NEWDEC?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<div class='skboxes' id='drBoxes'></div><div class='skhint' id='drHint'>Tryck på bokstäverna och stava det som ritas.</div><div class='sktiles' id='drTiles'></div>"):"")+
       (!me&&ph==="draw"&&(!liveWord()||lt&&!lt.word)?"<button class='btn' id='drGuess'>"+(guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
       (ph!=="draw"&&PW&&s.status==="play"?skVerseBox(PW):"")+
       "<div class='dfeed' id='drFeed'></div>";
@@ -2709,20 +2760,24 @@ function drawRender(full){
     if($("drGuess"))$("drGuess").onclick=()=>{if(!s.players.find(p=>p.id===ME.id)?.guessed)drawBookPicker();};
     drawCanvasInit(me&&ph==="draw");
     if($("drTiles"))drawLtKeys();
+    if($("drType"))drawTypeWire(PW);
   }
   drawRedraw();$("drPlayers").innerHTML=plist;
   if($("drGuess")&&s.players.find(p=>p.id===ME.id)?.guessed)$("drGuess").textContent="✓ Du gissade rätt!";
   if($("drGuess"))$("drGuess").style.visibility=$("drawBooks").classList.contains("on")?"hidden":"";
   $("drTime").textContent=left==null?"":"⏱ "+left+" s";
-  $("drFeed").innerHTML=(s.feed||[]).slice(-6).map(f=>"<div class='"+(f.ok?"ok":"")+"'>"+esc((f.p===ME.id?"Du":pName(f.p))+(f.ok?" gissade rätt! +"+f.pts:" gissade "+(f.b!=null&&f.b>=0?BOOKS[f.b]:"fel")))+"</div>").join("");
+  $("drFeed").innerHTML=(s.feed||[]).slice(-6).map(f=>"<div class='"+(f.ok?"ok":"")+"'>"+esc((f.p===ME.id?"Du":pName(f.p))+(f.ok?" gissade rätt! +"+f.pts:NEWDEC?" gissade fel":" gissade "+(f.b!=null&&f.b>=0?BOOKS[f.b]:"fel")))+"</div>").join("");
 }
 setInterval(()=>{if(DRAW&&$("drTime")){const l=drawLeft();$("drTime").textContent=l==null?"":"⏱ "+l+" s";}},500);
 // live-läge väljs av värden i lobbyn: 'bok' (gissa bok, genomskinlig boklista) eller 'ord' (stava ordet) – rita4.sql
 function liveWord(){return !!(DRAW&&DRAW.state&&DRAW.state.mode==="ord");}
 function drawChoices(){ // live: välj ett ord (samma ord som skisserna), de andra stavar det med bokstavsbrickor
-  if(!liveWord()){if(!DRAW.choices)DRAW.choices=[...RPROMPTS.keys()].sort(()=>Math.random()-.5).slice(0,3);
+  if(!liveWord()){if(!DRAW.choices){const nb=RSTORY_BOOK.length,base=RPROMPTS.length-nb;DRAW.choices=NEWDEC?[base+Math.floor(Math.random()*nb)].concat([...RPROMPTS.keys()].filter(i=>i<base).sort(()=>Math.random()-.5).slice(0,2)).sort(()=>Math.random()-.5):[...RPROMPTS.keys()].filter(i=>i<base).sort(()=>Math.random()-.5).slice(0,3);}
     $("drChoose").innerHTML=DRAW.choices.map(i=>"<button data-p='"+i+"'>"+esc(RPROMPTS[i][0])+"</button>").join("");
     $("drChoose").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p;try{await rpc("draw_pick",{p_code:ME.code,p_room:DRAW.code,p_prompt:i,p_books:RPROMPTS[i][1]});drawPoll();}catch(e){toast(e.message);}});return;}
+  if(NEWDEC){if(!DRAW.choices)DRAW.choices=[...RSTORY.keys()].sort(()=>Math.random()-.5).slice(0,3);
+    $("drChoose").innerHTML=DRAW.choices.map(i=>"<button data-p='"+i+"'>"+esc(RSTORY[i][5])+"<small> · "+esc(skRef(RSTORY[i]))+"</small></button>").join("");
+    $("drChoose").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p,w=RSTORY[i];try{await rpc("draw_pick_word",{p_code:ME.code,p_room:DRAW.code,p_prompt:2000+i,p_book:w[1],p_word:w[0]});drawPoll();}catch(e){toast(e.message);}});return;}
   if(!DRAW.choices){const idx=[...SKWORDS.keys()].sort(()=>Math.random()-.5).slice(0,3);DRAW.choices=idx;}
   $("drChoose").innerHTML=DRAW.choices.map(i=>"<button data-p='"+i+"'>"+SKWORDS[i][0]+"<small> · "+esc(skRef(SKWORDS[i]))+"</small></button>").join("");
   $("drChoose").querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.p,w=SKWORDS[i];try{await rpc("draw_pick_word",{p_code:ME.code,p_room:DRAW.code,p_prompt:1000+i,p_book:w[1],p_word:w[0]});drawPoll();}catch(e){toast(e.message);}});
@@ -2739,6 +2794,14 @@ async function drawLtType(k){const L=DRAW&&DRAW.lt;if(!L||L.busy||Date.now()<L.l
   L.lock=Date.now()+3000;$("drBoxes").classList.add("shake");$("drHint").textContent="Fel – vänta 3 sekunder.";$("drHint").classList.add("bad");try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){}
   drawLtKeys();setTimeout(()=>{if(!DRAW||DRAW.lt!==L||!$("drTiles"))return;L.typed=[];$("drBoxes").classList.remove("shake");$("drHint").textContent="Tryck på bokstäverna och stava det som ritas.";$("drHint").classList.remove("bad");drawLtKeys();},3000);
 }
+function wNorm(t){return String(t||"").toUpperCase().replace(/[^A-ZÅÄÖÉÜ]/g,"").replace(/É/g,"E").replace(/Ü/g,"U")}
+function drawTypeWire(PW){const f=$("drType"),inp=$("drIn");let busy=false;setTimeout(()=>{try{inp.focus({preventScroll:true});}catch(e){}},50);
+  f.onsubmit=async e=>{e.preventDefault();if(busy)return;const g=wNorm(inp.value);if(g.length<2)return;
+    let send=g;if(PW&&PW[6]&&[PW[0]].concat(PW[6]).map(wNorm).includes(g))send=PW[0]; // flera godkända svar → skicka huvudordet
+    busy=true;let r=null;try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:send});}catch(er){toast(er.message);}busy=false;
+    if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(er){}}inp.blur();drawPoll();return;}
+    if(r&&r.skip)return;
+    inp.value="";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");const h=$("drHint");if(h){h.textContent="❌ "+g+" – inte rätt, försök igen!";h.classList.add("bad");}try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(er){}};}
 function drawTools(){
   document.querySelectorAll(".dtools [data-c]").forEach(b=>b.onclick=()=>{DRAW.color=b.dataset.c;document.querySelectorAll(".dtools [data-c]").forEach(x=>x.classList.toggle("on",x===b));});
   document.querySelectorAll(".dtools [data-w]").forEach(b=>b.onclick=()=>{DRAW.width=+b.dataset.w;document.querySelectorAll(".dtools [data-w]").forEach(x=>x.classList.toggle("on",x===b));});
@@ -2767,7 +2830,7 @@ function drawCanvasInit(can){ // ritande (en finger) + nyp-zoom/panorera (två f
   if(!can)return;
   clearInterval(DRAW.ft);DRAW.ft=setInterval(()=>{if(DRAW&&DRAW.cur&&DRAW.cur.p.length>1){ // skicka pågående drag i bitar så de andra ser det live
     const c=DRAW.cur,part={k:c.k,c:c.c,w:c.w,p:c.p.slice()};DRAW.pend.push(part);const last=c.p[c.p.length-1];
-    const i=DRAW.strokes.indexOf(c);DRAW.strokes[i]=part;DRAW.cur={k:c.k,c:c.c,w:c.w,p:[last]};DRAW.strokes.push(DRAW.cur);drawFlush();}},400);
+    const i=DRAW.strokes.indexOf(c);DRAW.strokes[i]=part;DRAW.cur={k:c.k,c:c.c,w:c.w,p:[last]};DRAW.strokes.push(DRAW.cur);drawFlush();}},NEWDEC?160:400);
 }
 function drawUndo(){ // ta bort senaste hela draget (alla bitar med samma k)
   const all=drawFlat();let from=0;all.forEach((d,i)=>{if(d&&d.clear)from=i+1;});const gone=new Set(all.filter(d=>d&&d.undo).map(d=>d.undo));
@@ -2777,12 +2840,21 @@ function drawUndo(){ // ta bort senaste hela draget (alla bitar med samma k)
 function drawFlat(){const all=[];DRAW.strokes.forEach(d=>{if(d&&d.s)d.s.forEach(y=>all.push(y));else all.push(d);});return all;}
 async function drawFlush(){if(!DRAW||!DRAW.pend.length||DRAW.flushing)return;DRAW.flushing=true;const batch=DRAW.pend.splice(0);
   try{await rpc("draw_stroke",{p_code:ME.code,p_room:DRAW.code,p_data:{s:batch}});}catch(e){}if(DRAW){DRAW.flushing=false;if(DRAW.pend.length)drawFlush();}}
+function drawAnimIn(list){ // nya drag ritas fram mjukt under tiden till nästa hämtning i stället för att hoppa fram
+  const items=[];list.forEach(d=>{if(d&&d.s)d.s.forEach(y=>items.push(y));else items.push(d);});const pts=items.reduce((n,y)=>n+(y&&y.p?y.p.length:0),0);if(!pts)return;
+  const now=performance.now(),dur=360;let acc=0;items.forEach(y=>{if(!y||!y.p)return;y._t0=now+dur*acc/pts;y._d=Math.max(16,dur*y.p.length/pts);acc+=y.p.length;});
+  if(!DRAW.raf)DRAW.raf=requestAnimationFrame(drawAnimTick);}
+function drawAnimTick(){if(!DRAW)return;DRAW.raf=0;const more=drawRedraw();if(more)DRAW.raf=requestAnimationFrame(drawAnimTick);}
 function drawRedraw(){
   const cv=$("drCanvas");if(!cv)return;const x=cv.getContext("2d"),W=cv.width;x.fillStyle="#fff";x.fillRect(0,0,W,W);x.lineCap="round";x.lineJoin="round";
   const all=drawFlat();
   let from=0;all.forEach((d,i)=>{if(d&&d.clear)from=i+1;});const gone=new Set(all.filter(d=>d&&d.undo).map(d=>d.undo));
-  all.slice(from).forEach(d=>{if(!d||!d.p||!d.p.length||(d.k&&gone.has(d.k)))return;x.strokeStyle=d.c==="#f4efe6"?"#111":d.c;x.lineWidth=d.w*W/300;x.beginPath();x.moveTo(d.p[0][0]*W,d.p[0][1]*W);
-    if(d.p.length===1)x.lineTo(d.p[0][0]*W+.1,d.p[0][1]*W);d.p.forEach(q=>x.lineTo(q[0]*W,q[1]*W));x.stroke();});
+  const now=performance.now();let more=false;
+  all.slice(from).forEach(d=>{if(!d||!d.p||!d.p.length||(d.k&&gone.has(d.k)))return;let pp=d.p;
+    if(d._t0!=null){const f=(now-d._t0)/d._d;if(f<1){more=true;if(f<=0)return;pp=d.p.slice(0,Math.max(1,Math.ceil(d.p.length*f)));}else{delete d._t0;}}
+    x.strokeStyle=d.c==="#f4efe6"?"#111":d.c;x.lineWidth=d.w*W/300;x.beginPath();x.moveTo(pp[0][0]*W,pp[0][1]*W);
+    if(pp.length===1)x.lineTo(pp[0][0]*W+.1,pp[0][1]*W);pp.forEach(q=>x.lineTo(q[0]*W,q[1]*W));x.stroke();});
+  return more;
 }
 async function drawBookPicker(){
   // alla 66 böcker; varje fel gissning ger ledtråd (rita6.sql: 'dir') → böcker som inte kan vara rätt tonas ner,
@@ -3085,7 +3157,7 @@ function renderDuelRowInfo(){const r=$("duelRow");if(!r)return;const sm=r.queryS
   sm.textContent=turn?turn+" duell"+(turn>1?"er":"")+" väntar på dig":nw?nw+" nytt resultat":"Live, stegvis eller obegränsat – utmana någon";}
 async function createDuel(opp,kind){
   if(!DB_ON||!ME)return;kind=kind||DUEL_KIND;
-  const verse=Math.floor(Math.random()*VERSES.length);
+  const verse=Math.floor(Math.random()*vlen(TODAY)); // duellen delas med vanliga versionen
   try{const code=await rpc("create_duel",{p_code:ME.code,p_opponent:opp,p_verse:verse,p_kind:kind});
     if(kind==="live"){DUEL={code,kind,challenger:ME.id,opponent:opp,status:"waiting"};duelWait();if(!opp)duelShare(code,kind);return;}
     DUEL={code,kind,challenger:ME.id,opponent:opp,verse,status:"waiting",c_done:false,o_done:false};
@@ -3173,7 +3245,7 @@ function duelDone(fresh){
   $("controls").style.display="none";$("hint").innerHTML="&nbsp;";
   if(duelKind()!=="live"){duelAsyncFinish();return;}
   const d=$("donebar");d.style.display="block";
-  d.innerHTML="<div class='l1'>"+(st.won?"✓ Rätt på "+st.guesses.length+" försök":"Du klarade den inte")+" · <b>"+st.points+" p</b></div><div class='l2'>Väntar på "+esc(pName(duelSide(DUEL).opId))+"…</div>";
+  d.innerHTML="<div class='l1'>"+(st.won?"✓ Rätt på "+st.guesses.length+" försök":"Du klarade den inte")+" · <b>"+st.points+" p</b></div>"+(NEWDEC&&ANS.n?"<div class='note vnote2'>"+esc(ANS.n)+"</div>":"")+"<div class='l2'>Väntar på "+esc(pName(duelSide(DUEL).opId))+"…</div>";
   if(DUEL&&DUEL.status==="done")duelEnd();
 }
 /* --- duell utan tid: spara resultat och visa --- */
@@ -3412,14 +3484,25 @@ async function lekStart(){const s=LEK.s,d=s.data||{},G=LEKAR[s.game];let r;
   await lekSet("play",r.data,r.secret,{},true);}
 
 /* --- 🎭 Bluffversen --- */
-function bluffPick(used){
+const BLUFFX=DATA.bluff||[];
+function bvVerse(i){return i>=10000?BLUFFX[i-10000]:VERSES[i]}
+let BV_FREQ=null;function bvFreq(){if(!BV_FREQ){BV_FREQ={};VERSES.concat(BLUFFX).forEach(v=>(String(v[3]||"").match(new RegExp("["+LK_W+"]+","g"))||[]).forEach(w=>{w=w.toLowerCase();BV_FREQ[w]=(BV_FREQ[w]||0)+1;}));}return BV_FREQ}
+function bluffPickHard(used){ // NEWDEC: mindre kända verser och ett ovanligare ord (för den som kan sin Bibel)
+  const pool=BLUFFX.map((_,k)=>10000+k).concat(VERSES.map((_,k)=>k).filter(k=>k>=426));const fr=bvFreq();
+  for(let t=0;t<80;t++){const i=pool[Math.floor(Math.random()*pool.length)];if(used.includes(i))continue;const txt=bvVerse(i)[3]||"";
+    const words=[...new Set(txt.match(new RegExp("["+LK_W+"]+","g"))||[])].filter(w=>w.length>=5&&!LK_STOP.has(w.toLowerCase())&&!/^(Herren|Herrens|Gud|Guds|Israel|Israels|Jesus|Kristus)$/i.test(w));
+    if(!words.length)continue;words.sort((a,b)=>(fr[a.toLowerCase()]||0)-(fr[b.toLowerCase()]||0)||b.length-a.length);
+    const top=words.slice(0,Math.min(3,words.length));return {i,w:top[Math.floor(Math.random()*top.length)]};}
+  return bluffPickOld(used);}
+function bluffPick(used){return NEWDEC&&BLUFFX.length?bluffPickHard(used):bluffPickOld(used)}
+function bluffPickOld(used){
   for(let t=0;t<60;t++){const i=Math.floor(Math.random()*VERSES.length);if(used.includes(i))continue;const txt=VERSES[i][3]||"";
     const words=[...new Set(txt.match(new RegExp("["+LK_W+"]+","g"))||[])].filter(w=>w.length>=4&&!LK_STOP.has(w.toLowerCase()));
     if(!words.length)continue;const long=words.filter(w=>w.length>=5),pool=long.length?long:words;
     return {i,w:pool[Math.floor(Math.random()*pool.length)]};}
   return {i:0,w:"Kristus"};}
 function bluffBlank(t,w){return t.replace(new RegExp("(^|[^"+LK_W+"])"+w+"(?!["+LK_W+"])","gi"),"$1_____");}
-function bluffRound(d,sec){const used=sec.used||[],{i,w}=bluffPick(used),[b,c,v,t]=VERSES[i],base={step:(d.step||0)+1,round:(d.round||0)+1,rounds:d.rounds,mode:d.mode,lvl:d.lvl,ref:[b,c,v],text:bluffBlank(t,w)};
+function bluffRound(d,sec){const used=sec.used||[],{i,w}=bluffPick(used),[b,c,v,t]=bvVerse(i),base={step:(d.step||0)+1,round:(d.round||0)+1,rounds:d.rounds,mode:d.mode,lvl:d.lvl,ref:[b,c,v],text:bluffBlank(t,w)};
   if(d.mode==="val"){const L=BV_LVL[d.lvl||2],opts=lkShuf([w.toLowerCase(),...bvDecoys(w,d.lvl||2,L.n-1)]);
     return {data:{...base,phase:"pick",ends:lkNow()+L.s*1e3,opts},secret:{used:[...used,i],i,w,ans:opts.indexOf(w.toLowerCase())}};}
   return {data:{...base,phase:"write",ends:lkNow()+60e3},secret:{used:[...used,i],i,w}};}
@@ -3435,7 +3518,7 @@ function bvDecoys(w,lvl,n){w=w.toLowerCase();const all=bvWords().filter(x=>x!==w
 function bluffNext(s){const d=s.data,sec=s.secret||{};
   if(d.phase==="pick"){const add={},votes={},pts=BV_LVL[d.lvl||2].p;
     s.moves.forEach(m=>{const k=m.d&&m.d.o;if(k==null)return;votes[m.p]=+k;if(+k===sec.ans)add[m.p]=pts;});
-    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+10e3,i:sec.i,ans:sec.ans,word:sec.w,votes,knew:[],gain:add},sec,add);return;}
+    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+10e3,i:sec.i,full:bvVerse(sec.i)[3],ans:sec.ans,word:sec.w,votes,knew:[],gain:add},sec,add);return;}
   if(d.phase==="write"){const truth=lkNorm(sec.w),opts=[{t:sec.w.toLowerCase(),who:[],real:true}],knew=[];
     s.moves.forEach(m=>{const n=lkNorm(m.d&&m.d.w).slice(0,30);if(!n)return;if(n===truth){knew.push(m.p);return;}
       let o=opts.find(x=>lkNorm(x.t)===n);if(!o){o={t:n,who:[]};opts.push(o);}o.who.push(m.p);});
@@ -3445,10 +3528,10 @@ function bluffNext(s){const d=s.data,sec=s.secret||{};
   if(d.phase==="vote"){const opts=sec.opts||[],add={},votes={},g=(p,n)=>add[p]=(add[p]||0)+n;
     (sec.knew||[]).forEach(p=>g(p,2));
     s.moves.forEach(m=>{const k=+(m.d&&m.d.o),o=opts[k];if(!o||o.who.includes(m.p))return;votes[m.p]=k;if(o.real)g(m.p,2);else o.who.forEach(a=>g(a,1));});
-    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+15e3,i:sec.i,ans:opts.findIndex(o=>o.real),word:sec.w,who:opts.map(o=>o.fake?["v"]:o.who),votes,knew:sec.knew||[],gain:add},sec,add);return;}
+    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+15e3,i:sec.i,full:bvVerse(sec.i)[3],ans:opts.findIndex(o=>o.real),word:sec.w,who:opts.map(o=>o.fake?["v"]:o.who),votes,knew:sec.knew||[],gain:add},sec,add);return;}
   if(d.phase==="show"){if(d.round>=d.rounds){lekSet("done",{...d,phase:"end"},sec);return;}
     const r=bluffRound(d,sec);lekSet("play",r.data,r.secret);}}
-function bluffVerse(d,full){const [b,c,v]=d.ref;let t=esc(full?VERSES[d.i][3]:d.text);
+function bluffVerse(d,full){const [b,c,v]=d.ref;let t=esc(full?(d.full||(VERSES[d.i]||[])[3]||d.text):d.text);
   if(full)t=t.replace(new RegExp("(^|[^"+LK_W+"])("+d.word+")(?!["+LK_W+"])","gi"),"$1<span class='lkblank'>$2</span>");else t=t.replace(/_____/g,"<span class='lkblank'>_____</span>");
   return "<div class='lkverse'>"+t+"<small>"+esc(lkRef(b,c,v))+(full?" · <a href='"+yvUrl(b,c)+"' target='_blank' rel='noopener'>Läs i Bibeln</a>":"")+"</small></div>";}
 function bluffBody(s){const d=s.data,me=ME.id,done=s.done.includes(me);
@@ -3489,11 +3572,14 @@ function tidNext(s){const d=s.data;
   if(d.phase==="show"){const line=[...d.line];line.splice(d.pos,0,d.card);
     if(d.round>=d.rounds||!d.deck.length){lekSet("done",{...d,phase:"end"},{});return;}
     lekSet("play",{step:d.step+1,round:d.round+1,rounds:d.rounds,phase:"place",ends:lkNow()+25e3,line,card:d.deck[0],deck:d.deck.slice(1)},{});}}
+function tidSlotTxt(d,k,on){if(!NEWDEC)return on?"📍 Här":"＋ Lägg här";const ev=i=>"”"+esc(TEVENTS[i][0])+"”";
+  if(on)return "📍 "+esc(TEVENTS[d.card][0])+" <small>hamnar här</small>";
+  return k===0?"＋ Lägg FÖRE "+ev(d.line[0]):k===d.line.length?"＋ Lägg EFTER "+ev(d.line[k-1]):"＋ Mellan "+ev(d.line[k-1])+" och "+ev(d.line[k]);}
 function tidEv(i,cls){const e=TEVENTS[i];return "<div class='lkev"+(cls?" "+cls:"")+"'>"+esc(e[0])+"<small>"+esc(SHORT[e[1]]+" "+e[2])+"</small></div>";}
 function tidBody(s){const d=s.data,me=ME.id;
-  if(d.phase==="place"){const pk=LEK.pick[d.step],slot=k=>"<button class='lkslot"+(pk===k?" on":"")+"' data-pos='"+k+"'>"+(pk===k?"📍 Här":"＋ Lägg här")+"</button>";
-    return "<div class='lkcard'>"+esc(TEVENTS[d.card][0])+"<small>Var i Bibeln händer det här?</small></div>"+
-      "<div class='lkline'><div class='lkend'>▲ Början</div>"+slot(0)+d.line.map((x,k)=>tidEv(x)+slot(k+1)).join("")+"<div class='lkend'>▼ Slutet</div></div>"+
+  if(d.phase==="place"){const pk=LEK.pick[d.step],slot=k=>"<button class='lkslot"+(pk===k?" on":"")+"' data-pos='"+k+"'>"+tidSlotTxt(d,k,pk===k)+"</button>";
+    return "<div class='lkcard'>"+esc(TEVENTS[d.card][0])+"<small>"+(NEWDEC?"Tryck på en ＋-rad: ska händelsen ligga före, mellan eller efter korten? ▲ = tidigare i Bibeln":"Var i Bibeln händer det här?")+"</small></div>"+
+      "<div class='lkline'><div class='lkend'>▲ Början"+(NEWDEC?" av Bibeln (1 Mosebok)":"")+"</div>"+slot(0)+d.line.map((x,k)=>tidEv(x)+slot(k+1)).join("")+"<div class='lkend'>▼ Slutet"+(NEWDEC?" (Uppenbarelseboken)":"")+"</div></div>"+
       "<div class='skhint'>"+(pk!=null?"✓ Vald – du kan flytta den tills tiden är slut.":"Tryck där händelsen ska ligga.")+"</div>";}
   if(d.phase==="show"||d.phase==="end"){if(d.phase==="end")return "";
     const mine=d.picks[me],ok=mine===d.pos,line=[...d.line];line.splice(d.pos,0,d.card);
@@ -3503,7 +3589,7 @@ function tidBody(s){const d=s.data,me=ME.id;
       "<div class='lkline'>"+line.map(x=>tidEv(x,x===d.card?"new":"")).join("")+"</div>";}
   return "";}
 function tidWire(s){const d=s.data;document.querySelectorAll("#lekScr .lkslot").forEach(b=>b.onclick=async()=>{const k=+b.dataset.pos;
-  if(await lekMove({pos:k})){LEK.pick[d.step]=k;document.querySelectorAll("#lekScr .lkslot").forEach(x=>{const on=+x.dataset.pos===k;x.classList.toggle("on",on);x.textContent=on?"📍 Här":"＋ Lägg här";});
+  if(await lekMove({pos:k})){LEK.pick[d.step]=k;document.querySelectorAll("#lekScr .lkslot").forEach(x=>{const on=+x.dataset.pos===k;x.classList.toggle("on",on);x.innerHTML=tidSlotTxt(d,+x.dataset.pos,on);});
     const h=document.querySelector("#lekScr .lkline + .skhint");if(h)h.textContent="✓ Vald – du kan flytta den tills tiden är slut.";}});}
 
 /* --- 💬 Viskleken --- */
@@ -3998,8 +4084,10 @@ function lekRender(){
   else if(ME&&NEWRITA&&DRAW_LINK){const c=DRAW_LINK;DRAW_LINK=null;history.replaceState(null,"",location.pathname);drawJoin(c);}
   else if(ME&&DUEL_LINK){const c=DUEL_LINK;DUEL_LINK=null;history.replaceState(null,"",location.pathname);acceptDuel(c);}
   else if(ME&&LINK_PLAY&&await playFromLink()){}
-  else if(ME&&SCREEN==="home"&&homeGroup()){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg)){if(NEWHOME)go("home");else openGroup(hg,"chat");}else loadGroupRound(hg,gFirstOpen(hg));}
+  else if(ME&&SCREEN==="home"&&homeGroup()&&(!NEWDEC||GISSA_LINK)){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg)){if(NEWHOME)go("home");else openGroup(hg,"chat");}else loadGroupRound(hg,gFirstOpen(hg));}
+  else if(ME&&NEWDEC&&GISSA_LINK&&SCREEN==="home"){history.replaceState(null,"",location.pathname);go("play");}
   else if(SCREEN!=="play")go(SCREEN);
+  if(GISSA_LINK)history.replaceState(null,"",location.pathname);
   if(!DRAW)setTimeout(ritaResume,600);
   if(LEKON&&!LEK)setTimeout(lekResume,700);
   loadDuelInv();loadMyDuels();
