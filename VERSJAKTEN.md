@@ -135,7 +135,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   "Dina teckningar" visar status och hur många som gissat. Live-läget nås via "⚡ Rita live med kompisar".
   Tabeller `sketches`, `sketch_plays`; RPC `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`,
   `sketch_review_list`, `sketch_review` (intern `sketch_json`). Om RPC:erna saknas faller betan tillbaka till live-läget.
-- 🎲 Lekar (flaggan `NEWLEK` = bara betan, sedan 2026-12-05, `lek.sql`): "Mer att göra" → 🎲 Lekar → välj lek → rum, länk `?lek=KOD`.
+- 🎲 Lekar (flaggan `NEWLEK`, i båda sedan 2026-12-08, `lek.sql`, `lek.sql`): "Mer att göra" → 🎲 Lekar → välj lek → rum, länk `?lek=KOD`.
   Gemensamt rumssystem: tabeller `lek_rooms` (game, status, rev, `data` alla ser, `secret` bara värden), `lek_players`, `lek_moves`
   (drag per steg); RPC `lek_create`, `lek_join`, `lek_state`, `lek_set` (bara värden, kräver aktuell `rev` → inga dubbla poäng;
   `p_add` poäng, `p_reset` ny omgång), `lek_move`. Värdens app styr spelet (`lekHost`): går vidare när alla online svarat eller
@@ -202,7 +202,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - Ny version → fråga om omstart (sedan 2026-12-05, båda): `build_beta.py` sätter `APP_VER` (tidsstämpel). Sidan hämtar sig själv
   (no-store) vid återkomst till appen, efter 20 s och var 3:e min; nyare `APP_VER` → rad "🆕 Versjakten har uppdaterats
   [Starta om] ✕" längst ner (`#verBar`).
-- 💛 "Känner du dig nere?" (flaggan `NEWCHEER`, bara betan sedan 2026-12-05): rad på startsidan under "Mer att göra" →
+- 💛 "Känner du dig nere?" (flaggan `NEWCHEER`, i båda sedan 2026-12-08): rad på startsidan under "Mer att göra" →
   välj känsla (Orolig/Ledsen/Trött/Rädd/Ensam/Ge mig bara en vers) → uppmuntrande bibelord. Listan `CHEER` i mallen
   ([bok, kap, från, till, känslor, ev. startfras]); texten hämtas ur data.json (SFB15), så nya verser måste finnas där.
   Knappar: Ett ord till, Läs i Bibeln, Skicka till någon (dela), byt känsla. Första rutan visar BRIS 116 111 / Självmordslinjen 90101 / 112.
@@ -249,7 +249,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
-- Meny: Spela, Topplista, (Utbildning – bara beta), Grupper, Jag.
+- Meny: Spela, Topplista, Utbildning, Grupper, Jag.
 - Topplistor: Hela Sverige, Min församling, Min ort, Församlingsligan, grupper; Idag/Veckan/Totalt/Maraton.
 - Maraton (Valters idé): slumpade verser i rad tills miss; rekord + topplista. Pågående lopp syns i topplistan ("🏃 på 49") via `marathon_live`.
 - Märken, bibelresa (66 böcker), statistik.
@@ -259,8 +259,8 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - Chatt (bara medlemmar), reaktioner, böneämnen, spoilerskydd. Automatiska resultatinlägg sparas men visas inte; tydlig dagsrubrik.
   - 👑 dagens krona (bäst idag, annars gårdagens vinnare), 🔥 gruppens eld
 - Bjud in fler (dela-knapp), versionsbyte Vanlig/Beta/Admin för admin och testare.
-- Bara i betan: Utbildning (Paulus-ramsa, "sätt i ordning", 66 böcker med BibleProject-film, tips),
-  👥-knappen, "Utmana med ditt resultat", exempelreklam "Godispengen".
+- Utbildning (Paulus-ramsa, "sätt i ordning", 66 böcker med BibleProject-film, tips), "Utmana med ditt resultat" och
+  exempelreklam (växlar: Polkapengen, Valters rabalder "Gocart nära dig", Klasströjor) finns i båda. Bara i betan: 👥-knappen.
 
 ## Databas (Supabase)
 Tabeller: `profiles` (koder dolda via kolumnrättigheter; `is_admin`, `is_tester`), `groups`, `group_members`,
