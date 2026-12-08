@@ -85,7 +85,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     `DGK`). `duels.verse` = slumpfrö (`dgPlan`) → samma frågor för båda. Resultat via `duel_submit`, tabell `dgTable`.
     Listorna `DG_PLACES` (66 platser: 38 Israel + 8 i Egypten/Sinai + 20 på stora kartan med 7:e fältet "w", se nedan; SVG-kartan `mapBase` täcker lat 27.6–33.75, lon 29.6–36.6
     med Nilen/deltat, Röda havet, Suez- och Akababukten, grönt medelhavsklimat, skuggade berg (`mt`), etiketter som syns först vid zoom (`data-z`);
-    startvy = Nildeltat–Israel, zoom/panorera `mapView`), `DG_PERS` (43 personer à 5
+    startvy = Nildeltat–Israel, zoom/panorera `mapView`), `DG_PERS` (61 personer à 5 – de 18 sista (Eva … Kornelius) bara i nya dueller,
     ledtrådar, namnlista `DG_NAMES`) och `DG_TAL` (55 sifferfrågor) får bara fyllas på sist. Färre ord väljer bland de 426 första verserna.
     - 🌫️ Färre ord: nytt ord var 1,5 s, ✋ Jag vet! → boklista GT/NT, fel bok +3 ord, ge upp/missad = antal ord + 5. Minst ord vinner (score 1000 − ord).
     - 🗺️ Var hände det?: tryck på kartan, 100 − km fel. 5 platser.
@@ -289,6 +289,11 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - 🎯 Öva på kartan (`mapPractice`, `mp*`): "Mer att göra" → 🗺️ Öva på kartan, eller knappen i duellmenyn när Var hände det? är vald.
     Ensam, ingen tid, flikar Israel–Egypten / 🌍 Bibelns värld / 🔀 Blandat (`vjb_mp_set`), 💡 Ledtråd = streckad ring runt platsen,
     referensen visas, rätt svar + rad efter varje plats, summa i hörnet.
+- Rita & gissa "Menade du …?": hittar `drawCands` inget skickas ingen gissning – i stället visar `drawSuggest` upp till 3 närmaste ord ur hela
+  ordlistan (RSTORY inkl. andra svar + SKWORDS, ungefär hälften rätt bokstäver räcker, början av ord räcker) som knappar + "Nej" (skickar ändå).
+  `wPhon` gör nu också Ä→E, Å/Ö→O, J/Y→I. Förslagen kommer inte ur svaret, så de avslöjar inget.
+- 🕵️ Vem är jag?: 18 nya personer sist i `DG_PERS` + `DG_PX` (Eva, Sara, Isak, Rebecka, Rakel, Boas, Jonatan, Hanna, Jesaja, Jeremia, Nehemja,
+  Mordokai, Isebel, Marta, Maria Magdalena, Matteus (även Levi), Barnabas, Kornelius) – bara i nya dueller (gamla frön väljer bland de 43 första).
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
