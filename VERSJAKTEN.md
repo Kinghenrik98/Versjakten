@@ -83,7 +83,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     (tryck två gånger). Poäng 1000−antal gissningar; minst gissningar vinner.
   - Nya typer (2026-12-08, i båda, `duell4.sql`, kinds `ord`/`karta`/`vem`/`tal`): egen helskärm `#dgScr` (`dg*`-funktionerna,
     `DGK`). `duels.verse` = slumpfrö (`dgPlan`) → samma frågor för båda. Resultat via `duel_submit`, tabell `dgTable`.
-    Listorna `DG_PLACES` (46 platser: Israel + 8 i Egypten/Sinai sedan 2026-12-08 kväll; SVG-kartan `mapBase` täcker lat 27.6–33.75, lon 29.6–36.6
+    Listorna `DG_PLACES` (66 platser: 38 Israel + 8 i Egypten/Sinai + 20 på stora kartan med 7:e fältet "w", se nedan; SVG-kartan `mapBase` täcker lat 27.6–33.75, lon 29.6–36.6
     med Nilen/deltat, Röda havet, Suez- och Akababukten, grönt medelhavsklimat, skuggade berg (`mt`), etiketter som syns först vid zoom (`data-z`);
     startvy = Nildeltat–Israel, zoom/panorera `mapView`), `DG_PERS` (43 personer à 5
     ledtrådar, namnlista `DG_NAMES`) och `DG_TAL` (55 sifferfrågor) får bara fyllas på sist. Färre ord väljer bland de 426 första verserna.
@@ -92,7 +92,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     - 🕵️ Vem är jag?: 50/40/30/20/10 p per ledtråd, fel namn −5. Välj namn ur förslagen.
     - 🔢 Närmast vinner: 7 frågor, 20 s, knappsats. Exakt = 100, annars 100 − procent fel.
     Notistexter för nya typer finns i `notify_function.ts` men Edge Function `notify` är INTE omdeployad (då står Live-texten i notisen).
-  - Utan tid: utmanaren spelar först, sen kan länken skickas; den andra spelar när hen vill. `duel_submit` sparar resultat
+  - Utan tid: länken skickas direkt när duellen skapas (dela-rutan öppnas, sedan 2026-12-08); var och en spelar när de vill. `duel_submit` sparar resultat
     (`c_res`/`o_res`, `c_score`/`o_score`); motståndarens resultat syns först när man själv spelat. "Dina dueller" i
     duellmenyn (`my_duels`, 14 dagar): Din tur / Väntar / vem vann (🆕 tills man sett det). Duellkortet visar
     "N dueller väntar på dig" / "nytt resultat".
@@ -249,6 +249,25 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   (`NEWLEK`, även Viskleken), fokusprickar i spelvyn, "📨 Utmana med ditt resultat", gruppdelning med `?spela` (nu till vanliga).
   Undantag: 👥-knappen (bara betan). Exempelreklamen växlar mellan `ADS`: Polkapengen, Valters rabalder (Gocart nära dig), Klasströjor.
 
+## 2026-12-08 kväll 2 (direkt i vanliga, ingen flagga)
+- 🎨 Rita & gissa, skriv-läget: gissaren vet inte svaret (prompten döljs till reveal), så klienten matchar gissningen mot alla
+  `RSTORY`/`SKWORDS` (`drawCands`: `wPhon` gör Z→S, C→K, PH→F, W→V, dubbelbokstäver → en; `wLev` tillåter 1 fel från 5 bokstäver,
+  2 fel från 9; varje ord i en mening testas också) och skickar upp till 4 huvudord till `draw_guess_word`. Zackeus = SACKEUS,
+  "röda havet", "Den brinnande busken", "David" (→ GOLIAT) godtas. Ingen SQL.
+- 📨 Länken skickas direkt: duell utan tid (`createDuel` → `duelShare`), Rita-rum (`drawNew` → `drawShare`) och Lekar (`lekNew` → `lekShare`).
+  Introt i nya duelltyper har "📨 Skicka länken". `duell5.sql`: när utmanaren spelar klart fylls resultatet i på alla kopior av
+  samma utmaning (samma challenger/kind/verse) som skapats via länken innan – KÖR i Supabase (utan den saknar kopiorna utmanarens resultat).
+- Nya dueller (`dgSeedNew`): slumpfröet är delbart med 1009 (`dgV2`). Gamla frön ger exakt samma frågor som förut (38 platser, 43 personer).
+  - 🕵️ Vem är jag?: `DG_PX[namn]` = [svåra, medel, lätta] extra ledtrådar (2–2–1 per person, bl.a. namnets betydelse). `vemClues(pi)` tar
+    2 svåra + 2 medel + 1 lätt ur DG_PERS + DG_PX, seedat → olika startledtrådar varje duell, samma för båda.
+  - 🗺️ Var hände det?: två kartor (`MAPDEF`, `mapUse(id)`: `il` = Israel–Egypten–Sinai, `w` = 🌍 Bibelns värld lat 27–42.6, lon 10.5–49.5,
+    `mapBaseW` med Medelhavet, Svarta havet, Röda havet, Persiska viken, Nilen, Eufrat, Tigris, öar). `mapOf(pi)`, `mapPts(km)`:
+    stora kartan 100 − km/10, mkm = haversine där. Nya dueller: 3 platser `il` + 2 `w`. 20 platser på stora kartan: Nineve, Filippi,
+    Efesos, Patmos, Antiokia, Tarsus, Malta, Rom, Aten, Korint, Ur, Haran, Ararat, Babylon, Susa, Lystra, Cypern (Salamis), Berea, Laodikea, Troas.
+  - 🎯 Öva på kartan (`mapPractice`, `mp*`): "Mer att göra" → 🗺️ Öva på kartan, eller knappen i duellmenyn när Var hände det? är vald.
+    Ensam, ingen tid, flikar Israel–Egypten / 🌍 Bibelns värld / 🔀 Blandat (`vjb_mp_set`), 💡 Ledtråd = streckad ring runt platsen,
+    referensen visas, rätt svar + rad efter varje plats, summa i hörnet.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -279,7 +298,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
