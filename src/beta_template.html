@@ -3543,7 +3543,15 @@ const DG_PLACES=[
  ["Var bodde kvinnan som kung Saul sökte upp för att fråga de döda?",32.636,35.367,"Endor","1 Sam 28","Saul klädde ut sig och gick dit på natten."],
  ["Var gick Jesus på vattnet?",32.820,35.590,"Galileiska sjön","Matt 14","Petrus gick också en bit – tills han blev rädd."],
  ["Var red Jesus in på en åsna medan folket ropade hosianna?",31.776,35.236,"Jerusalem","Matt 21","Folket bredde ut mantlar och palmkvistar på vägen."],
- ["Var låg Jakobs son Josef i en brunn innan han såldes?",32.400,35.200,"Dotan","1 Mos 37:17","Bröderna vaktade fåren vid Dotan när de såg Josef komma."]
+ ["Var låg Jakobs son Josef i en brunn innan han såldes?",32.400,35.200,"Dotan","1 Mos 37:17","Bröderna vaktade fåren vid Dotan när de såg Josef komma."],
+ ["I vilket område i Egypten fick Jakobs familj bo?",30.75,31.75,"Gosen (östra Nildeltat)","1 Mos 47","Farao gav Josefs familj det bästa landet, Gosen, för deras boskap."],
+ ["På vilket berg fick Mose de tio budorden?",28.539,33.975,"Berget Sinai (enligt traditionen)","2 Mos 19–20","Platsen är inte säker – traditionen pekar ut Jebel Musa på södra Sinai."],
+ ["Vilken förrådsstad byggde israeliterna åt farao, tillsammans med Pitom?",30.80,31.83,"Ramses","2 Mos 1:11","Israeliterna tvingades bygga städer åt farao."],
+ ["Varifrån skickade Mose ut de tolv spejarna?",30.62,34.43,"Kadesh-Barnea","4 Mos 13","Tio spejare var rädda – bara Josua och Kaleb litade på Gud."],
+ ["Var byggde Salomo en flotta av skepp vid Röda havet?",29.55,34.95,"Esjon-Geber (vid Elat)","1 Kung 9:26","Skeppen seglade till Ofir och hämtade guld."],
+ ["I vilken stad var Josefs svärfar präst?",30.13,31.30,"On (Heliopolis)","1 Mos 41:45","Josef gifte sig med Asenat, dotter till prästen i On."],
+ ["Vilken egyptisk stad kallas Nof i Bibeln?",29.85,31.25,"Nof (Memfis)","Jer 46:14","Memfis var en av Egyptens största och äldsta städer."],
+ ["Till vilken egyptisk stad fördes Jeremia mot sin vilja?",30.86,32.17,"Tachpanches","Jer 43","Folket flydde till Egypten och tog Jeremia med sig."]
 ];
 // [namn, referens, 5 ledtrådar svår → lätt, extra namn som också godkänns]
 const DG_PERS=[
@@ -3728,38 +3736,62 @@ function bookPick(el,bad,cb){let t=0;
   draw();}
 
 /* --- 🗺️ Var hände det? --- */
-const MAPB={la0:30.9,la1:33.65,lo0:34.1,lo1:36.6},MAPW=1000,KMLON=Math.cos(32.2*Math.PI/180)*111.32;
+const MAPB={la0:27.6,la1:33.75,lo0:29.6,lo1:36.6},MAPW=1000,KMLON=Math.cos(30.7*Math.PI/180)*111.32;
 const MAPH=Math.round(MAPW*((MAPB.la1-MAPB.la0)*111.32)/((MAPB.lo1-MAPB.lo0)*KMLON));
 function mxy(la,lo){return [(lo-MAPB.lo0)/(MAPB.lo1-MAPB.lo0)*MAPW,(MAPB.la1-la)/(MAPB.la1-MAPB.la0)*MAPH]}
 function mll(x,y){return [MAPB.la1-y/MAPH*(MAPB.la1-MAPB.la0),MAPB.lo0+x/MAPW*(MAPB.lo1-MAPB.lo0)]}
-function mkm(a,b){return Math.hypot((a[0]-b[0])*111.32,(a[1]-b[1])*KMLON)}
+function mkm(a,b){return Math.hypot((a[0]-b[0])*111.32,(a[1]-b[1])*111.32*Math.cos((a[0]+b[0])/2*Math.PI/180))}
 function mpts(L){return L.map(p=>mxy(p[0],p[1]).map(v=>v.toFixed(1)).join(",")).join(" ")}
 let MAPBASE=null;
 function mapBase(){if(MAPBASE)return MAPBASE;
-  const coast=[[33.65,35.43],[33.56,35.37],[33.40,35.29],[33.27,35.19],[33.09,35.11],[32.92,35.07],[32.86,35.07],[32.82,35.01],[32.83,34.96],[32.70,34.94],[32.50,34.89],[32.33,34.85],[32.05,34.75],[31.80,34.64],[31.67,34.55],[31.50,34.43],[31.32,34.25],[31.22,34.05]];
-  const sea=[[34.5,33.0],[34.5,35.45]].concat(coast,[[31.2,33.0]]);
+  const coast=[[33.75,35.48],[33.65,35.43],[33.56,35.37],[33.40,35.29],[33.27,35.19],[33.09,35.11],[32.92,35.07],[32.86,35.07],[32.82,35.01],[32.83,34.96],[32.70,34.94],[32.50,34.89],[32.33,34.85],[32.05,34.75],[31.80,34.64],[31.67,34.55],[31.50,34.43],[31.29,34.24],
+    [31.15,33.85],[31.13,33.60],[31.20,33.10],[31.10,32.70],[31.26,32.32],[31.42,32.05],[31.52,31.84],[31.58,31.40],[31.60,31.05],[31.50,30.60],[31.47,30.37],[31.33,30.07],[31.20,29.90],[31.05,29.60]];
+  const sea=[[34.5,29.0],[34.5,35.5]].concat(coast,[[31.0,29.0]]);
+  const red=[[29.97,32.55],[29.60,32.35],[29.00,32.65],[28.30,33.05],[27.70,33.60],[27.25,33.82],[26.75,33.95],[26.75,36.05],[27.30,35.55],[27.60,35.25],[27.90,34.62],[28.30,34.72],[28.80,34.83],[29.30,34.95],[29.53,35.00],[29.55,34.95],[29.49,34.90],[29.03,34.67],[28.50,34.51],[27.86,34.30],[27.73,34.25],[28.20,33.55],[28.70,33.15],[29.30,32.85],[29.90,32.62]];
   const gal=[[32.89,35.60],[32.87,35.64],[32.82,35.65],[32.76,35.64],[32.71,35.59],[32.74,35.55],[32.80,35.52],[32.85,35.54],[32.88,35.57]];
   const jor=[[32.71,35.57],[32.60,35.57],[32.50,35.58],[32.35,35.55],[32.20,35.54],[32.05,35.52],[31.95,35.53],[31.86,35.55],[31.77,35.55]],jorn=[[33.25,35.62],[33.05,35.62],[32.89,35.60]];
   const dead=[[31.77,35.50],[31.76,35.57],[31.60,35.58],[31.50,35.58],[31.40,35.57],[31.30,35.53],[31.20,35.47],[31.10,35.46],[31.03,35.42],[31.10,35.39],[31.25,35.38],[31.35,35.39],[31.46,35.39],[31.55,35.40],[31.65,35.44]];
-  const lab=(la,lo,t,sz,rot,op,ls,it)=>{const [x,y]=mxy(la,lo);return "<text class='ml' data-s='"+sz+"' x='"+x.toFixed(0)+"' y='"+y.toFixed(0)+"' opacity='"+op+"' letter-spacing='"+ls+"' text-anchor='middle' transform='rotate("+rot+" "+x.toFixed(0)+" "+y.toFixed(0)+")'"+(it?" font-style='italic'":"")+">"+t+"</text>"};
+  const nile=[[26.70,31.55],[27.20,31.18],[27.60,30.85],[28.10,30.75],[28.70,30.80],[29.30,31.15],[29.80,31.25],[30.10,31.23]],ros=[[30.10,31.23],[30.50,30.95],[31.00,30.55],[31.47,30.37]],dam=[[30.10,31.23],[30.50,31.20],[31.00,31.45],[31.52,31.84]];
+  const delta=[[30.15,31.22],[30.60,30.75],[31.05,30.15],[31.33,30.07],[31.47,30.37],[31.60,31.05],[31.52,31.84],[31.26,32.32],[30.90,32.05],[30.55,31.70]];
+  const nilev=[[26.7,31.4],[27.2,31.05],[27.3,30.72],[28.1,30.6],[28.7,30.62],[29.3,30.95],[29.5,30.8],[29.25,30.55],[29.45,30.45],[29.8,31.05],[30.15,31.12],[30.15,31.35],[29.8,31.38],[29.3,31.3],[28.7,30.95],[28.1,30.9],[27.3,31.0],[27.2,31.3],[26.7,31.68]];
+  const green=[[33.75,35.48]].concat(coast.slice(1,18),[[31.25,34.55],[31.32,34.95],[31.45,35.22],[31.85,35.33],[32.3,35.38],[32.6,35.5],[32.3,35.62],[31.9,35.68],[31.5,35.72],[31.6,36.05],[32.3,36.1],[33.0,36.15],[33.75,36.45]]);
+  const water=(L,extra)=>"<polygon points='"+mpts(L)+"' fill='#2b4b5e' stroke='#6d8a96' stroke-width='1' vector-effect='non-scaling-stroke'"+(extra||"")+"/>";
+  const riv=(L,w,op)=>"<polyline points='"+mpts(L)+"' fill='none' stroke='#5b8fa6' stroke-width='"+w+"' opacity='"+(op||1)+"' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/>";
+  // berg: ljus topp + skugga åt sydost (enkel terrängskuggning)
+  const mt=(la,lo,rx,ry,rot,k)=>{const [x,y]=mxy(la,lo);k=k||1;rx*=1.8;ry*=1.8;return "<ellipse cx='"+(x+rx*.25).toFixed(1)+"' cy='"+(y+ry*.35).toFixed(1)+"' rx='"+rx+"' ry='"+ry+"' transform='rotate("+rot+" "+x.toFixed(1)+" "+y.toFixed(1)+")' fill='url(#mtS)' opacity='"+(.8*k)+"'/>"+
+    "<ellipse cx='"+x.toFixed(1)+"' cy='"+y.toFixed(1)+"' rx='"+rx+"' ry='"+ry+"' transform='rotate("+rot+" "+x.toFixed(1)+" "+y.toFixed(1)+")' fill='url(#mtL)' opacity='"+k+"'/>";};
+  const M=[[33.62,35.82,30,9,-55],[33.45,35.70,26,8,-55],[33.55,36.05,26,9,-50],[33.40,35.88,14,10,0,1.2],[32.98,35.35,14,8,-10],[32.69,35.05,16,5,-35],[32.45,35.25,12,8,-20],[32.20,35.24,14,9,-15],[31.95,35.22,13,9,-10],[31.70,35.15,13,9,-5],[31.48,35.10,14,8,0],
+    [32.45,35.80,14,8,-70],[32.10,35.75,14,7,-75],[31.70,35.72,14,6,-80],[31.25,35.68,14,6,-80],[30.85,35.62,16,7,-80],[30.45,35.52,16,8,-75],[30.10,35.42,16,8,-75],[30.65,34.82,22,10,-30],[30.35,34.95,16,8,-40],
+    [28.60,33.95,30,20,-30,1.25],[28.90,33.60,24,12,-40],[28.30,34.15,20,12,-35],[29.30,33.60,26,9,-10,.7],[28.35,32.70,18,8,-55,.9],[27.90,33.05,18,8,-55,.9],[29.05,32.35,16,6,-60,.7]];
+  const lab=(la,lo,t,sz,rot,op,ls,it,z)=>{const [x,y]=mxy(la,lo);return "<text class='ml' data-s='"+sz+"' data-z='"+(z||0)+"' x='"+x.toFixed(0)+"' y='"+y.toFixed(0)+"' opacity='"+op+"' letter-spacing='"+ls+"' text-anchor='middle' transform='rotate("+rot+" "+x.toFixed(0)+" "+y.toFixed(0)+")'"+(it?" font-style='italic'":"")+">"+t+"</text>"};
   const [jx,jy]=mxy(31.778,35.235);
-  MAPBASE="<rect x='-2000' y='-2000' width='5000' height='6000' fill='#3d342b'/><polygon points='"+mpts(sea)+"' fill='#1d2d38'/><polyline points='"+mpts(coast)+"' fill='none' stroke='#6d8a96' stroke-width='2' opacity='.7' vector-effect='non-scaling-stroke'/>"+
-    "<polyline points='"+mpts(jorn)+"' fill='none' stroke='#4f7f96' stroke-width='2' vector-effect='non-scaling-stroke'/><polyline points='"+mpts(jor)+"' fill='none' stroke='#4f7f96' stroke-width='2.5' vector-effect='non-scaling-stroke'/>"+
-    "<polygon points='"+mpts(gal)+"' fill='#2c5368' stroke='#6d8a96' stroke-width='1' vector-effect='non-scaling-stroke'/><polygon points='"+mpts(dead)+"' fill='#2c5368' stroke='#6d8a96' stroke-width='1' vector-effect='non-scaling-stroke'/>"+
-    lab(32.3,34.45,"MEDELHAVET",30,-72,.45,10)+lab(33.0,35.30,"GALILEEN",26,0,.4,5)+lab(32.27,35.18,"SAMARIEN",26,0,.4,5)+lab(31.45,35.0,"JUDEEN",26,0,.4,5)+lab(33.35,36.1,"ARAM",24,0,.35,5)+lab(31.9,36.05,"AMMON",22,0,.35,5)+lab(31.25,35.85,"MOAB",22,0,.35,5)+
-    lab(32.30,35.66,"Jordan",22,80,.55,0,1)+lab(31.40,35.70,"Döda havet",22,80,.55,0,1)+lab(32.80,35.86,"Galileiska sjön",20,0,.55,0,1)+
-    "<circle class='mdot' cx='"+jx.toFixed(1)+"' cy='"+jy.toFixed(1)+"' r='6' fill='#e8dccb' opacity='.75'/><text class='ml' data-s='20' x='"+(jx-12).toFixed(0)+"' y='"+(jy+7).toFixed(0)+"' text-anchor='end' opacity='.75'>Jerusalem</text>";
+  MAPBASE="<defs><radialGradient id='mtL'><stop offset='0' stop-color='#bba47c' stop-opacity='.9'/><stop offset='.55' stop-color='#9a8160' stop-opacity='.45'/><stop offset='1' stop-color='#8a7356' stop-opacity='0'/></radialGradient>"+
+    "<radialGradient id='mtS'><stop offset='0' stop-color='#0e0a06' stop-opacity='.75'/><stop offset='1' stop-color='#120d08' stop-opacity='0'/></radialGradient>"+
+    "<pattern id='dune' width='18' height='10' patternUnits='userSpaceOnUse'><path d='M0 7 q4.5 -5 9 0 t9 0' fill='none' stroke='#6e5a3e' stroke-width='.6' opacity='.3'/></pattern></defs>"+
+    "<rect x='-3000' y='-3000' width='7000' height='7000' fill='#4d3f2d'/><rect x='-3000' y='-3000' width='7000' height='7000' fill='url(#dune)'/>"+
+    "<polygon points='"+mpts(green)+"' fill='#3c4530' opacity='.9'/>"+"<polygon points='"+mpts(nilev)+"' fill='#3c5232'/><polygon points='"+mpts(delta)+"' fill='#3c5232'/>"+
+    M.map(m=>mt(m[0],m[1],m[2],m[3],m[4],m[5])).join("")+
+    "<polygon points='"+mpts(sea)+"' fill='#1d2d38'/><polyline points='"+mpts(coast)+"' fill='none' stroke='#6d8a96' stroke-width='1.5' opacity='.7' vector-effect='non-scaling-stroke'/>"+
+    "<polygon points='"+mpts(red)+"' fill='#1d2d38' stroke='#6d8a96' stroke-width='1.5' stroke-opacity='.7' vector-effect='non-scaling-stroke'/>"+
+    riv(nile,2.5)+riv(ros,1.8)+riv(dam,1.8)+riv(jorn,1.8)+riv(jor,2.2)+water(gal)+water(dead)+
+    water([[30.45,32.33],[30.40,32.40],[30.25,32.47],[30.20,32.43],[30.33,32.35]])+water([[29.50,30.45],[29.47,30.75],[29.42,30.70],[29.45,30.45]])+
+    lab(32.6,33.2,"MEDELHAVET",34,0,.42,12)+lab(29.55,30.35,"EGYPTEN",30,-90,.45,10)+lab(29.4,33.85,"SINAI",30,0,.45,10)+lab(28.2,34.0,"Sinaibergen",18,0,.5,0,1)+lab(31.95,34.95,"KANAAN",24,0,.4,6,0,-2.2)+
+    lab(30.4,34.55,"NEGEV",20,0,.4,5)+lab(30.6,35.85,"EDOM",20,0,.38,5)+lab(31.25,35.95,"MOAB",20,0,.38,5)+lab(33.35,36.25,"ARAM",20,0,.38,5)+
+    lab(28.6,31.0,"Nilen",20,-75,.6,0,1)+lab(28.7,32.85,"Suezviken",16,-55,.55,0,1,1.5)+lab(28.75,34.8,"Akababukten",16,-75,.55,0,1,1.5)+lab(27.55,34.55,"Röda havet",20,0,.55,0,1)+
+    lab(33.0,35.30,"GALILEEN",22,0,.4,5,0,2.2)+lab(32.27,35.18,"SAMARIEN",22,0,.4,5,0,2.2)+lab(31.45,35.0,"JUDEEN",22,0,.4,5,0,2.2)+lab(31.9,36.05,"AMMON",20,0,.35,5,0,2.2)+
+    lab(32.30,35.66,"Jordan",18,80,.55,0,1,2.2)+lab(31.40,35.70,"Döda havet",18,80,.55,0,1,1.6)+lab(32.80,35.86,"Galileiska sjön",17,0,.55,0,1,2.2)+
+    "<circle class='mdot' cx='"+jx.toFixed(1)+"' cy='"+jy.toFixed(1)+"' r='6' fill='#e8dccb' opacity='.8'/><text class='ml' data-s='18' data-z='0' x='"+(jx-8).toFixed(0)+"' y='"+(jy+5).toFixed(0)+"' text-anchor='end' opacity='.8'>Jerusalem</text>";
   return MAPBASE;}
 function mapView(el,opt){ // zoom/panorera SVG-kartan; opt.tap(x,y) när man trycker
   const svg=el.querySelector("svg");let vb=[0,0,MAPW,MAPH];const P=new Map();let moved=0,pinch=null,start=null;
   const ar=()=>el.clientHeight/el.clientWidth;
   const apply=()=>{const w=vb[2];svg.setAttribute("viewBox",vb.map(v=>v.toFixed(2)).join(" "));
     const s=w/el.clientWidth; // svg-enheter per skärmpixel
-    const zf=Math.min(1.5,Math.pow(MAPW/w,.25));svg.querySelectorAll(".ml").forEach(t=>t.setAttribute("font-size",(+t.dataset.s*0.45*zf*s).toFixed(2)));
+    const zf=Math.min(1.5,Math.pow(MAPW/w,.25));const zz=MAPW/w;svg.querySelectorAll(".ml").forEach(t=>{t.setAttribute("font-size",(+t.dataset.s*0.45*zf*s).toFixed(2));const z=+(t.dataset.z||0);t.style.display=(z<0?zz< -z:zz>=z)?"":"none";});
     svg.querySelectorAll(".mdot").forEach(c=>c.setAttribute("r",(4*s).toFixed(2)));
     svg.querySelectorAll(".pin").forEach(g=>{const [x,y]=g.dataset.p.split(",").map(Number);g.setAttribute("transform","translate("+x+" "+y+") scale("+s.toFixed(3)+")");});
     if(opt.onzoom)opt.onzoom(s);};
-  const clamp=()=>{const h=vb[2]*ar();vb[3]=h;const mw=MAPW*1.15;if(vb[2]>mw){vb[2]=mw;vb[3]=mw*ar();}if(vb[2]<40){vb[2]=40;vb[3]=40*ar();}
+  const clamp=()=>{const h=vb[2]*ar();vb[3]=h;const mw=MAPW*1.15;if(vb[2]>mw){vb[2]=mw;vb[3]=mw*ar();}if(vb[2]<18){vb[2]=18;vb[3]=18*ar();}
     vb[0]=Math.max(-0.1*MAPW,Math.min(MAPW*1.1-vb[2],vb[0]));vb[1]=Math.max(-0.1*MAPH,Math.min(MAPH*1.1-vb[3],vb[1]));};
   const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();return [vb[0]+(cx-r.left)/r.width*vb[2],vb[1]+(cy-r.top)/r.height*vb[3]];};
   const zoomAt=(f,cx,cy)=>{const [x,y]=toSvg(cx,cy);const nw=vb[2]*f;const r=svg.getBoundingClientRect();vb[2]=nw;vb[3]=nw*ar();vb[0]=x-(cx-r.left)/r.width*nw;vb[1]=y-(cy-r.top)/r.height*vb[3];clamp();apply();};
@@ -3774,8 +3806,8 @@ function mapView(el,opt){ // zoom/panorera SVG-kartan; opt.tap(x,y) när man try
     else if(P.size===1){const [p]=[...P.values()];start=[p[0],p[1],vb[0],vb[1]];moved=99;}};
   svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",e=>{P.delete(e.pointerId);pinch=null;start=null;});
   svg.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.deltaY>0?1.2:1/1.2,e.clientX,e.clientY);},{passive:false});
-  const r={zoom:f=>{const b=svg.getBoundingClientRect();zoomAt(f,b.left+b.width/2,b.top+b.height/2);},fit,all:()=>fit([0,0,MAPW,MAPH]),apply};
-  fit([0,0,MAPW,MAPH]);return r;}
+  const r={zoom:f=>{const b=svg.getBoundingClientRect();zoomAt(f,b.left+b.width/2,b.top+b.height/2);},fit,all:()=>{const p0=mxy(33.75,31.0),p1=mxy(28.3,36.6);fit([p0[0],p0[1],p1[0],p1[1]]);},apply};
+  const p0=mxy(33.75,31.0),p1=mxy(28.3,36.6);fit([p0[0],p0[1],p1[0],p1[1]]);return r;}
 function mapPin(la,lo,col,txt,left){const [x,y]=mxy(la,lo);return "<g class='pin' data-p='"+x.toFixed(1)+","+y.toFixed(1)+"'><path d='M0 0 C-4 -9 -11 -13 -11 -21 a11 11 0 1 1 22 0 c0 8 -7 12 -11 21z' fill='"+col+"' stroke='#14110f' stroke-width='1.5'/><circle cy='-21' r='4' fill='#14110f'/>"+
   (txt?"<text x='"+(left?-14:14)+"' y='-20' text-anchor='"+(left?"end":"start")+"' fill='"+col+"' font-size='13' font-weight='800' stroke='#14110f' stroke-width='3' paint-order='stroke'>"+esc(txt)+"</text>":"")+"</g>"}
 function mapStar(la,lo,txt){const [x,y]=mxy(la,lo);return "<g class='pin' data-p='"+x.toFixed(1)+","+y.toFixed(1)+"'><circle r='13' fill='#5f8f4e' opacity='.35'/><circle r='7.5' fill='#7fc265' stroke='#14110f' stroke-width='2'/><text x='12' y='20' fill='#bfe6ae' font-size='14' font-weight='800' stroke='#14110f' stroke-width='3.5' paint-order='stroke'>★ "+esc(txt)+"</text></g>"}

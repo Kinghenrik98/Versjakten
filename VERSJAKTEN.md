@@ -83,7 +83,9 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     (tryck två gånger). Poäng 1000−antal gissningar; minst gissningar vinner.
   - Nya typer (2026-12-08, i båda, `duell4.sql`, kinds `ord`/`karta`/`vem`/`tal`): egen helskärm `#dgScr` (`dg*`-funktionerna,
     `DGK`). `duels.verse` = slumpfrö (`dgPlan`) → samma frågor för båda. Resultat via `duel_submit`, tabell `dgTable`.
-    Listorna `DG_PLACES` (38 platser i Israel, egen SVG-karta `mapBase`, zoom/panorera `mapView`), `DG_PERS` (43 personer à 5
+    Listorna `DG_PLACES` (46 platser: Israel + 8 i Egypten/Sinai sedan 2026-12-08 kväll; SVG-kartan `mapBase` täcker lat 27.6–33.75, lon 29.6–36.6
+    med Nilen/deltat, Röda havet, Suez- och Akababukten, grönt medelhavsklimat, skuggade berg (`mt`), etiketter som syns först vid zoom (`data-z`);
+    startvy = Nildeltat–Israel, zoom/panorera `mapView`), `DG_PERS` (43 personer à 5
     ledtrådar, namnlista `DG_NAMES`) och `DG_TAL` (55 sifferfrågor) får bara fyllas på sist. Färre ord väljer bland de 426 första verserna.
     - 🌫️ Färre ord: nytt ord var 1,5 s, ✋ Jag vet! → boklista GT/NT, fel bok +3 ord, ge upp/missad = antal ord + 5. Minst ord vinner (score 1000 − ord).
     - 🗺️ Var hände det?: tryck på kartan, 100 − km fel. 5 platser.
