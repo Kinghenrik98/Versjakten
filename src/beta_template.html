@@ -615,6 +615,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 #standSeg{display:flex;gap:6px;margin-top:8px}#standSeg button{flex:1;padding:7px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text);font:inherit}#standSeg button.on{background:var(--accent);color:#1a1410;border-color:var(--accent);font-weight:700}
 .donebar .vnote2{font-size:12.5px;color:var(--muted);margin:0 0 6px;line-height:1.3}
 .lkslot small{font-weight:400;color:var(--muted)}
+.drsug{font:inherit;font-weight:800;font-size:14px;padding:6px 11px;margin:3px 2px;border-radius:10px;border:1px solid var(--accent);background:#2c2418;color:var(--accent)}.drsug.no{border-color:var(--line);color:var(--muted);background:none;font-weight:600}
 .drtype{display:flex;gap:8px;margin:8px 0 4px}.drtype input{flex:1;min-width:0;font:inherit;font-size:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:2px solid var(--accent);background:var(--cell);color:var(--text)}.drtype .btn{width:auto;margin:0;padding:0 18px}
 
 /* nya duelltyper (dgScr) */
@@ -3032,21 +3033,34 @@ async function drawLtType(k){const L=DRAW&&DRAW.lt;if(!L||L.busy||Date.now()<L.l
 }
 function wNorm(t){return String(t||"").toUpperCase().replace(/[^A-ZÅÄÖÉÜ]/g,"").replace(/É/g,"E").replace(/Ü/g,"U")}
 // Rita & gissa (skriv vad det är): godta små stavfel, ljudlika stavningar (Zackeus = Sackeus) och hela meningar
-function wPhon(t){return wNorm(t).replace(/PH/g,"F").replace(/TH/g,"T").replace(/CK/g,"K").replace(/Z/g,"S").replace(/C/g,"K").replace(/Q/g,"K").replace(/W/g,"V").replace(/X/g,"KS").replace(/(.)\1+/g,"$1")}
+function wPhon(t){return wNorm(t).replace(/Ä/g,"E").replace(/[ÅÖ]/g,"O").replace(/[JY]/g,"I").replace(/PH/g,"F").replace(/TH/g,"T").replace(/CK/g,"K").replace(/Z/g,"S").replace(/C/g,"K").replace(/Q/g,"K").replace(/W/g,"V").replace(/X/g,"KS").replace(/(.)\1+/g,"$1")}
 function wLev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length]}
 function wClose(g,w){if(g===w)return 2;const n=Math.max(g.length,w.length),tol=n>=9?2:n>=5?1:0;return tol&&Math.abs(g.length-w.length)<=tol&&wLev(g,w)<=tol?1:0}
 function drawCands(raw){const up=String(raw||"").toUpperCase(),toks=up.split(/[^A-ZÅÄÖÉÜ]+/).filter(t=>t.length>=3).map(wPhon),tests=[wPhon(up)].concat(toks),out=[];
   const chk=(main,alts)=>{const acc=[main].concat(alts||[]).map(wPhon);let best=0;acc.forEach((a,j)=>tests.forEach(t=>{const c=wClose(t,a);if(c)best=Math.max(best,c*2+(j?0:1));}));if(best)out.push([main,best]);};
   RSTORY.forEach(r=>chk(r[0],r[6]));SKWORDS.forEach(r=>chk(r[0]));
   return [...new Set(out.sort((a,b)=>b[1]-a[1]).map(x=>x[0]))];}
+function drawSuggest(raw){ // lösare: närmaste orden i hela ordlistan (ca hälften rätt bokstäver räcker)
+  const up=String(raw||"").toUpperCase(),tests=[wPhon(up)].concat(up.split(/[^A-ZÅÄÖÉÜ]+/).filter(t=>t.length>=3).map(wPhon)),best=new Map();
+  const add=(word,main)=>{const w=wPhon(word);if(w.length<3)return;let sc=99;tests.forEach(t=>{if(t.length<2)return;const d=wLev(t,w),n=Math.max(t.length,w.length),lim=Math.max(2,Math.floor(n*0.5));
+      let v=d<=lim?d/n:99;if(t.length>=3&&w.startsWith(t))v=Math.min(v,0.3*(1-t.length/w.length));sc=Math.min(sc,v);});
+    if(sc<99){const k=wNorm(word);if(!best.has(k)||best.get(k)[2]>sc)best.set(k,[word,main,sc]);}};
+  RSTORY.forEach(r=>[r[0]].concat(r[6]||[]).forEach(w=>add(w,r[0])));SKWORDS.forEach(r=>add(r[0],r[0]));
+  const L=[...best.values()].sort((a,b)=>a[2]-b[2]),out=[],seen=new Set();for(const x of L){if(seen.has(x[1]))continue;seen.add(x[1]);out.push([x[0],x[1]]);if(out.length===3)break;}return out;}
 function drawTypeWire(PW){const f=$("drType"),inp=$("drIn");let busy=false;setTimeout(()=>{try{inp.focus({preventScroll:true});}catch(e){}},50);
-  f.onsubmit=async e=>{e.preventDefault();if(busy)return;const g=wNorm(inp.value);if(g.length<2)return;
-    let tries=[g];if(PW&&PW[6]&&[PW[0]].concat(PW[6]).map(wNorm).includes(g))tries=[PW[0]]; // flera godkända svar → skicka huvudordet
-    else{const c=drawCands(inp.value);if(c.length)tries=c.slice(0,4);} // gissaren vet inte svaret: prova berättelserna som passar (stavfel, mellanslag, andra svar)
-    busy=true;let r=null;for(const w of tries){try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:w});}catch(er){toast(er.message);break;}if(r&&(r.ok||r.skip))break;}busy=false;
+  const h=()=>$("drHint");
+  const send=async(tries,lbl)=>{if(busy)return;busy=true;let r=null;for(const w of tries){try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:w});}catch(er){toast(er.message);break;}if(r&&(r.ok||r.skip))break;}busy=false;
     if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p"+(r.secs!=null?" · "+r.secs+" s":"")+(r.first?" · först! ⚡":""),2600);try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(er){}}inp.blur();drawPoll();return;}
     if(r&&r.skip)return;
-    inp.value="";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");const h=$("drHint");if(h){h.textContent="❌ "+g+" – inte rätt, försök igen!";h.classList.add("bad");}try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(er){}};}
+    inp.value="";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");if(h()){h().textContent="❌ "+lbl+" – inte rätt, försök igen!";h().classList.add("bad");}try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(er){}};
+  f.onsubmit=async e=>{e.preventDefault();if(busy)return;const g=wNorm(inp.value);if(g.length<2)return;
+    if(PW&&PW[6]&&[PW[0]].concat(PW[6]).map(wNorm).includes(g)){send([PW[0]],g);return;} // flera godkända svar → skicka huvudordet
+    const c=drawCands(inp.value);if(c.length){send(c.slice(0,4),g);return;} // gissaren vet inte svaret: prova berättelserna som passar
+    const sug=drawSuggest(inp.value); // riktigt felstavat → "Menade du …?" (förslagen kommer ur alla ord, inte ur svaret)
+    if(sug.length&&h()){h().classList.remove("bad");h().innerHTML="🤔 Menade du: "+sug.map(([d,m],k)=>"<button type='button' class='drsug' data-k='"+k+"'>"+esc(d)+"</button>").join(" ")+" <button type='button' class='drsug no'>Nej</button>";
+      h().querySelectorAll(".drsug[data-k]").forEach(b=>b.onclick=()=>{const [d,m]=sug[+b.dataset.k];inp.value=d;send([m],d);});
+      h().querySelector(".drsug.no").onclick=()=>send([g],g);return;}
+    send([g],g);};}
 function drawTools(){
   document.querySelectorAll(".dtools [data-c]").forEach(b=>b.onclick=()=>{DRAW.color=b.dataset.c;document.querySelectorAll(".dtools [data-c]").forEach(x=>x.classList.toggle("on",x===b));});
   document.querySelectorAll(".dtools [data-w]").forEach(b=>b.onclick=()=>{DRAW.width=+b.dataset.w;document.querySelectorAll(".dtools [data-w]").forEach(x=>x.classList.toggle("on",x===b));});
@@ -3666,7 +3680,26 @@ const DG_PERS=[
  ["Job","Job 1–42",["Jag bodde i landet Us.","Jag hade sju söner och tre döttrar.","Mina tre vänner kom för att trösta mig.","Jag förlorade nästan allt jag hade.","Jag sa: Herren gav och Herren tog."]],
  ["Nikodemus","Joh 3, 19",["Jag var farisé och en av judarnas ledare.","Jag kom till Jesus på natten.","Jag undrade hur en vuxen kan födas på nytt.","Jag hjälpte till att begrava Jesus.","Jesus sa till mig: Så älskade Gud världen."]],
  ["Barabbas","Matt 27",["Jag satt i fängelse.","Jag var en känd fånge.","Folket fick välja mellan mig och en annan fånge.","Pilatus släppte mig fri.","Folket ropade mitt namn i stället för Jesu."]],
- ["Pontius Pilatus","Matt 27, Joh 18–19",["Jag var romersk ståthållare.","Min fru hade en dröm.","Jag frågade: Vad är sanning?","Jag tvättade mina händer.","Jag dömde Jesus till döden."],["Pilatus"]]
+ ["Pontius Pilatus","Matt 27, Joh 18–19",["Jag var romersk ståthållare.","Min fru hade en dröm.","Jag frågade: Vad är sanning?","Jag tvättade mina händer.","Jag dömde Jesus till döden."],["Pilatus"]],
+ // nya 2026-12-08 kväll – bara i nya dueller (dgV2)
+ ["Eva", "1 Mos 2–4", ["Mitt namn hänger ihop med ordet för liv.", "Jag blev mamma till Kain, Abel och Set.", "Jag skapades av ett revben.", "En orm pratade med mig.", "Jag var den första kvinnan."]],
+ ["Sara", "1 Mos 12–23", ["Mitt namn betyder furstinna.", "Min man sa till farao att jag var hans syster.", "Jag gav min tjänarinna Hagar till min man.", "Jag skrattade när jag hörde att jag skulle få barn.", "Jag fick sonen Isak när jag var nittio år."], ["Saraj"]],
+ ["Isak", "1 Mos 21–35", ["Mitt namn betyder han skrattar.", "Jag grävde upp brunnar som filisteerna hade fyllt igen.", "Jag gifte mig med Rebecka.", "Jag blev lurad av min son när jag var blind.", "Min pappa Abraham var nära att offra mig."]],
+ ["Rebecka", "1 Mos 24–27", ["Min bror hette Laban.", "Jag gav vatten åt en främlings kameler.", "Jag fick tvillingar.", "Jag hjälpte min yngste son att lura sin pappa.", "Jag gifte mig med Isak."]],
+ ["Rakel", "1 Mos 29–35", ["Jag stal min pappas husgudar.", "Jag vaktade min pappas får.", "Min pappa lurade Jakob så att han gifte sig med min syster först.", "Jag dog när min yngste son föddes.", "Jag var mamma till Josef och Benjamin."]],
+ ["Boas", "Rut 2–4", ["Min mamma hette Rahab.", "Jag kom från Betlehem.", "Jag sa åt mina arbetare att låta extra ax falla.", "Jag vaknade mitt i natten och en kvinna låg vid mina fötter.", "Jag gifte mig med Rut."]],
+ ["Jonatan", "1 Sam 14–2 Sam 1", ["Jag klättrade upp för en klippa med min vapendragare och anföll filisteerna.", "Jag smakade honung fast min pappa förbjudit det.", "Jag gav min mantel och mitt svärd till en vän.", "Jag sköt pilar för att varna min vän.", "Jag var kung Sauls son och Davids bäste vän."]],
+ ["Hanna", "1 Sam 1–2", ["Min man hette Elkana.", "Min mans andra fru retade mig.", "Prästen Eli trodde att jag var berusad.", "Jag lovade att ge mitt barn åt Herren.", "Jag bad om en son och fick Samuel."]],
+ ["Jesaja", "Jes 1–66", ["Min pappa hette Amos.", "Jag gick naken och barfota i tre år som ett tecken.", "En serafim rörde vid mina läppar med ett glödande kol.", "Jag sa: Här är jag, sänd mig!", "Jag profeterade: Jungfrun ska föda en son och ge honom namnet Immanuel."]],
+ ["Jeremia", "Jer 1–52", ["Min pappa var prästen Hilkia.", "Gud sa att jag inte skulle gifta mig.", "Jag gick omkring med ett ok på halsen.", "Jag sänktes ner i en brunn full av dy.", "Jag kallas den gråtande profeten."]],
+ ["Nehemja", "Neh 1–13", ["Jag var munskänk hos den persiske kungen.", "Jag grät när jag hörde att Jerusalems murar var nerrivna.", "Jag red runt staden på natten och såg på murarna.", "Arbetarna byggde med ena handen och höll vapnet med den andra.", "Jag ledde bygget av Jerusalems murar."]],
+ ["Mordokai", "Est 2–10", ["Jag satt i kungens port.", "Jag avslöjade två hovmän som ville döda kungen.", "Jag vägrade böja mig för Haman.", "Haman lät bygga en galge åt mig.", "Jag uppfostrade min kusin Ester."]],
+ ["Isebel", "1 Kung 16–2 Kung 9", ["Min pappa var kung över sidonierna.", "Jag dödade Herrens profeter.", "Jag skrev brev i kungens namn och satte hans sigill på dem.", "Jag hotade att döda Elia.", "Jag var kung Ahabs fru."]],
+ ["Marta", "Luk 10, Joh 11–12", ["Jag bodde i Betania.", "Jag sa: Herre, om du hade varit här skulle min bror inte ha dött.", "Jag sa att det redan luktade illa i graven.", "Jag hade fullt upp med allt arbete när Jesus var på besök.", "Jag klagade på att min syster inte hjälpte mig."]],
+ ["Maria Magdalena", "Luk 8, Joh 20", ["Sju onda andar hade farit ut ur mig.", "Jag hjälpte Jesus och lärjungarna med det jag ägde.", "Jag stod vid korset.", "Jag trodde först att Jesus var trädgårdsmästaren.", "Jag var den första som såg Jesus efter uppståndelsen."], ["Magdalena"]],
+ ["Matteus", "Matt 9, Mark 2", ["Jag kallades också Levi.", "Min pappa hette Alfeus.", "Jag ordnade en stor fest för Jesus med många tullindrivare.", "Jag satt vid tullhuset när Jesus sa: Följ mig.", "Det första evangeliet i Nya testamentet har mitt namn."], ["Levi"]],
+ ["Barnabas", "Apg 4–15", ["Mitt riktiga namn var Josef.", "Jag var levit och kom från Cypern.", "Jag sålde en åker och gav pengarna till apostlarna.", "Jag tog med Saulus till apostlarna när de var rädda för honom.", "Jag reste med Paulus på hans första missionsresa."]],
+ ["Kornelius", "Apg 10", ["Jag bodde i Caesarea.", "Jag gav mycket åt de fattiga och bad alltid till Gud.", "En ängel sa åt mig att hämta en man från Joppe.", "Den helige Ande föll över oss medan Petrus talade.", "Jag var en romersk officer som Petrus döpte."]]
 ];
 // Vem är jag?: fler ledtrådar per person → olika startledtrådar i varje duell (bara nya dueller, se dgV2).
 // [svåra, medel, lätta] – blandas med de 5 i DG_PERS (2 första = svåra, 3–4 = medel, 5:e = lätt). Varje duell: 2 svåra, 2 medel, 1 lätt.
@@ -3713,7 +3746,25 @@ const DG_PX={
  "Job":[["Jag levde hundrafyrtio år till efter allt som hände.","Jag sa: Jag vet att min Återlösare lever."],["Jag satt i askan och skrapade mig med en lerskärva.","Min fru sa: Förbanna Gud och dö!"],["Gud gav mig dubbelt så mycket tillbaka som jag förlorat."]],
  "Nikodemus":[["Jesus kallade mig Israels lärare.","Jag frågade: Dömer vår lag en människa utan att först höra henne?"],["Jag kom med hundra skålpund myrra och aloe.","Jesus sa till mig att man måste födas på nytt."],["Jag besökte Jesus i smyg på natten."]],
  "Barabbas":[["Mitt namn betyder faderns son.","Jag var en rövare."],["Jag satt fängslad för upplopp och mord.","Det var sed att en fånge släpptes fri vid påsken."],["Jag blev fri – Jesus korsfästes i stället."]],
- "Pontius Pilatus":[["Herodes och jag blev vänner samma dag.","Jag sa: Vad jag har skrivit, det har jag skrivit."],["Jag sa: Se människan!","Jag satte upp en skylt på korset på tre språk."],["Mitt namn finns med i trosbekännelsen."]]
+ "Pontius Pilatus":[["Herodes och jag blev vänner samma dag.","Jag sa: Vad jag har skrivit, det har jag skrivit."],["Jag sa: Se människan!","Jag satte upp en skylt på korset på tre språk."],["Mitt namn finns med i trosbekännelsen."]],
+ "Eva":[["Jag sa: Med Herrens hjälp har jag fått en son.", "Gud gjorde kläder av skinn åt mig och min man."], ["Jag gav min man av frukten.", "Jag sa: Ormen bedrog mig, och jag åt."], ["Jag bodde i Edens lustgård med Adam."]],
+ "Sara":[["Jag hette först Saraj.", "Jag dog i Hebron när jag var 127 år."], ["Jag skickade bort Hagar och hennes son.", "Farao tog mig till sitt palats men drabbades av plågor."], ["Jag var gift med Abraham."]],
+ "Isak":[["Jag var ute på fältet i kvällningen när jag såg kamelerna komma med min brud.", "Jag blev 180 år gammal."], ["Jag bar själv veden upp på berget.", "Jag älskade Esau för att jag tyckte om vilt."], ["Jag var son till Abraham och Sara."]],
+ "Rebecka":[["Min pappa hette Betuel.", "När jag såg min blivande man tog jag slöjan och täckte mig."], ["Tvillingarna knuffades i min mage.", "Abrahams tjänare gav mig en guldring och armband."], ["Jag var mamma till Esau och Jakob."]],
+ "Rakel":[["Jag satt på husgudarna och sa att jag inte kunde resa mig.", "Jag begravdes vid vägen till Betlehem."], ["Jakob kysste mig vid brunnen och grät.", "Min syster hette Lea."], ["Jakob arbetade fjorton år för att få gifta sig med mig."]],
+ "Boas":[["Jag var farfars far till kung David.", "Jag satte mig i stadsporten med tio av de äldste."], ["Jag hälsade på skördefolket: Herren vare med er!", "Jag ägde åkern där en främmande kvinna plockade ax."], ["Jag blev pappa till Obed och farfars far till David."]],
+ "Jonatan":[["Min son Mefiboset var lam i båda fötterna.", "Jag dog på berget Gilboa."], ["Jag och David slöt ett förbund.", "David sjöng en klagosång när jag dog."], ["Min pappa var Israels förste kung."]],
+ "Hanna":[["Jag sjöng: Mitt hjärta fröjdar sig i Herren.", "Jag fick tre söner och två döttrar till."], ["Jag grät och ville inte äta.", "Varje år sydde jag en liten mantel åt min son."], ["Jag lämnade min son hos prästen Eli i Silo."]],
+ "Jesaja":[["Min son hette Shear-Jashuv.", "Jag lät skuggan gå tillbaka tio steg som tecken för kung Hiskia."], ["Jag såg Herren sitta på en hög tron och hans mantel fyllde templet.", "Jag skrev om Herrens tjänare som bar våra synder."], ["En av de stora profetböckerna i Gamla testamentet har mitt namn."]],
+ "Jeremia":[["Jag köpte en åker medan Jerusalem var belägrat.", "Kungen skar sönder min bokrulle och brände upp den."], ["Gud sa: Innan jag formade dig i moderlivet kände jag dig.", "Jag gick ner till krukmakarens hus."], ["Jag sa: Jag är för ung, jag kan inte tala."]],
+ "Nehemja":[["Min bror hette Hanani.", "Sanballat och Tobia hånade mitt arbete."], ["Muren blev klar på femtiotvå dagar.", "Jag bad en snabb bön innan jag svarade kungen."], ["Det finns en bok i Gamla testamentet med mitt namn, direkt efter Esra."]],
+ "Mordokai":[["Jag kom från Benjamins stam.", "Jag klädde mig i säcktyg och aska och klagade högt i staden."], ["Jag fick rida på kungens häst i kungliga kläder.", "Kungen kunde inte sova och fick höra att jag räddat hans liv."], ["Jag sa till Ester: Vem vet om du inte blivit drottning för en sådan tid som denna?"]],
+ "Isebel":[["Jag sminkade ögonen och smyckade håret innan jag dog.", "Hundarna åt upp mig, som Elia hade sagt."], ["Jag ordnade så att Nabot blev dödad.", "Jag kastades ut genom ett fönster."], ["Jag var den onda drottningen som Elia flydde ifrån."]],
+ "Marta":[["Jesus sa till mig: Jag är uppståndelsen och livet.", "Jag sa: Jag tror att du är Messias, Guds Son."], ["Jesus sa: Du gör dig bekymmer för mycket.", "Jag serverade på middagen när Jesus kom tillbaka till Betania."], ["Mina syskon hette Maria och Lasarus."]],
+ "Maria Magdalena":[["Jag gick till graven tidigt medan det ännu var mörkt.", "Jag sprang och berättade för Petrus att graven var tom."], ["Jesus sa mitt namn och då kände jag igen honom.", "Jag kom från Magdala vid Galileiska sjön."], ["Jag sa till lärjungarna: Jag har sett Herren!"]],
+ "Matteus":[["Mitt namn betyder Guds gåva.", "Fariséerna klagade på att Jesus åt hemma hos mig."], ["Jag var en av de tolv apostlarna.", "Jag lämnade allt och följde Jesus."], ["Jag var tullindrivare innan jag blev lärjunge."]],
+ "Barnabas":[["Mitt namn betyder tröstens son.", "I Lystra trodde folket att jag var guden Zeus."], ["Paulus och jag blev oense om Markus och gick åt olika håll.", "Församlingen i Jerusalem skickade mig till Antiokia."], ["Jag var Paulus reskamrat innan Silas."]],
+ "Kornelius":[["Jag var officer vid den italienska kohorten.", "Jag föll ner vid Petrus fötter, men han sa: Stå upp, jag är också en människa."], ["Jag skickade två tjänare och en soldat till Joppe.", "Jag hade samlat släkt och nära vänner hemma hos mig."], ["Jag brukar räknas som den första icke-juden som blev kristen."]]
 };
 const DG_NAMES=[...new Set(DG_PERS.flatMap(p=>[p[0]]).concat(["Eva","Abel","Set","Enok","Metusalem","Lot","Sara","Hagar","Ismael","Isak","Rebecka","Rakel","Lea","Laban","Ruben","Juda","Benjamin","Potifar","Farao","Jetro","Kaleb","Rahab","Boas","Noomi","Eli","Jonatan","Batseba","Absalom","Natan","Ahab","Isebel","Hiskia","Josia","Josafat","Jesaja","Jeremia","Hesekiel","Esra","Nehemja","Mordokai","Haman","Sadrak","Mesak","Abed-Nego","Hosea","Amos","Mika","Malaki","Sakarias","Elisabet","Andreas","Jakob (apostel)","Johannes (apostel)","Filippus","Bartolomeus","Matteus","Markus","Lukas","Herodes","Kajafas","Maria Magdalena","Marta","Simon från Kyrene","Barnabas","Silas","Kornelius","Tabita","Ananias","Safira","Apollos","Priskilla","Akvila","Filemon","Onesimus","Titus","Melkisedek","Abimelek","Jefta","Hanna","Elkana","Mikal","Uria","Joab","Jerobeam","Rehabeam","Isai"]))].sort((a,b)=>a.localeCompare(b,"sv"));
 // [fråga, svar, referens, kort rad]
