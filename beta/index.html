@@ -604,6 +604,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .bpkg{overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bpkg button{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--cell);font-size:13px;padding:4px 3px;overflow-wrap:anywhere;line-height:1.15}.bpkg button:disabled{opacity:.3;text-decoration:line-through}
 .mapbox{position:relative;flex:1;min-height:280px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#3d342b}.mapbox,.mapbox *{touch-action:none}
 .mapbox svg{display:block;width:100%;height:100%;font-family:var(--sans);font-weight:600}.mapbox .ml{fill:#e8dccb}
+.mpset{margin-bottom:8px}.mpset button{font-size:13px;padding:9px 4px}
 .mzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.mzoom button{width:38px;height:38px;border-radius:9px;background:#14110fcc;border:1px solid var(--line);font-size:18px}
 .rr{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-top:4px}.rr b{font-family:var(--serif);font-size:20px;color:var(--accent)}
 .vempp{display:flex;align-items:center;justify-content:space-between}.vdots{display:flex;gap:5px}.vdots i{width:22px;height:7px;border-radius:4px;background:var(--gray)}.vdots i.on{background:var(--accent)}.vpts{font-family:var(--serif);font-size:20px;color:var(--accent)}
@@ -1214,7 +1215,7 @@ function renderHome(){
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
       mr.classList.add("mbig");mr.style.display="";if(mr.previousElementSibling!==($("qzHome")||$("playCard")))($("qzHome")||$("playCard")).after(mr);
       mr.innerHTML="<span class='ic'>🏃</span><span><b class='t'>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · <b>"+run2.n+"</b> i rad":best?"Ditt rekord <b>"+best+"</b> i rad"+(mi>=0&&best?" · "+(mi+1)+":a i "+esc(lab):""):"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
-    $("moreRow").innerHTML=(ALLB||NEWKIDS?"<button data-more='kids'><span class='mi'>🧸</span><span><b>Versjakten för barn</b><small>4–12 år · lär dig Bibeln</small></span></button>":"")+(ALLB||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+(LEKON?"<button data-more='lek'><span class='mi'>🎲</span><span><b>Lekar</b><small>"+Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>LEKAR[k].name).join(" · ")+"</small></span></button>":"")+"<button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
+    $("moreRow").innerHTML=(ALLB||NEWKIDS?"<button data-more='kids'><span class='mi'>🧸</span><span><b>Versjakten för barn</b><small>4–12 år · lär dig Bibeln</small></span></button>":"")+(ALLB||NEWAPP?(NEWRITA?"<button data-more='rita'><span class='mi'>🎨</span><span><b>Rita & gissa</b><small>"+(NEWSKISS?"Gissa ordet från andras teckningar":"Live – rita, de andra gissar boken")+"</small></span></button>":"")+(LEKON?"<button data-more='lek'><span class='mi'>🎲</span><span><b>Lekar</b><small>"+Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>LEKAR[k].name).join(" · ")+"</small></span></button>":"")+"<button data-more='karta'><span class='mi'>🗺️</span><span><b>Öva på kartan</b><small>Var hände det? Israel och Bibelns värld</small></span></button><button data-more='remind'><span class='mi'>🔔</span><span><b>Notiser</b><small>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span></button>":"")+(NEWHOME?"":"<button data-more='mara'><span class='mi'>🏃</span><span><b>Maraton</b><small>"+(run2&&!run2.over&&run2.n>0?"Fortsätt · "+run2.n+" i rad":best?"Rekord "+best:"Hur många i rad?")+"</small></span></button>")+
       "<button data-more='week'><span class='mi'>📖</span><span><b>Veckans bok</b><small>"+esc(BOOKS[wb])+"</small></span></button>"+
       "<button data-more='quiz'><span class='mi'>❓</span><span><b>Snabbquiz</b><small>5 frågor"+(store.get("vjb_quiz_best")?" · rekord "+store.get("vjb_quiz_best")+"/5":"")+"</small></span></button>"+
       "<button data-more='order'><span class='mi'>🔢</span><span><b>Ordningen</b><small>Sätt böckerna i ordning</small></span></button>";}
@@ -1255,6 +1256,7 @@ $("moreRow").onclick=e=>{const b=e.target.closest("button[data-more]");if(!b)ret
   if(k==="mara"){NEWHOME?openMaraLobby():go("mara");return;}
   if(k==="kids"){KIDS.view="menu";go("kids");return;}
   if(k==="lek"){lekMenu();return;}
+  if(k==="karta"){mapPractice();return;}
   if(k==="rita"){NEWSKISS?skHome():drawNew();return;}
   if(k==="remind"){NEWAPP?openPush():openRemind();return;}
   if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());return;}
@@ -2887,7 +2889,7 @@ let DRAW=null,DRAW_T=null,DRAW_LINK=new URLSearchParams(location.search).get("ri
 function drawUrl(c){return location.origin+siteBase()+(IS_BETA?"beta/":"")+"?rita="+encodeURIComponent(c)}
 function drawShare(c){const txt="🎨 Rita & gissa i Versjakten! Någon ritar något ur Bibeln – gissa vilken bok: "+drawUrl(c);
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}}
-async function drawNew(){try{const c=await rpc("draw_create",{p_code:ME.code});drawOpen(c);}catch(e){toast(e.message,3000);}}
+async function drawNew(){try{const c=await rpc("draw_create",{p_code:ME.code});drawOpen(c);drawShare(c);}catch(e){toast(e.message,3000);}}
 async function drawJoin(c,quiet){try{c=await rpc("draw_join",{p_code:ME.code,p_room:c});drawOpen(c);}catch(e){if(/finns inte|slut|gått ut/i.test(e.message))store.del("vjb_rita");if(!quiet)toast(e.message,3000);}}
 // komma tillbaka till rummet om man tabbat ur / appen startats om (rummet sparas lokalt i 6 h tills spelet är slut)
 function ritaSaved(){const r=store.get("vjb_rita");if(!r||Date.now()-r.t>6*3600e3){store.del("vjb_rita");return null;}return r;}
@@ -2947,7 +2949,7 @@ function drawRender(full){
       "<div class='dcanvas'><canvas id='drCanvas' width='1200' height='1200'></canvas><button id='drZoom' class='dzoom' style='display:none'>⤢ Visa allt</button></div>"+
       (me&&ph==="draw"?"<div class='dtools'>"+["#111","#8a5a3c","#e0a854","#f08a24","#d9534f","#4caf50","#3f7fd0"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
         "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drUndo' class='w'>↶</button><button id='drClear' class='w'>🗑</button><button id='drDone' class='w' style='width:auto;padding:0 12px'>✓ Klar</button></div>":"")+
-      (!me&&ph==="draw"&&lt&&lt.word&&NEWRITA2?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<form class='drtype' id='drType' autocomplete='off'><input id='drIn' type='text' inputmode='text' autocapitalize='characters' spellcheck='false' placeholder='Skriv din gissning…' maxlength='24'><button class='btn' type='submit'>Gissa</button></form><div class='skhint' id='drHint'>"+(PW&&PW[6]?"Skriv ett namn eller en sak ur berättelsen – flera svar räknas.":"Skriv ordet som ritas.")+"</div>"):"")+
+      (!me&&ph==="draw"&&lt&&lt.word&&NEWRITA2?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<form class='drtype' id='drType' autocomplete='off'><input id='drIn' type='text' inputmode='text' autocapitalize='characters' spellcheck='false' placeholder='Skriv din gissning…' maxlength='24'><button class='btn' type='submit'>Gissa</button></form><div class='skhint' id='drHint'>"+"Skriv ett namn eller en sak ur berättelsen – flera svar och små stavfel räknas."+"</div>"):"")+
       (!me&&ph==="draw"&&lt&&lt.word&&!NEWRITA2?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<div class='skboxes' id='drBoxes'></div><div class='skhint' id='drHint'>Tryck på bokstäverna och stava det som ritas.</div><div class='sktiles' id='drTiles'></div>"):"")+
       (!me&&ph==="draw"&&(!liveWord()||lt&&!lt.word)?"<button class='btn' id='drGuess'>"+(guessed?"✓ Du gissade rätt!":"📖 Gissa bok")+"</button>":"")+
       (ph!=="draw"&&PW&&s.status==="play"?skVerseBox(PW):"")+
@@ -2993,10 +2995,19 @@ async function drawLtType(k){const L=DRAW&&DRAW.lt;if(!L||L.busy||Date.now()<L.l
   drawLtKeys();setTimeout(()=>{if(!DRAW||DRAW.lt!==L||!$("drTiles"))return;L.typed=[];$("drBoxes").classList.remove("shake");$("drHint").textContent="Tryck på bokstäverna och stava det som ritas.";$("drHint").classList.remove("bad");drawLtKeys();},3000);
 }
 function wNorm(t){return String(t||"").toUpperCase().replace(/[^A-ZÅÄÖÉÜ]/g,"").replace(/É/g,"E").replace(/Ü/g,"U")}
+// Rita & gissa (skriv vad det är): godta små stavfel, ljudlika stavningar (Zackeus = Sackeus) och hela meningar
+function wPhon(t){return wNorm(t).replace(/PH/g,"F").replace(/TH/g,"T").replace(/CK/g,"K").replace(/Z/g,"S").replace(/C/g,"K").replace(/Q/g,"K").replace(/W/g,"V").replace(/X/g,"KS").replace(/(.)\1+/g,"$1")}
+function wLev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length]}
+function wClose(g,w){if(g===w)return 2;const n=Math.max(g.length,w.length),tol=n>=9?2:n>=5?1:0;return tol&&Math.abs(g.length-w.length)<=tol&&wLev(g,w)<=tol?1:0}
+function drawCands(raw){const up=String(raw||"").toUpperCase(),toks=up.split(/[^A-ZÅÄÖÉÜ]+/).filter(t=>t.length>=3).map(wPhon),tests=[wPhon(up)].concat(toks),out=[];
+  const chk=(main,alts)=>{const acc=[main].concat(alts||[]).map(wPhon);let best=0;acc.forEach((a,j)=>tests.forEach(t=>{const c=wClose(t,a);if(c)best=Math.max(best,c*2+(j?0:1));}));if(best)out.push([main,best]);};
+  RSTORY.forEach(r=>chk(r[0],r[6]));SKWORDS.forEach(r=>chk(r[0]));
+  return [...new Set(out.sort((a,b)=>b[1]-a[1]).map(x=>x[0]))];}
 function drawTypeWire(PW){const f=$("drType"),inp=$("drIn");let busy=false;setTimeout(()=>{try{inp.focus({preventScroll:true});}catch(e){}},50);
   f.onsubmit=async e=>{e.preventDefault();if(busy)return;const g=wNorm(inp.value);if(g.length<2)return;
-    let send=g;if(PW&&PW[6]&&[PW[0]].concat(PW[6]).map(wNorm).includes(g))send=PW[0]; // flera godkända svar → skicka huvudordet
-    busy=true;let r=null;try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:send});}catch(er){toast(er.message);}busy=false;
+    let tries=[g];if(PW&&PW[6]&&[PW[0]].concat(PW[6]).map(wNorm).includes(g))tries=[PW[0]]; // flera godkända svar → skicka huvudordet
+    else{const c=drawCands(inp.value);if(c.length)tries=c.slice(0,4);} // gissaren vet inte svaret: prova berättelserna som passar (stavfel, mellanslag, andra svar)
+    busy=true;let r=null;for(const w of tries){try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:w});}catch(er){toast(er.message);break;}if(r&&(r.ok||r.skip))break;}busy=false;
     if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p"+(r.secs!=null?" · "+r.secs+" s":"")+(r.first?" · först! ⚡":""),2600);try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(er){}}inp.blur();drawPoll();return;}
     if(r&&r.skip)return;
     inp.value="";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");const h=$("drHint");if(h){h.textContent="❌ "+g+" – inte rätt, försök igen!";h.classList.add("bad");}try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(er){}};}
@@ -3078,7 +3089,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261208182246";
+const APP_VER="20261208183255";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3332,13 +3343,13 @@ function openDuelMenu(){
   const L=duelPeople(),k=DKIND[DUEL_KIND];
   $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2></div>"+
     "<div class='dkinds'>"+Object.entries(DKIND).filter(([key])=>key!=="fri").map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+"</b></button>").join("")+"</div>"+
-    "<div class='died' style='text-align:center;margin:6px 0 2px'>"+esc(k.desc)+(DUEL_KIND==="live"?"<br>Missar båda vinner den med flest poäng.":"<br>Du spelar först, sen när den andra vill. Efteråt kan du utmana fler med samma vers.")+"</div>"+
-    "<button class='btn' id='dLink' style='margin-top:10px'>📨 Skicka en utmaning (länk)</button>"+
+    "<div class='died' style='text-align:center;margin:6px 0 2px'>"+esc(k.desc)+(DUEL_KIND==="live"?"<br>Missar båda vinner den med flest poäng.":"<br>Länken skickas direkt – ni spelar var och en när ni vill. Efteråt kan du utmana fler.")+"</div>"+
+    "<button class='btn' id='dLink' style='margin-top:10px'>📨 Skicka en utmaning (länk)</button>"+(DUEL_KIND==="karta"?"<button class='btn ghost' id='dMapP'>🎯 Öva ensam på kartan först</button>":"")+
     (L.length?"<div class='mlb dlist'><h3>Utmana direkt (utan länk)</h3>"+L.map(id=>"<div class='row2'>"+esc(pEmoji(id)+" "+pName(id))+"<button class='btn' data-dp='"+esc(id)+"'>Utmana</button></div>").join("")+"</div>":"")+
     "<div id='dMine'></div><button class='btn ghost' data-close>Stäng</button>";
   $("duelModal").classList.add("on");
   $("duelBody").querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{DUEL_KIND=b.dataset.dk;store.set("vjb_duel_kind",DUEL_KIND);openDuelMenu();});
-  $("dLink").onclick=()=>createDuel(null);
+  $("dLink").onclick=()=>createDuel(null);if($("dMapP"))$("dMapP").onclick=()=>{$("duelModal").classList.remove("on");mapPractice();};
   $("duelBody").querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>createDuel(b.dataset.dp));
   renderMyDuels();loadMyDuels().then(renderMyDuels);
 }
@@ -3355,12 +3366,13 @@ function renderDuelRowInfo(){const r=$("duelRow");if(!r)return;const sm=r.queryS
   sm.textContent=turn?turn+" duell"+(turn>1?"er":"")+" väntar på dig":nw?nw+" nytt resultat":"Live, Blint bokmärke, Färre ord, karta, Vem är jag? och siffror";}
 async function createDuel(opp,kind){
   if(!DB_ON||!ME)return;kind=kind||DUEL_KIND;
-  const verse=DGK[kind]?1+Math.floor(Math.random()*2000000000):Math.floor(Math.random()*vlen(TODAY)); // duellen delas med vanliga versionen; nya typer: slumpfrö
+  const verse=DGK[kind]?dgSeedNew():Math.floor(Math.random()*vlen(TODAY)); // duellen delas med vanliga versionen; nya typer: slumpfrö
   try{const code=await rpc("create_duel",{p_code:ME.code,p_opponent:opp,p_verse:verse,p_kind:kind});
     if(kind==="live"){DUEL={code,kind,challenger:ME.id,opponent:opp,status:"waiting"};duelWait();if(!opp)duelShare(code,kind);return;}
     DUEL={code,kind,challenger:ME.id,opponent:opp,verse,status:"waiting",c_done:false,o_done:false};
     $("duelModal").classList.remove("on");duelRemember(opp);duelLoad();
-    toast(opp?"Spela din vers först – sen får "+pName(opp)+" sin tur":"Spela din vers först – sen skickar du länken",3200);
+    if(!opp)duelShare(code,kind); // länken skickas direkt – man behöver inte spela klart först
+    toast(opp?"Spela din vers först – sen får "+pName(opp)+" sin tur":"Skicka länken – ni kan spela samtidigt eller när ni vill",3200);
   }catch(e){toast(e.message);}
 }
 function duelInviteMore(){ // utmanaren skickar samma (redan spelade) vers till fler
@@ -3551,7 +3563,28 @@ const DG_PLACES=[
  ["Var byggde Salomo en flotta av skepp vid Röda havet?",29.55,34.95,"Esjon-Geber (vid Elat)","1 Kung 9:26","Skeppen seglade till Ofir och hämtade guld."],
  ["I vilken stad var Josefs svärfar präst?",30.13,31.30,"On (Heliopolis)","1 Mos 41:45","Josef gifte sig med Asenat, dotter till prästen i On."],
  ["Vilken egyptisk stad kallas Nof i Bibeln?",29.85,31.25,"Nof (Memfis)","Jer 46:14","Memfis var en av Egyptens största och äldsta städer."],
- ["Till vilken egyptisk stad fördes Jeremia mot sin vilja?",30.86,32.17,"Tachpanches","Jer 43","Folket flydde till Egypten och tog Jeremia med sig."]
+ ["Till vilken egyptisk stad fördes Jeremia mot sin vilja?",30.86,32.17,"Tachpanches","Jer 43","Folket flydde till Egypten och tog Jeremia med sig."],
+ // stora kartan (7:e fältet "w" = 🌍 Bibelns värld) – används i nya dueller (dgV2) och i Öva på kartan
+ ["Vart skickade Gud Jona för att predika?",36.36,43.15,"Nineve","Jona 1:2","Staden var så stor att det tog tre dagar att gå igenom den.","w"],
+ ["Var mötte Paulus Lydia vid en flod?",41.01,24.29,"Filippi","Apg 16","Här satt Paulus och Silas också i fängelse och sjöng lovsånger mitt i natten.","w"],
+ ["I vilken stad ropade folket: Stor är efesiernas Artemis?",37.94,27.34,"Efesos","Apg 19","Silversmeden Demetrius ställde till med upplopp mot Paulus.","w"],
+ ["På vilken ö fick Johannes se Uppenbarelsen?",37.31,26.55,"Patmos","Upp 1:9","Johannes var där för Guds ords skull.","w"],
+ ["Var kallades lärjungarna kristna för första gången?",36.20,36.16,"Antiokia","Apg 11:26","Barnabas och Paulus undervisade församlingen där i ett helt år.","w"],
+ ["I vilken stad föddes Paulus?",36.92,34.89,"Tarsus","Apg 22:3","Tarsus låg i Kilikien, i dagens Turkiet.","w"],
+ ["Var blev Paulus biten av en orm utan att ta skada?",35.90,14.45,"Malta","Apg 28","Skeppet hade gått på grund och alla 276 ombord räddades.","w"],
+ ["Var bodde Paulus i två år och tog emot alla som kom?",41.90,12.50,"Rom","Apg 28:30","Paulus fick bo i ett eget hyrt hus med en soldat som vakt.","w"],
+ ["Var talade Paulus om en okänd gud på Areopagen?",37.97,23.72,"Aten","Apg 17","Paulus hade sett ett altare med inskriften: Åt en okänd gud.","w"],
+ ["I vilken stad bodde Paulus hos tältmakarna Akvila och Priskilla?",37.91,22.88,"Korint","Apg 18","Paulus stannade där i ett och ett halvt år.","w"],
+ ["Från vilken stad drog Abram ut med sin far Tera?",30.96,46.10,"Ur i Kaldeen","1 Mos 11:31","Ur låg i södra Mesopotamien, i dagens Irak.","w"],
+ ["Vart flydde Jakob till sin morbror Laban?",36.86,39.03,"Haran","1 Mos 28:10","Abrams familj hade också bott i Haran.","w"],
+ ["Var stannade arken efter floden?",39.70,44.30,"Ararat","1 Mos 8:4","Bibeln säger Ararats berg – berget Ararat i dagens Turkiet är det kända.","w"],
+ ["I vilken stad läste Daniel skriften på väggen?",32.54,44.42,"Babylon","Dan 5","Samma natt dödades kung Belsassar.","w"],
+ ["I vilken stad var Ester drottning?",32.19,48.26,"Susa","Est 1:2","Kung Ahasveros regerade från borgen Susa.","w"],
+ ["Var trodde folket att Paulus och Barnabas var gudarna Zeus och Hermes?",37.58,32.45,"Lystra","Apg 14","Prästen ville offra tjurar till dem – men de rev sönder sina kläder och stoppade det.","w"],
+ ["Till vilken ö seglade Paulus och Barnabas först på sin första resa?",35.18,33.90,"Cypern (Salamis)","Apg 13:4","De predikade i Salamis och sen över hela ön ända till Pafos.","w"],
+ ["Var undersökte judarna Skrifterna varje dag för att se om det Paulus sa stämde?",40.52,22.20,"Berea","Apg 17:11","De kallas mer öppna än judarna i Tessalonike.","w"],
+ ["Vilken församling var varken kall eller varm, utan ljum?",37.84,29.11,"Laodikea","Upp 3:16","Laodikea var en rik stad – men Jesus säger att de är fattiga och blinda.","w"],
+ ["Var såg Paulus en makedonisk man i en syn som bad om hjälp?",39.75,26.16,"Troas","Apg 16:9","Därifrån seglade Paulus över till Europa.","w"]
 ];
 // [namn, referens, 5 ledtrådar svår → lätt, extra namn som också godkänns]
 const DG_PERS=[
@@ -3599,6 +3632,53 @@ const DG_PERS=[
  ["Barabbas","Matt 27",["Jag satt i fängelse.","Jag var en känd fånge.","Folket fick välja mellan mig och en annan fånge.","Pilatus släppte mig fri.","Folket ropade mitt namn i stället för Jesu."]],
  ["Pontius Pilatus","Matt 27, Joh 18–19",["Jag var romersk ståthållare.","Min fru hade en dröm.","Jag frågade: Vad är sanning?","Jag tvättade mina händer.","Jag dömde Jesus till döden."],["Pilatus"]]
 ];
+// Vem är jag?: fler ledtrådar per person → olika startledtrådar i varje duell (bara nya dueller, se dgV2).
+// [svåra, medel, lätta] – blandas med de 5 i DG_PERS (2 första = svåra, 3–4 = medel, 5:e = lätt). Varje duell: 2 svåra, 2 medel, 1 lätt.
+const DG_PX={
+ "Josef":[["Mitt namn betyder ungefär: Må Gud ge en till.","Jag fick en egyptisk fru som hette Asenat."],["En faraos hovman bjöd in mig i sitt hus och hans fru ljög om mig.","Jag gömde en silverbägare i min lillebrors säck."],["Jag blev näst högst i Egypten efter farao."]],
+ "Mose":[["Mitt namn förklaras med att jag drogs upp ur vattnet.","Mitt ansikte strålade efter att jag talat med Gud."],["Jag slog på en klippa så att det kom vatten.","Jag satte upp en kopparorm på en stång."],["Som bebis lades jag i en korg i Nilen."]],
+ "Noa":[["Min pappa hette Lemek och min farfar Metusalem.","Det står att jag vandrade med Gud."],["Mina söner hette Sem, Ham och Jafet.","Det jag byggde stannade på Ararats berg."],["Jag byggde en ark inför floden."]],
+ "Abraham":[["Jag kom från Ur i Kaldeen.","Jag bjöd tre främlingar på mat vid Mamres terebinter."],["Jag bad Gud skona Sodom för de rättfärdigas skull.","Min brorson hette Lot."],["Gud lovade mig lika många ättlingar som stjärnorna på himlen."]],
+ "David":[["Min pappa hette Isai.","Jag dansade av all kraft inför Herren när förbundsarken kom till Jerusalem."],["Som herde dödade jag både ett lejon och en björn.","Min bästa vän hette Jonatan."],["Jag skrev psalmen Herren är min herde."]],
+ "Salomo":[["Profeten Natan gav mig namnet Jedidja.","Mitt namn hänger ihop med ordet för frid, shalom."],["Drottningen av Saba kom för att pröva mig med svåra frågor.","Jag sägs ha skrivit tretusen ordspråk."],["Jag var kung David och Batsebas son."]],
+ "Daniel":[["Mitt namn betyder Gud är min domare.","I Babylon fick jag namnet Beltesassar."],["Mina vänner hette Sadrak, Mesak och Abed-Nego.","Jag åt bara grönsaker och drack vatten i tio dagar."],["Gud stängde lejonens gap."]],
+ "Jona":[["Mitt namn betyder duva.","Min pappa hette Amittaj."],["Sjömännen kastade lott och lotten föll på mig.","Hela staden fastade – till och med djuren klädde sig i säcktyg."],["Jesus talade om mitt tecken: tre dagar i fiskens buk."]],
+ "Elia":[["Mitt namn betyder Min Gud är Herren.","Jag kom från Tisbe i Gilead."],["Jag sprang före kung Ahabs vagn hela vägen till Jisreel.","Jag satte mig under en buske i öknen och ville dö."],["Jag syntes tillsammans med Mose när Jesus förvandlades på berget."]],
+ "Simson":[["Min pappa hette Manoa.","Jag band facklor vid trehundra rävars svansar."],["Jag dödade tusen filisteer med en åsnekäke.","Jag var nasir – ingen rakkniv fick röra mitt huvud."],["Jag rev templet med mina sista krafter."]],
+ "Gideon":[["Jag fick också namnet Jerubbaal.","En ängel satte sig under terebinten i Ofra och pratade med mig."],["Jag rev ner min pappas Baalsaltare på natten.","Männen som lapade vattnet som hundar fick följa med mig."],["Vi blåste i horn och ropade: Svärd för Herren och för mig!"]],
+ "Rut":[["Min svägerska Orpa gick tillbaka hem.","Jag lade mig vid fötterna på en man på en tröskplats."],["Min svärmor ville kallas Mara i stället för Noomi.","Jag blev farfars mor till kung David."],["Det finns en bok i Bibeln med bara mitt namn."]],
+ "Ester":[["Mitt hebreiska namn var Hadassa.","Jag bjöd kungen och Haman på två fester."],["Jag bad alla judar i Susa fasta i tre dagar.","Det sades till mig: Vem vet om du inte har blivit drottning just för en sådan tid som denna?"],["Judarna firar Purim till minne av hur jag räddade mitt folk."]],
+ "Josua":[["Min pappa hette Nun.","Mitt namn betyder Herren frälser – samma namn som Jesus på hebreiska."],["Jag stred mot Amalek medan Mose höll upp sina händer.","Bara jag och Kaleb av de vuxna fick komma in i landet."],["Jag tog över efter Mose och ledde folket in i Kanaan."]],
+ "Samuel":[["Min pappa hette Elkana.","Min mamma sydde en liten mantel åt mig varje år."],["Mina söner tog mutor, så folket ville ha en kung.","Jag svarade: Tala, Herre, din tjänare hör."],["Min mamma hette Hanna."]],
+ "Saul":[["Min pappa hette Kish.","När jag skulle bli kung gömde jag mig bland packningen."],["Jag kom från Benjamins stam.","David spelade harpa när en ond ande plågade mig."],["Min son Jonatan var Davids bäste vän."]],
+ "Jakob":[["Jag föddes med handen om min brors häl.","Jag sov med en sten som huvudkudde."],["Mina fruar hette Lea och Rakel.","Min mamma Rebecka hjälpte mig att lura min pappa."],["Jag fick namnet Israel och hade tolv söner."]],
+ "Esau":[["Jag kallades också Edom.","Jag gifte mig med två hettitiska kvinnor, vilket gjorde mina föräldrar ledsna."],["Jag var röd och hårig när jag föddes.","Min pappa Isak älskade mig för att han tyckte om vilt."],["Jag kramade min bror när vi möttes efter tjugo år."]],
+ "Adam":[["Mitt namn betyder människa.","Mitt namn är en ordlek med hebreiskans ord för jord, adama."],["Jag formades av stoft från marken.","Gud frågade: Var är du? – och jag hade gömt mig bland träden."],["Gud satte mig i Edens lustgård för att bruka och vårda den."]],
+ "Kain":[["Jag byggde en stad och döpte den efter min son Hanok.","Jag bodde i landet Nod, öster om Eden."],["Gud tog inte emot mitt offer av markens gröda.","Gud sa till mig: Synden ligger på lur vid dörren."],["Min lillebror hette Abel."]],
+ "Johannes döparen":[["Min pappa Sakarias var präst i templet.","Jag sa: Han måste bli större och jag mindre."],["Jag bar kläder av kamelhår och ett läderbälte.","Kung Herodes lät halshugga mig."],["Jag pekade på Jesus och sa: Se Guds Lamm!"]],
+ "Petrus":[["Min pappa hette Jona.","En ängel ledde ut mig ur fängelset mitt i natten."],["Jag högg av örat på översteprästens tjänare.","Jag såg i en syn en duk full av djur sänkas ner från himlen."],["Jag predikade på pingstdagen och tretusen döptes."]],
+ "Paulus":[["Jag kom från Tarsus.","Jag studerade för läraren Gamaliel."],["Jag var romersk medborgare.","En orm bet mig på Malta men jag tog ingen skada."],["Jag reste runt och startade församlingar – och skrev bland annat Romarbrevet."]],
+ "Sackeus":[["Jag bodde i Jeriko.","Folket muttrade: Han har tagit in hos en syndare."],["Jag var överste tullindrivare.","Jesus sa: Idag har frälsning kommit till detta hus."],["Jag klättrade upp i ett mullbärsfikonträd för att se Jesus."]],
+ "Maria":[["Jag sjöng: Min själ prisar Herren.","Jag flydde till Egypten med min man och mitt barn."],["På ett bröllop sa jag: Gör vad han säger.","Jag stod vid korset när min son dog."],["Ängeln Gabriel sa att jag skulle föda Guds Son."]],
+ "Lasarus":[["Mitt namn betyder Gud hjälper.","Översteprästerna ville döda mig också."],["Jesus sa: Vår vän har somnat.","Jag kom ut med händer och fötter lindade i tygremsor."],["Jesus väckte mig från de döda."]],
+ "Judas Iskariot":[["Min pappa hette Simon.","Jag gick ut från måltiden – och det var natt."],["Jesus gav mig ett doppat brödstycke.","Pengarna jag fick användes till att köpa en åker."],["Jag var en av de tolv lärjungarna men lämnade ut Jesus."]],
+ "Tomas":[["På grekiska kallades jag Didymos.","Jag fiskade med Petrus vid Tiberias sjö när Jesus visade sig."],["Jag frågade: Herre, hur kan vi veta vägen?","Jesus svarade mig: Jag är vägen, sanningen och livet."],["Jag har fått smeknamnet tvivlaren."]],
+ "Stefanus":[["Mitt namn betyder krona eller segerkrans.","Jag var full av nåd och kraft och gjorde under."],["Vittnena lade sina mantlar vid en ung man som hette Saulus.","Jag bad: Herre, tillräkna dem inte denna synd."],["Jag var den förste kristne som dödades för sin tro."]],
+ "Timoteus":[["Mitt namn betyder den som ärar Gud.","Min pappa var grek."],["Jag kom från Lystra.","Paulus sa åt mig att dricka lite vin för magens skull."],["Paulus kallade mig sin älskade son."]],
+ "Lydia":[["Jag dyrkade Gud redan innan jag mötte Paulus.","Jag sa: Om ni anser att jag tror på Herren, kom och bo i mitt hus."],["Jag träffade Paulus på sabbaten vid en bönplats.","Paulus och Silas kom hem till mig när de släppts ur fängelset."],["Jag brukar räknas som den första kristna i Europa."]],
+ "Nebukadnessar":[["Jag tog med mig skatter från templet i Jerusalem.","Mitt hår växte som örnfjädrar och mina naglar som fågelklor."],["Jag byggde en guldstaty som var sextio alnar hög.","Jag såg en fjärde man i elden som liknade en gudason."],["Jag gick på taket och sa: Är inte detta det stora Babylon som jag har byggt?"]],
+ "Goliat":[["Mitt spjutskaft var som en vävbom.","En sköldbärare gick framför mig."],["Jag var över sex alnar lång.","Jag var filisteernas kämpe."],["Jag blev träffad i pannan av en sten."]],
+ "Bileam":[["Min pappa hette Beor.","Jag lät bygga sju altaren – tre gånger."],["Moabs kung Balak skickade efter mig.","Jag profeterade: En stjärna går upp ur Jakob."],["Jag är mannen med den talande åsnan."]],
+ "Debora":[["Mitt namn betyder bi.","Min man hette Lappidot."],["Jag sa att Herren skulle ge Sisera i en kvinnas hand.","I min sång kallas jag en mor i Israel."],["Jag var den enda kvinnliga domaren i Israel."]],
+ "Mirjam":[["Jag kallas profetissa.","Folket väntade sju dagar på mig innan de bröt upp."],["Jag och min bror kritiserade Mose för hans kushitiska fru.","Jag dog i Kadesh."],["Jag är Moses och Arons syster."]],
+ "Aron":[["Mina söner Nadab och Abihu dog när de bar fram främmande eld.","Jag dog på berget Hor."],["Jag och Hur höll upp Moses händer under striden.","Min stav slukade de egyptiska trollkarlarnas stavar."],["Jag var Moses bror."]],
+ "Elisa":[["Mitt namn betyder Gud frälser.","En död man blev levande när han kom i kontakt med mina ben."],["Jag gjorde vattnet i Jeriko friskt med salt.","En kvinna i Shunem byggde ett litet rum åt mig."],["Jag tog över efter Elia när han for upp till himlen."]],
+ "Naaman":[["Jag tog med två mulåsnelaster jord hem.","Kungen i Israel rev sönder sina kläder när han läste brevet om mig."],["Gehasi sprang efter mig och bad om silver.","Min hud blev som en liten pojkes."],["Elisa botade mig från spetälska."]],
+ "Job":[["Jag levde hundrafyrtio år till efter allt som hände.","Jag sa: Jag vet att min Återlösare lever."],["Jag satt i askan och skrapade mig med en lerskärva.","Min fru sa: Förbanna Gud och dö!"],["Gud gav mig dubbelt så mycket tillbaka som jag förlorat."]],
+ "Nikodemus":[["Jesus kallade mig Israels lärare.","Jag frågade: Dömer vår lag en människa utan att först höra henne?"],["Jag kom med hundra skålpund myrra och aloe.","Jesus sa till mig att man måste födas på nytt."],["Jag besökte Jesus i smyg på natten."]],
+ "Barabbas":[["Mitt namn betyder faderns son.","Jag var en rövare."],["Jag satt fängslad för upplopp och mord.","Det var sed att en fånge släpptes fri vid påsken."],["Jag blev fri – Jesus korsfästes i stället."]],
+ "Pontius Pilatus":[["Herodes och jag blev vänner samma dag.","Jag sa: Vad jag har skrivit, det har jag skrivit."],["Jag sa: Se människan!","Jag satte upp en skylt på korset på tre språk."],["Mitt namn finns med i trosbekännelsen."]]
+};
 const DG_NAMES=[...new Set(DG_PERS.flatMap(p=>[p[0]]).concat(["Eva","Abel","Set","Enok","Metusalem","Lot","Sara","Hagar","Ismael","Isak","Rebecka","Rakel","Lea","Laban","Ruben","Juda","Benjamin","Potifar","Farao","Jetro","Kaleb","Rahab","Boas","Noomi","Eli","Jonatan","Batseba","Absalom","Natan","Ahab","Isebel","Hiskia","Josia","Josafat","Jesaja","Jeremia","Hesekiel","Esra","Nehemja","Mordokai","Haman","Sadrak","Mesak","Abed-Nego","Hosea","Amos","Mika","Malaki","Sakarias","Elisabet","Andreas","Jakob (apostel)","Johannes (apostel)","Filippus","Bartolomeus","Matteus","Markus","Lukas","Herodes","Kajafas","Maria Magdalena","Marta","Simon från Kyrene","Barnabas","Silas","Kornelius","Tabita","Ananias","Safira","Apollos","Priskilla","Akvila","Filemon","Onesimus","Titus","Melkisedek","Abimelek","Jefta","Hanna","Elkana","Mikal","Uria","Joab","Jerobeam","Rehabeam","Isai"]))].sort((a,b)=>a.localeCompare(b,"sv"));
 // [fråga, svar, referens, kort rad]
 const DG_TAL=[
@@ -3662,10 +3742,15 @@ const DG_TSEC=20;
 let DG=null,DG_TIM=null;
 function dgRng(seed){let a=(seed>>>0)||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
 function dgPick(n,len,seed){const r=dgRng(seed*7919+13),idx=[...Array(len).keys()];for(let i=len-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}return idx.slice(0,n);}
+// Slumpfrö för nya dueller är delbart med 1009 (dgV2) → fler ledtrådar i Vem är jag? och stora kartan i Var hände det?.
+// Äldre dueller (andra frön) får exakt samma frågor som förut: 38 platser, 43 personer.
+function dgSeedNew(){return (1+Math.floor(Math.random()*1900000))*1009}
+function dgV2(seed){seed=seed|0;return seed>0&&seed%1009===0}
 function dgPlan(k,seed){
   if(k==="ord")return dgPick(5,Math.min(DG_VPOOL,VERSES.length),seed);
-  if(k==="karta"){const L=[],seen=new Set();for(const i of dgPick(DG_PLACES.length,DG_PLACES.length,seed)){const nm=DG_PLACES[i][3];if(seen.has(nm))continue;seen.add(nm);L.push(i);if(L.length===5)break;}return L;}
-  if(k==="vem")return dgPick(5,DG_PERS.length,seed);
+  if(k==="karta"){const v2=dgV2(seed),n=v2?DG_PLACES.length:38,L=[],seen=new Set();let w=0,il=0;
+    for(const i of dgPick(n,n,seed)){const P=DG_PLACES[i],nm=P[3],isw=P[6]==="w";if(seen.has(nm))continue;if(v2&&(isw?w>=2:il>=3))continue;seen.add(nm);L.push(i);isw?w++:il++;if(L.length===5)break;}return L;}
+  if(k==="vem")return dgPick(5,dgV2(seed)?DG_PERS.length:43,seed);
   return dgPick(7,DG_TAL.length,seed);
 }
 function dgKey(){return "vjb_dg_"+DUEL.code}
@@ -3674,7 +3759,7 @@ function dgStop(){clearInterval(DG_TIM);DG_TIM=null;}
 function dgClose(){dgStop();dgSave();$("dgScr").classList.remove("on");document.body.classList.remove("dgon");DG=null;DUEL=null;clearInterval(DUEL_T);go("home");}
 function dgHead(r){const k=DUEL.kind,x=DKIND[k];return "<div class='dhead'><button class='dx' id='dgX'>✕</button><b>"+x.ic+" "+x.name+"</b><span class='dtime' id='dgTime'>"+(r||"")+"</span></div>"}
 function dgShow(h){const el=$("dgScr");el.innerHTML=h;el.classList.add("on");document.body.classList.add("dgon");const x=$("dgX");if(x)x.onclick=dgClose;}
-function dgOppTxt(){const op=duelSide(DUEL).opId;return op?"mot "+esc(pName(op)):"– skicka länken när du spelat"}
+function dgOppTxt(){const op=duelSide(DUEL).opId;return op?"mot "+esc(pName(op)):"– den som öppnar länken får samma frågor"}
 function dgStart(){
   const k=DUEL.kind,sd=duelSide(DUEL);
   if(DUEL[sd.me+"_done"]){return;} // resultatet visas av duelAsyncResult
@@ -3686,11 +3771,11 @@ function dgStart(){
 function dgIntro(){const k=DG.k,x=DKIND[k];
   dgShow(dgHead()+"<div class='dgintro'><div class='dgic'>"+x.ic+"</div><h2>"+x.name+"</h2><div class='mut'>"+dgOppTxt()+"</div><p>"+esc(x.desc)+"</p>"+
     ({ord:"<ul><li>Ett nytt ord var 1,5 sekund.</li><li>Tryck <b>✋ Jag vet!</b> och välj boken.</li><li>Fel bok = 3 ords straff.</li></ul>",
-      karta:"<ul><li>Tryck på kartan där du tror att det hände. Nyp eller använd + och − för att zooma.</li><li>100 poäng minus antal km fel.</li></ul>",
+      karta:"<ul><li>Tryck på kartan där du tror att det hände. Nyp eller använd + och − för att zooma.</li><li>100 poäng minus antal km fel.</li>"+(dgV2(DUEL.verse)?"<li>2 av 5 platser är på stora kartan (🌍 Bibelns värld) – där räknas 1 p avdrag per 10 km.</li>":"")+"</ul>",
       vem:"<ul><li>50 p på första ledtråden, sen 40, 30, 20, 10.</li><li>Fel namn = −5 p.</li></ul>",
       tal:"<ul><li>Exakt rätt = 100 p. Ju längre ifrån, desto färre poäng.</li><li>20 sekunder per fråga – klockan startar direkt.</li></ul>"})[k]+
-    "</div><div class='sp'></div><button class='btn' id='dgGo'>Starta</button>");
-  $("dgGo").onclick=dgRound;}
+    "</div><div class='sp'></div>"+(duelSide(DUEL).opId?"":"<button class='btn ghost' id='dgShr'>📨 Skicka länken</button>")+"<button class='btn' id='dgGo'>Starta</button>");
+  $("dgGo").onclick=dgRound;if($("dgShr"))$("dgShr").onclick=()=>duelShare(DUEL.code,DUEL.kind);}
 function dgRound(){dgStop();if(DG.i>=DG.plan.length){dgFinish();return;}({ord:ordRound,karta:mapRound,vem:vemRound,tal:talRound})[DG.k]();}
 function dgNext(r){DG.rs[DG.i]=r;DG.i++;DG.cur=null;dgSave();}
 function dgBtnNext(){return "<button class='btn' id='dgNext'>"+(DG.i>=DG.plan.length?"Se resultatet →":"Nästa →")+"</button>"}
@@ -3736,14 +3821,19 @@ function bookPick(el,bad,cb){let t=0;
   draw();}
 
 /* --- 🗺️ Var hände det? --- */
-const MAPB={la0:27.6,la1:33.75,lo0:29.6,lo1:36.6},MAPW=1000,KMLON=Math.cos(30.7*Math.PI/180)*111.32;
-const MAPH=Math.round(MAPW*((MAPB.la1-MAPB.la0)*111.32)/((MAPB.lo1-MAPB.lo0)*KMLON));
+// två kartor: il = Israel–Egypten–Sinai, w = Bibelns värld (Rom–Persien). mapUse(id) väljer vilken mxy/mll/mkm räknar på.
+const MAPDEF={il:{b:{la0:27.6,la1:33.75,lo0:29.6,lo1:36.6},lat:30.7},w:{b:{la0:27.0,la1:42.6,lo0:10.5,lo1:49.5},lat:35.0}};
+let MAPID="il",MAPB,KMLON,MAPH;const MAPW=1000;
+function mapUse(id){MAPID=MAPDEF[id]?id:"il";const D=MAPDEF[MAPID];MAPB=D.b;KMLON=Math.cos(D.lat*Math.PI/180)*111.32;MAPH=Math.round(MAPW*((MAPB.la1-MAPB.la0)*111.32)/((MAPB.lo1-MAPB.lo0)*KMLON));}
+mapUse("il");
+function mapOf(pi){return DG_PLACES[pi]&&DG_PLACES[pi][6]==="w"?"w":"il"}
+function mapPts(km){return Math.max(0,100-Math.round(MAPID==="w"?km/10:km))} // stora kartan: 1 p per 10 km
 function mxy(la,lo){return [(lo-MAPB.lo0)/(MAPB.lo1-MAPB.lo0)*MAPW,(MAPB.la1-la)/(MAPB.la1-MAPB.la0)*MAPH]}
 function mll(x,y){return [MAPB.la1-y/MAPH*(MAPB.la1-MAPB.la0),MAPB.lo0+x/MAPW*(MAPB.lo1-MAPB.lo0)]}
-function mkm(a,b){return Math.hypot((a[0]-b[0])*111.32,(a[1]-b[1])*111.32*Math.cos((a[0]+b[0])/2*Math.PI/180))}
+function mkm(a,b){if(MAPID==="w"){const r=Math.PI/180,h=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(h));}return Math.hypot((a[0]-b[0])*111.32,(a[1]-b[1])*111.32*Math.cos((a[0]+b[0])/2*Math.PI/180))}
 function mpts(L){return L.map(p=>mxy(p[0],p[1]).map(v=>v.toFixed(1)).join(",")).join(" ")}
 let MAPBASE=null;
-function mapBase(){if(MAPBASE)return MAPBASE;
+function mapBase(){if(MAPID==="w")return mapBaseW();if(MAPBASE)return MAPBASE;
   const coast=[[33.75,35.48],[33.65,35.43],[33.56,35.37],[33.40,35.29],[33.27,35.19],[33.09,35.11],[32.92,35.07],[32.86,35.07],[32.82,35.01],[32.83,34.96],[32.70,34.94],[32.50,34.89],[32.33,34.85],[32.05,34.75],[31.80,34.64],[31.67,34.55],[31.50,34.43],[31.29,34.24],
     [31.15,33.85],[31.13,33.60],[31.20,33.10],[31.10,32.70],[31.26,32.32],[31.42,32.05],[31.52,31.84],[31.58,31.40],[31.60,31.05],[31.50,30.60],[31.47,30.37],[31.33,30.07],[31.20,29.90],[31.05,29.60]];
   const sea=[[34.5,29.0],[34.5,35.5]].concat(coast,[[31.0,29.0]]);
@@ -3782,6 +3872,69 @@ function mapBase(){if(MAPBASE)return MAPBASE;
     lab(32.30,35.66,"Jordan",18,80,.55,0,1,2.2)+lab(31.40,35.70,"Döda havet",18,80,.55,0,1,1.6)+lab(32.80,35.86,"Galileiska sjön",17,0,.55,0,1,2.2)+
     "<circle class='mdot' cx='"+jx.toFixed(1)+"' cy='"+jy.toFixed(1)+"' r='6' fill='#e8dccb' opacity='.8'/><text class='ml' data-s='18' data-z='0' x='"+(jx-8).toFixed(0)+"' y='"+(jy+5).toFixed(0)+"' text-anchor='end' opacity='.8'>Jerusalem</text>";
   return MAPBASE;}
+let MAPBASEW=null;
+function mapBaseW(){if(MAPBASEW)return MAPBASEW; // 🌍 Bibelns värld – förenklade kuster (lat, lon)
+  const med=[[42.6,10.5],[37.0,10.5],[37.08,11.05],[36.85,11.12],[36.45,10.75],[36.1,10.5],[35.83,10.64],[35.77,10.83],[35.5,11.07],[35.24,11.12],[34.74,10.76],[34.3,10.5],[33.75,10.5],[33.7,10.9],[33.5,11.11],[33.17,11.56],[32.93,12.08],[32.9,13.18],[32.65,14.26],[32.4,15.2],[31.8,15.6],[31.21,16.59],[30.85,17.6],[30.5,18.55],[30.41,19.58],[30.75,20.0],[31.3,20.0],[32.12,20.07],[32.7,20.95],[32.9,21.97],[32.77,22.64],[32.45,23.15],[32.08,23.98],[31.76,25.08],[31.56,25.16],[31.61,25.93],[31.35,27.24],[30.95,28.6],[31.2,29.92],[31.32,30.06],[31.46,30.37],[31.58,31.0],[31.52,31.84],[31.27,32.3],[31.1,32.7],[31.15,33.2],[31.13,33.8],[31.3,34.24],[31.52,34.45],[31.8,34.64],[32.05,34.75],[32.5,34.89],[32.83,34.96],[32.92,35.07],[33.27,35.2],[33.56,35.37],[33.9,35.48],[34.12,35.64],[34.45,35.82],[34.89,35.87],[35.52,35.77],[35.85,35.84],[36.08,35.93],[36.59,36.17],[36.77,35.79],[36.57,35.37],[36.8,34.63],[36.6,34.3],[36.35,33.95],[36.12,33.5],[36.02,32.8],[36.27,32.3],[36.54,32.0],[36.77,31.39],[36.88,30.7],[36.6,30.56],[36.2,30.4],[36.2,29.64],[36.26,29.41],[36.62,29.1],[36.7,28.8],[36.85,28.27],[36.72,27.5],[37.03,27.43],[37.05,27.25],[37.37,27.27],[37.86,27.26],[38.2,26.83],[38.32,26.3],[38.65,26.5],[38.42,27.14],[38.67,26.75],[39.07,26.89],[39.3,26.7],[39.58,27.0],[39.48,26.07],[39.75,26.16],[40.0,26.2],[40.05,26.18],[40.4,26.5],[40.6,26.75],[40.72,26.05],[40.85,25.87],[40.96,25.12],[40.94,24.4],[40.75,23.85],[40.4,23.9],[40.2,23.4],[40.63,22.94],[40.3,22.6],[39.9,22.65],[39.36,22.94],[39.15,23.3],[38.95,23.3],[38.6,23.6],[38.25,24.1],[38.0,24.58],[37.65,24.03],[37.94,23.64],[38.04,23.54],[37.92,23.0],[37.63,23.16],[37.57,22.8],[37.17,22.86],[36.69,23.06],[36.44,23.2],[36.76,22.57],[36.39,22.48],[36.8,22.3],[37.03,22.1],[36.8,21.96],[36.82,21.7],[37.25,21.67],[37.64,21.32],[37.93,21.13],[38.25,21.73],[38.37,21.4],[38.6,21.0],[38.96,20.75],[39.29,20.4],[39.5,20.27],[39.87,20.0],[40.47,19.49],[41.32,19.45],[41.81,19.59],[41.92,19.2],[42.1,19.1],[42.28,18.84],[42.45,18.55],[42.6,18.4],[42.6,14.05],[42.46,14.21],[42.35,14.4],[42.12,14.71],[42.0,15.0],[41.92,15.6],[41.88,16.18],[41.63,15.92],[41.32,16.28],[41.12,16.87],[40.95,17.3],[40.64,17.94],[40.15,18.49],[39.8,18.36],[40.06,17.99],[40.47,17.24],[40.2,16.7],[39.75,16.5],[39.4,17.1],[39.08,17.12],[38.9,17.1],[38.68,16.55],[38.3,16.45],[37.93,16.06],[38.1,15.65],[38.25,15.72],[38.68,15.9],[38.73,16.16],[39.13,16.07],[39.36,16.04],[39.81,15.79],[40.07,15.63],[40.03,15.28],[40.35,14.99],[40.68,14.76],[40.6,14.35],[40.84,14.25],[40.82,14.12],[41.21,13.57],[41.28,13.25],[41.22,13.07],[41.45,12.62],[41.73,12.28],[42.09,11.8],[42.4,11.2],[42.6,11.05]];
+  const black=[[42.6,27.65],[42.42,27.7],[42.1,27.95],[41.87,27.98],[41.63,28.1],[41.3,28.6],[41.2,29.1],[41.18,29.6],[41.15,30.3],[41.28,31.42],[41.45,31.8],[41.75,32.39],[41.89,33.0],[41.98,33.76],[42.02,35.15],[41.75,35.5],[41.73,35.95],[41.29,36.33],[41.35,36.75],[41.13,37.29],[40.98,37.88],[40.92,38.39],[41.0,39.72],[41.02,40.52],[41.4,41.42],[41.64,41.64],[42.15,41.67],[42.6,41.55]];
+  const marm=[[41.0,28.98],[40.98,27.5],[40.6,26.9],[40.4,26.7],[40.3,27.3],[40.35,27.97],[40.38,28.9],[40.72,29.4],[40.76,29.9],[40.85,29.3]];
+  const red=[[29.97,32.55],[29.6,32.35],[28.9,32.75],[28.2,33.25],[27.25,33.82],[27.0,33.98],[27.0,35.65],[27.6,35.2],[28.05,34.75],[28.6,34.8],[29.29,34.94],[29.53,35.0],[29.55,34.95],[29.0,34.67],[28.5,34.52],[27.9,34.33],[27.73,34.25],[28.24,33.62],[29.03,33.1],[29.6,32.7]];
+  const gulf=[[30.1,49.5],[30.0,49.0],[29.95,48.6],[29.75,48.3],[29.35,48.05],[28.85,48.25],[28.43,48.5],[27.95,48.8],[27.5,49.2],[27.0,49.5]];
+  const isl=[[[38.27,15.6],[38.12,13.36],[38.02,12.5],[37.8,12.43],[37.65,12.59],[37.28,13.58],[37.06,14.25],[36.69,15.13],[37.07,15.29],[37.5,15.09],[37.85,15.29]], // Sicilien
+    [[35.55,23.55],[35.52,24.02],[35.37,24.47],[35.34,25.13],[35.19,25.72],[35.28,26.3],[35.0,25.74],[34.93,24.8],[35.2,23.6]], // Kreta
+    [[34.77,32.42],[34.67,33.04],[34.9,33.63],[34.96,34.08],[35.69,34.58],[35.34,33.32],[35.4,32.92],[35.2,32.95],[35.04,32.42]], // Cypern
+    [[36.45,28.22],[36.2,28.15],[35.9,27.77],[36.2,27.7],[36.4,27.98]],[[39.38,26.2],[39.3,26.6],[39.0,26.55],[39.05,25.85]],[[38.58,26.0],[38.35,26.15],[38.2,26.0],[38.4,25.85]],
+    [[37.8,26.6],[37.7,27.05],[37.65,26.6]],[[36.9,27.0],[36.85,27.35],[36.73,26.95]],[[37.36,26.55],[37.28,26.6],[37.29,26.52]],[[35.99,14.33],[35.92,14.55],[35.82,14.55],[35.88,14.38]],[[36.08,14.2],[36.03,14.33],[36.02,14.18]],
+    [[39.8,19.65],[39.6,19.95],[39.4,20.1],[39.55,19.85]],[[38.35,20.4],[38.15,20.8],[38.08,20.45]],[[37.9,20.7],[37.65,20.95],[37.72,20.75]],[[37.15,25.35],[37.0,25.6],[36.95,25.4]],[[37.65,24.95],[37.55,25.25],[37.45,25.0]]];
+  const lakes=[[[32.89,35.6],[32.82,35.65],[32.71,35.59],[32.8,35.52]],[[31.77,35.5],[31.76,35.57],[31.4,35.57],[31.1,35.46],[31.25,35.38],[31.55,35.4]],[[38.95,42.9],[38.75,43.4],[38.4,43.3],[38.45,42.5],[38.75,42.55]]];
+  const nile=[[27.0,31.0],[27.18,31.18],[27.7,30.85],[28.1,30.75],[28.6,30.85],[29.07,31.1],[29.6,31.25],[30.05,31.23],[30.2,31.15]],nw=[[30.2,31.15],[30.6,30.9],[31.0,30.6],[31.46,30.37]],ne=[[30.2,31.15],[30.6,31.25],[31.0,31.5],[31.52,31.84]];
+  const euf=[[39.0,38.9],[38.3,38.7],[37.6,38.3],[37.03,37.98],[36.6,38.2],[35.95,39.0],[35.33,40.14],[34.45,40.92],[34.13,42.38],[33.42,43.3],[33.0,44.1],[32.54,44.42],[31.9,44.7],[31.31,45.28],[31.04,46.26],[31.0,47.43],[30.5,47.8],[29.95,48.55]];
+  const tig=[[38.2,39.7],[37.91,40.23],[37.33,42.19],[36.85,42.95],[36.34,43.13],[35.5,43.3],[34.6,43.68],[34.2,43.87],[33.31,44.36],[32.5,45.83],[31.84,47.15],[31.0,47.43]],jor=[[32.71,35.57],[32.2,35.54],[31.77,35.55]];
+  const poly=(L,f)=>"<polygon points='"+mpts(L)+"' fill='"+f+"' stroke='#6d8a96' stroke-width='1' vector-effect='non-scaling-stroke'/>",
+    riv=(L,w)=>"<polyline points='"+mpts(L)+"' fill='none' stroke='#4f7f96' stroke-width='"+(w||2)+"' stroke-linejoin='round' vector-effect='non-scaling-stroke'/>";
+  const lab=(la,lo,t,sz,rot,op,ls,it)=>{const [x,y]=mxy(la,lo);return "<text class='ml' data-s='"+sz+"' x='"+x.toFixed(0)+"' y='"+y.toFixed(0)+"' opacity='"+op+"' letter-spacing='"+ls+"' text-anchor='middle' transform='rotate("+rot+" "+x.toFixed(0)+" "+y.toFixed(0)+")'"+(it?" font-style='italic'":"")+">"+t+"</text>"};
+  const [jx,jy]=mxy(31.778,35.235);
+  MAPBASEW="<rect x='-2000' y='-2000' width='5000' height='6000' fill='#3d342b'/>"+poly(med,"#1d2d38")+poly(black,"#1d2d38")+poly(marm,"#1d2d38")+poly(red,"#1d2d38")+poly(gulf,"#1d2d38")+
+    riv([[40.0,26.2],[40.4,26.7]],3)+riv([[41.0,29.0],[41.2,29.1]],3)+isl.map(L=>poly(L,"#3d342b")).join("")+lakes.map(L=>poly(L,"#2c5368")).join("")+
+    riv(nile,2.5)+riv(nw)+riv(ne)+riv(euf,2.5)+riv(tig,2.5)+riv(jor,1.5)+
+    lab(34.6,19.5,"MEDELHAVET",30,0,.45,10)+lab(42.25,31.8,"SVARTA HAVET",22,0,.4,6)+lab(28.6,28.6,"EGYPTEN",24,0,.4,5)+lab(29.6,40.5,"ARABIEN",24,0,.35,5)+lab(33.9,42.2,"MESOPOTAMIEN",20,-35,.35,4)+
+    lab(39.1,33.2,"LILLASIEN",24,0,.4,5)+lab(39.6,21.9,"GREKLAND",20,0,.35,4)+lab(41.55,15.2,"ITALIEN",20,0,.35,4)+lab(35.0,47.6,"PERSIEN",20,0,.35,4)+
+    lab(29.2,31.55,"Nilen",18,-80,.55,0,1)+lab(35.0,40.8,"Eufrat",18,-35,.55,0,1)+lab(35.2,43.85,"Tigris",18,-60,.55,0,1)+lab(28.1,34.15,"Sinai",16,0,.5,0,1)+lab(35.45,24.7,"Kreta",16,0,.5,0,1)+lab(35.55,33.4,"Cypern",15,0,.5,0,1)+lab(37.45,14.3,"Sicilien",15,0,.5,0,1)+
+    "<circle class='mdot' cx='"+jx.toFixed(1)+"' cy='"+jy.toFixed(1)+"' r='6' fill='#e8dccb' opacity='.75'/><text class='ml' data-s='18' x='"+(jx+10).toFixed(0)+"' y='"+(jy+6).toFixed(0)+"' text-anchor='start' opacity='.75'>Jerusalem</text>";
+  return MAPBASEW;}
+
+/* --- 🗺️ Öva på kartan (ensam, ingen duell) --- */
+let MP=null;
+const MP_SETS=[["il","Israel–Egypten"],["w","🌍 Bibelns värld"],["mix","🔀 Blandat"]];
+function mapPractice(){MP={set:store.get("vjb_mp_set")||"w",n:0,tot:0,used:[],cur:null};mpNext();}
+function mpPool(){return DG_PLACES.map((P,i)=>i).filter(i=>MP.set==="mix"||(MP.set==="w")===(mapOf(i)==="w"));}
+function mpNext(){let L=mpPool().filter(i=>!MP.used.includes(i));if(!L.length){MP.used=[];L=mpPool();}const pi=L[Math.floor(Math.random()*L.length)];MP.used.push(pi);MP.cur={pi,g:null,hint:null};mpRound();}
+function mpShow(h){const el=$("dgScr");el.innerHTML="<div class='dhead'><button class='dx' id='mpX'>✕</button><b>🗺️ Öva på kartan</b><span class='dtime'>"+(MP.n?MP.tot+" p · "+MP.n+" st":"")+"</span></div>"+h;
+  el.classList.add("on");document.body.classList.add("dgon");$("mpX").onclick=mpClose;}
+function mpClose(){$("dgScr").classList.remove("on");document.body.classList.remove("dgon");MP=null;mapUse("il");}
+function mpRound(){const c=MP.cur,P=DG_PLACES[c.pi];mapUse(mapOf(c.pi));
+  mpShow("<div class='dmode mpset'>"+MP_SETS.map(([k,t])=>"<button data-ms='"+k+"' class='"+(MP.set===k?"on":"")+"'>"+t+"</button>").join("")+"</div>"+
+    "<div class='card dgq'><div class='kick'>"+(MAPID==="w"?"🌍 BIBELNS VÄRLD":"ISRAEL · EGYPTEN")+" · "+esc(P[4])+"</div><div class='q'>"+esc(P[0])+"</div></div>"+
+    "<div class='mapbox' id='mapBox'><svg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='xMidYMid meet'><g>"+mapBase()+"</g><g id='mpHint'></g><g id='mapPins'></g></svg><div class='mzoom'><button id='mzIn'>＋</button><button id='mzOut'>−</button><button id='mzAll'>⤢</button></div></div>"+
+    "<div class='mut' id='mapHint' style='text-align:center'>Tryck på kartan där du tror att det hände – ingen tid, inga poäng som räknas</div>"+
+    "<div style='display:flex;gap:8px'><button class='btn ghost' id='mpTip' style='flex:1'"+(c.hint?" disabled":"")+">💡 Ledtråd</button><button class='btn' id='mapOk' style='flex:2' disabled>📍 Bekräfta</button></div>");
+  let mv;const R=MAPW*(MAPID==="w"?0.07:0.09);
+  const draw=()=>{$("mapPins").innerHTML=c.g?mapPin(c.g[0],c.g[1],"#d9a55b"):"";
+    $("mpHint").innerHTML=c.hint?"<circle cx='"+c.hint[0].toFixed(1)+"' cy='"+c.hint[1].toFixed(1)+"' r='"+R.toFixed(1)+"' fill='#d9a55b22' stroke='#d9a55b' stroke-width='2' stroke-dasharray='7 6' vector-effect='non-scaling-stroke'/>":"";mv.apply();$("mapOk").disabled=!c.g;};
+  mv=mapView($("mapBox"),{tap:(x,y)=>{c.g=mll(x,y);draw();}});draw();
+  if(c.hint)mv.fit([c.hint[0]-R*2.2,c.hint[1]-R*2.2,c.hint[0]+R*2.2,c.hint[1]+R*2.2]);
+  $("mzIn").onclick=()=>mv.zoom(1/1.6);$("mzOut").onclick=()=>mv.zoom(1.6);$("mzAll").onclick=()=>mv.all();
+  document.querySelectorAll(".mpset [data-ms]").forEach(b=>b.onclick=()=>{if(MP.set===b.dataset.ms)return;MP.set=b.dataset.ms;store.set("vjb_mp_set",MP.set);MP.used=[];mpNext();});
+  $("mpTip").onclick=()=>{if(c.hint)return;const [x,y]=mxy(P[1],P[2]),a=Math.random()*Math.PI*2,d=Math.random()*R*0.6;c.hint=[x+Math.cos(a)*d,y+Math.sin(a)*d];$("mpTip").disabled=true;draw();
+    mv.fit([c.hint[0]-R*2.2,c.hint[1]-R*2.2,c.hint[0]+R*2.2,c.hint[1]+R*2.2]);$("mapHint").textContent="Platsen ligger inom ringen";};
+  $("mapOk").onclick=()=>{if(!c.g)return;const km=mkm(c.g,[P[1],P[2]]),pts=mapPts(km);MP.n++;MP.tot+=pts;mpReveal(c.pi,{la:c.g[0],lo:c.g[1],km,pts,hint:!!c.hint});};
+}
+function mpReveal(pi,r){const P=DG_PLACES[pi],t=[P[1],P[2]];mapUse(mapOf(pi));
+  mpShow("<div class='card dgq'><div class='kick'>"+esc(P[3].toUpperCase()+" · "+P[4])+"</div><div class='rr'><span>🎯 "+(r.km<1?"Mitt i prick!":Math.round(r.km)+" km fel")+(r.hint?" · med ledtråd":"")+"</span><b>"+r.pts+" p</b></div></div>"+
+    "<div class='mapbox' id='mapBox'><svg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='xMidYMid meet'><g>"+mapBase()+"</g><g>"+mapLine([r.la,r.lo],t,"#d9a55b")+mapPin(r.la,r.lo,"#d9a55b","Du",true)+mapStar(t[0],t[1],P[3].replace(/ \(.*\)/,""))+"</g></svg></div>"+
+    "<div class='mut' style='text-align:center;font-size:14px'>"+esc(P[5])+"</div><button class='btn' id='mpNext'>Nästa plats →</button>");
+  const mv=mapView($("mapBox"),{});const a=mxy(r.la,r.lo),b=mxy(t[0],t[1]),pad=Math.max(60,Math.hypot(a[0]-b[0],a[1]-b[1])*.35);
+  mv.fit([Math.min(a[0],b[0])-pad,Math.min(a[1],b[1])-pad*1.3,Math.max(a[0],b[0])+pad,Math.max(a[1],b[1])+pad]);
+  $("mpNext").onclick=mpNext;}
 function mapView(el,opt){ // zoom/panorera SVG-kartan; opt.tap(x,y) när man trycker
   const svg=el.querySelector("svg");let vb=[0,0,MAPW,MAPH];const P=new Map();let moved=0,pinch=null,start=null;
   const ar=()=>el.clientHeight/el.clientWidth;
@@ -3791,8 +3944,9 @@ function mapView(el,opt){ // zoom/panorera SVG-kartan; opt.tap(x,y) när man try
     svg.querySelectorAll(".mdot").forEach(c=>c.setAttribute("r",(4*s).toFixed(2)));
     svg.querySelectorAll(".pin").forEach(g=>{const [x,y]=g.dataset.p.split(",").map(Number);g.setAttribute("transform","translate("+x+" "+y+") scale("+s.toFixed(3)+")");});
     if(opt.onzoom)opt.onzoom(s);};
-  const clamp=()=>{const h=vb[2]*ar();vb[3]=h;const mw=MAPW*1.15;if(vb[2]>mw){vb[2]=mw;vb[3]=mw*ar();}if(vb[2]<18){vb[2]=18;vb[3]=18*ar();}
-    vb[0]=Math.max(-0.1*MAPW,Math.min(MAPW*1.1-vb[2],vb[0]));vb[1]=Math.max(-0.1*MAPH,Math.min(MAPH*1.1-vb[3],vb[1]));};
+  const clamp=()=>{const h=vb[2]*ar();vb[3]=h;const mw=MAPW*1.15;if(vb[2]>mw){vb[2]=mw;vb[3]=mw*ar();}const mn=MAPID==="w"?10:18;if(vb[2]<mn){vb[2]=mn;vb[3]=mn*ar();}
+    vb[0]=Math.max(-0.1*MAPW,Math.min(MAPW*1.1-vb[2],vb[0]));vb[1]=Math.max(-0.1*MAPH,Math.min(MAPH*1.1-vb[3],vb[1]));
+    if(vb[3]>MAPH*1.2)vb[1]=(MAPH-vb[3])/2;if(vb[2]>MAPW*1.2)vb[0]=(MAPW-vb[2])/2;}; // kartan mitt i rutan när den är mindre än rutan
   const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();return [vb[0]+(cx-r.left)/r.width*vb[2],vb[1]+(cy-r.top)/r.height*vb[3]];};
   const zoomAt=(f,cx,cy)=>{const [x,y]=toSvg(cx,cy);const nw=vb[2]*f;const r=svg.getBoundingClientRect();vb[2]=nw;vb[3]=nw*ar();vb[0]=x-(cx-r.left)/r.width*nw;vb[1]=y-(cy-r.top)/r.height*vb[3];clamp();apply();};
   const fit=(box)=>{const [x0,y0,x1,y1]=box,w=Math.max(x1-x0,(y1-y0)/ar());vb=[ (x0+x1)/2-w/2,(y0+y1)/2-w*ar()/2,w,w*ar()];clamp();apply();};
@@ -3806,24 +3960,24 @@ function mapView(el,opt){ // zoom/panorera SVG-kartan; opt.tap(x,y) när man try
     else if(P.size===1){const [p]=[...P.values()];start=[p[0],p[1],vb[0],vb[1]];moved=99;}};
   svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",e=>{P.delete(e.pointerId);pinch=null;start=null;});
   svg.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.deltaY>0?1.2:1/1.2,e.clientX,e.clientY);},{passive:false});
-  const r={zoom:f=>{const b=svg.getBoundingClientRect();zoomAt(f,b.left+b.width/2,b.top+b.height/2);},fit,all:()=>{const p0=mxy(33.75,31.0),p1=mxy(28.3,36.6);fit([p0[0],p0[1],p1[0],p1[1]]);},apply};
-  const p0=mxy(33.75,31.0),p1=mxy(28.3,36.6);fit([p0[0],p0[1],p1[0],p1[1]]);return r;}
+  const r={zoom:f=>{const b=svg.getBoundingClientRect();zoomAt(f,b.left+b.width/2,b.top+b.height/2);},fit,all:()=>home(),apply};
+  const home=()=>{if(MAPID==="w"){fit([0,0,MAPW,MAPH]);return;}const p0=mxy(33.75,31.0),p1=mxy(28.3,36.6);fit([p0[0],p0[1],p1[0],p1[1]]);};home();return r;}
 function mapPin(la,lo,col,txt,left){const [x,y]=mxy(la,lo);return "<g class='pin' data-p='"+x.toFixed(1)+","+y.toFixed(1)+"'><path d='M0 0 C-4 -9 -11 -13 -11 -21 a11 11 0 1 1 22 0 c0 8 -7 12 -11 21z' fill='"+col+"' stroke='#14110f' stroke-width='1.5'/><circle cy='-21' r='4' fill='#14110f'/>"+
   (txt?"<text x='"+(left?-14:14)+"' y='-20' text-anchor='"+(left?"end":"start")+"' fill='"+col+"' font-size='13' font-weight='800' stroke='#14110f' stroke-width='3' paint-order='stroke'>"+esc(txt)+"</text>":"")+"</g>"}
 function mapStar(la,lo,txt){const [x,y]=mxy(la,lo);return "<g class='pin' data-p='"+x.toFixed(1)+","+y.toFixed(1)+"'><circle r='13' fill='#5f8f4e' opacity='.35'/><circle r='7.5' fill='#7fc265' stroke='#14110f' stroke-width='2'/><text x='12' y='20' fill='#bfe6ae' font-size='14' font-weight='800' stroke='#14110f' stroke-width='3.5' paint-order='stroke'>★ "+esc(txt)+"</text></g>"}
 function mapLine(a,b,col){const [x1,y1]=mxy(a[0],a[1]),[x2,y2]=mxy(b[0],b[1]);return "<line x1='"+x1.toFixed(1)+"' y1='"+y1.toFixed(1)+"' x2='"+x2.toFixed(1)+"' y2='"+y2.toFixed(1)+"' stroke='"+col+"' stroke-width='2.5' stroke-dasharray='6 5' vector-effect='non-scaling-stroke'/>"}
 function mapRound(){
-  const pi=DG.plan[DG.i],P=DG_PLACES[pi];if(!DG.cur)DG.cur={};const c=DG.cur;
-  dgShow(dgHead((DG.i+1)+"/"+DG.plan.length)+"<div class='card dgq'><div class='kick'>PLATS "+(DG.i+1)+" AV "+DG.plan.length+"</div><div class='q'>"+esc(P[0])+"</div></div>"+
+  const pi=DG.plan[DG.i],P=DG_PLACES[pi];if(!DG.cur)DG.cur={};const c=DG.cur;mapUse(mapOf(pi));
+  dgShow(dgHead((DG.i+1)+"/"+DG.plan.length)+"<div class='card dgq'><div class='kick'>PLATS "+(DG.i+1)+" AV "+DG.plan.length+(MAPID==="w"?" · 🌍 BIBELNS VÄRLD":"")+"</div><div class='q'>"+esc(P[0])+"</div></div>"+
     "<div class='mapbox' id='mapBox'><svg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='xMidYMid meet'><g id='mapG'>"+mapBase()+"</g><g id='mapPins'></g></svg><div class='mzoom'><button id='mzIn'>＋</button><button id='mzOut'>−</button><button id='mzAll'>⤢</button></div></div>"+
     "<div class='mut' id='mapHint' style='text-align:center'>Tryck på kartan där du tror att det hände</div><button class='btn' id='mapOk' disabled>📍 Bekräfta</button>");
   let mv;const pins=()=>{$("mapPins").innerHTML=c.g?mapPin(c.g[0],c.g[1],"#d9a55b"):"";mv.apply();$("mapOk").disabled=!c.g;};
   mv=mapView($("mapBox"),{tap:(x,y)=>{c.g=mll(x,y);pins();dgSave();}});pins();
   $("mzIn").onclick=()=>mv.zoom(1/1.6);$("mzOut").onclick=()=>mv.zoom(1.6);$("mzAll").onclick=()=>mv.all();
-  $("mapOk").onclick=()=>{if(!c.g)return;const km=mkm(c.g,[P[1],P[2]]),pts=Math.max(0,100-Math.round(km));
+  $("mapOk").onclick=()=>{if(!c.g)return;const km=mkm(c.g,[P[1],P[2]]),pts=mapPts(km);
     const r={p:pi,la:+c.g[0].toFixed(4),lo:+c.g[1].toFixed(4),km:Math.round(km*10)/10,pts};dgNext(r);mapReveal(pi,r);};
 }
-function mapReveal(pi,r,op){const P=DG_PLACES[pi],t=[P[1],P[2]];
+function mapReveal(pi,r,op){const P=DG_PLACES[pi],t=[P[1],P[2]];mapUse(mapOf(pi));
   dgShow(dgHead(DG.i+"/"+DG.plan.length)+"<div class='card dgq'><div class='kick'>"+esc(P[3].toUpperCase()+" · "+P[4])+"</div><div class='rr'><span>🎯 "+(r.km<1?"Mitt i prick!":Math.round(r.km)+" km fel")+"</span><b>"+r.pts+" p</b></div></div>"+
     "<div class='mapbox' id='mapBox'><svg xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='xMidYMid meet'><g>"+mapBase()+"</g><g>"+mapLine([r.la,r.lo],t,"#d9a55b")+mapPin(r.la,r.lo,"#d9a55b","Du",true)+mapStar(t[0],t[1],P[3].replace(/ \(.*\)/,""))+"</g></svg></div>"+
     "<div class='mut' style='text-align:center;font-size:14px'>"+esc(P[5])+"</div>"+dgBtnNext());
@@ -3835,12 +3989,15 @@ function mapReveal(pi,r,op){const P=DG_PLACES[pi],t=[P[1],P[2]];
 const VEM_PTS=[50,40,30,20,10];
 function dgNorm(s){return String(s||"").toLowerCase().replace(/[^a-zåäöéü\- ]/g,"").replace(/\s+/g," ").trim()}
 function vemOk(pi,name){const p=DG_PERS[pi],n=dgNorm(name);return [p[0]].concat(p[3]||[]).some(x=>dgNorm(x)===n)}
+function vemClues(pi){const P=DG_PERS[pi],seed=DUEL?DUEL.verse|0:0;if(!dgV2(seed))return P[2]; // nya dueller: 2 svåra, 2 medel, 1 lätt ur en större pool
+  const X=DG_PX[P[0]]||[[],[],[]],r=dgRng(seed+pi*7717+3),pick=(L,n)=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]];}return L.slice(0,n);};
+  return pick(P[2].slice(0,2).concat(X[0]),2).concat(pick(P[2].slice(2,4).concat(X[1]),2),pick([P[2][4]].concat(X[2]),1));}
 function vemPts(c){return Math.max(0,VEM_PTS[c.c-1]-5*c.wr.length)}
 function vemRound(){
   const pi=DG.plan[DG.i],P=DG_PERS[pi];if(!DG.cur)DG.cur={c:1,wr:[],q:""};const c=DG.cur;
   const draw=()=>{
     dgShow(dgHead((DG.i+1)+"/"+DG.plan.length)+"<div class='vempp'><div class='vdots'>"+VEM_PTS.map((_,j)=>"<i class='"+(j<c.c?"on":"")+"'></i>").join("")+"</div><div><span class='mut'>Gissar du rätt nu: </span><b class='vpts'>"+vemPts(c)+" p</b></div></div>"+
-      "<div class='vclues'>"+P[2].slice(0,c.c).map((t,j)=>"<div class='clue"+(j===c.c-1?" new":"")+"'><span class='n'>"+(j+1)+"</span>"+esc(t)+"</div>").join("")+(c.c<5?"<div class='clue hid'><span class='n'>"+(c.c+1)+"</span>Nästa ledtråd …</div>":"")+"</div>"+
+      "<div class='vclues'>"+vemClues(pi).slice(0,c.c).map((t,j)=>"<div class='clue"+(j===c.c-1?" new":"")+"'><span class='n'>"+(j+1)+"</span>"+esc(t)+"</div>").join("")+(c.c<5?"<div class='clue hid'><span class='n'>"+(c.c+1)+"</span>Nästa ledtråd …</div>":"")+"</div>"+
       (c.wr.length?"<div class='dgchips'>"+c.wr.map(w=>"<span class='chip bad'>❌ "+esc(w)+" · −5</span>").join("")+"</div>":"")+
       "<input class='inp vinp' id='vemIn' placeholder='Skriv ett namn…' autocomplete='off' autocapitalize='words' spellcheck='false' value='"+esc(c.q)+"'><div class='vsug' id='vemSug'></div><div class='sp'></div>"+
       "<button class='btn ghost' id='vemMore'>"+(c.c<5?"Nästa ledtråd (−10 p)":"Ge upp (0 p)")+"</button>");
@@ -3855,9 +4012,9 @@ function vemRound(){
   const guess=n=>{if(vemOk(pi,n)){done(true);return;}c.wr.push(n);c.q="";dgSave();toast("Nej, inte "+n+" · −5 p");draw();};
   draw();
 }
-function vemReveal(pi,r){const P=DG_PERS[pi];
+function vemReveal(pi,r){const P=DG_PERS[pi],CL=vemClues(pi);
   dgShow(dgHead(DG.i+"/"+DG.plan.length)+"<div class='dgrev'><div class='dgbig'>"+(r.ok?"✅":"❌")+"</div><h2>"+esc(P[0])+"</h2><div class='mut'>"+esc(P[1])+"</div><div class='dgpts'>"+(r.ok?"Rätt på ledtråd "+r.c+" · "+r.pts+" p":"0 p")+"</div></div>"+
-    "<div class='vclues'>"+P[2].map((t,j)=>"<div class='clue"+(j<r.c?"":" dim")+"'><span class='n'>"+(j+1)+"</span>"+esc(t)+"</div>").join("")+"</div><div class='sp'></div>"+dgBtnNext());
+    "<div class='vclues'>"+CL.map((t,j)=>"<div class='clue"+(j<r.c?"":" dim")+"'><span class='n'>"+(j+1)+"</span>"+esc(t)+"</div>").join("")+"</div><div class='sp'></div>"+dgBtnNext());
   $("dgNext").onclick=dgRound;}
 
 /* --- 🔢 Närmast vinner --- */
@@ -4055,7 +4212,7 @@ function lekMenu(){if(!ME)return;
   lkShow(lkHead("🎲 Lekar")+"<div class='mut' style='text-align:center;font-size:14px'>Spela live med kompisar – skapa ett rum och skicka länken.</div>"+
     Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join(""));
   $("lkX").onclick=lekHide;document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));}
-async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
+async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);lekShare(c,g);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
 async function lekJoin(c,quiet){try{c=await rpc("lek_join",{p_code:ME.code,p_room:c});lekOpen(c);}catch(e){if(/finns inte|gått ut|fullt/i.test(e.message))store.del("vjb_lek");if(!quiet)toast(e.message,3000);}}
 // komma tillbaka till rummet (sparas lokalt i 6 h, som Rita & gissa)
 function lekSaved(){const r=store.get("vjb_lek");if(!r||Date.now()-r.t>6*3600e3){store.del("vjb_lek");return null;}return r;}
