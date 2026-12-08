@@ -212,6 +212,20 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     📚 Var står det? (`KBOOK`, ledtråd GT/NT, "Mer om boken" via `openBook`). 5 frågor per runda (3 i ordningen).
   - Stjärnor totalt i `vjb_kids_stars`.
 
+## Betan 2026-12-08 (flaggan `NEWDEC` = bara betan)
+- Svarta (uteslutna) böcker i boklistan är spärrade. Rätt bok fylls i automatiskt (`autoBook`). Verstext 22 px.
+- 🏆-knapp i spelvyn (`openStand`): ställning idag/veckan i gruppen (annars Hela Sverige), maraton i maratonläget, "X p efter Y".
+- Startsidan visas alltid först; `?gissa` går rakt in i nästa vers (genväg i beta-manifestet). Utan grupp: "Kör dagens vers".
+- Kontextraden (`notes`) visas även i maraton och live-duell.
+- 35 nya verser (index 426–460: små profeter, Jak, Jud, 3 Joh, roliga). `vlen(day)` håller dagens/gruppens verser och dueller på 426
+  tills `VMORE_FROM` sätts (datum när det lanseras i båda) – annars får beta och vanliga olika dagsverser. Maraton använder alla.
+- Bluffversen: `DATA.bluff` (48 mindre kända verser, index 10000+) + nya verser; ovanligaste ordet tas bort (`bluffPickHard`). Visningen skickar `full`-text.
+- Tidslinjen: raderna säger "Lägg FÖRE/EFTER …" / "Mellan … och …" (`tidSlotTxt`).
+- Rita & gissa: `RSTORY` (36 berättelser, prompt 2000+i i ordläget, flera godkända svar – klienten skickar huvudordet), också sist i `RPROMPTS`
+  (index 110+). Ordläget = skriv med tangentbord. Poll 380 ms, drag skickas var 160 ms, inkommande drag ritas fram mjukt (`drawAnimIn`).
+  Flödet visar bara "X gissade fel". Spela igen i samma rum: `rita8.sql` (`draw_restart`, körd 2026-12-08).
+- Skisser (ej byggt): figur i PS2-stil med klädflikar, dörr in i studion, buzzer + poängtavlor i Gissa versen/Sist kvar.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -242,7 +256,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
