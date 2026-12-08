@@ -242,6 +242,9 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   Toasten visar "+87 p · 12 s · först! ⚡". `draw_state` skickar inte andras gissade bok förrän reveal.
 - 🧸 Barnläget (`NEWKIDS2`): "Var står det?" har en filtbild per berättelse (`KSCN`, samma ordning som `KBOOK`, hjälpare `KS`,
   `kBookPic`). "Vilken bild?" är borttaget ur menyn (`KPIC` finns kvar i koden).
+- Allt som bara fanns i betan ligger i båda sedan 2026-12-08 (flaggan `ALLB`): 💛 Känner du dig nere? (`NEWCHEER`), alla Lekar
+  (`NEWLEK`, även Viskleken), fokusprickar i spelvyn, "📨 Utmana med ditt resultat", gruppdelning med `?spela` (nu till vanliga).
+  Undantag: 👥-knappen (bara betan). Exempelreklamen växlar mellan `ADS`: Polkapengen, Valters rabalder (Gocart nära dig), Klasströjor.
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
