@@ -920,6 +920,7 @@ const NEWRITA=true; // Rita & gissa – i båda versionerna sedan 2026-12-04
 const NEWCHEER=true; // 💛 Känner du dig nere? – uppmuntrande bibelord (i båda sedan 2026-12-08)
 const NEWSKISS=true; // Rita & gissa som skisser – i båda sedan 2026-12-05 (live-läget nås inifrån)
 const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
+const NEWBACK=true; // Android: bakåt stänger rutor/går till förra skärmen i stället för att lämna appen – sedan 2026-12-08
 const NEWKIDS2=true; // barnläget: bilder i Var står det?, Vilken bild? borttaget – sedan 2026-12-08
 const NEWKIDS=true; // Versjakten för barn (lär dig versen, flanelltavlan, lärospel) – i båda sedan 2026-12-05
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
@@ -1127,6 +1128,39 @@ document.addEventListener("click",e=>{
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{
   if(e.target===m||e.target.hasAttribute("data-close")) m.classList.remove("on");
 }));
+
+/* ---- bakåt (Android-svep / bakåtknapp) ---- */
+function bkShown(el){if(!el)return false;const c=getComputedStyle(el);return c.display!=="none"&&c.visibility!=="hidden"&&el.getClientRects().length>0;}
+function bkHandle(){
+  const L=[];
+  const add=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>{if(bkShown(el))L.push({el,fn,z:parseInt(getComputedStyle(el).zIndex)||0});});
+  add("#invGate,#appIntro,#duelCount.on",()=>true);
+  add(".bpk",el=>{const x=el.querySelector("#bpkX");if(x)x.click();else el.remove();return true;});
+  add(".modal.on",el=>{const x=el.querySelector("[data-close]");if(x)x.click();else el.classList.remove("on");return true;});
+  add("#avScr,#dgScr.on,#lekScr.on,#drawScr.on",el=>{const x=el.querySelector(".dhead .dx");if(x){x.click();return true;}return false;});
+  L.sort((a,b)=>b.z-a.z);
+  for(const o of L){if(o.fn(o.el))return true;}
+  const lg=document.querySelector("#s-play.on .legend .lx");if(lg&&bkShown(lg)){lg.click();return true;}
+  switch(SCREEN){
+    case "play":$("playHome").click();return true;
+    case "kids":$("kidsBack").click();return true;
+    case "group":$("grpBack").click();return true;
+    case "board":$("boardBack").click();return true;
+    case "profile":go("stats");return true;
+    case "stats":case "groups":case "learn":go("home");return true;
+  }
+  return false;
+}
+if(NEWBACK){
+  const arm=()=>{if(!(history.state&&history.state.vjb))history.pushState({vjb:1},"");};
+  document.addEventListener("pointerdown",arm,true);
+  addEventListener("popstate",e=>{
+    if(e.state&&e.state.vjb)return;
+    let ok=false;try{ok=bkHandle();}catch(err){ok=true;}
+    if(ok){history.pushState({vjb:1},"");return;}
+    toast("Tryck bakåt igen för att stänga Versjakten",2000);
+  });
+}
 
 /* ===== STARTSIDA ===== */
 function dayScore(s){return s.day<DAYN_FROM||s.round<=DAYN} // räknas till Sverige/församling

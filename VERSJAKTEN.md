@@ -240,6 +240,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - 🎨 Rita & gissa (`rita9.sql`, körd 2026-12-08): alla skisser godkänns direkt (gamla väntande släpptes; anmälan döljer fortfarande).
   Live: poäng efter tid via `draw_pts` – gissaren 10–100 p efter tid kvar av 80 s, +20 till den som är först, tecknaren +25 per rätt.
   Toasten visar "+87 p · 12 s · först! ⚡". `draw_state` skickar inte andras gissade bok förrän reveal.
+- ↩️ Bakåt på Android (`NEWBACK`, 2026-12-08): bakåtsvep/knapp stänger översta rutan/overlay (`bkHandle`, z-ordning) eller går ett steg tillbaka (play/kids/group/board → tillbaka, profil → Jag, övriga → hem). På startsidan: toast "Tryck bakåt igen för att stänga Versjakten". Fälla via `history.pushState({vjb:1})` vid första tryckning.
 - 🧸 Barnläget (`NEWKIDS2`): "Var står det?" har en filtbild per berättelse (`KSCN`, samma ordning som `KBOOK`, hjälpare `KS`,
   `kBookPic`). "Vilken bild?" är borttaget ur menyn (`KPIC` finns kvar i koden).
 - Allt som bara fanns i betan ligger i båda sedan 2026-12-08 (flaggan `ALLB`): 💛 Känner du dig nere? (`NEWCHEER`), alla Lekar
