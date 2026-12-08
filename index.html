@@ -3043,7 +3043,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261208162809";
+const APP_VER="20261208163057";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -4372,7 +4372,7 @@ function q3dInit(){const T=THREE,Z=Q3D;
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.4;const b=new T.Mesh(new T.ConeGeometry(1.1,9,24,1,true),bm);b.position.set(Math.sin(a)*5.5,4.5,Math.cos(a)*5.5);b.rotation.z=Math.sin(a)*.5;b.rotation.x=-Math.cos(a)*.5;S.add(b);}
   Z.qt=mkTex(1280,560);const scr=new T.Mesh(new T.PlaneGeometry(10,4.375),new T.MeshBasicMaterial({map:Z.qt.t}));scr.position.set(0,3.6,-6.9);S.add(scr);
   const fr=new T.Mesh(new T.BoxGeometry(10.3,4.65,.1),emi(0x2f7bff));fr.position.set(0,3.6,-6.96);S.add(fr);
-  Z.anton=q3dPerson({skin:0xe3b393,shirt:0x4a78b0,hair:0x241812,pants:0x2a2a34,beard:true,glasses:true,legs:true,y0:.9});Z.anton.position.set(0,0,-3);S.add(Z.anton);
+  Z.anton=q3dPerson({skin:0xe3b393,shirt:0x8fb6e0,top:"k",jacket:0x1f2b45,hair:0x241812,pants:0x2a2a34,shoes:0x3a2618,sole:0x221a14,beard:true,beardC:0x3a281c,glasses:true});Z.anton.position.set(0,0,-3);S.add(Z.anton);
   Z.aT=new T.Vector3(0,0,-3);Z.aWait=1;Z.aFocus=null;
   Z.pods={};Z.podKey="";
   // publik
@@ -4395,20 +4395,306 @@ function q3dInit(){const T=THREE,Z=Q3D;
   cv2.addEventListener("pointermove",e=>{if(!dr)return;Z.tYaw-=(e.clientX-lx)*.005;Z.tPitch=Math.max(-1.45,Math.min(.8,Z.tPitch-(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY;Z.lastDrag=Z.clock.getElapsedTime();});
   ["pointerup","pointercancel"].forEach(k=>cv2.addEventListener(k,()=>dr=false));
   window.addEventListener("resize",q3dResize);}
-function q3dPerson(o){const T=THREE,std=Q3D.std,g=new T.Group(),skin=std(o.skin),body=new T.Group();g.add(body);
-  const to=new T.Mesh(new T.CylinderGeometry(.2,.24,.8,16),std(o.shirt));to.position.y=o.y0+.4;body.add(to);
-  const sh=new T.Mesh(new T.SphereGeometry(.24,16,8),std(o.shirt));sh.scale.set(1.15,.45,.8);sh.position.y=o.y0+.78;body.add(sh);
-  const head=new T.Group();head.position.y=o.y0+1.02;body.add(head);head.add(new T.Mesh(new T.SphereGeometry(.16,24,16),skin));
-  const st=o.style||"k",hm=std(o.hair,{roughness:.9});if(st!=="f"){const hr=new T.Mesh(new T.SphereGeometry(.168,24,12,0,Math.PI*2,0,Math.PI/2.3),hm);hr.rotation.x=st==="h"?-.6:-.25;hr.position.z=-.01;head.add(hr);}
-  if(st!=="k"){const bk=new T.Mesh(new T.SphereGeometry(.166,24,16,0,Math.PI*2,0,Math.PI*.62),hm);bk.rotation.x=-1.25;bk.position.z=-.008;head.add(bk);}
-  if(st==="l"){const lg=new T.Mesh(new T.CylinderGeometry(.165,.19,.34,16,1,true,Math.PI/2,Math.PI),std(o.hair,{roughness:.9,side:T.DoubleSide}));lg.position.y=-.13;head.add(lg);}
-  [-1,1].forEach(s=>{const e=new T.Mesh(new T.SphereGeometry(.018,8,8),std(0x1a1008));e.position.set(s*.055,.025,.148);head.add(e);const ea=new T.Mesh(new T.SphereGeometry(.04,8,8),skin);ea.scale.set(.5,1,.7);ea.position.set(s*.16,0,0);head.add(ea);});
-  if(o.beard){const b=new T.Mesh(new T.SphereGeometry(.158,20,14),std(o.beardC||0x3a281c,{roughness:1}));b.scale.set(1,.8,1);b.position.y=-.08;head.add(b);}
-  if(o.glasses)[-1,1].forEach(s=>{const r=new T.Mesh(new T.TorusGeometry(.045,.008,8,20),std(0xd8c8b4));r.position.set(s*.058,.028,.16);head.add(r);});
-  const mo=new T.Mesh(new T.TorusGeometry(.045,.01,6,14,Math.PI),std(0x7a1e1e));mo.position.set(0,-.06,.168);mo.rotation.z=Math.PI;head.add(mo);
-  const arms=[-1,1].map(s=>{const pv=new T.Group();pv.position.set(s*.27,o.y0+.74,0);const a=new T.Mesh(new T.CylinderGeometry(.055,.05,.55,10),std(o.shirt));a.position.y=-.27;pv.add(a);const h=new T.Mesh(new T.SphereGeometry(.06,10,8),skin);h.position.y=-.57;pv.add(h);pv.rotation.z=s*.12;body.add(pv);return pv;});
-  let legs=null;if(o.legs)legs=[-1,1].map(s=>{const pv=new T.Group();pv.position.set(s*.1,o.y0,0);const l=new T.Mesh(new T.CylinderGeometry(.08,.065,o.y0-.05,10),std(o.pants));l.position.y=-(o.y0-.05)/2;pv.add(l);const f=new T.Mesh(new T.BoxGeometry(.12,.07,.25),std(0x1a1410));f.position.set(0,-o.y0+.035,.05);pv.add(f);body.add(pv);return pv;});
-  g.userData={head,mouth:mo,arms,legs,body};return g;}
+/* nya figurer (2026-12-08) */
+function vjFig(){const T=THREE;
+/* fig.js – Versjakten 3D-prototyp: figurer (three.js r128) */
+const C = h => new T.Color(h);
+const _mc = {};
+function M(hex, o) {
+  o = o || {};
+  const k = hex + "|" + JSON.stringify(o);
+  if (_mc[k]) return _mc[k];
+  const p = Object.assign({ roughness: .75, metalness: 0 }, o);
+  const em = p.emissive; delete p.emissive;
+  const m = new T.MeshStandardMaterial(p);
+  m.color = C(hex);
+  if (em != null) m.emissive = C(em);
+  return _mc[k] = m;
+}
+function B(hex, o) { const m = new T.MeshBasicMaterial(Object.assign({}, o || {})); m.color = C(hex); return m; }
+function shade(hex, f) { const c = new T.Color(hex); c.r = Math.min(1, c.r * f); c.g = Math.min(1, c.g * f); c.b = Math.min(1, c.b * f); return c.getHex(); }
+const _sph = {};
+function SPH(w, h) { const k = w + "x" + h; return _sph[k] || (_sph[k] = new T.SphereGeometry(1, w, h)); }
+
+/* kapsel (lem) – toppens sfärcentrum i origo, hänger nedåt */
+function limb(r1, r2, len, rs) {
+  rs = rs || 16; const hs = 6, P = [];
+  for (let i = 0; i <= hs; i++) { const a = -Math.PI / 2 + i / hs * Math.PI / 2; P.push(new T.Vector2(Math.max(1e-4, Math.cos(a) * r1), r1 + Math.sin(a) * r1)); }
+  for (let i = 0; i <= hs; i++) { const a = i / hs * Math.PI / 2; P.push(new T.Vector2(Math.max(1e-4, Math.cos(a) * r2), len - r2 + Math.sin(a) * r2)); }
+  const g = new T.LatheGeometry(P, rs); g.translate(0, -(len - r2), 0); return g;
+}
+
+/* ---- bål ---- */
+const TP = [[0, -.065], [.17, -.065], [.166, -.02], [.164, .06], [.166, .16], [.177, .27], [.181, .35], [.175, .415], [.153, .465], [.113, .5], [.062, .516], [0, .52]];
+const TZ = .68, TY = .78;
+function torsoR(y) {
+  for (let i = 2; i < TP.length; i++) { const [r0, y0] = TP[i - 1], [r1, y1] = TP[i]; if (y <= y1) { const k = Math.max(0, (y - y0) / (y1 - y0)); return r0 + (r1 - r0) * k; } }
+  return 0;
+}
+function torsoZ(x, y) { const r = torsoR(y); if (Math.abs(x) >= r) return 0; return TZ * r * Math.sqrt(1 - (x / r) ** 2); }
+let TORSO = null;
+function torsoGeo() { if (TORSO) return TORSO; const g = new T.LatheGeometry(TP.map(([r, y]) => new T.Vector2(Math.max(r, 1e-4), y)), 40); g.scale(1, 1, TZ); return TORSO = g; }
+function wrapT(geo, lift) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, torsoZ(p.getX(i), p.getY(i)) + lift); p.needsUpdate = true; geo.computeVertexNormals(); return geo; }
+function shapeGeo(fn) { const s = new T.Shape(); fn(s); return new T.ShapeGeometry(s, 16); }
+
+/* ---- huvud ---- */
+const HA = .165, HB = .178, HC = .160;
+let HEADGEO = null;
+function headZ(x, y) { const q = 1 - (x / HA) ** 2 - (y / HB) ** 2; return q > 0 ? HC * Math.sqrt(q) : 0; }
+function headN(x, y) { return new T.Vector3(x / (HA * HA), y / (HB * HB), headZ(x, y) / (HC * HC)).normalize(); }
+const ZV = new T.Vector3(0, 0, 1);
+function onHead(o, x, y, lift, face) {
+  const n = headN(x, y);
+  o.position.set(x, y, headZ(x, y)).addScaledVector(n, lift || 0);
+  const d = face ? n.clone().lerp(ZV, face).normalize() : n;
+  o.quaternion.setFromUnitVectors(ZV, d); return o;
+}
+function wrapH(geo, lift) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, headZ(p.getX(i), p.getY(i)) + lift); p.needsUpdate = true; geo.computeVertexNormals(); return geo; }
+function cap(L, tilt, k, turn, ws) { const g = new T.SphereGeometry(1, ws || 40, 18, 0, Math.PI * 2, 0, L); g.rotateX(tilt); if (turn) g.rotateZ(turn); g.scale(HA * k, HB * k, HC * k); return g; }
+
+function mkEye(iris, skin) {
+  const e = new T.Group();
+  const sc = new T.Mesh(SPH(22, 16), M(0xffffff, { roughness: .3 })); sc.scale.set(.03, .036, .016); e.add(sc);
+  const ir = new T.Mesh(SPH(18, 12), M(iris, { roughness: .35 })); ir.scale.set(.0195, .0205, .0075); ir.position.z = .0105; e.add(ir);
+  const pu = new T.Mesh(SPH(14, 10), M(0x0b0705, { roughness: .25 })); pu.scale.set(.0105, .011, .0036); pu.position.z = .0152; e.add(pu);
+  const hl = new T.Mesh(SPH(8, 6), B(0xffffff)); hl.scale.set(.0055, .0055, .002); hl.position.set(-.0062, .0072, .0192); e.add(hl);
+  const lid = new T.Mesh(new T.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, .82), M(shade(skin, .88), { roughness: .7 }));
+  lid.scale.set(.0325, .0385, .0178); lid.rotation.x = .18; e.add(lid);
+  return e;
+}
+
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const G = x => Math.exp(-x * x);
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+/* hårkalott: sfär där varje vertex kläms in mellan hårfästet lo(u)..hi(u); u = vinkel från pannan (−π..π, + = figurens +x-sida) */
+function hairCap(hi, kTop, kEdge, lo, ws, hs) {
+  const g = new T.SphereGeometry(1, ws || 64, hs || 40), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    let th = Math.acos(Math.max(-1, Math.min(1, y)));
+    const ph = Math.atan2(z, -x), u = wrapA(Math.PI / 2 - ph);
+    const H = hi(u), Lo = lo ? lo(u) : 0;
+    th = Math.min(H, Math.max(Lo, th));
+    let k;
+    if (lo) { const m = Math.min(th - Lo, H - th); k = kEdge + (kTop - kEdge) * sstep(0, .18, m); }
+    else k = kTop + (kEdge - kTop) * sstep(H - .55, H, th);
+    const st = Math.sin(th);
+    p.setXYZ(i, -Math.cos(ph) * st * HA * k, Math.cos(th) * HB * k, Math.sin(ph) * st * HC * k);
+  }
+  g.computeVertexNormals(); return g;
+}
+const HL = {
+  k: u => { const d = Math.abs(u); let t = 1.0 + (1 - Math.cos(d)) / 2 * 1.02;
+    t += .22 * G((d - 1.2) / .1); // polisonger
+    if (d < 1.05) t += .13 * (1 - d / 1.05) * (.45 + .55 * Math.sin(u * 11 + 1.2)) + .07 * u * (1 - d / 1.05); // lugg, sidbena
+    return t; },
+  h: u => { const d = Math.abs(u); let t = d < Math.PI / 2 ? .74 + .78 * sstep(0, Math.PI / 2, d) : 1.52 + .5 * sstep(Math.PI / 2, Math.PI, d);
+    t -= .16 * G((d - .55) / .17); t += .18 * G((d - 1.22) / .1); return t; },
+  l: u => { const d = Math.abs(u); let t = .97 + .95 * sstep(.3, 1.35, d) + .25 * sstep(1.6, 3.0, d);
+    t -= .06 * G(u / .07); t += .12 * G((d - .55) / .22); return t; },
+  b: u => { const d = Math.abs(u); return .93 + (1 - Math.cos(d)) / 2 * 1.1 + .1 * G((d - 1.2) / .12); },
+};
+function mkHair(h, o) {
+  const st = o.hs, hm = M(o.hair, { roughness: .6 });
+  const add = (g, m) => { const x = new T.Mesh(g, m || hm); h.add(x); return x; };
+  if (st === "k") add(hairCap(HL.k, 1.1, 1.018));
+  else if (st === "h") add(hairCap(HL.h, 1.07, 1.015));
+  else if (st === "l") {
+    add(hairCap(HL.l, 1.09, 1.02));
+    const P = [[.176, .06], [.186, -.06], [.196, -.2], [.205, -.34], [.19, -.375], [.17, -.37]].map(([r, y]) => new T.Vector2(r, y));
+    const g = new T.LatheGeometry(P, 36, Math.PI - 2.2, 4.4); g.scale(1, 1, .97);
+    add(g, M(o.hair, { roughness: .6, side: T.DoubleSide })).position.z = -.008;
+  } else if (st === "p" || st === "u") {
+    add(hairCap(HL.b, 1.06, 1.015));
+    if (st === "p") {
+      const tail = add(limb(.032, .058, .36)); tail.position.set(0, .06, -.175); tail.rotation.x = .55;
+      const tie = add(new T.TorusGeometry(.043, .012, 8, 20), M(0xd23a6a)); tie.position.set(0, .055, -.18); tie.rotation.x = Math.PI / 2 + .55;
+    } else {
+      const bun = add(SPH(22, 16)); bun.scale.set(.078, .072, .078); bun.position.set(0, .175, -.08);
+      const tie = add(new T.TorusGeometry(.052, .011, 8, 22), M(0xd23a6a)); tie.position.set(0, .152, -.066); tie.rotation.x = Math.PI / 2 + .95;
+    }
+  } else if (st === "c") {
+    add(hairCap(HL.b, 1.06, 1.02));
+    const N = 120, gld = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), a = gld * i, v = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+      const th = Math.acos(y), u = wrapA(Math.PI / 2 - Math.atan2(v.z, -v.x));
+      if (th > HL.b(u) - .12) continue;
+      const b = add(SPH(10, 8)); const k = .043 + (i % 3) * .007; b.scale.set(k, k, k);
+      b.position.set(v.x * HA * 1.075, v.y * HB * 1.075, v.z * HC * 1.075);
+    }
+  } else if (st === "f") {
+    add(hairCap(u => { const d = Math.abs(u); return d < 1.15 ? 1.35 : 1.92; }, 1.035, 1.012, u => { const d = Math.abs(u); return d < 1.15 ? 1.35 : 1.3 - .05 * Math.cos(d); }));
+  }
+}
+
+function mkHead(o) {
+  const h = new T.Group(), sk = M(o.skin, { roughness: .58 });
+  if (!HEADGEO) { HEADGEO = new T.SphereGeometry(1, 44, 32); HEADGEO.scale(HA, HB, HC); }
+  h.add(new T.Mesh(HEADGEO, sk));
+  [-1, 1].forEach(s => {
+    const ear = new T.Mesh(SPH(16, 12), sk); ear.scale.set(.017, .038, .028); ear.position.set(s * .161, -.012, -.01); ear.rotation.y = s * .3; h.add(ear);
+    const eye = mkEye(o.eye, o.skin); onHead(eye, s * .06, .014, -.0055, .5); h.add(eye);
+    const br = new T.Mesh(SPH(16, 8), M(o.brow != null ? o.brow : shade(o.hair, .85), { roughness: .8 })); br.scale.set(.031, .0085, .011);
+    onHead(br, s * .063, .075, .004, .4); br.rotateZ(-s * .09); h.add(br);
+    const ck = wrapH(new T.CircleGeometry(.024, 24).translate(s * .1, -.05, 0), .0016);
+    h.add(new T.Mesh(ck, M(0xff7d70, { transparent: true, opacity: .2, depthWrite: false, roughness: .9 })));
+  });
+  const no = new T.Mesh(SPH(18, 14), M(shade(o.skin, .96), { roughness: .55 })); no.scale.set(.021, .019, .017); onHead(no, 0, -.028, .004); h.add(no);
+  // mun (öppet leende)
+  const ml = o.beard ? .02 : .0018, my = -.082;
+  const mouth = wrapH(shapeGeo(s => { s.moveTo(-.04, my + .006); s.quadraticCurveTo(0, my - .006, .04, my + .006); s.bezierCurveTo(.031, my - .038, -.031, my - .038, -.04, my + .006); }), ml);
+  h.add(new T.Mesh(mouth, M(0x3c0e14, { roughness: .6 })));
+  const teeth = wrapH(shapeGeo(s => { s.moveTo(-.031, my + .001); s.quadraticCurveTo(0, my - .008, .031, my + .001); s.lineTo(.027, my - .007); s.quadraticCurveTo(0, my - .016, -.027, my - .007); s.lineTo(-.031, my + .001); }), ml + .001);
+  h.add(new T.Mesh(teeth, M(0xffffff, { roughness: .35 })));
+  const tongue = wrapH(shapeGeo(s => s.absellipse(0, my - .021, .016, .0065, 0, Math.PI * 2)), ml + .0008);
+  h.add(new T.Mesh(tongue, M(0xd0505e, { roughness: .5 })));
+  if (o.beard) {
+    const bm = M(o.beard, { roughness: .85 });
+    const g = new T.SphereGeometry(1, 40, 20, Math.PI / 2 - 1.55, 3.1, 1.76, Math.PI - 1.76); g.rotateX(.24);
+    const bp = g.attributes.position; for (let i = 0; i < bp.count; i++) { const y = bp.getY(i), f = 1 + .2 * Math.max(0, -y - .35); bp.setXYZ(i, bp.getX(i) * f, y * (1 + .1 * Math.max(0, -y - .35)), bp.getZ(i) * f); }
+    g.scale(HA * 1.05, HB * 1.06, HC * 1.08); g.computeVertexNormals();
+    h.add(new T.Mesh(g, bm));
+    [-1, 1].forEach(s => { const m = new T.Mesh(SPH(14, 8), bm); m.scale.set(.032, .0115, .014); onHead(m, s * .024, -.061, .012, .3); m.rotateZ(-s * .3); h.add(m); });
+  }
+  mkHair(h, o);
+  if (o.glasses) {
+    const gm = M(o.glassC || 0x1c1c22, { roughness: .35, metalness: .3 });
+    [-1, 1].forEach(s => {
+      const f = new T.Mesh(new T.TorusGeometry(.037, .0058, 8, 30), gm); f.scale.set(1.1, .85, 1); onHead(f, s * .062, .016, .026, .85); h.add(f);
+      const ln = new T.Mesh(new T.CircleGeometry(.037, 28), M(0xcfe6ff, { transparent: true, opacity: .16, roughness: .05, metalness: .3, depthWrite: false })); ln.scale.set(1.1, .85, 1); onHead(ln, s * .062, .016, .024, .85); h.add(ln);
+      const tm = new T.Mesh(new T.BoxGeometry(.007, .007, .175), gm); tm.position.set(s * .133, .022, .083); tm.rotation.y = -s * .375; h.add(tm);
+    });
+    const br = new T.Mesh(new T.CylinderGeometry(.0045, .0045, .036, 6), gm); br.rotation.z = Math.PI / 2; br.position.set(0, .024, headZ(0, .024) + .022); h.add(br);
+  }
+  return h;
+}
+
+/* ---- arm ---- */
+function mkArm(o, s, sleeveLong) {
+  const sk = M(o.skin, { roughness: .58 }), top = o.top === "k" ? o.jacket : o.shirt, cm = M(top, { roughness: .8 });
+  const sh = new T.Group(); sh.position.set(s * .184, 1.222, 0);
+  const ball = new T.Mesh(SPH(18, 14), cm); ball.scale.set(.054, .05, .054); ball.position.y = -.008; sh.add(ball);
+  const up = new T.Mesh(limb(.045, .05, .33), sleeveLong ? cm : sk); sh.add(up);
+  if (!sleeveLong) { const sl = new T.Mesh(new T.CylinderGeometry(.06, .062, .17, 18, 1, true), M(top, { roughness: .8, side: T.DoubleSide })); sl.position.y = -.06; sh.add(sl);
+    const hem = new T.Mesh(new T.TorusGeometry(.062, .008, 6, 20), M(shade(top, .9), { roughness: .8 })); hem.rotation.x = Math.PI / 2; hem.position.y = -.145; sh.add(hem); }
+  const el = new T.Group(); el.position.y = -.275; sh.add(el);
+  const fo = new T.Mesh(limb(.038, .046, .285), sleeveLong ? cm : sk); el.add(fo);
+  if (sleeveLong) { const cuffC = o.top === "k" ? o.shirt : shade(top, .82); const cf = new T.Mesh(new T.CylinderGeometry(.043, .045, .045, 16), M(cuffC, { roughness: .8 })); cf.position.y = -.215; el.add(cf); }
+  const hd = new T.Group(); hd.position.y = -.245; el.add(hd);
+  const palm = new T.Mesh(SPH(16, 12), sk); palm.scale.set(.043, .055, .027); palm.position.y = -.045; hd.add(palm);
+  const th = new T.Mesh(SPH(12, 8), sk); th.scale.set(.014, .03, .015); th.position.set(-s * .034, -.035, .014); th.rotation.z = -s * .5; hd.add(th);
+  sh.rotation.z = s * .1; el.rotation.x = -.12;
+  return { sh, el, hd };
+}
+
+/* ---- hela figuren ---- */
+function mkPerson(o) {
+  o = Object.assign({ skin: 0xf0c49c, hair: 0x3a2414, hs: "k", eye: 0x5a3a22, beard: 0, glasses: 0, top: "t", shirt: 0x3a6ad0, jacket: 0x1f2b45, pants: 0x34507e, shoes: 0xf2f2f2, sole: 0xffffff, bottom: "p" }, o);
+  const g = new T.Group(), body = new T.Group(); g.add(body);
+  const sk = M(o.skin, { roughness: .58 }), top = o.top === "k" ? o.jacket : o.shirt, tm = M(top, { roughness: .82 });
+  // bål
+  const to = new T.Mesh(torsoGeo(), tm); to.position.y = TY; body.add(to);
+  const pel = new T.Mesh(SPH(24, 16), M(o.pants, { roughness: .8 })); pel.scale.set(.158, .085, .11); pel.position.y = .8; body.add(pel);
+  const neck = new T.Mesh(new T.CylinderGeometry(.046, .05, .13, 18), sk); neck.position.y = 1.34; body.add(neck);
+  const deco = (geo, hex, lift, rough) => { const m = new T.Mesh(wrapT(geo, lift), M(hex, { roughness: rough || .8 })); m.position.y = TY; body.add(m); return m; };
+  if (o.top === "t") {
+    const c = new T.Mesh(new T.TorusGeometry(.064, .012, 8, 28), M(shade(top, .85))); c.rotation.x = Math.PI / 2 - .12; c.scale.set(1, 1, .82); c.position.set(0, 1.286, .005); body.add(c);
+    if (o.print) { const pt = new T.Mesh(wrapT(new T.CircleGeometry(.055, 24).translate(.0, .33, 0), .002), M(o.print, { roughness: .7 })); pt.position.y = TY; body.add(pt); }
+  } else if (o.top === "h") {
+    const hood = new T.Mesh(new T.TorusGeometry(.1, .045, 12, 28, Math.PI * 1.3), tm); hood.rotation.set(Math.PI / 2 + .25, 0, Math.PI * .85); hood.scale.set(1.05, 1, .8); hood.position.set(0, 1.29, -.035); body.add(hood);
+    deco(shapeGeo(s => { s.moveTo(-.11, .03); s.lineTo(.11, .03); s.lineTo(.085, .16); s.lineTo(-.085, .16); s.lineTo(-.11, .03); }), shade(top, .9), .003);
+    const hem = new T.Mesh(new T.TorusGeometry(.168, .016, 8, 48), M(shade(top, .85))); hem.rotation.x = Math.PI / 2; hem.scale.set(1, .7, 1); hem.position.y = TY - .055; body.add(hem);
+    [-1, 1].forEach(s => { const st = new T.Mesh(new T.CylinderGeometry(.0055, .0055, .14, 6), M(0xf4f4f4)); st.position.set(s * .036, 1.2, torsoZ(s * .036, .42) + .012); body.add(st);
+      const tip = new T.Mesh(new T.CylinderGeometry(.008, .008, .02, 8), M(0xdddddd, { metalness: .5, roughness: .3 })); tip.position.set(s * .036, 1.125, torsoZ(s * .036, .345) + .012); body.add(tip); });
+  } else if (o.top === "s") {
+    deco(new T.PlaneGeometry(.03, .5, 1, 12).translate(0, .25, 0), shade(top, .94), .002);
+    [.12, .22, .32, .42].forEach(y => { const b = new T.Mesh(SPH(8, 6), M(0xf3efe6, { roughness: .4 })); b.scale.set(.009, .009, .005); b.position.set(0, TY + y, torsoZ(0, y) + .006); body.add(b); });
+    deco(shapeGeo(s => { s.moveTo(.06, .33); s.lineTo(.125, .33); s.lineTo(.12, .4); s.lineTo(.062, .4); s.lineTo(.06, .33); }), shade(top, .9), .003);
+  } else if (o.top === "k") {
+    deco(shapeGeo(s => { s.moveTo(0, .2); s.lineTo(.075, .505); s.lineTo(-.075, .505); s.lineTo(0, .2); }), o.shirt, .0025);
+    [-1, 1].forEach(s => deco(shapeGeo(p => { p.moveTo(s * .002, .2); p.lineTo(s * .078, .5); p.lineTo(s * .108, .45); p.lineTo(s * .05, .3); p.lineTo(s * .002, .2); }), shade(top, .78), .0045, .6));
+    [.11, .19].forEach(y => { const b = new T.Mesh(SPH(10, 8), M(0x15151a, { roughness: .3 })); b.scale.set(.012, .012, .006); b.position.set(0, TY + y, torsoZ(0, y) + .007); body.add(b); });
+    [-1, 1].forEach(s => deco(new T.PlaneGeometry(.075, .008).translate(s * .095, .11, 0), shade(top, .7), .004));
+  }
+  if (o.top === "s" || o.top === "k") {
+    [-1, 1].forEach(s => { const cw = new T.Mesh(new T.BoxGeometry(.06, .045, .008), M(o.shirt, { roughness: .7 })); cw.position.set(s * .036, 1.287, .066); cw.rotation.set(-.35, s * .5, s * .55); body.add(cw); });
+  }
+  // armar
+  const long = o.top !== "t";
+  const arms = [-1, 1].map(s => { const a = mkArm(o, s, long); body.add(a.sh); return a; });
+  // ben
+  const pm = M(o.pants, { roughness: .82 });
+  const legs = [-1, 1].map(s => {
+    const hip = new T.Group(); hip.position.set(s * .087, .8, 0); body.add(hip);
+    const lm = o.bottom === "sk" ? M(o.tights != null ? o.tights : o.skin, { roughness: .6 }) : pm;
+    hip.add(new T.Mesh(limb(.058, .088, .82), lm));
+    if (o.bottom !== "sk") { const cf = new T.Mesh(new T.CylinderGeometry(.064, .066, .05, 18), M(shade(o.pants, 1.25), { roughness: .8 })); cf.position.y = -.66; hip.add(cf); }
+    const ft = new T.Group(); ft.position.y = -.74; hip.add(ft);
+    const sh = new T.Mesh(SPH(20, 14), M(o.shoes, { roughness: .55 })); sh.scale.set(.071, .058, .13); sh.position.set(0, -.002, .038); ft.add(sh);
+    const so = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 22), M(o.sole, { roughness: .6 })); so.scale.set(.074, .03, .135); so.position.set(0, -.045, .038); ft.add(so);
+    return hip;
+  });
+  if (o.bottom === "sk") {
+    const P = [[.15, .93], [.168, .84], [.2, .7], [.245, .54], [.25, .53]].map(([r, y]) => new T.Vector2(r, y - .8));
+    const sg = new T.LatheGeometry(P, 36); sg.scale(1, 1, .8); const skirt = new T.Mesh(sg, M(o.pants, { roughness: .8, side: T.DoubleSide })); skirt.position.y = .8; body.add(skirt);
+  }
+  // huvud
+  const head = mkHead(o); head.position.y = 1.518; body.add(head);
+  g.userData = { body, head, arms, legs, o };
+  g.traverse(m => { if (m.isMesh) { m.castShadow = true; } });
+  return g;
+}
+
+/* ---- poser ---- */
+function pose(f, p) {
+  const [L, R] = f.userData.arms; // L = -x (figurens högra sida från oss sett vänster…) – vi kallar dem efter x-tecken
+  const set = (a, z, x, ex, ez, hy) => { a.sh.rotation.set(x || 0, 0, z || 0); a.el.rotation.set(ex || 0, 0, ez || 0); a.hd.rotation.set(0, hy || 0, 0); };
+  if (p === "rest") { set(L, -.1, .02, -.12); set(R, .1, .02, -.12); }
+  if (p === "wave") { set(L, -.1, .02, -.15); set(R, 1.95, -.15, 0, 1.0); }
+  if (p === "host") { set(L, -.2, -.5, -2.25, 0, 0); set(R, 1.95, -.2, 0, 1.0); }
+  if (p === "podium") { set(L, -.2, -.6, -.9); set(R, .2, -.6, -.9); }
+  if (p === "cheer") { set(L, -2.6, -.1, -.3); set(R, 2.6, -.1, -.3); }
+  if (p === "hip") { set(L, -.55, .15, -1.2, .9); set(R, .1, .02, -.15); }
+}
+function mkMic() {
+  const g = new T.Group();
+  const hdl = new T.Mesh(new T.CylinderGeometry(.016, .012, .16, 14), M(0x111114, { roughness: .4, metalness: .4 })); hdl.position.y = .02; g.add(hdl);
+  const ring = new T.Mesh(new T.CylinderGeometry(.019, .019, .02, 16), M(0xffc83a, { roughness: .3, metalness: .7 })); ring.position.y = .1; g.add(ring);
+  const gr = new T.Mesh(SPH(18, 14), M(0x8c8f99, { roughness: .35, metalness: .8 })); gr.scale.setScalar(.032); gr.position.y = .135; g.add(gr);
+  return g;
+}
+
+/* ---- glöd-sprite ---- */
+let _glowTex = null;
+function glowTex() {
+  if (_glowTex) return _glowTex;
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.18, "rgba(255,255,255,.75)"); gr.addColorStop(.45, "rgba(255,255,255,.18)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); _glowTex = new T.CanvasTexture(c); return _glowTex;
+}
+function glow(hex, size, op) {
+  const m = new T.SpriteMaterial({ map: glowTex(), color: C(hex), transparent: true, opacity: op == null ? 1 : op, blending: T.AdditiveBlending, depthWrite: false });
+  const s = new T.Sprite(m); s.scale.set(size, size, 1); return s;
+}
+function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }
+
+/* ---- slå ihop geometrier (färre ritanrop) ---- */
+function mergeGeos(list) {
+  let nv = 0, ni = 0;
+  const gs = list.map(([g, m]) => { const x = g.clone(); if (m) x.applyMatrix4(m); if (!x.index) x.setIndex([...Array(x.attributes.position.count).keys()]); nv += x.attributes.position.count; ni += x.index.count; return x; });
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), idx = new Uint32Array(ni); let vo = 0, io = 0;
+  gs.forEach(x => { const c = x.attributes.position.count; pos.set(x.attributes.position.array.subarray(0, c * 3), vo * 3); nor.set(x.attributes.normal.array.subarray(0, c * 3), vo * 3);
+    const ia = x.index.array; for (let i = 0; i < ia.length; i++) idx[io + i] = ia[i] + vo; io += ia.length; vo += c; });
+  const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("normal", new T.BufferAttribute(nor, 3)); g.setIndex(new T.BufferAttribute(idx, 1)); return g;
+}
+const MX = (x, y, z, rx, ry, rz, sx, sy, sz) => new T.Matrix4().compose(new T.Vector3(x || 0, y || 0, z || 0), new T.Quaternion().setFromEuler(new T.Euler(rx || 0, ry || 0, rz || 0)), new T.Vector3(sx == null ? 1 : sx, sy == null ? (sx == null ? 1 : sx) : sy, sz == null ? (sx == null ? 1 : sx) : sz));
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+return {mkPerson,pose,mkMic};}
+function q3dPerson(o){if(!Q3D.F)Q3D.F=vjFig();const F=Q3D.F,st=o.style||"k";
+  const g=F.mkPerson({skin:o.skin,hair:o.hair,hs:"khlf".includes(st)?st:"k",beard:o.beard?(o.beardC||0x3a281c):0,glasses:o.glasses?1:0,top:o.top||"t",shirt:o.shirt,jacket:o.jacket||0x1f2b45,pants:o.pants||0x34507e,shoes:o.shoes||0xf2f2f2,sole:o.sole||0xffffff});
+  F.pose(g,"rest");const u=g.userData;u.arms=u.arms.map(a=>a.sh);u.mouth=new THREE.Object3D();return g;}
 function q3dResize(){const Z=Q3D;if(!Z.el||!Z.el.parentNode)return;const w=Z.el.parentNode.clientWidth||360,h=Z.el.parentNode.clientHeight||300;Z.R.setSize(w,h);Z.cam.aspect=w/h;Z.cam.updateProjectionMatrix();}
 function q3dPods(ids){const T=THREE,Z=Q3D,std=Z.std,emi=Z.emi;avLoad(ids);const key=ids.map(id=>id+avSig(id)).join(",");if(key===Z.podKey)return;Z.podKey=key;const old=Z.pods;
   Object.values(old).forEach(p=>Z.S.remove(p.g));Z.pods={};
@@ -4421,7 +4707,7 @@ function q3dPods(ids){const T=THREE,Z=Q3D,std=Z.std,emi=Z.emi;avLoad(ids);const 
     const btnM=emi(0xff2b2b),bt=new T.Mesh(new T.CylinderGeometry(.11,.13,.08,20),btnM);bt.position.set(0,1.14,.05);g.add(bt);
     const pt=Z.mkTex(256,112),pl=new T.Mesh(new T.PlaneGeometry(.95,.42),new T.MeshBasicMaterial({map:pt.t}));pl.position.set(0,.6,.305);g.add(pl);
     const p=q3dPerson(avOpts(id,i));p.position.z=-.55;g.add(p);
-    const lm=emi(0xffe66d),lp=new T.Mesh(new T.TorusGeometry(.28,.05,10,28),lm);lp.rotation.x=Math.PI/2;lp.position.set(0,2.6,-.55);g.add(lp);
+    const lm=emi(0xffe66d),lp=new T.Mesh(new T.TorusGeometry(.28,.05,10,28),lm);lp.rotation.x=Math.PI/2;lp.position.set(0,2.08,-.55);g.add(lp);
     Z.pods[id]={g,p,lm,btnM,pt,mode:"idle",t0:0,ph:i,lampOn:true,sc:null};const o=old[id];if(o){Z.pods[id].mode=o.mode;Z.pods[id].t0=o.t0;q3dLamp(Z.pods[id],o.lampOn);}});}
 function q3dPlaque(id,score){const P=Q3D.pods[id];if(!P||P.sc===score)return;P.sc=score;const{g,t}=P.pt;
   g.fillStyle="#0c1a4d";g.fillRect(0,0,256,112);g.fillStyle="#fff";g.font="28px sans-serif";g.textAlign="center";g.fillText((id===ME.id?"Du":pName(id)).slice(0,14),128,40);
@@ -4558,7 +4844,7 @@ function avUI(){let av=Object.assign({s:0xf0c49c,h:0x3a2414,b:0,sh:0x3a6ad0,g:0,
     "<button class='btn' id='avSave'>✓ Spara figuren</button></div>";
   const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$("avPrev").appendChild(R.domElement);
   const S=new T.Scene();S.background=new T.Color(0x0a1640);S.add(new T.AmbientLight(0x9aa8ff,.6));const L=new T.DirectionalLight(0xfff2e6,.9);L.position.set(2,4,5);S.add(L);
-  const cam=new T.PerspectiveCamera(32,1,.05,20);cam.position.set(0,1.72,1.7);cam.lookAt(0,1.62,0);let fig=null,alive=true;
+  const cam=new T.PerspectiveCamera(32,1,.05,20);cam.position.set(0,1.0,3.55);cam.lookAt(0,.9,0);let fig=null,alive=true;
   const build=()=>{if(fig)S.remove(fig);fig=q3dPerson({skin:av.s,shirt:av.sh,hair:av.h,beard:!!av.b,beardC:av.b,glasses:!!av.g,style:av.st,y0:.72});S.add(fig);
     el.querySelectorAll("[data-k]").forEach(i=>i.value=avHex(i.dataset.k==="b"?(av.b||lastBeard):av[i.dataset.k]));
     el.querySelectorAll("[data-st]").forEach(b=>b.classList.toggle("on",b.dataset.st===av.st));$("avB").classList.toggle("on",!!av.b);$("avG").classList.toggle("on",!!av.g);};
