@@ -647,7 +647,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .mpset{margin-bottom:8px}.mpset button{font-size:13px;padding:9px 4px}
 .mzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.mzoom button{width:38px;height:38px;border-radius:9px;background:#14110fcc;border:1px solid var(--line);font-size:18px}
 .rr{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-top:4px}.rr b{font-family:var(--serif);font-size:20px;color:var(--accent)}
-.vempp{display:flex;align-items:center;justify-content:space-between}.vdots{display:flex;gap:5px}.vdots i{width:22px;height:7px;border-radius:4px;background:var(--gray)}.vdots i.on{background:var(--accent)}.vpts{font-family:var(--serif);font-size:20px;color:var(--accent)}
+.vempp{display:flex;align-items:center;justify-content:space-between}.vdots{display:flex;gap:5px}.vdots i{width:22px;height:7px;border-radius:4px;background:var(--gray)}.vdots i.on{background:var(--accent)}.vdots.n8{gap:4px}.vdots.n8 i{width:14px}.vpts{font-family:var(--serif);font-size:20px;color:var(--accent)}
 .vclues{display:flex;flex-direction:column;gap:7px}
 .clue{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--serif);font-size:17px;line-height:1.35}
 .clue .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--cell);font-family:var(--sans);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;color:var(--muted)}
@@ -3142,7 +3142,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261208185403";
+const APP_VER="20261208210549";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3564,7 +3564,7 @@ const DGK={ord:1,karta:1,vem:1,tal:1};
 Object.assign(DKIND,{
   ord:{ic:"🌫️",name:"Färre ord",desc:"Versen kommer ett ord i taget – gissa boken med så få ord som möjligt. 5 verser, minst antal ord vinner. Spela när du vill."},
   karta:{ic:"🗺️",name:"Var hände det?",desc:"Tryck på kartan där det hände. 5 platser, poäng efter hur många km fel. Spela när du vill."},
-  vem:{ic:"🕵️",name:"Vem är jag?",desc:"Ledtrådar om en bibelperson kommer en i taget – ju tidigare du gissar rätt, desto mer poäng. 5 personer. Spela när du vill."},
+  vem:{ic:"🕵️",name:"Vem är jag?",desc:"Ledtrådar om en bibelperson kommer en i taget – de första är riktigt svåra. Ju tidigare du gissar rätt, desto mer poäng. 5 personer. Spela när du vill."},
   tal:{ic:"🔢",name:"Närmast vinner",desc:"Gissa en siffra – ju närmare rätt svar, desto mer poäng. 7 frågor, 20 sekunder per fråga."}});
 if(DUEL_KIND==="fri"||!DKIND[DUEL_KIND])DUEL_KIND="live";
 const DG_N={ord:5,karta:5,vem:5,tal:7},DG_VPOOL=426; // Färre ord väljer bland de 426 första verserna (ändras aldrig)
@@ -3769,6 +3769,70 @@ const DG_PX={
  "Barnabas":[["Mitt namn betyder tröstens son.", "I Lystra trodde folket att jag var guden Zeus."], ["Paulus och jag blev oense om Markus och gick åt olika håll.", "Församlingen i Jerusalem skickade mig till Antiokia."], ["Jag var Paulus reskamrat innan Silas."]],
  "Kornelius":[["Jag var officer vid den italienska kohorten.", "Jag föll ner vid Petrus fötter, men han sa: Stå upp, jag är också en människa."], ["Jag skickade två tjänare och en soldat till Joppe.", "Jag hade samlat släkt och nära vänner hemma hos mig."], ["Jag brukar räknas som den första icke-juden som blev kristen."]]
 };
+// Vem är jag?: mycket svåra ledtrådar (2026-12-08) – bara i dueller med v3-frö (dgV3). Varje duell: 3 mycket svåra + 2 svåra + 2 medel + 1 lätt = 8.
+const DG_VX={
+ "Josef":["Jag var trettio år när jag trädde fram inför farao.","Jag dog 110 år gammal, och mina ben begravdes till slut i Sikem.","Under hungersnöden köpte jag all jord i Egypten åt farao – utom prästernas."],
+ "Mose":["Min pappa hette Amram och min mamma Jokebed.","Min fru omskar vår son med en flintkniv.","Jag var åttio år när jag talade inför farao."],
+ "Noa":["Min pappa sa att jag skulle ge tröst i mödan med jorden som Herren hade förbannat.","Jag var sexhundra år när floden kom.","Jag förbannade min sonson Kanaan."],
+ "Abraham":["Min pappa hette Tera.","Jag gav tionde av allt till Melkisedek, kungen i Salem.","Med 318 tjänare som fötts i mitt hus jagade jag fyra kungar ända till Dan."],
+ "David":["Jag låtsades vara galen inför kungen i Gat.","Jag åt av skådebröden i prästens hus i Nob.","Jag var kung i Hebron i sju och ett halvt år."],
+ "Salomo":["Min bror Adonia försökte ta tronen före mig.","Jag gav order om att Joab skulle dödas, fast han höll fast i altarets horn.","Jag gifte mig med faraos dotter."],
+ "Daniel":["I en syn såg jag fyra stora djur stiga upp ur havet.","Efter tre veckors sorg stod jag vid den stora floden Tigris och såg en man klädd i linne.","Ängeln Gabriel förklarade för mig om de sjuttio veckorna."],
+ "Jona":["Jag kom från Gat-Hefer.","Under kung Jerobeam profeterade jag att Israels gränser skulle återställas.","Jag gick ner till Joppe och betalade för en båt till Tarsis."],
+ "Elia":["Jag bar en mantel av hår och ett läderbälte om höfterna.","Jag sa att kung Ahasja skulle dö för att han frågat Baal-Sebub, guden i Ekron.","Jag gick i fyrtio dagar och fyrtio nätter till Guds berg Horeb."],
+ "Simson":["Jag kom från Dans stam.","Jag ville gifta mig med en filisteisk kvinna från Timna.","Mitt i natten bar jag stadsporten i Gaza upp på ett berg."],
+ "Gideon":["Jag gjorde en efod av guldringar från bytet, och den blev en snara för folket.","Jag hade sjuttio söner.","Jag smög ner till fiendens läger och hörde en man berätta en dröm om ett kornbröd."],
+ "Rut":["Min förste man hette Machlon.","Min svärfar hette Elimelek.","Jag fick sex mått korn i min mantel att bära hem."],
+ "Ester":["Min pappa hette Abihajil.","Jag fick skönhetsbehandling i tolv månader innan jag fick gå in till kungen.","Jag tog drottning Vastis plats."],
+ "Josua":["Mitt namn var först Hosea, men Mose gav mig ett nytt.","Jag dog 110 år gammal och begravdes i Timnat-Serah.","En man med draget svärd sa till mig att han var befälhavare över Herrens här."],
+ "Samuel":["Jag högg kung Agag i stycken inför Herren i Gilgal.","Jag satte upp en sten och kallade den Eben-Eser.","Varje år reste jag runt till Betel, Gilgal och Mispa och dömde Israel."],
+ "Saul":["Jag räddade staden Jabes i Gilead från ammoniterna.","Jag lät döda prästerna i Nob.","Jag skonade amalekiternas kung Agag."],
+ "Jakob":["Jag lade randade käppar framför djuren när de kom för att dricka.","Jag var 130 år när jag stod inför farao.","Jag dog i Egypten men begravdes i grottan vid Makpela."],
+ "Esau":["Jag gifte mig med Mahalat, dotter till Ismael.","Jag kom med fyrahundra män för att möta min bror.","Jag bosatte mig i Seirs bergsbygd."],
+ "Adam":["Jag blev 930 år gammal.","Jag sa: Detta är ben av mina ben och kött av mitt kött.","Paulus jämför mig med Kristus."],
+ "Kain":["Min ättling Lemek sa att han skulle hämnas sjuttiosju gånger.","Mitt namn hänger ihop med ett ord för att få eller förvärva.","Johannes skriver att jag var av den onde."],
+ "Johannes döparen":["Jag döpte i Ainon nära Salim, för där fanns mycket vatten.","Jag sa till soldaterna: Var nöjda med er lön.","Från fängelset skickade jag lärjungar för att fråga: Är du den som ska komma?"],
+ "Petrus":["I Lydda botade jag en förlamad man som hette Eneas.","Paulus sa emot mig öppet i Antiokia.","Jesus sa åt mig att betala tempelskatten med ett mynt som jag skulle hitta i en fisks mun."],
+ "Paulus":["Jag kom från Benjamins stam.","Min systerson avslöjade en plan att döda mig.","En ung man som hette Eutychus somnade och föll ut genom ett fönster medan jag predikade."],
+ "Sackeus":["Mitt namn betyder ren.","Jesus kallade mig en Abrahams son.","Jag lovade att ge hälften av allt jag ägde till de fattiga."],
+ "Maria":["Simeon sa till mig att ett svärd skulle gå genom min själ.","Efter himmelsfärden var jag med och bad i salen i övervåningen.","Jag letade i tre dagar efter min tolvårige son."],
+ "Lasarus":["Mina systrar skickade bud: Herre, den du har kär är sjuk.","Många kom för att se mig, inte bara Jesus.","En fattig man i en av Jesu liknelser har samma namn som jag."],
+ "Judas Iskariot":["Mattias valdes att ta min plats.","Jag frågade: Inte är det väl jag, rabbi?","Johannes kallar mig en tjuv."],
+ "Tomas":["I apostlalistorna står jag ofta bredvid Matteus.","Åtta dagar senare var jag med när Jesus kom in genom stängda dörrar.","Jag var en av de tolv, men inte en av de tre som stod Jesus närmast."],
+ "Stefanus":["Mitt namn står först bland de sju som valdes.","Män från de frigivnas synagoga diskuterade med mig.","I mitt tal sa jag att den Högste inte bor i hus gjorda av människohänder."],
+ "Timoteus":["Paulus omskar mig för judarnas skull.","Hebreerbrevet berättar att jag hade blivit frigiven.","Mitt namn står med som avsändare i flera av Paulus brev."],
+ "Lydia":["Jag nämns bara i ett enda kapitel i Bibeln.","Paulus kom till min stad efter en syn om en man från Makedonien.","Församlingen i staden där jag bodde fick senare ett brev från Paulus."],
+ "Nebukadnessar":["Min livvaktsöverste Nebusaradan brände templet i Jerusalem.","Jag förde bort kung Jojakin till Babylon.","Jag lät döda kung Sidkias söner inför hans ögon och sedan blinda honom."],
+ "Goliat":["Mitt fjällpansar vägde femtusen siklar koppar.","Efteråt förvarades mitt svärd inlindat i en mantel bakom efoden i Nob.","Filisteerna samlades mellan Soko och Aseka när jag gick fram."],
+ "Bileam":["Jag bodde i Petor vid floden.","Jag dödades med svärd när Israel stred mot Midjan.","Petrus skriver att jag älskade orättfärdig vinning."],
+ "Debora":["Jag satt mellan Rama och Betel i Efraims bergsbygd.","I min sång prisas Jael, som dödade fältherren med en tältpinne.","Rebeckas amma hade samma namn som jag."],
+ "Mirjam":["Min mamma hette Jokebed.","Profeten Mika nämner mig tillsammans med mina två bröder.","Jag frågade faraos dotter om jag skulle hämta en hebreisk amma."],
+ "Aron":["Min fru hette Eliseba.","Jag stod med ett rökelsekar mellan de döda och de levande, och plågan upphörde.","Jag dog 123 år gammal."],
+ "Elisa":["Min pappa hette Shafat.","Jag gjorde en giftig soppa ätbar genom att hälla i mjöl.","Jag bad att min tjänare skulle få se, och han såg berget fullt av hästar och vagnar av eld."],
+ "Naaman":["Herren hade gett Aram seger genom mig.","Jag bad om förlåtelse i förväg för att jag måste böja mig i Rimmons tempel.","Jesus nämnde mig i synagogan i Nasaret."],
+ "Job":["Mina tre döttrar var de vackraste i hela landet.","Hesekiel nämner mig tillsammans med Noa och Daniel.","En ung man som hette Elihu blev arg både på mig och på mina vänner."],
+ "Nikodemus":["Jag nämns bara i Johannesevangeliet.","Jesus sa till mig: Vinden blåser vart den vill.","Jesus talade med mig om ormen som Mose upphöjde i öknen."],
+ "Barabbas":["I några gamla handskrifter har jag samma förnamn som Jesus.","Jag nämns i alla fyra evangelierna.","Översteprästerna övertalade folket att be om att jag skulle släppas."],
+ "Pontius Pilatus":["Jag blandade galiléers blod med deras offer.","Jag förvånades över att Jesus redan var död.","Jag sa till översteprästerna: Ni har vakter – gå och gör graven så säker ni kan."],
+ "Eva":["Jag sa till ormen att vi inte ens fick röra vid trädet.","Gud sa att min avkomma skulle krossa ormens huvud.","Jag sa att Gud hade gett mig en annan son i stället för Abel."],
+ "Sara":["Abimelek, kungen i Gerar, tog mig till sig.","Jag var min mans halvsyster.","Petrus skriver att jag kallade min man herre."],
+ "Isak":["Jag var fyrtio år när jag gifte mig.","Jag sådde i Gerar och fick hundrafaldig skörd.","Jag sa till männen i Gerar att min fru var min syster."],
+ "Rebecka":["Min amma hette Debora.","Min farfar Nahor var bror till Abraham.","Jag sa: Låt förbannelsen komma över mig, min son."],
+ "Rakel":["Jag gav min tjänarinna Bilha till min man.","Jag fick min systers kärleksäpplen i utbyte mot en natt med min man.","Jag kallade min yngste son Ben-Oni."],
+ "Boas":["Min pappa hette Salmon.","En av pelarna vid Salomos tempel fick mitt namn.","En närmare släkting hade rätt att lösa ut egendomen före mig."],
+ "Jonatan":["Jag slog filisteernas utpost i Geba.","Folket räddade mig när min pappa ville döda mig.","Min pappa kastade sitt spjut mot mig."],
+ "Hanna":["Min mans andra fru hette Peninna.","Min man sa: Är inte jag mer värd för dig än tio söner?","En profetissa i templet när Jesus var bebis hade samma namn som jag."],
+ "Jesaja":["Jag verkade under kungarna Ussia, Jotam, Ahas och Hiskia.","En av mina söner fick ett av Bibelns längsta namn.","Jag sa åt dem att lägga en fikonkaka på kungens böld."],
+ "Jeremia":["Jag kom från Anatot i Benjamins land.","Min skrivare hette Baruk.","Jag gömde ett linnebälte vid floden Eufrat."],
+ "Nehemja":["Min pappa hette Hakalja.","Jag kastade ut Tobias saker ur ett rum i templet.","Jag drog några män i håret för att de gift sig med främmande kvinnor."],
+ "Mordokai":["Min pappa hette Jair.","Jag sa åt min fosterdotter att inte berätta vilket folk hon kom från.","Till slut blev jag näst efter kungen."],
+ "Isebel":["Min pappa hette Etbaal.","Hundratals Baals- och Asheraprofeter åt vid mitt bord.","Mitt namn används om en falsk profetissa i Tyatira."],
+ "Marta":["Jag gick ut och mötte Jesus medan min syster satt kvar hemma.","Jesus sa till mig: Har jag inte sagt att du ska få se Guds härlighet om du tror?","När Johannes skriver vilka Jesus älskade nämns jag först."],
+ "Maria Magdalena":["Jag nämns tillsammans med Johanna och Susanna.","Jag satt mitt emot graven när Jesus begravdes.","Jag sa: Om du har burit bort honom, säg var du har lagt honom."],
+ "Matteus":["Bara i en av apostlalistorna står mitt yrke med.","Jag blev kallad direkt efter att Jesus botat en lam man som bars dit på en bädd.","Jag nämns bland dem som var samlade i övervåningen efter himmelsfärden."],
+ "Barnabas":["Min kusin hette Markus.","Jag hämtade Saulus från Tarsus till Antiokia.","Även jag drogs med i hyckleriet när Petrus slutade äta med hedningarna."],
+ "Kornelius":["Ängeln kom till mig vid nionde timmen.","Jag hade gott anseende hos hela det judiska folket.","Efter dopet bad vi Petrus att stanna några dagar hos oss."]
+};
 const DG_NAMES=[...new Set(DG_PERS.flatMap(p=>[p[0]]).concat(["Eva","Abel","Set","Enok","Metusalem","Lot","Sara","Hagar","Ismael","Isak","Rebecka","Rakel","Lea","Laban","Ruben","Juda","Benjamin","Potifar","Farao","Jetro","Kaleb","Rahab","Boas","Noomi","Eli","Jonatan","Batseba","Absalom","Natan","Ahab","Isebel","Hiskia","Josia","Josafat","Jesaja","Jeremia","Hesekiel","Esra","Nehemja","Mordokai","Haman","Sadrak","Mesak","Abed-Nego","Hosea","Amos","Mika","Malaki","Sakarias","Elisabet","Andreas","Jakob (apostel)","Johannes (apostel)","Filippus","Bartolomeus","Matteus","Markus","Lukas","Herodes","Kajafas","Maria Magdalena","Marta","Simon från Kyrene","Barnabas","Silas","Kornelius","Tabita","Ananias","Safira","Apollos","Priskilla","Akvila","Filemon","Onesimus","Titus","Melkisedek","Abimelek","Jefta","Hanna","Elkana","Mikal","Uria","Joab","Jerobeam","Rehabeam","Isai"]))].sort((a,b)=>a.localeCompare(b,"sv"));
 // [fråga, svar, referens, kort rad]
 const DG_TAL=[
@@ -3834,8 +3898,10 @@ function dgRng(seed){let a=(seed>>>0)||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.
 function dgPick(n,len,seed){const r=dgRng(seed*7919+13),idx=[...Array(len).keys()];for(let i=len-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}return idx.slice(0,n);}
 // Slumpfrö för nya dueller är delbart med 1009 (dgV2) → fler ledtrådar i Vem är jag? och stora kartan i Var hände det?.
 // Äldre dueller (andra frön) får exakt samma frågor som förut: 38 platser, 43 personer.
-function dgSeedNew(){return (1+Math.floor(Math.random()*1900000))*1009}
+// v3 (2026-12-08): frön över 1900000·1009 → 8 ledtrådar i Vem är jag? (3 mycket svåra först). Ryms i int4.
+function dgSeedNew(){return (1900001+Math.floor(Math.random()*228000))*1009}
 function dgV2(seed){seed=seed|0;return seed>0&&seed%1009===0}
+function dgV3(seed){seed=seed|0;return dgV2(seed)&&seed/1009>1900000}
 function dgPlan(k,seed){
   if(k==="ord")return dgPick(5,Math.min(DG_VPOOL,VERSES.length),seed);
   if(k==="karta"){const v2=dgV2(seed),n=v2?DG_PLACES.length:38,L=[],seen=new Set();let w=0,il=0;
@@ -3862,7 +3928,7 @@ function dgIntro(){const k=DG.k,x=DKIND[k];
   dgShow(dgHead()+"<div class='dgintro'><div class='dgic'>"+x.ic+"</div><h2>"+x.name+"</h2><div class='mut'>"+dgOppTxt()+"</div><p>"+esc(x.desc)+"</p>"+
     ({ord:"<ul><li>Ett nytt ord var 1,5 sekund.</li><li>Tryck <b>✋ Jag vet!</b> och välj boken.</li><li>Fel bok = 3 ords straff.</li></ul>",
       karta:"<ul><li>Tryck på kartan där du tror att det hände. Nyp eller använd + och − för att zooma.</li><li>100 poäng minus antal km fel.</li>"+(dgV2(DUEL.verse)?"<li>2 av 5 platser är på stora kartan (🌍 Bibelns värld) – där räknas 1 p avdrag per 10 km.</li>":"")+"</ul>",
-      vem:"<ul><li>50 p på första ledtråden, sen 40, 30, 20, 10.</li><li>Fel namn = −5 p.</li></ul>",
+      vem:(dgV3(DUEL.verse)?"<ul><li>8 ledtrådar per person – de första är riktigt svåra.</li><li>80 p på första ledtråden, sen 10 p mindre för varje ny.</li><li>Fel namn = −5 p.</li></ul>":"<ul><li>50 p på första ledtråden, sen 40, 30, 20, 10.</li><li>Fel namn = −5 p.</li></ul>"),
       tal:"<ul><li>Exakt rätt = 100 p. Ju längre ifrån, desto färre poäng.</li><li>20 sekunder per fråga – klockan startar direkt.</li></ul>"})[k]+
     "</div><div class='sp'></div>"+(duelSide(DUEL).opId?"":"<button class='btn ghost' id='dgShr'>📨 Skicka länken</button>")+"<button class='btn' id='dgGo'>Starta</button>");
   $("dgGo").onclick=dgRound;if($("dgShr"))$("dgShr").onclick=()=>duelShare(DUEL.code,DUEL.kind);}
@@ -4076,27 +4142,29 @@ function mapReveal(pi,r,op){const P=DG_PLACES[pi],t=[P[1],P[2]];mapUse(mapOf(pi)
   $("dgNext").onclick=dgRound;}
 
 /* --- 🕵️ Vem är jag? --- */
-const VEM_PTS=[50,40,30,20,10];
+const VEM_PTS=[50,40,30,20,10],VEM_PTS8=[80,70,60,50,40,30,20,10];
+function vemPL(){return dgV3(DUEL?DUEL.verse|0:0)?VEM_PTS8:VEM_PTS}
 function dgNorm(s){return String(s||"").toLowerCase().replace(/[^a-zåäöéü\- ]/g,"").replace(/\s+/g," ").trim()}
 function vemOk(pi,name){const p=DG_PERS[pi],n=dgNorm(name);return [p[0]].concat(p[3]||[]).some(x=>dgNorm(x)===n)}
 function vemClues(pi){const P=DG_PERS[pi],seed=DUEL?DUEL.verse|0:0;if(!dgV2(seed))return P[2]; // nya dueller: 2 svåra, 2 medel, 1 lätt ur en större pool
   const X=DG_PX[P[0]]||[[],[],[]],r=dgRng(seed+pi*7717+3),pick=(L,n)=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]];}return L.slice(0,n);};
-  return pick(P[2].slice(0,2).concat(X[0]),2).concat(pick(P[2].slice(2,4).concat(X[1]),2),pick([P[2][4]].concat(X[2]),1));}
-function vemPts(c){return Math.max(0,VEM_PTS[c.c-1]-5*c.wr.length)}
+  const L=pick(P[2].slice(0,2).concat(X[0]),2).concat(pick(P[2].slice(2,4).concat(X[1]),2),pick([P[2][4]].concat(X[2]),1));
+  return dgV3(seed)?pick(DG_VX[P[0]]||[],3).concat(L):L;} // v3: 3 mycket svåra först → 8
+function vemPts(c){return Math.max(0,vemPL()[c.c-1]-5*c.wr.length)}
 function vemRound(){
-  const pi=DG.plan[DG.i],P=DG_PERS[pi];if(!DG.cur)DG.cur={c:1,wr:[],q:""};const c=DG.cur;
+  const pi=DG.plan[DG.i],P=DG_PERS[pi],PL=vemPL(),N=PL.length;if(!DG.cur)DG.cur={c:1,wr:[],q:""};const c=DG.cur;
   const draw=()=>{
-    dgShow(dgHead((DG.i+1)+"/"+DG.plan.length)+"<div class='vempp'><div class='vdots'>"+VEM_PTS.map((_,j)=>"<i class='"+(j<c.c?"on":"")+"'></i>").join("")+"</div><div><span class='mut'>Gissar du rätt nu: </span><b class='vpts'>"+vemPts(c)+" p</b></div></div>"+
-      "<div class='vclues'>"+vemClues(pi).slice(0,c.c).map((t,j)=>"<div class='clue"+(j===c.c-1?" new":"")+"'><span class='n'>"+(j+1)+"</span>"+esc(t)+"</div>").join("")+(c.c<5?"<div class='clue hid'><span class='n'>"+(c.c+1)+"</span>Nästa ledtråd …</div>":"")+"</div>"+
+    dgShow(dgHead((DG.i+1)+"/"+DG.plan.length)+"<div class='vempp'><div class='vdots"+(N>5?" n8":"")+"'>"+PL.map((_,j)=>"<i class='"+(j<c.c?"on":"")+"'></i>").join("")+"</div><div><span class='mut'>Gissar du rätt nu: </span><b class='vpts'>"+vemPts(c)+" p</b></div></div>"+
+      "<div class='vclues'>"+vemClues(pi).slice(0,c.c).map((t,j)=>"<div class='clue"+(j===c.c-1?" new":"")+"'><span class='n'>"+(j+1)+"</span>"+esc(t)+"</div>").join("")+(c.c<N?"<div class='clue hid'><span class='n'>"+(c.c+1)+"</span>Nästa ledtråd …</div>":"")+"</div>"+
       (c.wr.length?"<div class='dgchips'>"+c.wr.map(w=>"<span class='chip bad'>❌ "+esc(w)+" · −5</span>").join("")+"</div>":"")+
       "<input class='inp vinp' id='vemIn' placeholder='Skriv ett namn…' autocomplete='off' autocapitalize='words' spellcheck='false' value='"+esc(c.q)+"'><div class='vsug' id='vemSug'></div><div class='sp'></div>"+
-      "<button class='btn ghost' id='vemMore'>"+(c.c<5?"Nästa ledtråd (−10 p)":"Ge upp (0 p)")+"</button>");
+      "<button class='btn ghost' id='vemMore'>"+(c.c<N?"Nästa ledtråd (−10 p)":"Ge upp (0 p)")+"</button>");
     const inp=$("vemIn"),sug=()=>{c.q=inp.value;const q=dgNorm(inp.value);
       const L=q?DG_NAMES.filter(n=>dgNorm(n).startsWith(q)||dgNorm(n).split(" ").some(w=>w.startsWith(q))).filter(n=>!c.wr.includes(n)).slice(0,8):[];
       $("vemSug").innerHTML=L.map(n=>"<button data-n='"+esc(n)+"'>"+esc(n)+"</button>").join("")+(q&&!L.length?"<span class='mut'>Inget namn i listan börjar så</span>":"");
       $("vemSug").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>guess(b.dataset.n));};
     inp.oninput=sug;inp.onkeydown=e=>{if(e.key==="Enter"){const b=$("vemSug").querySelector("[data-n]");if(b)guess(b.dataset.n);}};sug();
-    $("vemMore").onclick=()=>{if(c.c<5){c.c++;dgSave();draw();}else{if(!confirmGive())return;done(false);}};
+    $("vemMore").onclick=()=>{if(c.c<N){c.c++;dgSave();draw();}else{if(!confirmGive())return;done(false);}};
   };
   const done=ok=>{const r={p:pi,ok,c:c.c,w:c.wr.length,pts:ok?vemPts(c):0};dgNext(r);vemReveal(pi,r);};
   const guess=n=>{if(vemOk(pi,n)){done(true);return;}c.wr.push(n);c.q="";dgSave();toast("Nej, inte "+n+" · −5 p");draw();};

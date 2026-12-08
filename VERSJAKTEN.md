@@ -90,6 +90,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     - 🌫️ Färre ord: nytt ord var 1,5 s, ✋ Jag vet! → boklista GT/NT, fel bok +3 ord, ge upp/missad = antal ord + 5. Minst ord vinner (score 1000 − ord).
     - 🗺️ Var hände det?: tryck på kartan, 100 − km fel. 5 platser.
     - 🕵️ Vem är jag?: 50/40/30/20/10 p per ledtråd, fel namn −5. Välj namn ur förslagen.
+      Sedan 2026-12-08 kväll (v3, `dgV3`: frö > 1900000·1009): **8 ledtrådar**, 80/70/…/10 p – 3 mycket svåra ur `DG_VX` (3 per person) först, sen 2 svåra, 2 medel, 1 lätt.
     - 🔢 Närmast vinner: 7 frågor, 20 s, knappsats. Exakt = 100, annars 100 − procent fel.
     Notistexter för nya typer finns i `notify_function.ts` men Edge Function `notify` är INTE omdeployad (då står Live-texten i notisen).
   - Utan tid: länken skickas direkt när duellen skapas (dela-rutan öppnas, sedan 2026-12-08); var och en spelar när de vill. `duel_submit` sparar resultat
@@ -284,7 +285,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - 📨 Länken skickas direkt: duell utan tid (`createDuel` → `duelShare`), Rita-rum (`drawNew` → `drawShare`) och Lekar (`lekNew` → `lekShare`).
   Introt i nya duelltyper har "📨 Skicka länken". `duell5.sql`: när utmanaren spelar klart fylls resultatet i på alla kopior av
   samma utmaning (samma challenger/kind/verse) som skapats via länken innan – KÖR i Supabase (utan den saknar kopiorna utmanarens resultat).
-- Nya dueller (`dgSeedNew`): slumpfröet är delbart med 1009 (`dgV2`). Gamla frön ger exakt samma frågor som förut (38 platser, 43 personer).
+- Nya dueller (`dgSeedNew`): slumpfröet är delbart med 1009 (`dgV2`). Från 2026-12-08 kväll är fröet dessutom > 1900000·1009 (`dgV3`, ryms i int4) → 8 ledtrådar i Vem är jag?. Gamla v2-dueller har kvar 5. Gamla frön ger exakt samma frågor som förut (38 platser, 43 personer).
   - 🕵️ Vem är jag?: `DG_PX[namn]` = [svåra, medel, lätta] extra ledtrådar (2–2–1 per person, bl.a. namnets betydelse). `vemClues(pi)` tar
     2 svåra + 2 medel + 1 lätt ur DG_PERS + DG_PX, seedat → olika startledtrådar varje duell, samma för båda.
   - 🗺️ Var hände det?: två kartor (`MAPDEF`, `mapUse(id)`: `il` = Israel–Egypten–Sinai, `w` = 🌍 Bibelns värld lat 27–42.6, lon 10.5–49.5,
