@@ -2734,8 +2734,8 @@ function drawRender(full){
     const L=[...s.players].sort((a,b)=>b.score-a.score);
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span></span></div><div class='over' style='margin-top:10px'><div class='big'>🏆</div><h2>"+esc(L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
       "<div class='mlb'>"+L.map((p,i)=>"<div class='row2' style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
-      "<button class='btn' id='drAgain'>🎨 Ny omgång</button><button class='btn ghost' id='drX2'>Stäng</button>";
-    $("drX").onclick=drawClose;$("drX2").onclick=drawClose;$("drAgain").onclick=()=>{drawClose();drawNew();};return;}
+      (NEWDEC?(s.host===ME.id?"<button class='btn' id='drAgain'>🔁 Spela igen – samma gäng</button><div class='mut' style='text-align:center;font-size:12.5px;margin:-4px 0 8px'>Alla som är kvar här kommer tillbaka till lobbyn – ingen ny länk behövs.</div>":"<div class='skhint'>⏳ Stanna kvar – "+esc(pName(s.host))+" kan trycka <b>Spela igen</b> så fortsätter ni i samma rum.</div>"):"<button class='btn' id='drAgain'>🎨 Ny omgång</button>")+"<button class='btn ghost' id='drX2'>Stäng</button>";
+    $("drX").onclick=drawClose;$("drX2").onclick=drawClose;if($("drAgain"))$("drAgain").onclick=async()=>{if(NEWDEC){try{await rpc("draw_restart",{p_code:ME.code,p_room:DRAW.code});store.set("vjb_rita",{code:DRAW.code,t:Date.now()});drawPoll();return;}catch(e){}}drawClose();drawNew();};return;}
   const me=s.drawer===ME.id,ph=s.phase,PW=s.prompt>=2000?RSTORY[s.prompt-2000]:s.prompt>=1000?SKWORDS[s.prompt-1000]:null,P=PW?[PW[5]||PW[0]]:s.prompt!=null?RPROMPTS[s.prompt]:null,left=drawLeft();
   const guessed=!!s.players.find(p=>p.id===ME.id)?.guessed,lt=DRAW.lt&&DRAW.lt.round===s.round?DRAW.lt:null;
   if(liveWord()&&!me&&ph==="draw"&&!lt&&!DRAW.ltLoading){DRAW.ltLoading=true;rpc("draw_letters",{p_code:ME.code,p_room:DRAW.code}).then(r=>{if(!DRAW)return;DRAW.ltLoading=false;DRAW.lt={round:s.round,word:!!r,len:r?r.len:0,tiles:r?r.tiles:[],typed:[],lock:0};drawRender(true);}).catch(()=>{if(DRAW)DRAW.ltLoading=false;});}
@@ -2880,7 +2880,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261208154904";
+const APP_VER="20261208155307";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
