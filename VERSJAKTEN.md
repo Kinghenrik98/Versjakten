@@ -155,7 +155,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - 💬 Viskleken: alla får en vers, skriver om med egna ord (90 s), texten går vidare och skrivs om (75 s), sist väljer någon
     vilken av 4 verser det var (35 s). Kedjelängd = antal spelare, max 5. Hann man inte går texten vidare oförändrad (steg 1:
     `notes`-raden). Rätt gissning: +2 gissaren, +1 alla i kedjan. Kedjorna visas en i taget (värden trycker Nästa).
-  - 👑 Sist kvar (`lek2.sql`, game `qz`): frågesport à la Postkodmiljonären. Alla svarar på samma fråga A–D (20 s, nivå 3–4: 25 s);
+  - 👑 Sist kvar (`lek2.sql`, game `qz`): frågesport à la Postkodmiljonären. Alla svarar på samma fråga A–D (25 s sedan 2026-12-08, stor rund timer uppe till höger `#qzT`, röd sista 5 s);
     fel/inget svar = ute (tittar på resten). Har alla som svarade fel står de kvar, men de som inte svarade ramlar ändå (annars åkte ingen ut när en spelare var inaktiv). Solo: fel = slut. Frågorna i `SQ` i mallen
     ([fråga, [rätt, 3 fel], referens, nivå 1–3]) – 101 st: 2 lätta (nivå 1, 33 st), 3 medel (2, 29 st – gjorda svårare 2026-12-05), sen hälften svåra (3) och sist mycket svåra (4). 10/15/20 frågor.
     En ✂️ 50/50 per person (`data.half`). Rätt svar ligger i `secret` tills visning. +1 p per rätt; sist kvar vinner.
@@ -176,6 +176,28 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     (kort/hög panna/långt/flint), skägg, glasögon, 3D-förhandsvisning. Bilden sparas aldrig – bara `{s,h,b,sh,g,st}`. Lokalt i
     `vjb_av`, andras laddas med `avLoad`. Kod: `q3d*`/`av*`-funktionerna i mallen. Röst: manus för Anton i projektdokumentet
     `Anton-manus.md` – ljudfilerna är inte inlagda (text används i stället).
+    🎬 **Studio v2 (2026-12-08 kväll, direkt i vanliga)** – ersätter allt ovan om studion/figuren:
+    - Miljö `vjStudio(Z)`: rund scen (r 4,6, höjd 0,3, solstrålegolv med "SIST KVAR"/"VERSJAKTEN"), 7 läktarrader runt om med stolar och
+      ~520 instansade åskådare (armarna animeras i `q3dAud`: klapp/jubel/suck), traverser + strålkastare, reklamband, kubskärm i mitten
+      (frågan `Z.qt` på alla fyra sidor, loggan `q3dLogo` under introt), tunnel "ENTRÉ · STUDIO 1" med sminkrummets dörr längst in (`Z.door`).
+      Rendering: sRGB + ACES + fysiska ljus (färger via `F.C`), inga skuggkartor – mjuka skuggfläckar `q3dBlob`. Typsnittet Anton laddas (Google Fonts, `q3dLoad` väntar ≤1,5 s).
+    - Pallar `q3dPods`: på bortre halvan (båge ±125°), egen färg per spelare (`PODC`, du = guld), namn/poäng-skylt, röd buzzer (grön när svarat), lampring som släcks.
+      Kameran bakom din pall (`q3dHome`) står lite snett så ditt eget huvud inte skymmer.
+    - Intro-fas (`QZINTRO`): `qzStart` sätter `phase:"intro"` + `t0` + `ends` (`q3dIntroLen(n).total`, ~23 s för 6 spelare) före fråga 1; `qzNext` går
+      vidare till första frågan när tiden är slut. `q3dIntro` (synkad på `lkNow()-t0`): helskärm (`#lekScr.qzintro`), dörren öppnas och alla går ut
+      ur tunneln till sin pall (`q3dPath`; i din egen app går du först, med grön "DU ▼" `Z.meEl`), Anton: "Hej, jag är Anton Fust – och idag spelar
+      alla de här!", kameran zoomar på varje spelare med namnet, sist "Nu börjar första frågan!". 2D-läget visar "🎬 Spelarna går in i studion…".
+      Gamla appversioner klarar inte intro-fasen (de får starta om via uppdateringsraden).
+    - Frågevyn utan scroll (`#lekScr.qzplay`): 3D-remsan krymper (min 150 px), svaren 2×2, 2D-knappen uppe till vänster.
+    - Figurer `vjFig()` (`mkPerson`, `bake` slår ihop delar per material): ögon, ögonbryn, mun, 7 frisyrer (kort/hög panna/långt/lockigt/hästsvans/
+      knut/flint), skägg (hel/mustasch/stubb), fräknar, läppstift, glasögon (runda/fyrkantiga), hattar (keps/mössa/cowboyhatt/krona/tomteluva),
+      hörlurar, halsduk, slips/fluga, tröjor (T-shirt/hoodie/skjorta/kavaj/jultröja/fotboll med "10"/klänning/bibeldräkt), mönster (randig/rutig),
+      tryck (kors/fisk/hjärta/stjärna/VJ), byxor/shorts/kjol/overall, sneakers/kängor/finskor.
+      Sparas i `profiles.avatar` med korta nycklar (`AVDEF`: s,h,st,e,b,bs,g,gc,tp,sh,s2,pt,pr,pa,bo,so,sk,ht,hc,hp,sc,ti,tc,fr,lp); `avPack` sparar bara
+      det som skiljer sig från standard (`save_avatar` tar max 400 tecken). Gamla `{s,h,b,sh,g,st}` fungerar. Utan sparad figur: `avDefault(id)` (hash).
+    - 💄 Sminkrummet (`SMK`, `smkInit`/`smkMount`): lobbyn i Sist kvar visar sminkrummet varje omgång (spegel med lampor, dörr "STUDIO" med
+      "I SÄNDNING", figuren på vridplatta – dra för att snurra). "🎨 Ändra utseende" → `avUI`: flikar Ansikte/Hår/Hatt/Tröja/Byxor/Skor/Extra,
+      🎲 slumpa, 📸 Selfie (färger via `avSample`), ✓ Klar sparar. Ersätter "📸 Din figur".
 - 👋 Helskärmsnotis "Hej! Lägg till Versjakten på hemskärmen" (flaggan `APPINTRO`, i båda sedan 2026-12-05): visas en gång
   per telefon (`vjb_appintro`) strax efter start, bara när man inte öppnat som app. Kort förklaring (tre prickar → Lägg till på
   hemskärmen / Installera app) + knappar "🤖 Jag har Android" / "🍎 Jag har iPhone" → numrerade steg på nästa sida; "📲 Lägg
