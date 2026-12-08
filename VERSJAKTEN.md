@@ -67,7 +67,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   Stort maratonkort direkt under gruppkortet (rekord + placering i gruppen). Maraton öppnar en lobby (`openMaraLobby`)
   med Starta/Fortsätt och topplistan direkt (byt Hela Sverige/grupper).
 - Duell (flaggan `NEWDUEL`, i båda sedan 2026-12-03, `duell.sql` + `duell2.sql` + `duell3.sql`): ⚔️-kort på startsidan →
-  välj typ (⚡ Live / 🔖 Blint bokmärke / ♾️ Obegränsat), sen utmana direkt (senaste motståndare + gruppmedlemmar, utan
+  välj typ (⚡ Live / 🔖 Blint bokmärke / 🌫️ Färre ord / 🗺️ Var hände det? / 🕵️ Vem är jag? / 🔢 Närmast vinner; ♾️ Obegränsat togs bort ur menyn 2026-12-08 men gamla går att spela klart), sen utmana direkt (senaste motståndare + gruppmedlemmar, utan
   länk) eller skicka länk `?duell=KOD`. Motståndaren ser en pulserande rad/banner "X utmanar dig!" (pollar
   `my_duel_invites` var 8:e s) och en push-notis om hen slagit på notiser. Kolumnen `duels.kind` = live | steg | fri.
   - ⚡ Live: nedräkning 3-2-1 (servertid, `started_at` = now()+4 s), samma slumpade vers. Motståndarens alla rader syns
@@ -81,6 +81,15 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     närmast versen vinner. Resultatet visar ✅❌ per steg. State i `st.bb`.
   - ♾️ Obegränsat (ingen tid, 7 dagar): vanligt spel, obegränsat antal gissningar (5 senaste raderna visas), "Ge upp"
     (tryck två gånger). Poäng 1000−antal gissningar; minst gissningar vinner.
+  - Nya typer (2026-12-08, i båda, `duell4.sql`, kinds `ord`/`karta`/`vem`/`tal`): egen helskärm `#dgScr` (`dg*`-funktionerna,
+    `DGK`). `duels.verse` = slumpfrö (`dgPlan`) → samma frågor för båda. Resultat via `duel_submit`, tabell `dgTable`.
+    Listorna `DG_PLACES` (38 platser i Israel, egen SVG-karta `mapBase`, zoom/panorera `mapView`), `DG_PERS` (43 personer à 5
+    ledtrådar, namnlista `DG_NAMES`) och `DG_TAL` (55 sifferfrågor) får bara fyllas på sist. Färre ord väljer bland de 426 första verserna.
+    - 🌫️ Färre ord: nytt ord var 1,5 s, ✋ Jag vet! → boklista GT/NT, fel bok +3 ord, ge upp/missad = antal ord + 5. Minst ord vinner (score 1000 − ord).
+    - 🗺️ Var hände det?: tryck på kartan, 100 − km fel. 5 platser.
+    - 🕵️ Vem är jag?: 50/40/30/20/10 p per ledtråd, fel namn −5. Välj namn ur förslagen.
+    - 🔢 Närmast vinner: 7 frågor, 20 s, knappsats. Exakt = 100, annars 100 − procent fel.
+    Notistexter för nya typer finns i `notify_function.ts` men Edge Function `notify` är INTE omdeployad (då står Live-texten i notisen).
   - Utan tid: utmanaren spelar först, sen kan länken skickas; den andra spelar när hen vill. `duel_submit` sparar resultat
     (`c_res`/`o_res`, `c_score`/`o_score`); motståndarens resultat syns först när man själv spelat. "Dina dueller" i
     duellmenyn (`my_duels`, 14 dagar): Din tur / Väntar / vem vann (🆕 tills man sett det). Duellkortet visar
@@ -264,7 +273,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
