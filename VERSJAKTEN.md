@@ -36,7 +36,7 @@ cp admin_index.html ../admin/index.html
 git commit -am "..." && git push
 ```
 Publishable-nyckeln finns i de byggda html-filerna (den är publik, inte hemlig).
-Pages tar ~1 minut att uppdatera. Testa nya idéer i betan först.
+Pages tar ~1 minut att uppdatera. **Sedan 2026-12-08: inget beta-steg – allt går direkt ut i vanliga** (nya flaggor = `true`, kopiera alltid `main_index.html`).
 OBS: `data.json` byggs in i båda versionerna – vanliga får nya texter först när `main_index.html` kopieras ut.
 Arbetssätt för nya saker: bygg bakom `IS_BETA`; när Henrik säger "lansera på riktiga" byts villkoret mot en egen flagga
 (t.ex. `NEWCMP`, `NEWHOME`, `NEWDUEL`, `NEWAPP`, `PUSHTIME`) som är `true` i båda.
@@ -227,6 +227,13 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   Flödet visar bara "X gissade fel". Spela igen i samma rum: `rita8.sql` (`draw_restart`, körd 2026-12-08).
 - Skisser (ej byggt): figur i PS2-stil med klädflikar, dörr in i studion, buzzer + poängtavlor i Gissa versen/Sist kvar.
 
+## 2026-12-08 kväll (direkt i vanliga)
+- 🎨 Rita & gissa (`rita9.sql`, körd 2026-12-08): alla skisser godkänns direkt (gamla väntande släpptes; anmälan döljer fortfarande).
+  Live: poäng efter tid via `draw_pts` – gissaren 10–100 p efter tid kvar av 80 s, +20 till den som är först, tecknaren +25 per rätt.
+  Toasten visar "+87 p · 12 s · först! ⚡". `draw_state` skickar inte andras gissade bok förrän reveal.
+- 🧸 Barnläget (`NEWKIDS2`): "Var står det?" har en filtbild per berättelse (`KSCN`, samma ordning som `KBOOK`, hjälpare `KS`,
+  `kBookPic`). "Vilken bild?" är borttaget ur menyn (`KPIC` finns kvar i koden).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -266,7 +273,7 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
 - Bolla idéer och visa skisser/skärmbilder innan större ändringar.
-- Nya saker i betan först. Rör inte vanliga versionen utan att jag säger till.
+- Sedan 2026-12-08: skicka allt direkt till vanliga versionen (ca 40 spelare som Henrik känner). Ingen betatestning först.
 
 ## Idéer som inte är gjorda än
 - Skisser: topplista (snabbast idag), notis när någon gissat din teckning, fler ord, lansera på riktiga.

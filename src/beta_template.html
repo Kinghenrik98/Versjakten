@@ -541,6 +541,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .kd-menu .e{font-size:38px;line-height:1}.kd-menu b{font-size:17px}.kd-menu small{color:var(--muted);font-size:12.5px;line-height:1.3}.kd-menu .age{margin-top:auto;align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--cell);color:var(--accent)}
 .kd-dots{display:flex;gap:6px;margin-bottom:10px}.kd-dots i{flex:1;height:7px;border-radius:4px;background:var(--cell)}.kd-dots i.r{background:var(--green)}.kd-dots i.c{background:var(--accent)}.kd-dots i.w{background:var(--yellow)}
 .kd-q{font-family:var(--serif);font-size:23px;line-height:1.3;margin:4px 0 14px;display:flex;gap:10px;align-items:flex-start}
+.kd-scn{display:block;width:100%;height:auto;border-radius:16px;margin:2px 0 10px;background:#3a2f28}
 .kd-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kd-pics button{aspect-ratio:1/1.15;border-radius:18px;border:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px}
 .kd-pics .e{font-size:48px;line-height:1}.kd-pics small{font-size:13.5px;font-weight:700;color:var(--text);text-align:center;line-height:1.2}
@@ -872,6 +873,7 @@ const NEWRITA=true; // Rita & gissa – i båda versionerna sedan 2026-12-04
 const NEWCHEER=IS_BETA; // 💛 Känner du dig nere? – uppmuntrande bibelord (bara betan)
 const NEWSKISS=true; // Rita & gissa som skisser – i båda sedan 2026-12-05 (live-läget nås inifrån)
 const NEWAPP=true; // webbapp (manifest, sw), push-notiser, låst sida – i båda versionerna sedan 2026-12-03
+const NEWKIDS2=true; // barnläget: bilder i Var står det?, Vilken bild? borttaget – sedan 2026-12-08
 const NEWKIDS=true; // Versjakten för barn (lär dig versen, flanelltavlan, lärospel) – i båda sedan 2026-12-05
 const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
 const NEWRITA2=true; // Rita & gissa: berättelser, skriv svaret, mjukare live, dolda gissningar, spela igen (rita8.sql) – i båda sedan 2026-12-08
@@ -2371,8 +2373,119 @@ function kWordRe(w){return new RegExp("(?<![\\p{L}])"+w+"(?![\\p{L}])","gu")}
 function kPick(arr,n){return qShuffle(arr).slice(0,n)}
 function kDots(n,i,res){return "<div class='kd-dots'>"+Array.from({length:n},(_,k)=>"<i class='"+(k<res.length?(res[k]?"r":"w"):k===i?"c":"")+"'></i>").join("")+"</div>"}
 function kStarRow(n){return "⭐".repeat(n)+"<span style='opacity:.25'>"+"⭐".repeat(Math.max(0,3-n))+"</span>"}
+/* ===== Bilder till "Var står det?" (barnläget, NEWKIDS2) – enkla filtbilder, en per berättelse i KBOOK (samma ordning) ===== */
+const KS={
+ bg(s,sky,gr,h){fDefs(s);fEl("rect",{width:360,height:200,fill:sky,filter:"url(#kfelt)"},s);if(gr)fEl("rect",{y:h||140,width:360,height:200-(h||140),fill:gr,filter:"url(#kfelt)"},s);return fEl("g",{filter:"url(#kcut)"},s)},
+ p(g,x,y,s,col,o){o=o||{};const f=fPerson(g,o.k||"man",col,o.i||0);fPut(f,x,y,s,null,o.r);
+  if(o.up)fShow(f.arms,true);
+  if(o.veil)fEl("path",{d:"M-9 -27Q-12 -47 0 -46Q12 -47 9 -27L6 -27Q8 -41 0 -41Q-8 -41 -6 -27Z",fill:o.veil},f.g);
+  if(o.crown)fEl("path",{d:"M-7 -40l1-9 3 4 3-6 3 6 3-4 1 9z",fill:"#e9c75e"},f.g);
+  if(o.staff)fEl("path",{d:"M12 0V-44q0-6 6-6",stroke:"#8b6a3c","stroke-width":2.4,fill:"none"},f.g);
+  if(o.halo)fEl("circle",{cy:-34,r:11,fill:"none",stroke:"#f2c84b","stroke-width":2},f.g);
+  if(o.flame)KS.fire(f.g,0,-46,.5);
+  if(o.white)fEl("path",{d:"M-9 0L-7 -26Q0 -31 7 -26L9 0Z",fill:"#f4efe2"},f.g);
+  return f},
+ star(g,x,y,r,c){let d="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,R=i%2?r*.45:r;d+=(i?"L":"M")+(x+R*Math.cos(a)).toFixed(1)+" "+(y+R*Math.sin(a)).toFixed(1)}fEl("path",{d:d+"Z",fill:c||"#f2c84b"},g)},
+ dots(g,n,c,h){for(let i=0;i<n;i++)fEl("circle",{cx:(i*97+23)%360,cy:(i*53+11)%(h||90),r:i%3?1.3:2,fill:c||"#fff8e8"},g)},
+ sheep(g,x,y,s){const q=fEl("g",{transform:"translate("+x+" "+y+") scale("+(s||1)+")"},g);[[-8,-10],[0,-13],[8,-10],[-4,-6],[5,-6]].forEach(c=>fEl("circle",{cx:c[0],cy:c[1],r:7,fill:"#f4efe2"},q));
+  fEl("ellipse",{cx:15,cy:-12,rx:5,ry:4,fill:"#3a2f28"},q);fEl("path",{d:"M-6 -2v4M6 -2v4",stroke:"#3a2f28","stroke-width":2},q)},
+ camel(g,x,y,s){const q=fEl("g",{transform:"translate("+x+" "+y+") scale("+(s||1)+")"},g);
+  fEl("path",{d:"M-24 -20q2-14 12-14q6 0 8 8q4-12 12-10q8 2 8 12q8-4 10-16q2-6 8-4v6q-6 2-8 14q-2 6-6 6l-2 18h-4l-2-14h-24l-2 14h-4l-2-14q-6-2-4-6z",fill:"#c9a26a"},q)},
+ fire(g,x,y,s){const q=fEl("g",{transform:"translate("+x+" "+y+") scale("+(s||1)+")"},g);
+  fEl("path",{d:"M0 0q-14-8-8-24q2 8 8 6q-4-14 6-22q0 12 8 16q4 10-2 18q-4 6-12 6z",fill:"#e0612f"},q);fEl("path",{d:"M2 -2q-8-6-2-14q2 4 6 4q2 6-4 10z",fill:"#f2c84b"},q)},
+ tree(g,x,y,s,c){const q=fEl("g",{transform:"translate("+x+" "+y+") scale("+(s||1)+")"},g);fEl("rect",{x:-5,y:-40,width:10,height:40,fill:"#6b4a2e"},q);
+  [[-14,-46,18],[12,-50,18],[0,-62,20]].forEach(c=>fEl("circle",{cx:c[0],cy:c[1],r:c[2],fill:c||"#4f8a4f"},q));q.querySelectorAll("circle").forEach(e=>e.setAttribute("fill",c||"#4f8a4f"));return q},
+ hills(s,c,pts){fEl("path",{d:pts,fill:c,filter:"url(#kfelt)"},s)},
+ sea(s,y,c){fEl("path",{d:"M0 "+y+"q30-10 60 0t60 0t60 0t60 0t60 0t60 0V200H0z",fill:c||"#2f6b8f",filter:"url(#kfelt)"},s)},
+ moon(g,x,y){fEl("path",{d:"M"+x+" "+(y-14)+"a14 14 0 1 0 0 28a11 11 0 1 1 0-28z",fill:"#fff1c4"},g)},
+ sun(g,x,y,r){fEl("circle",{cx:x,cy:y,r:r||18,fill:"#f2c84b"},g)}
+};
+const KSCN=[
+ s=>{fDefs(s);fEl("rect",{width:180,height:200,fill:"#1d2440",filter:"url(#kfelt)"},s);fEl("rect",{x:180,width:180,height:200,fill:"#7fb2d6",filter:"url(#kfelt)"},s);
+   const g=fEl("g",{filter:"url(#kcut)"},s);KS.dots(g,24,"#fff8e8",200);KS.moon(g,60,50);KS.sun(g,300,46,22);
+   fEl("circle",{cx:180,cy:120,r:52,fill:"#2f6b8f"},g);fEl("path",{d:"M150 92q20-8 26 10q-8 14 4 22q-10 18-30 4q-6-20 0-36zM196 80q22 2 28 26q-14 4-16 20q-18-6-12-46z",fill:"#4f8a4f"},g);
+   [[100,175],[260,175]].forEach(c=>fEl("path",{d:"M"+c[0]+" "+c[1]+"q6-10 12 0q6-10 12 0",stroke:"#3a2f28","stroke-width":2,fill:"none"},g))},
+ s=>{const g=KS.bg(s,"#7fb2d6");["#e05a4a","#e9a23b","#f2d54b","#5aa060","#4a86c8","#7a5ab0"].forEach((c,i)=>fEl("path",{d:"M40 150a140 120 0 0 1 280 0",stroke:c,"stroke-width":7,fill:"none",transform:"translate(0 "+(i*7)+")"},g));
+   KS.sea(s,150);const a=fEl("g",{filter:"url(#kcut)"},s);fEl("path",{d:"M90 140h180l-24 30H114z",fill:"#8b5a2e"},a);fEl("rect",{x:130,y:112,width:100,height:28,fill:"#a8743e"},a);fEl("path",{d:"M124 114l56-20 56 20z",fill:"#6b4a2e"},a);
+   fEl("rect",{x:172,y:120,width:16,height:14,fill:"#3a2f28"},a);fEl("path",{d:"M276 60q8-8 16 0q-4 2-8 1l-4 8q-4-4 0-6z",fill:"#fff8e8"},a);fEl("path",{d:"M290 58l8-3",stroke:"#4f8a4f","stroke-width":2},a)},
+ s=>{const g=KS.bg(s,"#9cc3dd","#d9b77a",130);KS.sun(g,320,34);fEl("ellipse",{cx:90,cy:160,rx:40,ry:12,fill:"#3a2f28"},g);
+   const j=KS.p(g,180,170,1.5,"#e05a4a");[["#e9a23b",-20],["#4a86c8",-12],["#5aa060",-4]].forEach(c=>fEl("rect",{x:-8,y:c[1],width:16,height:4,fill:c[0]},j.g));
+   KS.p(g,230,168,1.3,"#6a5aa0",{i:1});KS.p(g,255,172,1.3,"#8b6a3c",{i:2});KS.camel(g,315,172,1)},
+ s=>{const g=KS.bg(s,"#9cc3dd","#6f9a52",110);KS.sun(g,40,34);KS.sea(s,140,"#3b7fa6");const r=fEl("g",{filter:"url(#kcut)"},s);
+   for(let i=0;i<9;i++)fEl("path",{d:"M"+(230+i*12)+" 150q-4-40 4-60",stroke:"#5aa060","stroke-width":4,fill:"none"},r);
+   fEl("path",{d:"M120 150q40 18 80 0l-6 14q-34 10-68 0z",fill:"#c9a26a"},r);fEl("circle",{cx:150,cy:144,r:7,fill:FSKIN[0]},r);fEl("rect",{x:156,y:140,width:24,height:9,rx:4,fill:"#f4efe2"},r);
+   KS.p(r,300,112,1.2,"#a8483a",{veil:"#7a5ab0",i:1})},
+ s=>{const g=KS.bg(s,"#e6b97a","#b98a52",150);KS.hills(s,"#8b6a3c","M0 150L90 60L170 150z");const f=fEl("g",{filter:"url(#kcut)"},s);
+   fEl("path",{d:"M220 160q-6-30 20-40q24 8 22 40z",fill:"#4f6a3a"},f);KS.fire(f,232,130,1.4);KS.fire(f,252,136,1);
+   KS.p(f,140,175,1.6,"#7a5a3a",{staff:1})},
+ s=>{const g=KS.bg(s,"#7fb2d6","#a8875a",150);KS.hills(s,"#8b7a64","M30 150L180 30L330 150z");const f=fEl("g",{filter:"url(#kcut)"},s);
+   fEl("path",{d:"M150 40q30-20 60 0",stroke:"#fff8e8","stroke-width":3,fill:"none"},f);const m=KS.p(f,180,178,1.7,"#7a5a3a",{up:1});
+   [[-20,-62],[4,-62]].forEach(c=>{fEl("rect",{x:c[0],y:c[1],width:16,height:22,rx:6,fill:"#bfc4c8"},m.g);for(let k=0;k<3;k++)fEl("path",{d:"M"+(c[0]+3)+" "+(c[1]+7+k*5)+"h10",stroke:"#6b6f73","stroke-width":1.2},m.g)})},
+ s=>{const g=KS.bg(s,"#7fb2d6","#c9a86a",150);const w=fEl("g",{filter:"url(#kcut)"},s);
+   [[120,80,0],[160,100,8],[200,70,-6],[240,96,12]].forEach(c=>fEl("rect",{x:c[0],y:c[1],width:40,height:150-c[1],fill:"#b9a27a",transform:"rotate("+c[2]+" "+(c[0]+20)+" 150)"},w));
+   [[100,146,10],[260,140,-14],[290,150,20]].forEach(c=>fEl("rect",{x:c[0],y:c[1],width:16,height:10,fill:"#a8916a",transform:"rotate("+c[2]+" "+c[0]+" "+c[1]+")"},w));
+   [40,70].forEach((x,i)=>{const p=KS.p(w,x,182,1.3,"",{k:"priest",i});p.waves.setAttribute("opacity",1)});KS.p(w,320,182,1.3,"#a8483a",{k:"soldier",up:1,i:2})},
+ s=>{const g=KS.bg(s,"#c9a26a","#8b6a3c",160);[[70,30],[270,30]].forEach((c,i)=>fEl("rect",{x:c[0],y:c[1],width:26,height:130,fill:"#d9c8a8",transform:"rotate("+(i?8:-8)+" "+(c[0]+13)+" 160)"},g));
+   fEl("rect",{x:40,y:18,width:280,height:16,fill:"#b9a27a",transform:"rotate(3 180 26)"},g);const m=KS.p(g,180,180,2.2,"#a8483a");
+   fEl("path",{d:"M-6 -24l-14 -6M6 -24l14 -6",stroke:FSKIN[0],"stroke-width":3.6,"stroke-linecap":"round"},m.g);fEl("path",{d:"M-8 -38q-6 20 -4 30M8 -38q6 20 4 30",stroke:"#3a2f28","stroke-width":3,fill:"none"},m.g)},
+ s=>{const g=KS.bg(s,"#9cc3dd","#d9b84a",120);KS.sun(g,320,30);for(let i=0;i<30;i++)fEl("path",{d:"M"+(i*12+4)+" 200v-"+(50+(i*7)%20),stroke:"#b8952e","stroke-width":2},g);
+   const f=fEl("g",{filter:"url(#kcut)"},s);KS.p(f,150,176,1.6,"#4a86c8",{veil:"#e9a23b"});KS.p(f,200,176,1.6,"#6a5aa0",{veil:"#3a2f28",i:2});
+   fEl("path",{d:"M60 160l-4-30q8 0 10 30",fill:"#e9c75e"},f)},
+ s=>{const g=KS.bg(s,"#9cc3dd","#8fae5a",150);KS.sun(g,40,30);const G=KS.p(g,255,182,3,"#6b6f73",{k:"soldier",i:2});
+   const D=KS.p(g,90,182,1.3,"#e9a23b",{i:0});fEl("path",{d:"M6 -24q12-20 18-8",stroke:"#8b6a3c","stroke-width":1.6,fill:"none"},D.g);
+   fEl("circle",{cx:150,cy:110,r:4,fill:"#8b8f93"},g);fEl("path",{d:"M120 120q14-8 26-8",stroke:"#fff8e8","stroke-width":1.5,"stroke-dasharray":"3 4",fill:"none"},g)},
+ s=>{const g=KS.bg(s,"#1d2440","#4a3a2c",150);KS.dots(g,16,"#fff8e8",100);KS.moon(g,300,40);
+   fEl("rect",{x:110,y:140,width:120,height:18,rx:4,fill:"#8b6a3c"},g);fEl("rect",{x:120,y:130,width:90,height:14,rx:6,fill:"#c9d4e0"},g);fEl("circle",{cx:120,cy:130,r:9,fill:FSKIN[0]},g);
+   fEl("path",{d:"M260 150h20l-4-16h-12z",fill:"#c9a26a"},g);KS.fire(g,270,134,.5);fEl("text",{x:150,y:100,"font-size":22,"font-family":"Georgia,serif","font-weight":700,fill:"#fff8e8"},g).textContent="Samuel!"},
+ s=>{const g=KS.bg(s,"#9cc3dd","#8b7a5a",150);KS.sea(s,168,"#3b7fa6");const f=fEl("g",{filter:"url(#kcut)"},s);
+   KS.p(f,120,165,1.5,"#7a5a3a",{staff:1});[[200,60],[250,40]].forEach(c=>{fEl("path",{d:"M"+c[0]+" "+c[1]+"q-16-10-26 2q12-2 16 4q-12 6-18 16q14-6 22-8q6 6 16 2l8-6q-8-6-18-10z",fill:"#1e1e22"},f);
+   fEl("ellipse",{cx:c[0]-4,cy:c[1]+14,rx:8,ry:5,fill:"#d9a55b"},f)})},
+ s=>{const g=KS.bg(s,"#7fb2d6","#6f9a52",170);const f=fEl("g",{filter:"url(#kcut)"},s);
+   [0,1].forEach(i=>fEl("path",{d:"M"+(150+i*30)+" "+(60+i*6)+"q20-24 44-14l-4 10q8 4 6 16h-8l-4-8q-16 4-30 0z",fill:"#e0612f"},f));
+   fEl("path",{d:"M230 70h50l-6 24h-40z",fill:"#e9a23b"},f);fEl("circle",{cx:244,cy:96,r:10,fill:"none",stroke:"#8b5a2e","stroke-width":3},f);
+   KS.fire(f,290,90,1);KS.fire(f,200,100,.8);KS.p(f,256,72,1,"#7a5a3a",{up:1});KS.p(f,90,190,1.5,"#4a86c8",{up:1,i:2})},
+ s=>{const g=KS.bg(s,"#6a4a7a","#8b5a2e",160);[50,310].forEach(x=>fEl("rect",{x:x-8,y:20,width:16,height:140,fill:"#d9c8a8"},g));
+   fEl("rect",{x:230,y:110,width:50,height:60,rx:6,fill:"#e9c75e"},g);KS.p(g,255,165,1.4,"#3b6ea5",{crown:1,i:2});
+   fEl("path",{d:"M232 120l-40 -6",stroke:"#e9c75e","stroke-width":3},g);KS.p(g,130,182,1.6,"#c8487a",{crown:1,veil:"#e0b0c8"})},
+ s=>{const g=KS.bg(s,"#9cc3dd","#7fb05a",130);KS.sun(g,320,32);fEl("path",{d:"M0 175q90-20 180 0t180 0V200H0z",fill:"#3b7fa6",filter:"url(#kfelt)"},s);
+   const f=fEl("g",{filter:"url(#kcut)"},s);KS.p(f,110,165,1.6,"#e9a23b",{staff:1});[[180,150],[220,160],[260,148],[300,162],[60,150]].forEach(c=>KS.sheep(f,c[0],c[1],1))},
+ s=>{const g=KS.bg(s,"#4a3a2c");fEl("rect",{y:150,width:360,height:50,fill:"#3a2f28",filter:"url(#kfelt)"},s);fEl("path",{d:"M0 0h360v30H0z",fill:"#7fb2d6"},s);
+   const f=fEl("g",{filter:"url(#kcut)"},s);KS.p(f,180,170,1.5,"#4a86c8",{up:1});
+   [[70,165,1],[290,165,-1]].forEach(c=>{const l=fEl("g",{transform:"translate("+c[0]+" "+c[1]+") scale("+c[2]+" 1)"},f);
+     fEl("path",{d:"M-30 0q0-22 20-24h30q10 0 10 12v12h-6v-8h-24v8h-6v-8h-16v8z",fill:"#d9a55b"},l);fEl("circle",{cx:22,cy:-26,r:14,fill:"#a8743e"},l);fEl("circle",{cx:24,cy:-26,r:9,fill:"#e0b46a"},l);
+     fEl("circle",{cx:27,cy:-28,r:1.5,fill:"#3a2f28"},l)});KS.p(f,180,90,1,"#f4efe2",{halo:1,up:1,i:3})},
+ s=>{KS.bg(s,"#7fb2d6");KS.sea(s,70,"#2f6b8f");const f=fEl("g",{filter:"url(#kcut)"},s);
+   fEl("path",{d:"M40 140q60-60 160-30l40-30v80l-40-24q-100 40-160 4z",fill:"#5d7f9a"},f);fEl("circle",{cx:80,cy:126,r:5,fill:"#1e1e22"},f);
+   fEl("path",{d:"M48 142q30 10 60 2",stroke:"#3a2f28","stroke-width":3,fill:"none"},f);KS.p(f,140,60,1.2,"#4a86c8",{up:1,r:-30})},
+ s=>{const g=KS.bg(s,"#1d2440","#7a6a4a",160);KS.dots(g,20);KS.star(g,280,40,18);fEl("path",{d:"M280 58L240 160",stroke:"#f2c84b","stroke-width":1.5,opacity:.6},g);
+   KS.camel(g,300,180,1);[["#7a5ab0",110],["#c8487a",160],["#3b6ea5",210]].forEach((c,i)=>{const m=KS.p(g,c[1],182,1.5,c[0],{crown:1,i});
+     fEl("rect",{x:6,y:-24,width:9,height:8,rx:2,fill:"#e9c75e"},m.g)})},
+ s=>{const g=KS.bg(s,"#1d2440","#3f5a3a",160);KS.dots(g,20);const a=KS.p(g,180,90,1.5,"#f4efe2",{up:1,halo:1,i:3});
+   fEl("path",{d:"M-8 -24q-22-14-24 6q12-2 24 4M8 -24q22-14 24 6q-12-2-24 4",fill:"#fff8e8"},a.g);
+   [[80,185],[130,190],[240,188]].forEach((c,i)=>KS.p(g,c[0],c[1],1.4,["#8b6a3c","#a8483a","#6a5aa0"][i],{staff:1,i}));[[290,180],[320,186]].forEach(c=>KS.sheep(g,c[0],c[1],1))},
+ s=>{const g=KS.bg(s,"#9cc3dd","#c9a86a",160);KS.sun(g,40,30);const t=KS.tree(g,220,170,2.4);
+   KS.p(g,232,82,.9,"#5aa060",{up:1});KS.p(g,110,186,1.5,"#f4efe2",{i:1});[[60,186],[300,188]].forEach((c,i)=>KS.p(g,c[0],c[1],1.3,["#8b6a3c","#a8483a"][i],{i:i+2}))},
+ s=>{const g=KS.bg(s,"#9cc3dd","#c9a86a",130);KS.hills(s,"#a8875a","M0 130L60 90L140 130zM220 130L300 80L360 120V130z");const f=fEl("g",{filter:"url(#kcut)"},s);
+   fEl("path",{d:"M60 176h50",stroke:"#f4efe2","stroke-width":10,"stroke-linecap":"round"},f);fEl("circle",{cx:54,cy:170,r:7,fill:FSKIN[1]},f);
+   const h=KS.p(f,140,182,1.5,"#3b6ea5",{i:2});fEl("path",{d:"M-6 -22l-12 12",stroke:FSKIN[2],"stroke-width":3.2},h.g);
+   const d=fEl("g",{transform:"translate(250 180)"},f);fEl("path",{d:"M-30 -10q0-20 20-20h24q16 0 18 -14l8 2q0 16-8 26v26h-6v-18h-36v18h-6z",fill:"#8b8f93"},d);fEl("path",{d:"M20 -44l-2-8M26 -42l2-8",stroke:"#6b6f73","stroke-width":3},d)},
+ s=>{const g=KS.bg(s,"#d9c8a8","#8b6a3c",170);[40,90,140,190,240,290].forEach((x,i)=>{fEl("path",{d:"M"+x+" 176q-14-30 0-50h24q14 20 0 50z",fill:"#b9875a"},g);
+   fEl("ellipse",{cx:x+12,cy:128,rx:12,ry:4,fill:i<3?"#8a1e3a":"#3b7fa6"},g)});KS.p(g,330,190,1.3,"#f4efe2",{i:1});
+   const sv=KS.p(g,180,198,1.1,"#8b6a3c",{i:2});fEl("path",{d:"M10 -28l16 -4v10z",fill:"#b9875a"},sv.g)},
+ s=>{const g=KS.bg(s,"#9cc3dd","#a8875a",160);KS.hills(s,"#8b7a64","M120 160Q120 50 240 50Q360 50 360 160z");const f=fEl("g",{filter:"url(#kcut)"},s);
+   fEl("path",{d:"M200 160q0-50 40-50t40 50z",fill:"#2a2420"},f);fEl("circle",{cx:310,cy:140,r:24,fill:"#b9a27a"},f);
+   const L=KS.p(f,240,170,1.4,"",{white:1,i:1});[-20,-12,-4].forEach(y=>fEl("path",{d:"M-9 "+y+"h18",stroke:"#c8bea8","stroke-width":1.5},L.g));
+   KS.p(f,110,182,1.6,"#f4efe2",{up:1,i:0});KS.p(f,60,182,1.3,"#a8483a",{veil:"#3a2f28",i:2})},
+ s=>{const g=KS.bg(s,"#e6d6b8","#b98a52",165);[[50,182,"#a8483a"],[110,186,"#4a86c8"],[170,182,"#5aa060"],[230,186,"#7a5ab0"],[290,182,"#e9a23b"]].forEach((c,i)=>KS.p(g,c[0],c[1],1.5,c[2],{flame:1,up:i%2==0,i}));
+   for(let i=0;i<5;i++)fEl("path",{d:"M"+(20+i*80)+" "+(20+i*6)+"q40 10 70 -4",stroke:"#fff8e8","stroke-width":2.5,fill:"none",opacity:.8},g)},
+ s=>{const g=KS.bg(s,"#7fb2d6","#c9a86a",150);fEl("path",{d:"M220 0h70L250 160h-50z",fill:"#fff8d0",opacity:.85},g);KS.sun(g,255,16,24);
+   KS.p(g,220,172,1.5,"#a8483a",{r:-80});   KS.p(g,300,180,1.3,"#6b6f73",{k:"soldier",i:2})},
+ s=>{const g=KS.bg(s,"#9cc3dd","#7fb05a",160);["#e05a4a","#e9a23b","#f2d54b","#5aa060","#4a86c8","#7a5ab0"].forEach((c,i)=>fEl("path",{d:"M30 160a150 130 0 0 1 300 0",stroke:c,"stroke-width":6,fill:"none",transform:"translate(0 "+(i*6)+")"},g));
+   const c=fEl("g",{filter:"url(#kcut)"},s);[[120,80,40],[160,60,44],[204,80,40]].forEach(b=>{fEl("rect",{x:b[0],y:b[1],width:b[2],height:160-b[1],fill:"#e9c75e"},c);fEl("path",{d:"M"+b[0]+" "+b[1]+"l"+b[2]/2+" -16l"+b[2]/2+" 16z",fill:"#d9a55b"},c)});
+   fEl("path",{d:"M172 160v-26a10 10 0 0 1 20 0v26z",fill:"#fff8e8"},c);KS.tree(c,60,170,1,"#5aa060");KS.tree(c,300,170,1,"#5aa060");KS.p(c,250,182,1.3,"#f4efe2",{up:1})}
+];
+function kBookPic(){const s=$("kbSvg"),G=KIDS.g;if(!s||!G)return;const c=kCur(),i=KBOOK.indexOf(c.it);s.innerHTML="";try{(KSCN[i]||(x=>KS.bg(x,"#7fb2d6","#7fb05a")))(s)}catch(e){console.log(e)}}
 const KGAMES=[
- {k:"pic",e:"🖼️",n:"Vilken bild?",d:"Titta och tryck på rätt bild",age:"4–7 år"},
  {k:"ord",e:"🔢",n:"Berättelsen i ordning",d:"Vad hände först, sen och sist?",age:"5–9 år"},
  {k:"fill",e:"✏️",n:"Vilket ord fattas?",d:"Lär dig bibelverser ord för ord",age:"7–10 år"},
  {k:"book",e:"📚",n:"Var står det?",d:"Gissa vilken bok berättelsen finns i",age:"9–12 år"}
@@ -2394,6 +2507,7 @@ function renderKids(){
       "<button class='btn' data-kg='"+KIDS.view+"'>Spela igen</button><button class='btn ghost' id='kdMenu'>Välj ett annat spel</button></div>";
     return;}
   el.innerHTML=kDots(G.n,G.i,G.res)+(KIDS.view==="pic"?kPicHTML(G):KIDS.view==="ord"?kOrdHTML(G):KIDS.view==="fill"?kFillHTML(G):kBookHTML(G));
+  if(KIDS.view==="book"&&NEWKIDS2)kBookPic();
 }
 function kStart(k){KIDS.view=k;
   const n=k==="ord"?3:5;
@@ -2422,7 +2536,7 @@ function kFillHTML(G){const c=kCur(),done=G.ans!==null,t=kVerse(c.it.r)||"";
     c.o.map((x,j)=>"<button data-kf='"+j+"' class='"+(done&&x[1]?"right":c.wr&&c.wr.includes(j)?"wrong":"")+"'"+(done?" disabled":"")+"><span class='e'>"+x[0][0]+"</span>"+esc(x[0][1])+"</button>").join("")+"</div>"+
     (done?"<div class='kd-more'>"+kLink(c.it.r)+"</div>"+kAnswerBar():"");}
 function kBookHTML(G){const c=kCur(),done=G.ans!==null,b=c.it[2];
-  return "<div class='kd-q'><span><span style='font-size:40px;display:block'>"+c.it[0]+"</span>"+esc(c.it[1])+"<br><small class='mut' style='font-family:var(--sans);font-size:14px'>Vilken bok står det i?</small></span></div><div class='kd-opts'>"+
+  return (NEWKIDS2?"<svg id='kbSvg' class='kd-scn' viewBox='0 0 360 200'></svg>":"")+"<div class='kd-q'><span>"+(NEWKIDS2?"":"<span style='font-size:40px;display:block'>"+c.it[0]+"</span>")+esc(c.it[1])+"<br><small class='mut' style='font-family:var(--sans);font-size:14px'>Vilken bok står det i?</small></span></div><div class='kd-opts'>"+
     c.o.map(x=>"<button data-kb='"+x+"' class='"+(done&&x===b?"right":c.miss.includes(x)?"wrong":"")+"'"+(done||c.miss.includes(x)?" disabled":"")+"><span class='e'>"+(x<39?"📜":"✝️")+"</span>"+esc(BOOKS[x])+"</button>").join("")+"</div>"+
     (!done&&c.miss.length?"<div class='kd-hint'>💡 Den står i "+(b<39?"Gamla":"Nya")+" testamentet"+(b<39?" 📜":" ✝️")+"</div>":"")+
     (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[b])+" · "+esc(BOOKINFO[b][1])+"</span>"+esc(BOOKINFO[b][2])+"<br><button class='btn ghost' data-bk='"+b+"' style='margin-top:10px'>Mer om "+esc(BOOKS[b])+"</button></div>"+kAnswerBar():"");}
@@ -2792,7 +2906,7 @@ function drawLtKeys(){const L=DRAW&&DRAW.lt;if(!L||!$("drTiles"))return;const lo
 async function drawLtType(k){const L=DRAW&&DRAW.lt;if(!L||L.busy||Date.now()<L.lock||L.typed.includes(k)||L.typed.length>=L.len)return;L.typed.push(k);drawLtKeys();try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}
   if(L.typed.length<L.len)return;L.busy=true;let r=null;try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:L.typed.map(i=>L.tiles[i]).join("")});}catch(e){toast(e.message);}
   L.busy=false;if(!DRAW||DRAW.lt!==L)return;
-  if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}drawPoll();return;}
+  if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p"+(r.secs!=null?" · "+r.secs+" s":"")+(r.first?" · först! ⚡":""),2600);try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}drawPoll();return;}
   if(r&&r.skip){L.typed=[];drawLtKeys();return;}
   L.lock=Date.now()+3000;$("drBoxes").classList.add("shake");$("drHint").textContent="Fel – vänta 3 sekunder.";$("drHint").classList.add("bad");try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){}
   drawLtKeys();setTimeout(()=>{if(!DRAW||DRAW.lt!==L||!$("drTiles"))return;L.typed=[];$("drBoxes").classList.remove("shake");$("drHint").textContent="Tryck på bokstäverna och stava det som ritas.";$("drHint").classList.remove("bad");drawLtKeys();},3000);
@@ -2802,7 +2916,7 @@ function drawTypeWire(PW){const f=$("drType"),inp=$("drIn");let busy=false;setTi
   f.onsubmit=async e=>{e.preventDefault();if(busy)return;const g=wNorm(inp.value);if(g.length<2)return;
     let send=g;if(PW&&PW[6]&&[PW[0]].concat(PW[6]).map(wNorm).includes(g))send=PW[0]; // flera godkända svar → skicka huvudordet
     busy=true;let r=null;try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:send});}catch(er){toast(er.message);}busy=false;
-    if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(er){}}inp.blur();drawPoll();return;}
+    if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p"+(r.secs!=null?" · "+r.secs+" s":"")+(r.first?" · först! ⚡":""),2600);try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(er){}}inp.blur();drawPoll();return;}
     if(r&&r.skip)return;
     inp.value="";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");const h=$("drHint");if(h){h.textContent="❌ "+g+" – inte rätt, försök igen!";h.classList.add("bad");}try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(er){}};}
 function drawTools(){
@@ -2873,7 +2987,7 @@ async function drawBookPicker(){
   const first=$("drawBookList").querySelector(".bk:not(.bkx)");if(first&&B.lo>0)first.scrollIntoView({block:"center"});
   $("drawBookList").querySelectorAll("[data-db]").forEach(b=>b.onclick=async()=>{const g=+b.dataset.db;$("drawBooks").classList.remove("on");
     try{const r=await rpc("draw_guess",{p_code:ME.code,p_room:DRAW.code,p_book:g});
-      if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p");try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}
+      if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p"+(r.secs!=null?" · "+r.secs+" s":"")+(r.first?" · först! ⚡":""),2600);try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}
       else if(!r.skip&&!r.ok){const B2=DRAW&&DRAW.bo;let t="";
         if(B2){B2.wrong.push(g);if(r.dir==="later"){B2.lo=Math.max(B2.lo,g+1);t="Rätt bok ligger senare i Bibeln än "+BOOKS[g];}
           else if(r.dir==="earlier"){B2.hi=Math.min(B2.hi,g-1);t="Rätt bok ligger tidigare i Bibeln än "+BOOKS[g];}
