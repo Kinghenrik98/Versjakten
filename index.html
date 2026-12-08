@@ -877,7 +877,7 @@ const NEWDUEL=true; // duell – i båda versionerna sedan 2026-12-03
 const NEWRITA2=true; // Rita & gissa: berättelser, skriv svaret, mjukare live, dolda gissningar, spela igen (rita8.sql) – i båda sedan 2026-12-08
 const NEWBLUFF2=true; // Bluffversen: mindre kända verser + ovanligt ord – i båda sedan 2026-12-08
 const NEWTID2=true; // Tidslinjen synlig i vanliga + tydligare rader – i båda sedan 2026-12-08
-const NEWDEC=IS_BETA; // dec-önskemål: svarta böcker spärrade, större vers, rätt bok ifylld, ställning under spel, hemskärm först (?gissa), Kör dagens vers
+const NEWDEC=true; // i båda sedan 2026-12-08: // dec-önskemål: svarta böcker spärrade, större vers, rätt bok ifylld, ställning under spel, hemskärm först (?gissa), Kör dagens vers
 const NEWHOME=true; // klara verser → startsidan, stort maratonkort, maratonlobby, Vers 1–5-knappar – i båda versionerna sedan 2026-12-03
 const NEWCMP=true; // andras gissningar först efter versen, jämför-raden överst, bläddra tillbaka – i båda versionerna sedan 2026-12-03
 const NEWUI=true; // nytt spelläge (bok-rad, jämför-pilar, vändanimation) – i båda versionerna
@@ -2883,7 +2883,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261208155620";
+const APP_VER="20261208155927";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";

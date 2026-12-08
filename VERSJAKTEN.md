@@ -212,8 +212,8 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     📚 Var står det? (`KBOOK`, ledtråd GT/NT, "Mer om boken" via `openBook`). 5 frågor per runda (3 i ordningen).
   - Stjärnor totalt i `vjb_kids_stars`.
 
-## 2026-12-08 (flaggan `NEWDEC` = bara betan)
-**Lanserat i båda 2026-12-08:** nya verser i dagens/gruppens verser från `VMORE_FROM`=2026-12-09, Bluffversen (`NEWBLUFF2`), Tidslinjen syns i vanliga (`NEWTID2`), Rita & gissa-ändringarna (`NEWRITA2`). Resten nedan är fortfarande bara betan.
+## 2026-12-08 (flaggan `NEWDEC`, i båda sedan 2026-12-08)
+**Lanserat i båda 2026-12-08:** nya verser i dagens/gruppens verser från `VMORE_FROM`=2026-12-09, Bluffversen (`NEWBLUFF2`), Tidslinjen syns i vanliga (`NEWTID2`), Rita & gissa-ändringarna (`NEWRITA2`). Resten nedan (`NEWDEC`) lanserades också samma dag; genvägen ?gissa finns i båda manifesten.
 - Svarta (uteslutna) böcker i boklistan är spärrade. Rätt bok fylls i automatiskt (`autoBook`). Verstext 22 px.
 - 🏆-knapp i spelvyn (`openStand`): ställning idag/veckan i gruppen (annars Hela Sverige), maraton i maratonläget, "X p efter Y".
 - Startsidan visas alltid först; `?gissa` går rakt in i nästa vers (genväg i beta-manifestet). Utan grupp: "Kör dagens vers".
