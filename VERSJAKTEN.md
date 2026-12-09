@@ -399,6 +399,22 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - Femkampens resultatruta: tabell med en kolumn per spelare (`femTable`, poäng per lek ur `duel_board`, bäst per rad grön, "…" = inte där än,
   totalt + "spelar"). Ritas om när `dgBoardLoad` hämtat (`dgAllRender` → `#femTbl`); "Alla som kört" visas inte för fem.
 
+## 2026-12-09 kväll – 👑 Sist kvar: ingen åker ut + Anton pratar med en spelare per fråga + musik hela spelet (direkt i vanliga, ingen SQL)
+- **Ingen åker ut.** Rätt svar = 100–10 p efter tid (som förut), fel svar = −10 p (`QZ_MINUS`), inget svar = 0 p. `lek_set` klarar minus (−100…100).
+  Liven ändras inte längre (`d.lives` ligger kvar på 3 så gamla appar inte visar fel), `alive` = alla, `outNow` = [], `final` = sista frågan.
+  Vinnare = flest poäng. Pallarna: rätt = jublar, fel = ledsen, inget svar = står still. Inga hjärtan på storskärmen/i 2D. 2D: "✅ Rätt! +93 p",
+  "❌ Fel · −10 p", "⏱ Du hann inte svara – 0 p". `lekGain` visar minus ("Du −10"). Regeltexter (startkortet, lobbyn) uppdaterade.
+- **Anton pratar med EN spelare per fråga** (`d.spot`, väljs av värden i `qzNext`): turas om bland de som är online, start slumpas (`d.so`).
+  Samma för alla – kameran zoomar på den spelaren och Anton säger t.ex. "Åh, Valter! Snyggt! Plus 87!", "Nej, Oskar… Det där får vi be för. Minus 10."
+  eller "Hallå, Johan? Sover du?". Utan `d.spot` (gammal värd) som förut.
+- Antons regelrad i introt: "Ingen åker ut ikväll! Ju snabbare du svarar rätt, desto fler poäng – men fel svar kostar tio poäng." – nyckel
+  `regler_poang` (ingen ljudfil än, bara text; gamla `regler.mp3` säger "tre liv" och spelas inte längre).
+- 🎵 **Musik (`SND`, ersätter `smkMusic`)**: `ljud/smink.mp3` går under HELA spelet: sminkrummet 0,16 → upp till 0,24 när alla går in →
+  0,05 under Antons hej → 0 under jingeln → 0,07 resten av spelet (även resultatet). Stoppas när man stänger, går ur appen eller trycker 🔇.
+  Jingeln har ett eget ljudspår: 0,75 (förut 1) och tonas ut de sista 1,5 s. Volymen styrs med Web Audio (GainNode) så den fungerar även på
+  iPhone (där `audio.volume` inte går att ändra). Ljudet startas/låses upp vid tryck (`pointerdown`) – iPhone kräver det.
+- Testat i headless Chrome mot låtsas-Supabase (2D-läget, three.js nås inte från testmiljön): 10 frågor, ingen ute, minus, spot turas om, vinnare, musiknivåerna.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.

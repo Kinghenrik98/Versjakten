@@ -1339,7 +1339,7 @@ function renderHome(){renderHomeAds();
     gr.innerHTML="<span class='ic'>🏆</span><span>"+(r.rank?"Du är <b>"+r.rank+":a</b> av "+r.total+" i "+esc(pick.label)+" idag":esc(pick.label)+": "+r.total+" har spelat idag")+"</span><span class='arr'>›</span>";}
   else gr.style.display="none";
   if(NEWQZ){let q=$("qzHome");if(!q){q=document.createElement("button");q.id="qzHome";q.className="qzhome";q.onclick=()=>{if(LEK)lekRender();else lekNew("qz");};}
-    q.innerHTML=lkLogo(LEKAR.qz,1)+"<span><span class='tag'>NYTT SPELLÄGE</span><b>Sist kvar</b><small>Frågesport med kompisar – svarar du fel ramlar du ner!</small></span><span class='arr'>›</span>";
+    q.innerHTML=lkLogo(LEKAR.qz,1)+"<span><span class='tag'>NYTT SPELLÄGE</span><b>Sist kvar</b><small>Frågesport med kompisar – ingen åker ut, snabbast rätt vinner!</small></span><span class='arr'>›</span>";
     $("playCard").after(q);}
   {const run2=store.get("vjb_mara"),wb=weekBook();$("maraRow").style.display="none";$("moreWrap").style.display="";
     if(NEWHOME){const mr=$("maraRow"),hg2=homeGroup(),sc=hg2?"g"+hg2:"all",rows=maraRows(sc),mi=rows.findIndex(x=>x.id===ME.id),lab=hg2?grpInfo(hg2).name:"Sverige";
@@ -4750,7 +4750,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duel
    Alla pollar lek_state 1 gång/s. Är värden borta tar nästa spelare över (allt läge ligger i databasen). */
 const NEWLEK=true; // alla lekar i båda sedan 2026-12-08
 const QZINTRO=true;
-const QZ_LIVES=3; // ❤️ tre liv i Sist kvar (2026-12-08)
+const QZ_LIVES=3; // ❤️ tre liv i Sist kvar (2026-12-08) – används inte sedan 2026-12-09 (ligger kvar i data för gamla appar)
+const QZ_MINUS=10; // 2026-12-09: ingen åker ut – rätt = 100–10 p efter tid, fel = −10 p, inget svar = 0 p
 /* Anton läser alternativen (klipp qNNN_i, i = index i SQ[q][1]) i skärmordning – bara om frågan + alla fyra finns; timern väntar då 4,4 s extra */
 function qzAltOk(q){const k="q"+String(q+1).padStart(3,"0");return ANTON_SND.has(k)&&[0,1,2,3].every(i=>ANTON_SND.has(k+"_"+i));}
 function qzAltKeys(q,opts){if(!SQ[q]||!opts||!qzAltOk(q))return[];const k="q"+String(q+1).padStart(3,"0");return opts.map(o=>SQ[q][1].indexOf(o)).filter(i=>i>=0).map(i=>k+"_"+i);}
@@ -4773,8 +4774,8 @@ const LEKAR={
   visk:{ic:"💬",name:"Viskleken",min:2,sub:"Skriv om en vers med egna ord – känns den igen till slut?",
     how:"Alla får en vers och skriver om den med egna ord. Texten går vidare och nästa skriver om <b>den</b> – utan att se versen. Sist gissar någon vilken vers det var.<br>Rätt: +2 p till den som gissar, +1 p till alla i kedjan.",
     opt:{label:"Omgångar",vals:[1,2,3],def:1}},
-  qz:{ic:"👑",name:"Sist kvar",min:2,sub:"Frågesport om Bibeln – tre liv, snabbast får flest poäng",
-    how:"Alla svarar på samma fråga – 25 s när Anton har läst den. <b>Tre liv:</b> fel svar släcker en lampa, vid tredje felet ramlar du ner!<br>Ju snabbare rätt svar, desto fler poäng (100–10). 2 lätta, 3 medel – sen svårare och svårare. Sist kvar vinner (lika: flest poäng).<br><small>Svarar alla fel förlorar ingen liv. En ✂️ 50/50 per person.</small>",
+  qz:{ic:"👑",name:"Sist kvar",min:2,sub:"Frågesport om Bibeln – ingen åker ut, snabbast får flest poäng",
+    how:"Alla svarar på samma fråga – 25 s när Anton har läst den. <b>Ingen åker ut!</b> Rätt svar ger 100–10 p – ju snabbare, desto fler. Fel svar ger −10 p, inget svar 0 p.<br>2 lätta, 3 medel – sen svårare och svårare. Flest poäng vinner.<br><small>Efter varje fråga pratar Anton med en av spelarna. En ✂️ 50/50 per person.</small>",
     opt:{label:"Frågor",vals:[10,15,20],def:15}}
 };
 // Tidslinjen: händelser i bibelns ordning (index = ordning). [text, bok, kapitel]
@@ -5112,18 +5113,40 @@ const SQ=[
 const QZ_L=["A","B","C","D"];
 function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),a=2,b=3,c=Math.ceil((n-5)/2),e=n-5-c;
   const lv=(l,k)=>lkShuf([...SQ.keys()].filter(i=>SQ[i][3]===l)).slice(0,k);
-  const base={step:0,round:0,rounds:n,leon:n>=5?4+Math.floor(Math.random()*Math.min(3,n-4)):0,start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]};
+  const base={step:0,round:0,rounds:n,so:Math.floor(Math.random()*997),leon:n>=5?4+Math.floor(Math.random()*Math.min(3,n-4)):0,start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]};
   if(!QZINTRO)return qzAsk(base,sec);return {data:{...base,step:1,phase:"smink",ends:lkNow()+QZ_SMINK*1000,order:alive},secret:sec};}
 function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
   const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
-  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),leon:d.leon||0,start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
+  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),so:d.so||0,leon:d.leon||0,start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
     q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used,lives:d.lives},secret:{...sec,ans}};}
 const QZ_SMINK=60;
-/* 🎵 låg bakgrundsmusik i sminkrummet (ljud/smink.mp3, loop); tonas ut när dörren öppnas */
-const SMKMUS={el:null,vol:.16,t:0};
-function smkMusic(on){const M=SMKMUS;if(on){if(store.get("vjb_mute"))return;if(!M.el){M.el=new Audio(siteBase()+"ljud/smink.mp3");M.el.loop=true;M.el.preload="auto";}clearInterval(M.t);M.el.volume=M.vol;if(M.el.paused){const p=M.el.play();if(p&&p.catch)p.catch(()=>{});}return;}
-  if(!M.el||M.el.paused)return;clearInterval(M.t);M.t=setInterval(()=>{const v=M.el.volume-.02;if(v<=.01){clearInterval(M.t);M.el.pause();try{M.el.currentTime=0;}catch(e){}}else M.el.volume=v;},120);}
-setInterval(()=>{const s=LEK&&LEK.s;if(SMKMUS.el&&!SMKMUS.el.paused&&!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="smink"))smkMusic(false);},500);
+/* 🎵 bakgrundsmusik i Sist kvar (ljud/smink.mp3, loop), sedan 2026-12-09 under HELA spelet:
+   sminkrummet 0,16 → går upp (0,24) när alla går in → tonas ner under Antons hej och ut helt under jingeln → ligger lågt (0,07) resten av spelet.
+   Jingeln spelas på 0,75 (förut 1) och tonas ut de sista 1,5 s. Volymen går via Web Audio (GainNode) så den fungerar även på iPhone. */
+const SND={ctx:null,bed:null,jgl:null,cur:0,tr:0,jl:0},SND_V={smk:.16,up:.24,duck:.05,low:.07,jgl:.75};
+function sndCtx(){if(SND.ctx===null){try{const C=window.AudioContext||window.webkitAudioContext;SND.ctx=C?new C():false;}catch(e){SND.ctx=false;}}
+  const c=SND.ctx;if(c&&c.state!=="running")try{c.resume();}catch(e){}return c||null;}
+function sndTrack(src,loop){const el=new Audio(siteBase()+src);el.loop=!!loop;el.preload="auto";const T={el,g:null};const c=sndCtx();
+  if(c)try{const n=c.createMediaElementSource(el),g=c.createGain();g.gain.value=0;n.connect(g);g.connect(c.destination);T.g=g;}catch(e){T.g=null;}
+  if(!T.g)el.volume=0;return T;}
+function sndSet(T,v){v=Math.max(0,Math.min(1,v));if(T.g){try{T.g.gain.setTargetAtTime(v,T.g.context.currentTime,.04);}catch(e){T.g.gain.value=v;}}else T.el.volume=v;}
+function sndGo(T){if(!T.el.paused)return;const p=T.el.play();if(p&&p.catch)p.catch(()=>{});}
+function sndInit(){if(SND.bed)return;SND.bed=sndTrack("ljud/smink.mp3",true);SND.jgl=sndTrack("ljud/jingel.mp3",false);SND.jgl.el.addEventListener("ended",()=>{SND.jl=0;});}
+/* önskad nivå för musiken just nu (null = stoppa) */
+function sndTarget(){const s=LEK&&LEK.s;if(document.hidden||store.get("vjb_mute")||!s||s.game!=="qz"||!$("lekScr").classList.contains("on"))return null;
+  const d=s.data||{};if(s.status==="done")return SND_V.low;if(s.status!=="play")return null;if(d.phase==="smink")return SND_V.smk;
+  if(d.phase==="intro"&&d.t0){const it=(lkNow()-d.t0)/1000,L=q3dIntroLen((d.all||[]).length);if(it<L.walkEnd-.8)return SND_V.up;if(it<L.hejEnd-.6)return SND_V.duck;if(it<L.jEnd-.3)return 0;}
+  return SND_V.low;}
+function sndJingle(off){if(store.get("vjb_mute"))return;sndInit();const J=SND.jgl;try{J.el.currentTime=Math.max(0,off||0);}catch(e){}
+  SND.jl=1;sndSet(J,SND_V.jgl);const p=J.el.play();if(p&&p.catch)p.catch(()=>{SND.jl=0;vjPlay("ljud/jingel.mp3",off,SND_V.jgl);});}
+setInterval(()=>{const tg=sndTarget(),B=SND.bed;
+  if(tg==null){if(B&&!B.el.paused){SND.cur=Math.max(0,SND.cur-.03);sndSet(B,SND.cur);if(SND.cur<=0)B.el.pause();}if(SND.jl){SND.jl=0;SND.jgl.el.pause();}return;}
+  sndInit();const st=tg>SND.cur?.012:.03;SND.cur+=Math.max(-st,Math.min(st,tg-SND.cur));sndSet(SND.bed,SND.cur);
+  if(SND.bed.el.paused&&Date.now()-SND.tr>1500){SND.tr=Date.now();sndGo(SND.bed);}
+  if(SND.jl){const J=SND.jgl.el,left=(J.duration||QZ_JINGLE)-J.currentTime;sndSet(SND.jgl,SND_V.jgl*Math.max(0,Math.min(1,left/1.5)));}},100);
+/* iPhone släpper bara fram ljud vid ett tryck: starta musiken och lås upp jingeln (spelas tyst och pausas) där */
+document.addEventListener("pointerdown",()=>{if(sndTarget()==null)return;sndCtx();sndInit();if(SND.bed.el.paused)sndGo(SND.bed);
+  const J=SND.jgl;if(!J.ok&&!SND.jl){J.ok=1;const p=J.el.play();if(p&&p.then)p.then(()=>{if(!SND.jl){J.el.pause();try{J.el.currentTime=0;}catch(e){}}}).catch(()=>{J.ok=0;});}},true);
 function qzNext(s){const d=s.data,sec=s.secret||{};
   if(d.phase==="smink"){const t0=lkNow()+700;lekSet("play",{...d,step:d.step+1,phase:"intro",t0,ends:t0+Math.round(q3dIntroLen(d.alive.length).total*1000)},sec);return;}
   if(d.phase==="intro"){const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);return;}
@@ -5131,19 +5154,20 @@ function qzNext(s){const d=s.data,sec=s.secret||{};
     (s.moves||[]).forEach(m=>{if(!d.alive.includes(m.p))return;const o=m.d&&m.d.o,t=m.d&&m.d.t!=null?+m.d.t:null;
       if(o!=null&&o>=0&&(pt[m.p]==null||t==null||t>=pt[m.p])){picks[m.p]=+o;pt[m.p]=t;}if(m.d&&m.d.h&&!used.includes(m.p))used.push(m.p);});
     const right=d.alive.filter(p=>picks[p]===ans),tried=d.alive.filter(p=>picks[p]!=null),allMiss=!right.length&&d.alive.length>1&&tried.length>0;
-    // fel eller inget svar = ett liv mindre (tre liv). Har ALLA som svarade fel förlorar bara de som inte svarade ett liv.
-    const lives={...(d.lives||{})};d.alive.forEach(p=>{if(lives[p]==null)lives[p]=d.lives?QZ_LIVES:1;});
-    const wrong=d.alive.filter(p=>picks[p]!==ans&&!(allMiss&&picks[p]!=null));wrong.forEach(p=>lives[p]=Math.max(0,lives[p]-1));
-    const alive=d.alive.filter(p=>lives[p]>0),outNow=d.alive.filter(p=>lives[p]<=0),add={},go=d.go||(d.ends-25e3),T=Math.max(1,d.ends-go);
-    right.forEach(p=>{const t=pt[p];add[p]=t==null?50:Math.round(100-90*Math.min(1,Math.max(0,(t-go)/T)));});
-    const final=!alive.length||(d.start>1&&alive.length<=1)||d.round>=d.rounds;
+    // 2026-12-09: ingen åker ut. Rätt = 100–10 p efter tid, fel = −QZ_MINUS p, inget svar = 0 p. Liven rörs inte (3) så gamla appar visar rätt.
+    const lives={...(d.lives||{})};d.alive.forEach(p=>{if(lives[p]==null)lives[p]=QZ_LIVES;});
+    const wrong=tried.filter(p=>picks[p]!==ans),alive=d.alive,outNow=[],add={},go=d.go||(d.ends-25e3),T=Math.max(1,d.ends-go);
+    right.forEach(p=>{const t=pt[p];add[p]=t==null?50:Math.round(100-90*Math.min(1,Math.max(0,(t-go)/T)));});wrong.forEach(p=>add[p]=-QZ_MINUS);
+    // 🎙️ Anton pratar med EN spelare per fråga – samma för alla, turas om (online först)
+    const onl=new Set(s.players.filter(p=>p.online).map(p=>p.id)),cand=alive.filter(p=>onl.has(p)),cl=cand.length?cand:alive,spot=cl.length?cl[(d.round-1+(d.so||0))%cl.length]:null;
+    const final=!alive.length||d.round>=d.rounds;
     const leonNow=!!d.leon&&d.leon===d.round&&!final&&NEW3D;
-    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+(leonNow?16e3:9e3),...(leonNow?{leonAt:lkNow()+5200}:{}),ans,picks,alive,order:alive,out:[...d.out,...outNow],outNow,lost:wrong.filter(p=>lives[p]>0),lives,allMiss,used,final,gain:add},sec,add);return;}
+    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+(leonNow?16e3:9e3),...(leonNow?{leonAt:lkNow()+5200}:{}),ans,picks,alive,order:alive,out:d.out||[],outNow,lost:[],lives,allMiss,used,final,gain:add,spot},sec,add);return;}
   if(d.phase==="show"){if(d.final){const sc=id=>{const p=s.players.find(x=>x.id===id);return p?p.score:0;},top=d.alive.length?Math.max(...d.alive.map(sc)):0;
       lekSet("done",{...d,phase:"end",winners:d.alive.filter(id=>sc(id)===top)},sec);return;}
     const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);}}
 function qzLad(d){let h="";for(let i=1;i<=d.rounds;i++)h+="<span class='"+(i<d.round?"ok":i===d.round?"on":"")+"'></span>";
-  const lv=SQ[d.q][3];return "<div class='qzlad'>"+h+"</div><div class='skhint'>"+["","🟢 Lätt","🟡 Medel","🔴 Svår","🟣 Mycket svår"][lv]+" · "+d.alive.length+" kvar"+(d.lives&&d.lives[ME.id]!=null&&(d.alive.includes(ME.id)||(d.outNow||[]).includes(ME.id))?" · "+qzHearts(d.lives[ME.id]):"")+"</div>";}
+  const lv=SQ[d.q][3];return "<div class='qzlad'>"+h+"</div><div class='skhint'>"+["","🟢 Lätt","🟡 Medel","🔴 Svår","🟣 Mycket svår"][lv]+"</div>";}
 function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=SQ[d.q];
   if(d.phase==="intro")return "<div class='lkcard'>🎬 Spelarna går in i studion…</div><div class='skhint'>Första frågan kommer strax – tiden syns uppe till höger.</div>";
   const card="<div class='lkcard'>"+esc(Q[0])+"</div>";
@@ -5156,12 +5180,12 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
       (hint?"<div class='skhint'>"+hint+"</div>":"");}
   if(d.phase==="show"){const inGame=d.alive.includes(me),wasIn=inGame||(d.outNow||[]).includes(me),mine=d.picks[me];
     const who=k=>Object.keys(d.picks).filter(p=>d.picks[p]===k).map(nm).join(", ");
-    const lv=d.lives?d.lives[me]:0,outMe=(d.outNow||[]).includes(me),gp=d.gain&&d.gain[me],tail=outMe||!d.lives?" – du ramlar ner!":" – "+(lv===1?"sista livet!":lv+" liv kvar");
-    const msg=!wasIn?"👀 Du tittar på":mine===d.ans?(d.final&&d.start>1&&d.alive.length===1?"👑 Rätt – du är sist kvar!":"✅ Rätt!"+(gp?" +"+gp+" p":"")+" Du är kvar"):d.allMiss&&mine!=null?"😅 Alla svarade fel – ingen förlorar liv!":mine==null?"⏱ Du hann inte svara"+tail:"❌ Fel"+tail;
+    const gp=d.gain&&d.gain[me];
+    const msg=!wasIn?"👀 Du tittar på":mine===d.ans?"✅ Rätt!"+(gp?" +"+gp+" p":""):mine==null?"⏱ Du hann inte svara – 0 p":"❌ Fel"+(gp<0?" · −"+(-gp)+" p":"");
     return (q3dOk()?"":qzLad(d)+card)+"<div class='dtask'>"+msg+"</div><div class='lkopts qzopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b><span>"+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</span></div>").join("")+"</div>"+
       lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+(d.leonAt&&!q3dOk()?"<div class='skhint'>💩 Oj! Leon, 5 år, sprang in, bajsade mitt på scenen och sprang ut och skrattade.</div>":"")+
       ((d.outNow||[]).length?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
-      (d.final?"<div class='skhint'>"+(d.alive.length?"👑 Sist kvar: "+d.alive.map(nm).join(", "):"Ingen står kvar")+"</div>":"");}
+      (d.final?"<div class='skhint'>🏁 Det var sista frågan!</div>":"");}
   return "";}
 function qzFit(){document.querySelectorAll("#lekScr .qzopts span").forEach(sp=>{sp.style.fontSize="";let f=parseFloat(getComputedStyle(sp).fontSize)||18;while(sp.scrollWidth>sp.clientWidth+1&&f>11){f-=1;sp.style.fontSize=f+"px";}});}
 function qzWire(s){const d=s.data;qzFit();if(d.phase==="show"&&(d.outNow||[]).includes(ME.id))setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,200]);}catch(e){}},500);
@@ -5901,11 +5925,11 @@ function q3dSync(s){const Z=Q3D,F=Z.F,d=s.data||{},all=d.all||d.alive||s.players
     q3dSay(pre[0].trim().replace(/:$/,"!"),2600,[pre[1],"q"+String(d.q+1).padStart(3,"0")].concat(qzAltKeys(d.q,d.opts)));
     Z.lastLv=lv;return;}
   if(d.phase==="show"){const right=k=>d.picks&&d.picks[k]===d.ans;
-    all.forEach(id=>{const P=Z.pods[id];P.t0=t+.4;if(right(id)&&d.alive.includes(id))P.mode="happy";else if((d.outNow||[]).includes(id)){P.mode="fall";q3dLamp(P,false);}else if(d.alive.includes(id)){P.mode="sad";q3dLamp(P,lives(id));}else P.mode="gone";});
+    all.forEach(id=>{const P=Z.pods[id];P.t0=t+.4;if(right(id)&&d.alive.includes(id))P.mode="happy";else if((d.outNow||[]).includes(id)){P.mode="fall";q3dLamp(P,false);}else if(d.alive.includes(id)){P.mode=d.picks&&d.picks[id]!=null?"sad":"idle";q3dLamp(P,lives(id));}else P.mode="gone";});
     const meIn=all.includes(ME.id),meOk=right(ME.id)&&d.alive.includes(ME.id),anyOk=all.some(id=>right(id));
     Z.audMode=(meIn?meOk:anyOk)?"cheer":"aww";if(meOk)setTimeout(()=>q3dConfetti(ME.id),400);
-    const focus=meIn&&(d.alive.includes(ME.id)||(d.outNow||[]).includes(ME.id))?ME.id:(all.find(id=>right(id))||all[0]);
-    const tried=Object.keys(d.picks||{}).length;const nk=q3dNameKey(focus),ri=alK(AL.right,AK.right),wi=alK(AL.wrong,AK.wrong);const say=!tried?["Hallå? Sover ni?","sover"]:d.allMiss?["Alla hade fel! Ni får stå kvar – av nåd.",null]:right(focus)?["Åh, "+q3dNm(focus)+"! "+AL.right[ri],[nk,AK.right[ri]]]:(d.outNow||[]).includes(focus)?["Nej, "+q3dNm(focus)+" "+AL.wrong[wi],["nej",nk,AK.wrong[wi]]]:["Aj, "+q3dNm(focus)+" – där gick ett liv!",[nk,"liv_aj"]];q3dSay(say[0],4500,say[1]);
+    const focus=d.spot&&Z.pods[d.spot]?d.spot:meIn&&(d.alive.includes(ME.id)||(d.outNow||[]).includes(ME.id))?ME.id:(all.find(id=>right(id))||all[0]);
+    const tried=Object.keys(d.picks||{}).length;const nk=q3dNameKey(focus),ri=alK(AL.right,AK.right),wi=alK(AL.wrong,AK.wrong);const fp=d.picks?d.picks[focus]:null,fg=d.gain&&d.gain[focus];const say=d.spot?(fp==null?["Hallå, "+q3dNm(focus)+"? Sover du?",[nk]]:right(focus)?["Åh, "+q3dNm(focus)+"! "+AL.right[ri]+(fg>0?" Plus "+fg+"!":""),[nk,AK.right[ri]]]:["Nej, "+q3dNm(focus)+"… "+AL.wrong[wi]+" Minus "+QZ_MINUS+".",["nej",nk,AK.wrong[wi]]]):!tried?["Hallå? Sover ni?","sover"]:d.allMiss?["Alla hade fel! Ni får stå kvar – av nåd.",null]:right(focus)?["Åh, "+q3dNm(focus)+"! "+AL.right[ri],[nk,AK.right[ri]]]:(d.outNow||[]).includes(focus)?["Nej, "+q3dNm(focus)+" "+AL.wrong[wi],["nej",nk,AK.wrong[wi]]]:["Aj, "+q3dNm(focus)+" – där gick ett liv!",[nk,"liv_aj"]];q3dSay(say[0],4500,say[1]);
     if(Z.pods[focus]){q3dZoom(focus);Z.aFocus=Z.pods[focus].g.position;Z.aT=Z.pods[focus].g.position.clone().multiplyScalar(2.1/Z.pods[focus].g.position.length());}}}
 function q3dAnton(t,dt){const T=THREE,Z=Q3D,A=Z.anton,p=A.position,u=A.userData,d=Z.aT.clone().sub(p);d.y=0;const dist=d.length();let wk=false;
   if(dist>.05){wk=true;A.rotation.y=q3dAng(A.rotation.y,Math.atan2(d.x,d.z),.12);p.add(d.normalize().multiplyScalar(Math.min(dist,1.1*dt)));}
@@ -5953,7 +5977,7 @@ function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin;
   else if(k===3){u.head.rotation.set(.35,0,.35);L.rotation.set(-.4,0,-2.2);R.rotation.set(-1.3,0,-.6);eR.rotation.set(-1.4,0,0);eL.rotation.set(0,0,0);}
   else{const c=Math.abs(s(dt*10));L.rotation.set(-1.25,0,.25+.25*c);R.rotation.set(-1.25,0,-.25-.25*c);eL.rotation.set(-.3,0,0);eR.rotation.set(-.3,0,0);u.body.position.y=Math.abs(s(dt*5))*.08;}}
 function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z.pods[id]),n=all.length,it=(lkNow()-d.t0)/1000,L=q3dIntroLen(n),free=t-Z.lastDrag>4;
-  if(Z.jgl!==d.t0&&it>=L.hejEnd){Z.jgl=d.t0;if(it<L.jEnd-.4)vjPlay("ljud/jingel.mp3",Math.max(0,it-L.hejEnd));}
+  if(Z.jgl!==d.t0&&it>=L.hejEnd){Z.jgl=d.t0;if(it<L.jEnd-.4)sndJingle(Math.max(0,it-L.hejEnd));}
   if(Z.avT!==d.t0+(it>3?1:0)){Z.avT=d.t0+(it>3?1:0);(d.all||[]).forEach(id=>{if(id!==ME.id)delete AVTRIED[id];});avLoad((d.all||[]).filter(id=>id!==ME.id));}
   {const Pm=Z.pods[ME.id];if(Pm&&Z.scr){const hEnd=L.w0+Pm.rank*L.st+SMK_LEAD,s0=hEnd-SMK_EXIT;if(it>=s0-1.5&&it<hEnd-1.5)smkExitStart(d.t0,d.t0+s0*1000);}}
   Z.doorOpen=it>L.w0-.3&&it<L.walkEnd;let myPos=null;const v=new T.Vector3();
@@ -5977,7 +6001,7 @@ function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z
     else if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
     if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);q3dSay("Här är de som spelar idag!",3600,"spelare");}}
   else if(ph===3){const k=Math.min(n-1,Math.floor((it-L.jEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}}
-  else if(ph===4){onAnton();if(Z.iph!==4){Z.iph=4;Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);Z.audMode="clap";q3dSay("Ni har tre liv – svarar du fel släcks en lampa. Och ju snabbare du svarar, desto fler poäng!",ms(L.rulesEnd),"regler");}}
+  else if(ph===4){onAnton();if(Z.iph!==4){Z.iph=4;Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);Z.audMode="clap";q3dSay("Ingen åker ut ikväll! Ju snabbare du svarar rätt, desto fler poäng – men fel svar kostar tio poäng.",ms(L.rulesEnd),"regler_poang");}}
   else if(Z.iph!==5){Z.iph=5;Z.aFocus=null;Z.zoomUntil=0;q3dHome();q3dSay("Då kör vi – här kommer första frågan!",2600,"kor_vi");}}
 function q3dLamp(P,v){const lv=v===true?3:v===false?0:Math.max(0,Math.min(3,v|0));if(P.lampOn===lv)return;P.lampOn=lv;const c=[0x2a2a3a,0xff4a3a,0xffa53a,0xffe27a][lv];
   P.lm.color.copy(Q3D.F.C(c));P.lg.visible=lv>0;if(lv>0)P.lg.material.color.copy(Q3D.F.C(c));}
@@ -5986,8 +6010,8 @@ const ANTON_MS={forsta_fragan:1123,q001:1541,q002:2429,q003:2090,q004:1463,q005:
 const ANTON_SND=new Set(["fel_1","fel_2","forsta_fragan","hej","kor_vi","liv_aj","namn_anna","namn_daniel","namn_elias","namn_emma","namn_erik","namn_evelina","namn_henke","namn_johan","namn_maria","namn_oskar","namn_rickard","namn_sara","namn_ulf","namn_valter","nej","q001","q001_0","q001_1","q001_2","q001_3","q002","q002_0","q002_1","q002_2","q002_3","q003","q003_0","q003_1","q003_2","q003_3","q004","q004_0","q004_1","q004_2","q004_3","q005","q005_0","q005_1","q005_2","q005_3","q006","q006_0","q006_1","q006_2","q006_3","q007","q007_0","q007_1","q007_2","q007_3","q008","q008_0","q008_1","q008_2","q008_3","q009","q009_0","q009_1","q009_2","q009_3","q010","q010_0","q010_1","q010_2","q010_3","q064","q064_0","q064_1","q064_2","q064_3","q069","q069_0","q069_1","q069_2","q069_3","q073","q073_0","q073_1","q073_2","q073_3","q077","q077_0","q077_1","q077_2","q077_3","q084","q084_0","q084_1","q084_2","q084_3","q087","q087_0","q087_1","q087_2","q087_3","q092","q092_0","q092_1","q092_2","q092_3","q094","q094_0","q094_1","q094_2","q094_3","q101","q101_0","q101_1","q101_2","q101_3","ratt_1","ratt_2","ratt_3","ratt_4","ratt_5","ratt_6","ratt_svar_ar","regler","sista_livet","spelare","tiden_ute"]);
 const VJA={el:null,q:[]};
 function vjAudio(){if(!VJA.el){VJA.el=new Audio();VJA.el.preload="auto";VJA.el.addEventListener("ended",()=>{const n=VJA.q.shift();if(n)vjPlayNow(n);});}return VJA.el;}
-function vjPlayNow(src,off){const a=vjAudio();try{a.muted=false;a.src=(src.startsWith("data:")?"":siteBase())+src;const p=a.play();if(p&&p.then)p.then(()=>{if(off>.2)try{a.currentTime=off;}catch(e){}}).catch(()=>{});}catch(e){}}
-function vjPlay(src,off){if(store.get("vjb_mute"))return;VJA.q=[];vjPlayNow(src,off);}
+function vjPlayNow(src,off,vol){const a=vjAudio();try{a.muted=false;a.volume=vol==null?1:vol;a.src=(src.startsWith("data:")?"":siteBase())+src;const p=a.play();if(p&&p.then)p.then(()=>{if(off>.2)try{a.currentTime=off;}catch(e){}}).catch(()=>{});}catch(e){}}
+function vjPlay(src,off,vol){if(store.get("vjb_mute"))return;VJA.q=[];vjPlayNow(src,off,vol);}
 function antonSnd(keys){if(store.get("vjb_mute"))return;const ks=[].concat(keys||[]).filter(k=>ANTON_SND.has(k)).map(k=>"ljud/anton/"+k+".mp3");if(!ks.length)return;VJA.q=ks.slice(1);vjPlayNow(ks[0]);}
 document.addEventListener("pointerdown",function vjUnlock(){document.removeEventListener("pointerdown",vjUnlock,true);try{const a=vjAudio();a.muted=true;a.src="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABAAAAlgAenp6enp6enp6enp6enp6enp6enp6enp6pqampqampqampqampqampqampqampqamptPT09PT09PT09PT09PT09PT09PT09PT09P/////////////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCcQAAAAAAAAJY+/rsqgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.muted=false;}).catch(()=>{a.muted=false;});}catch(e){}},true);
 function q3dPath(P){if(P.path)return P.path;const T=THREE,Z=Q3D,SH=Z.SH,Rb=P.R+1.15,pts=[new T.Vector3(0,0,Z.doorZ+.4),new T.Vector3(0,0,-6.5),new T.Vector3(0,SH,-5.0),new T.Vector3(0,SH,-Rb)];
@@ -6176,7 +6200,7 @@ function q3dScreen(s){const Z=Q3D,d=s.data||{},g=Z.qt.g,w=1280,h=560;if(s.status
   g.textAlign="left";g.font="42px "+Q3A;g.fillStyle="#ffd23f";g.fillText("FRÅGA "+(d.round||1)+" / "+(d.rounds||"?"),52,64);
   const LV=[null,["LÄTT","#2fb457"],["MEDEL","#e0a91c"],["SVÅR","#e0533f"],["MYCKET SVÅR","#9b4fe0"]][lv]||["",""];
   g.font="800 28px "+Q3F;const pw=g.measureText(LV[0]).width+44,px=w-52-pw;g.fillStyle=LV[1];q3dRR(g,px,42,pw,46,23);g.fill();g.fillStyle="#fff";g.textAlign="center";g.fillText(LV[0],px+pw/2,66);
-  const myL=d.lives&&d.lives[ME.id]!=null&&(d.all||[]).includes(ME.id)?d.lives[ME.id]:null;if(myL!=null)for(let i=0;i<QZ_LIVES;i++)q3dHeart(g,px-40-(QZ_LIVES-1-i)*44,64,36,i<myL);
+  
   /* frågan */
   const qy=rd?104:94,qh=rd?352:162,qx=40,qw=w-80;const pg=g.createLinearGradient(0,qy,0,qy+qh);pg.addColorStop(0,"#16358c");pg.addColorStop(1,"#081a55");
   g.fillStyle=pg;q3dRR(g,qx,qy,qw,qh,26);g.fill();g.save();q3dRR(g,qx,qy,qw,qh,26);g.clip();g.fillStyle="rgba(255,255,255,.07)";g.fillRect(qx,qy,qw,qh*.45);g.restore();
@@ -6224,7 +6248,7 @@ function avLoad(ids){const need=ids.filter(id=>!AVTRIED[id]);if(!need.length||!D
   get("profiles?select=id,avatar&id=in.("+need.join(",")+")").then(r=>{let ch=0;(r||[]).forEach(x=>{if(x.avatar){AVS[x.id]=x.avatar;ch=1;}});
     if(ch&&Q3D.el){Q3D.podKey="";if(LEK&&LEK.s)try{q3dSync(LEK.s);}catch(e){}}}).catch(()=>{});}
 const AL={right:["Helt rätt!","Snyggt!","Där satt den!","Halleluja, rätt svar!","Ja men titta – någon har läst sin Bibel!","Klockrent!"],
-  wrong:["…det var fel.","Aj aj aj…","Ojdå. Där slocknade en lampa.","Det där får vi be för.","Nära – men inte riktigt."],
+  wrong:["…det var fel.","Aj aj aj…","Ojdå, ojdå…","Det där får vi be för.","Nära – men inte riktigt."],
   next:["Nästa fråga.","Okej, vi fortsätter!","Lätt som en plätt, eller?","Nästa fråga – håll i er!"]};
 const alR=a=>a[Math.floor(Math.random()*a.length)];
 /* ljudnycklar till AL (samma ordning); alK väljer helst en replik som har inspelat ljud */
@@ -6248,7 +6272,7 @@ function avSample(img){const c=document.createElement("canvas");c.width=300;c.he
   return{c,av:{s:toN(skin),h:toN(hair),b:dist>55?toN(beard):0,sh:toN(shirt),g:0,st:"k"}};}
 /* --- gemensam rendering --- */
 function lekGain(gain,title){const ks=Object.keys(gain||{}).filter(k=>gain[k]);if(!ks.length)return "";
-  return "<div class='skhint'>"+(title?esc(title)+": ":"")+ks.sort((a,b)=>gain[b]-gain[a]).map(k=>esc((k===ME.id?"Du":pName(k))+" +"+gain[k])).join(" · ")+"</div>";}
+  return "<div class='skhint'>"+(title?esc(title)+": ":"")+ks.sort((a,b)=>gain[b]-gain[a]).map(k=>esc((k===ME.id?"Du":pName(k))+(gain[k]>0?" +"+gain[k]:" −"+(-gain[k])))).join(" · ")+"</div>";}
 function lkLogo(G,sm){const nm=(G.name||"Lek").toUpperCase();return "<div class='qzlogo"+(sm?" sm":"")+"'><div class='cr'>"+(G.ic||"🎲")+"</div><div class='t' style='font-size:"+Math.min(30,Math.floor(250/nm.length))+"px'>"+esc(nm)+"</div><div class='s'>Versjakten</div></div>";}
 function lkPod(id,cls){return "<div class='pod "+(cls||"")+(id===ME.id?" me":"")+"' data-id='"+esc(id)+"'><div class='fig'>"+esc(pEmoji(id))+"</div><div class='nm'>"+esc(id===ME.id?"Du":pName(id))+"</div><div class='blk'></div></div>";}
 function lkStage(ids,cls){return "<div class='stage"+(ids.length>6?" many":"")+"' id='qzStage'>"+ids.map(id=>lkPod(id,cls(id))).join("")+"</div>";}
@@ -6278,14 +6302,13 @@ function lekRender(){
   if(s.status==="done"){store.del("vjb_lek");const L=[...s.players].sort((a,b)=>b.score-a.score);
     lkShow(lkHead(G.ic+" "+G.name)+(s.game==="qz"&&d.all?"<div style='height:26px'></div>"+qzStage(s):"")+"<div class='over' style='margin-top:6px'>"+(s.game==="qz"&&d.all?"":"<div class='big'>🏆</div>")+"<h2>"+esc(s.game==="qz"&&d.winners&&!d.winners.length?(L.length>1?"Ingen stod kvar!":"Du ramlade ner!"):s.game==="qz"&&d.winners&&d.winners.length===1?(d.winners[0]===ME.id?"Du vann!":pName(d.winners[0])+" vann!"):L.length>1&&L[0].score===L[1].score?"Delad seger!":L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
       "<div class='mlb'>"+L.map((p,i)=>"<div style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
-      (s.game==="qz"&&d.winners?"<div class='skhint'>"+(d.winners.length?"👑 Sist kvar: "+d.winners.map(id=>esc(id===ME.id?"Du":pName(id))).join(", "):"Ingen står kvar")+" · "+d.round+" frågor</div>":"")+
+      (s.game==="qz"&&d.winners?"<div class='skhint'>"+(d.winners.length?"👑 Vinnare: "+d.winners.map(id=>esc(id===ME.id?"Du":pName(id))).join(", "):"Ingen står kvar")+" · "+d.round+" frågor</div>":"")+
       (s.game==="tid"&&d.line?"<h4 class='skh'>Hela tidslinjen</h4><div class='lkline'>"+(()=>{const l=[...d.line];if(d.pos!=null&&!l.includes(d.card))l.splice(d.pos,0,d.card);return l.map(x=>tidEv(x)).join("");})()+"</div>":"")+
       (host?"<button class='btn' id='lkAgain'>▶ Spela igen</button>":"<div class='mut' style='text-align:center;margin-top:8px'>"+esc(pName(s.host))+" kan starta en ny omgång…</div>")+
       (LEKON?"<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>":"<button class='btn ghost' id='lkOther'>🏠 Till startsidan</button>"));
     $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{rounds:d.rounds,mode:d.mode,lvl:d.lvl},{},{},true);
     $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
   if(s.game==="qz"&&d.phase==="smink"){const td=q3dOk(),rdy=s.done.includes(ME.id),inG=(d.all||[]).includes(ME.id),wait=(d.all||[]).filter(id=>!s.done.includes(id)&&id!==ME.id).map(id=>pName(id));
-    smkMusic(true);
     lkShow(lkHead("💄 Sminkrummet")+(td?"<div class='smkslot smkbig' id='smkSlot'><div class='q3dmsg'>Laddar sminkrummet…</div>"+(rdy||!inG?"":"<button class='smkedit' id='smkEdit'>🎨 Ändra utseende</button>")+"</div>":lkLogo(G))+chips+
       "<div class='skhint'>"+(!inG?"👀 Spelarna gör sig klara…":rdy?(wait.length?"✓ Du är klar – väntar på "+esc(wait.slice(0,3).join(", "))+(wait.length>3?" m.fl.":"")+"…":"✓ Klar – nu går vi in!"):"Spelet har börjat! Gör dig i ordning – dörren öppnas när alla är klara.")+"</div>"+
       (inG&&!rdy?"<button class='btn' id='smkReady'>🚪 Klar – gå in i studion</button>":""));
