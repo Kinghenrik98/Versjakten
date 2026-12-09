@@ -5309,6 +5309,12 @@ function patTex(top, pat, base, c2) {
   return _tx[k] = canvasTex(256, 256, (g, w) => {
     g.fillStyle = hx(base); g.fillRect(0, 0, w, w);
     if (pat === "str") { g.fillStyle = hx(c2); for (let y = 6; y < w; y += 32) g.fillRect(0, y, w, 13); }
+    if (pat === "dot") { g.fillStyle = hx(c2); for (let y = 0, r = 0; y < w; y += 32, r++) for (let x = r % 2 ? 16 : 0; x < w; x += 32) { g.beginPath(); g.arc(x + 8, y + 16, 7, 0, Math.PI * 2); g.fill(); } }
+    if (pat === "zig") { g.strokeStyle = hx(c2); g.lineWidth = 9; g.lineJoin = "miter"; for (let y = 14; y < w + 20; y += 42) { g.beginPath(); for (let x = -16, i = 0; x <= w + 16; x += 16, i++) g[i ? "lineTo" : "moveTo"](x, y + (i % 2 ? -11 : 11)); g.stroke(); } }
+    if (pat === "blm") { for (let y = 0, r = 0; y < w; y += 64, r++) for (let x = r % 2 ? 32 : 0; x < w; x += 64) { const cx = x + 20, cy = y + 30;
+        g.fillStyle = "#2f9a4a"; g.beginPath(); g.ellipse(cx + 22, cy + 14, 13, 5, .6, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(cx - 20, cy + 16, 12, 5, -.7, 0, Math.PI * 2); g.fill();
+        g.fillStyle = hx(c2); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(a) * 11, cy + Math.sin(a) * 11, 8.5, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.fill(); } }
     if (pat === "chk") { g.globalAlpha = .5; g.fillStyle = hx(c2); for (let x = 0; x < w; x += 40) g.fillRect(x, 0, 16, w); for (let y = 0; y < w; y += 40) g.fillRect(0, y, w, 16);
       g.globalAlpha = .35; g.fillStyle = "#fff"; for (let x = 20; x < w; x += 40) g.fillRect(x, 0, 2, w); for (let y = 20; y < w; y += 40) g.fillRect(0, y, w, 2); g.globalAlpha = 1; }
     if (top === "j") { // jultröja
@@ -5340,33 +5346,50 @@ function printTex(kind, col) {
 function wrapTb(geo, lift) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, -torsoZ(p.getX(i), p.getY(i)) - lift); p.needsUpdate = true; geo.computeVertexNormals(); return geo; }
 
 /* ---- huvud ---- */
+function mixHex(a, b, t) { return new T.Color(a).lerp(new T.Color(b), t).getHex(); }
+function mkEye2(iris, skin, s) {
+  const e = new T.Group();
+  const sc = new T.Mesh(SPH(20, 14), M(0xfbf7f2, { roughness: .3 })); sc.scale.set(.029, .0245, .013); e.add(sc);
+  const ir = new T.Mesh(SPH(16, 12), M(iris, { roughness: .3 })); ir.scale.set(.0148, .0152, .0055); ir.position.set(0, -.001, .0088); e.add(ir);
+  const pu = new T.Mesh(SPH(12, 10), M(0x0b0705, { roughness: .25 })); pu.scale.set(.0072, .0074, .003); pu.position.set(0, -.001, .0122); e.add(pu);
+  const hl = new T.Mesh(SPH(8, 6), B(0xffffff)); hl.scale.set(.004, .004, .0016); hl.position.set(-.005, .0045, .0142); e.add(hl);
+  const lid = new T.Mesh(new T.SphereGeometry(1, 20, 8, 0, Math.PI * 2, 0, .78), M(shade(skin, .9), { roughness: .7 })); lid.scale.set(.031, .0268, .0148); lid.rotation.x = .2; e.add(lid);
+  const lash = new T.Mesh(new T.TorusGeometry(.0285, .0016, 6, 22, Math.PI * .8), M(0x1a1210, { roughness: .8 })); lash.scale.set(1, .66, 1); lash.rotation.z = Math.PI * .1; lash.position.set(0, .0035, .0108); e.add(lash);
+  return e;
+}
 function mkHead(o) {
   const h = new T.Group(), sk = M(o.skin, { roughness: .58 });
   if (!HEADGEO) { HEADGEO = new T.SphereGeometry(1, 40, 30); HEADGEO.scale(HA, HB, HC); }
   h.add(new T.Mesh(HEADGEO, sk));
   const bm = M(o.beard || 0x3a281c, { roughness: .85 }), full = o.beard && o.bs !== "m";
+  const dkS = M(shade(o.skin, .7), { transparent: true, opacity: .13, depthWrite: false, roughness: .9 });
   [-1, 1].forEach(s => {
-    const ear = new T.Mesh(SPH(16, 12), sk); ear.scale.set(.017, .038, .028); ear.position.set(s * .161, -.012, -.01); ear.rotation.y = s * .3; h.add(ear);
-    const eye = mkEye(o.eye, o.skin); onHead(eye, s * .06, .014, -.0055, .5); h.add(eye);
-    const br = new T.Mesh(SPH(16, 8), M(o.brow != null ? o.brow : shade(o.hair, .85), { roughness: .8 })); br.scale.set(.031, .0085, .011);
-    onHead(br, s * .063, .075, .004, .4); br.rotateZ(-s * .09); h.add(br);
-    const ck = wrapH(new T.CircleGeometry(.024, 20).translate(s * .1, -.05, 0), .0016);
-    h.add(new T.Mesh(ck, M(0xff7d70, { transparent: true, opacity: o.lip ? .32 : .2, depthWrite: false, roughness: .9 })));
+    const ear = new T.Mesh(SPH(16, 12), sk); ear.scale.set(.02, .044, .03); ear.position.set(s * .162, -.006, -.012); ear.rotation.y = s * .35; h.add(ear);
+    const ei = new T.Mesh(SPH(12, 10), M(shade(o.skin, .78), { roughness: .7 })); ei.scale.set(.009, .026, .015); ei.position.set(s * .172, -.006, -.004); ei.rotation.y = s * .35; h.add(ei);
+    h.add(new T.Mesh(wrapH(new T.CircleGeometry(.036, 24).scale(1.15, .8, 1).translate(s * .058, .024, 0), .0012), dkS));
+    const eye = mkEye2(o.eye, o.skin, s); onHead(eye, s * .058, .02, -.004, .55); h.add(eye);
+    const br = new T.Mesh(SPH(16, 8), M(o.brow != null ? o.brow : shade(o.hair, .8), { roughness: .8 })); br.scale.set(.033, .0062, .009);
+    onHead(br, s * .06, .064, .003, .4); br.rotateZ(-s * .1); h.add(br);
+    const ck = wrapH(new T.CircleGeometry(.026, 20).translate(s * .098, -.05, 0), .0016);
+    h.add(new T.Mesh(ck, M(0xff7d70, { transparent: true, opacity: o.lip ? .2 : .1, depthWrite: false, roughness: .9 })));
+    const nw = new T.Mesh(SPH(12, 10), M(shade(o.skin, .95), { roughness: .55 })); nw.scale.set(.0095, .0085, .009); onHead(nw, s * .0135, -.04, .004); h.add(nw);
+    const nh = new T.Mesh(SPH(8, 6), M(shade(o.skin, .45), { roughness: .8 })); nh.scale.set(.0034, .002, .0025); onHead(nh, s * .0085, -.0475, .0105); h.add(nh);
   });
   if (o.freck) {
     const pts = [[-.11, -.025], [-.095, -.04], [-.12, -.045], [-.085, -.02], [-.105, -.055], [.11, -.025], [.095, -.04], [.12, -.045], [.085, -.02], [.105, -.055], [-.02, -.012], [.02, -.012], [0, -.004]];
     h.add(new T.Mesh(mergeGeos(pts.map(([x, y]) => [wrapH(new T.CircleGeometry(.0045, 8).translate(x, y, 0), .0019)])), M(shade(o.skin, .62), { roughness: .9 })));
   }
-  const no = new T.Mesh(SPH(18, 14), M(shade(o.skin, .96), { roughness: .55 })); no.scale.set(.021, .019, .017); onHead(no, 0, -.028, .004); h.add(no);
-  // mun (öppet leende)
-  const ml = full ? .02 : .0018, my = -.082;
-  const smile = (s, gx) => { s.moveTo(-.04 - gx, my + .006 + gx * .3); s.quadraticCurveTo(0, my - .006 - gx * .6, .04 + gx, my + .006 + gx * .3); s.bezierCurveTo(.031 + gx, my - .038 - gx, -.031 - gx, my - .038 - gx, -.04 - gx, my + .006 + gx * .3); };
-  h.add(new T.Mesh(wrapH(shapeGeo(s => smile(s, 0)), ml), M(0x3c0e14, { roughness: .6 })));
-  const teeth = wrapH(shapeGeo(s => { s.moveTo(-.031, my + .001); s.quadraticCurveTo(0, my - .008, .031, my + .001); s.lineTo(.027, my - .007); s.quadraticCurveTo(0, my - .016, -.027, my - .007); s.lineTo(-.031, my + .001); }), ml + .001);
-  h.add(new T.Mesh(teeth, M(0xffffff, { roughness: .35 })));
-  h.add(new T.Mesh(wrapH(shapeGeo(s => s.absellipse(0, my - .021, .016, .0065, 0, Math.PI * 2)), ml + .0008), M(0xd0505e, { roughness: .5 })));
-  if (o.lip) { const sh = new T.Shape(); smile(sh, .007); const hole = new T.Path(); smile(hole, 0); sh.holes.push(hole);
-    h.add(new T.Mesh(wrapH(new T.ShapeGeometry(sh, 16), ml + .0012), M(o.lip, { roughness: .35 }))); }
+  const nm = M(o.skin, { roughness: .56 });
+  const nb = new T.Mesh(SPH(14, 12), nm); nb.scale.set(.0125, .03, .0085); onHead(nb, 0, -.006, .001); h.add(nb);
+  const no = new T.Mesh(SPH(18, 14), nm); no.scale.set(.0165, .0145, .017); onHead(no, 0, -.035, .008); h.add(no);
+  // mun (stängt leende med läppar)
+  const ml = full ? .02 : .0018, my = -.086, lipC = o.lip || mixHex(o.skin, 0xb4474c, .34);
+  const up = shapeGeo(s => { s.moveTo(-.046, my + .011); s.bezierCurveTo(-.028, my + .009, -.012, my + .011, 0, my + .0075); s.bezierCurveTo(.012, my + .011, .028, my + .009, .046, my + .011); s.quadraticCurveTo(0, my - .013, -.046, my + .011); });
+  const lo = shapeGeo(s => { s.moveTo(-.044, my + .0095); s.quadraticCurveTo(0, my - .0135, .044, my + .0095); s.bezierCurveTo(.026, my - .027, -.026, my - .027, -.044, my + .0095); });
+  h.add(new T.Mesh(wrapH(up, ml + .0006), M(shade(lipC, .86), { roughness: .45 })));
+  h.add(new T.Mesh(wrapH(lo, ml + .0008), M(lipC, { roughness: .4 })));
+  const line = shapeGeo(s => { s.moveTo(-.049, my + .0125); s.quadraticCurveTo(0, my - .0145, .049, my + .0125); s.quadraticCurveTo(0, my - .0095, -.049, my + .0125); });
+  h.add(new T.Mesh(wrapH(line, ml + .0014), M(0x4a1a1c, { roughness: .6 })));
   if (o.beard) {
     if (o.bs !== "m") {
       const g = new T.SphereGeometry(1, 36, 18, Math.PI / 2 - 1.55, 3.1, 1.76, Math.PI - 1.76); g.rotateX(.24);
@@ -5374,7 +5397,7 @@ function mkHead(o) {
       g.scale(HA * 1.05, HB * 1.06, HC * 1.08); g.computeVertexNormals();
       h.add(new T.Mesh(g, o.bs === "s" ? M(o.beard, { roughness: .9, transparent: true, opacity: .42, depthWrite: false }) : bm));
     }
-    if (o.bs !== "s") [-1, 1].forEach(s => { const m = new T.Mesh(SPH(14, 8), bm); m.scale.set(o.bs === "m" ? .036 : .032, o.bs === "m" ? .014 : .0115, .014); onHead(m, s * .025, -.061, o.bs === "m" ? .009 : .012, .3); m.rotateZ(-s * (o.bs === "m" ? .38 : .3)); h.add(m); });
+    if (o.bs !== "s") [-1, 1].forEach(s => { const m = new T.Mesh(SPH(14, 8), bm); m.scale.set(o.bs === "m" ? .036 : .032, o.bs === "m" ? .014 : .0115, .014); onHead(m, s * .025, -.064, o.bs === "m" ? .009 : .012, .3); m.rotateZ(-s * (o.bs === "m" ? .38 : .3)); h.add(m); });
   }
   mkHair(h, o);
   if (o.glasses) {
@@ -5419,6 +5442,30 @@ function mkHat(h, o) {
     const cone = add(new T.ConeGeometry(.175, .34, 28, 1, true), M(o.hatC, { roughness: .8, side: T.DoubleSide })); cone.scale.z = .92; cone.position.set(.03, .27, -.02); cone.rotation.z = -.42;
     const br = add(new T.TorusGeometry(.172, .04, 10, 32), M(0xf6f6f6, { roughness: 1 })); br.rotation.x = Math.PI / 2; br.scale.y = .92; br.position.y = .125;
     const pp = add(SPH(14, 10), M(0xf6f6f6, { roughness: 1 })); pp.scale.setScalar(.048); pp.position.set(.105, .405, -.02);
+  } else if (t === "ko") { // kockmössa
+    const wm = M(0xfafafa, { roughness: .9 }), bd = add(new T.CylinderGeometry(.148, .15, .1, 30), wm); bd.scale.z = .92; bd.position.y = .175;
+    [[0, .3, 0, .2, .1, .18], [-.09, .29, .02, .11, .09, .11], [.09, .29, .02, .11, .09, .11], [0, .29, -.07, .12, .09, .1], [0, .335, .02, .13, .08, .12]].forEach(([x, y, z, a, b, c]) => { const p = add(SPH(16, 12), wm); p.scale.set(a, b, c); p.position.set(x, y, z); });
+  } else if (t === "pa") { // partyhatt
+    const cone = add(new T.ConeGeometry(.095, .3, 24), M(o.hatC, { roughness: .55 })); cone.position.set(.03, .3, .01); cone.rotation.z = -.16;
+    for (let i = 0; i < 3; i++) { const r = .083 - i * .026, b = add(new T.TorusGeometry(r, .007, 6, 24), M(0xffd23f, { roughness: .4, metalness: .5 })); b.rotation.x = Math.PI / 2; b.rotation.y = -.16; b.position.set(.03 + (.04 + i * .08) * .16, .19 + i * .08, .01); }
+    const pp = add(SPH(12, 10), M(0xffffff, { roughness: 1 })); pp.scale.setScalar(.032); pp.position.set(.055, .455, .01);
+    const br = add(new T.TorusGeometry(.097, .012, 8, 24), M(0xffffff, { roughness: 1 })); br.rotation.x = Math.PI / 2; br.position.set(.006, .155, .01); br.rotation.y = -.16;
+  } else if (t === "hh") { // hög hatt
+    const cr = add(new T.CylinderGeometry(.128, .12, .25, 30)); cr.scale.z = .92; cr.position.y = .275;
+    const br = add(new T.CylinderGeometry(.215, .215, .016, 36)); br.scale.z = .9; br.position.y = .15;
+    const band = add(new T.CylinderGeometry(.124, .123, .04, 30, 1, true), M(0xc0303a, { roughness: .5, side: T.DoubleSide })); band.scale.z = .92; band.position.y = .18;
+  } else if (t === "vi") { // vikingahjälm
+    const st = M(0x9aa3ad, { roughness: .35, metalness: .8 }), cr = new T.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, 1.25); cr.scale(HA * 1.17, HB * 1.17, HC * 1.18); add(cr, st).position.y = .012;
+    const rim = add(new T.TorusGeometry(.168, .014, 8, 36), M(0xc9a03a, { roughness: .3, metalness: .85 })); rim.rotation.x = Math.PI / 2; rim.scale.y = .95; rim.position.y = .075;
+    const ng = add(new T.BoxGeometry(.026, .1, .012), st); ng.position.set(0, .03, HC * 1.16); ng.rotation.x = .1;
+    [-1, 1].forEach(s => { let px = s * .17, py = .14, a = s * 1.25; for (let i = 0; i < 5; i++) { const r0 = .036 - i * .007, hn = add(i === 4 ? new T.ConeGeometry(r0, .06, 12) : new T.CylinderGeometry(r0 - .007, r0, .06, 12), M(0xf3ead8, { roughness: .5 }));
+        hn.position.set(px + Math.sin(a) * .03, py + Math.cos(a) * .03, 0); hn.rotation.z = -a; px += Math.sin(a) * .055; py += Math.cos(a) * .055; a -= s * .3; } });
+  } else if (t === "so") { // sombrero
+    const P = [[0, 0], [.2, 0], [.33, .004], [.41, .03], [.44, .08]].map(([r, y]) => new T.Vector2(r, y)); const bg = new T.LatheGeometry(P, 44); bg.scale(1, 1, .9);
+    const br = add(bg, M(o.hatC, { roughness: .8, side: T.DoubleSide })); br.position.y = .125;
+    const cr = add(new T.ConeGeometry(.15, .26, 28)); cr.scale.z = .9; cr.position.y = .255; const tp = add(SPH(14, 10)); tp.scale.setScalar(.035); tp.position.y = .375;
+    const band = add(new T.TorusGeometry(.14, .014, 8, 32), M(0xffd23f, { roughness: .5 })); band.rotation.x = Math.PI / 2; band.scale.y = .9; band.position.y = .145;
+    const edge = add(new T.TorusGeometry(.44, .01, 6, 44), M(0xc0303a, { roughness: .6 })); edge.rotation.x = Math.PI / 2; edge.scale.y = .9; edge.position.y = .205;
   }
 }
 
@@ -5991,9 +6038,9 @@ function avUI(){let av=Object.assign({},avOf(ME.id)||avDefault(ME.id)),tab="top"
     if(tab==="face")return sec("Hudfärg",sw("s",AVP.skin))+sec("Ögon",sw("e",AVP.eye))+sec("Skägg",ch("beard",[["no","Inget"],["h","🧔 Helskägg"],["m","👨 Mustasch"],["s","Stubb"]],cur("b")?cur("bs"):"no"))+(cur("b")?sec("Skäggfärg",sw("b",AVP.hair)):"")+
       sec("Fräknar",ch("fr",[[0,"Inga"],[1,"✨ Fräknar"]]))+sec("Läppstift",sw("lp",AVP.lip,1));
     if(tab==="hair")return sec("Frisyr",ch("st",[["k","Kort"],["h","Hög panna"],["l","Långt"],["c","Lockigt"],["p","Hästsvans"],["u","Knut"],["f","Flint"]]))+sec("Hårfärg",sw("h",AVP.hair));
-    if(tab==="hat")return sec("Huvudbonad",ch("ht",[["","Ingen"],["ke","🧢 Keps"],["mo","🧶 Mössa"],["co","🤠 Cowboyhatt"],["kr","👑 Krona"],["tl","🎅 Tomteluva"]]))+(cur("ht")&&cur("ht")!=="kr"?sec("Färg",sw("hc",AVP.col)):"");
+    if(tab==="hat")return sec("Huvudbonad",ch("ht",[["","Ingen"],["ke","🧢 Keps"],["mo","🧶 Mössa"],["co","🤠 Cowboyhatt"],["kr","👑 Krona"],["tl","🎅 Tomteluva"],["ko","👨‍🍳 Kockmössa"],["pa","🥳 Partyhatt"],["hh","🎩 Hög hatt"],["vi","⚔️ Vikingahjälm"],["so","👒 Sombrero"]]))+(cur("ht")&&!["kr","ko","vi"].includes(cur("ht"))?sec("Färg",sw("hc",AVP.col)):"");
     if(tab==="top")return sec("Modell",ch("tp",[["t","👕 T-shirt"],["h","🧥 Hoodie"],["s","👔 Skjorta"],["k","🤵 Kavaj"],["j","🎄 Jultröja"],["f","⚽ Fotboll"],["d","👗 Klänning"],["r","🐑 Bibeldräkt"]]))+
-      ("thsd".includes(tp)?sec("Mönster",ch("pt",[["","Enfärgad"],["str","Randig"],["chk","Rutig"]])):"")+("thjd".includes(tp)?sec("Tryck",ch("pr",[["","Inget"],["kors","✝️ Kors"],["fisk","🐟 Fisk"],["hj","❤️ Hjärta"],["st","⭐ Stjärna"],["vj","VJ"]])):"")+
+      ("thsd".includes(tp)?sec("Mönster",ch("pt",[["","Enfärgad"],["str","Randig"],["chk","Rutig"],["dot","Prickig"],["zig","Sicksack"],["blm","🌺 Hawaii"]])):"")+("thjd".includes(tp)?sec("Tryck",ch("pr",[["","Inget"],["kors","✝️ Kors"],["fisk","🐟 Fisk"],["hj","❤️ Hjärta"],["st","⭐ Stjärna"],["vj","VJ"]])):"")+
       sec(tp==="k"?"Kavajens färg":"Färg",sw("sh",AVP.col))+sec(tp==="k"?"Skjortan under":tp==="r"?"Bältet":"Färg 2 (mönster, tryck, detaljer)",sw("s2",AVP.col));
     if(tab==="bot")return "dr".includes(tp)?sec("Underdel","<div class='mut'>Klänningen och bibeldräkten går hela vägen ner – byt modell under Tröja för byxor.</div>"):
       sec("Modell",ch("bo",[["p","👖 Byxor"],["s","🩳 Shorts"],["sk","Kjol"],["o","Overall"]]))+sec("Färg",sw("pa",AVP.col))+(tp==="k"?"<div class='avch'><button data-k='suit' data-v='1'>🤵 Kostym (byxor i kavajens färg)</button></div>":"");
@@ -6006,8 +6053,8 @@ function avUI(){let av=Object.assign({},avOf(ME.id)||avDefault(ME.id)),tab="top"
   $("avBody").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,raw=b.dataset.v,v=/^\d+$/.test(raw)?+raw:raw;
     if(k==="beard"){if(v==="no")av.b=0;else{av.bs=v;if(!av.b)av.b=cur("h")||0x3a281c;}}else if(k==="suit"){av.pa=cur("sh");av.bo="p";}else av[k]=v;draw();};
   $("avRnd").onclick=()=>{const r=a=>a[Math.floor(Math.random()*a.length)],c=()=>r(AVP.col);
-    av=Object.assign({},av,{st:r(["k","h","l","c","p","u","f","k"]),h:r(AVP.hair),tp:r(["t","h","s","k","j","f","d","r","t","h"]),sh:c(),s2:c(),pt:r(["","","","str","chk"]),pr:r(["","","kors","fisk","hj","st","vj"]),
-      bo:r(["p","p","s","sk","o"]),pa:c(),sk:r(["sn","k","f"]),so:c(),ht:r(["","","","ke","mo","co","kr","tl"]),hc:c(),g:r([0,0,1,2]),hp:r([0,0,0,c()]),sc:r([0,0,0,c()]),ti:r(["","","sl","fl"]),tc:c(),fr:r([0,0,1]),lp:r([0,0,0,r(AVP.lip)])});draw();};
+    av=Object.assign({},av,{st:r(["k","h","l","c","p","u","f","k"]),h:r(AVP.hair),tp:r(["t","h","s","k","j","f","d","r","t","h"]),sh:c(),s2:c(),pt:r(["","","","str","chk","dot","zig","blm"]),pr:r(["","","kors","fisk","hj","st","vj"]),
+      bo:r(["p","p","s","sk","o"]),pa:c(),sk:r(["sn","k","f"]),so:c(),ht:r(["","","","ke","mo","co","kr","tl","ko","pa","hh","vi","so"]),hc:c(),g:r([0,0,1,2]),hp:r([0,0,0,c()]),sc:r([0,0,0,c()]),ti:r(["","","sl","fl"]),tc:c(),fr:r([0,0,1]),lp:r([0,0,0,r(AVP.lip)])});draw();};
   const close=()=>{el.remove();if(LEK&&LEK.s)lekRender();};
   $("avX").onclick=close;
   $("avCam").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const r=avSample(img);URL.revokeObjectURL(img.src);
