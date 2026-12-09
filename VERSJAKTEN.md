@@ -92,7 +92,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     - 🕵️ Vem är jag?: 50/40/30/20/10 p per ledtråd, fel namn −5. Välj namn ur förslagen.
       Sedan 2026-12-08 kväll (v3, `dgV3`: frö > 1900000·1009): **8 ledtrådar**, 80/70/…/10 p – 3 mycket svåra ur `DG_VX` (3 per person) först, sen 2 svåra, 2 medel, 1 lätt.
     - 🔢 Närmast vinner: 7 frågor, 20 s, knappsats. Exakt = 100, annars 100 − procent fel.
-    Notistexter för nya typer finns i `notify_function.ts` men Edge Function `notify` är INTE omdeployad (då står Live-texten i notisen).
+    Edge Function `notify` omdeployad 2026-12-09 (texter för alla duelltyper inkl. Femkampen + `duel_done`/`duel_turn`/`sketch`).
   - Utan tid: länken skickas direkt när duellen skapas (dela-rutan öppnas, sedan 2026-12-08); var och en spelar när de vill. `duel_submit` sparar resultat
     (`c_res`/`o_res`, `c_score`/`o_score`); motståndarens resultat syns först när man själv spelat. "Dina dueller" i
     duellmenyn (`my_duels`, 14 dagar): Din tur / Väntar / vem vann (🆕 tills man sett det). Duellkortet visar
@@ -307,15 +307,18 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   rutan (`bkStart`, NT-rubriken har klassen `ntH`). Undantag: vald bok → den; kan rätt bok bara ligga i ett testamente → första möjliga.
   Blint bokmärke har kvar sin stapel (börjar med val av testamente).
 
-## 2026-12-09 – nya notiser: duell utan tid spelad + någon gissade din teckning (skrivet, INTE aktivt än)
+## 2026-12-09 – nya notiser: duell utan tid spelad + någon gissade din teckning (aktivt sedan 2026-12-09, inte provat med riktig notis än)
 - `duell6.sql`: trigger `duels_notify_upd` (efter update av `c_done`/`o_done`, inte live) → `notify_push`:
   `duel_done` (båda klara → notis till den som spelade först, `to` = c | o: "⚔️ X har spelat klart! Er duell är avgjord – tryck för
   att se vem som vann.") och `duel_turn` (motståndaren spelade före utmanaren → "⚔️ Din tur mot X!" till utmanaren).
   Utmanaren först → ingen ny notis (motståndaren har redan "X utmanar dig"). Samma tag `duel-KOD` → ersätter utmaningsnotisen.
 - `notify_function.ts` har de två nya typerna (+ texterna för de nya duelltyperna). Ingen ändring i appen.
-- **Kvar för Henrik, i den här ordningen:** 1) kör `duell5.sql`, 2) deploya om Edge Function `notify` med hela `src/notify_function.ts`,
-  3) kör `duell6.sql`, 4) kör `skiss2.sql`. (Fel ordning skadar inget – notiserna uteblir bara.) Inte testat mot databasen.
-- 🎨 Notis när någon gissat din teckning (skisser; skrivet, INTE aktivt än): `skiss2.sql` – trigger `sketch_plays_notify` (efter insert,
+- **Kört 2026-12-09 (Claude via Henriks Chrome):** `duell5.sql`, `notify` omdeployad med hela `src/notify_function.ts` (Verify JWT fortfarande AV),
+  `duell6.sql` och `skiss2.sql`. Kontrollerat i databasen: funktionerna stämmer med repot och triggrarna `duels_notify_upd` / `sketch_plays_notify` finns.
+  Triggrarna skapas med `create or replace trigger` (ingen `drop`) så Supabase inte varnar för "destructive operations".
+- Köra SQL åt Henrik i Chrome: öppna `…/sql/new?skip=true` (annars hamnar man i senaste snippet), hämta filen från raw.githubusercontent.com i sidan,
+  lägg den i urklipp (`navigator.clipboard.writeText`, klicka i editorn först) och klistra in med Ctrl+V. Länk med `?content=` klipps vid ca 2 800 tecken.
+- 🎨 Notis när någon gissat din teckning (skisser): `skiss2.sql` – trigger `sketch_plays_notify` (efter insert,
   bara rätt gissning, bara nr 1, 2, 3, 5, 10, 20 och 40 per teckning) → `notify_push` typ `sketch` (`id`, `by`). Text: "🎨 Valter gissade
   din teckning! BRÖD på 12 s – 3 har klarat den nu." Tag `sk-ID` (uppdateras i stället för att staplas). Öppnar startsidan – ingen
   direktlänk till "Dina teckningar" finns (idé: `?skiss`).
@@ -395,7 +398,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `duel_progress`, `duel_board`, `fem_sketch`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08), `duell6.sql` (EJ KÖRD än 2026-12-09 – kör efter duell5 och efter att `notify` är omdeployad), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (EJ KÖRD än 2026-12-09 – kräver omdeployad `notify`), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
