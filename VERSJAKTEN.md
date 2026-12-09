@@ -452,6 +452,17 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - Barnen (`qzKids`): ett av tre per spel efter fråga 3 – Leon (`d.leon`), Nova (`d.nova`) eller båda hjular över scenen (`d.hjul`, `q3dHjul`, visning 17 s, kamera uppifrån).
 - 41 nya frågor i `SQ` (q102–q142, utan inspelning), bl.a. sifferfrågor (5 000 män, 12 korgar, 30 silvermynt, 153 fiskar).
 
+## 2026-12-09 kväll 3 – Rita & gissa live: nya förslag + "Vill inte rita" (direkt i vanliga, `rita10.sql`)
+- 36 nya berättelser sist i `RSTORY` och `RSTORY_BOOK` (index 36–71: duvan, Isak, Esaus soppa, Faraos kor, grodor, guldkalven, stentavlor,
+  kopparormen, Rahab, Rut, Samuel, Davids harpa, Salomos dom, Karmel, Naaman, Ester, ugnen, handen på väggen, dopet, fiskafänget, stormen,
+  taket, palmer, fottvagningen, sista måltiden, korset, himmelsfärden, Petrus i fängelset, jordbävningen, ormen på Malta, senapskornet,
+  ljuset under skäppan, barnen, Moses händer, nålsögat, skapelsen). `RS_OLD`=36.
+- Förslagen (`rsPick`, båda lägena): nya först, nyligen visade sen (`vjb_rita_seen`, 50 senaste), de gamla 0–35 sist (visas i praktiken inte).
+  Bokläget använder också bara berättelserna (de gamla `RPROMPTS` 0–109 visas inte längre).
+- Välj-fasen: knapparna "🔀 Andra förslag" och "🙅 Jag vill inte rita". I ritverktygen är "✓ Klar" bytt mot "🙅 Vill inte rita".
+  Båda kräver två tryck (`drawSkip`) → `draw_skip` (rita10.sql): raderar rundans drag och går till nästa tecknare utan visning.
+  Utan SQL:en: i ritfasen `draw_finish` (visar svaret), i välj-fasen en toast.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -483,7 +494,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `duel_progress`, `duel_board`, `fem_sketch`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
