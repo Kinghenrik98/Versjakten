@@ -370,14 +370,14 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 #drawScr .dhead{display:flex;align-items:center;justify-content:space-between;font-size:17px}#drawScr .dx{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:16px}
 .dtime{font-weight:700;color:var(--accent);min-width:60px;text-align:right}
 #lekScr.qzplay{gap:6px;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
-#lekScr.qzplay .q3dslot{flex:1 1 160px;height:auto;min-height:150px;max-height:52vh;margin:0}
+#lekScr.qzplay .q3dslot{flex:1 1 160px;height:auto;min-height:150px;max-height:none;margin:0}
 #lekScr.qzplay .lkcard{position:static;font-size:17px;padding:10px 12px}
 #lekScr.qzplay .lkopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #lekScr.qzplay .lkopts button,#lekScr.qzplay .lkres{padding:9px 10px;font-size:15px;line-height:1.25}
 #lekScr.qzplay .skhint{margin:0}#lekScr.qzplay .qzlad{margin:0}#lekScr.qzplay .btn{margin-top:0}
 #lekScr.qzplay .q3d2d{right:auto;left:8px}
 #lekScr.qzplay .qzopts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-#lekScr.qzplay .qzopts button,#lekScr.qzplay .qzopts .lkres{display:flex;align-items:center;gap:8px;min-width:0;min-height:68px;padding:8px 10px;border-radius:16px;border:2px solid #5f8fe8;background:linear-gradient(180deg,#1d3f9e,#0a1d5e);color:#fff;font:700 18px/1.2 var(--sans);text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+#lekScr.qzplay .qzopts button,#lekScr.qzplay .qzopts .lkres{display:flex;align-items:center;gap:8px;min-width:0;min-height:78px;padding:8px 10px;border-radius:16px;border:2px solid #5f8fe8;background:linear-gradient(180deg,#1d3f9e,#0a1d5e);color:#fff;font:700 19px/1.2 var(--sans);text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
 #lekScr.qzplay .qzopts b{flex:none;font:400 24px Anton,Impact,sans-serif;color:#ffd23f;width:16px;text-align:center}
 #lekScr.qzplay .qzopts span{flex:1;min-width:0;overflow:hidden}
 #lekScr.qzplay .qzopts button.on{background:linear-gradient(180deg,#ffc061,#e07a00);border-color:#ffe0a8;color:#2a1500;box-shadow:0 0 0 2px rgba(255,192,97,.35),0 3px 12px rgba(224,122,0,.45)}
@@ -4796,7 +4796,7 @@ function lekMenu(){if(!ME)return;
     Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join("")+
     "<h4 class='skh' style='margin:14px 0 2px'>Öva ensam</h4><button class='skcard' id='lkMap'><b>🎯 Öva på kartan <span class='ovtag'>ÖVNING</span></b><small>Bara för dig – ingen motståndare, ingen tid och poängen sparas inte. Israel och Bibelns värld.</small></button>");
   $("lkX").onclick=lekHide;$("lkFem").onclick=femBuild;document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));$("lkMap").onclick=()=>{lekHide();mapPractice();};}
-async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);lekShare(c,g);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
+async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
 async function lekJoin(c,quiet){try{c=await rpc("lek_join",{p_code:ME.code,p_room:c});lekOpen(c);}catch(e){if(/finns inte|gått ut|fullt/i.test(e.message))store.del("vjb_lek");if(!quiet)toast(e.message,3000);}}
 // komma tillbaka till rummet (sparas lokalt i 6 h, som Rita & gissa)
 function lekSaved(){const r=store.get("vjb_lek");if(!r||Date.now()-r.t>6*3600e3){store.del("vjb_lek");return null;}return r;}
@@ -4825,7 +4825,7 @@ async function lekPoll(){
 function lekInput(s){const d=s.data||{};return s.status==="play"&&["write","vote","place","guess","ask","pick"].includes(d.phase);}
 function lekLeft(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||!d.ends||s.status!=="play")return null;if(d.go&&lkNow()<d.go)return Math.round((d.ends-d.go)/1000);return Math.max(0,Math.ceil((d.ends-lkNow())/1000));}
 function lekChips(){const s=LEK.s,inp=lekInput(s);const qa=s.game==="qz"&&s.status==="play"&&s.data&&s.data.alive;return s.players.map(p=>"<span class='"+(inp&&s.done.includes(p.id)?"ok":"")+(p.online&&!(qa&&!qa.includes(p.id))?"":" off")+"'>"+(qa&&!qa.includes(p.id)?"❌ ":"")+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(inp&&s.done.includes(p.id)?" ✓":"")+"</span>").join("")}
-function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",LEK.s.done.includes(id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null?"":"⏱ "+l+" s";}
+function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",lekDone(LEK.s,id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}
 setInterval(()=>{if(LEK&&$("lkTime")){const l=lekLeft();$("lkTime").textContent=l==null?"":"⏱ "+l+" s";}},500);
 setInterval(()=>{if(LEK&&LEK.readUntil&&lkNow()>=LEK.readUntil){LEK.readUntil=0;lekRender();}const s=LEK&&LEK.s,on=!!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="ask"&&s.data.ends&&$("lekScr")&&$("lekScr").classList.contains("on"));let qt=$("qzT");
   if(!qt){if(!on)return;qt=document.createElement("div");qt.id="qzT";qt.innerHTML="<svg viewBox='0 0 70 70'><circle class='bg' cx='35' cy='35' r='30'/><circle class='fg' cx='35' cy='35' r='30' stroke-dasharray='188.5'/></svg><b></b>";document.body.appendChild(qt);}
@@ -4836,9 +4836,10 @@ async function lekSet(status,data,secret,add,reset){const L=LEK;if(!L||L.busy)re
   catch(e){toast(e.message,3000);return false;}finally{L.busy=false;setTimeout(lekPoll,60);}}
 // värden: gå vidare när alla (som är online) svarat eller tiden är slut
 function lekExpected(s){const on=s.players.filter(p=>p.online).map(p=>p.id),o=s.data.order;return o?on.filter(id=>o.includes(id)):on;}
+function lekDone(s,id){return s.game==="qz"?(s.moves||[]).some(m=>m.p===id&&m.d&&m.d.o!=null&&m.d.o>=0):s.done.includes(id);}
 function lekHost(force){const s=LEK.s,d=s.data;if(LEK.busy||!d||!d.phase||d.phase==="end")return;
   const late=d.ends&&lkNow()>=d.ends;
-  if(!force){if(lekInput(s)){const ex=lekExpected(s);if(!late&&!(ex.length&&ex.every(id=>s.done.includes(id))))return;}else if(!late)return;}
+  if(!force){if(lekInput(s)){const ex=lekExpected(s);if(!late&&!(ex.length&&ex.every(id=>lekDone(s,id))))return;}else if(!late)return;}
   ({bluff:bluffNext,tid:tidNext,visk:viskNext,qz:qzNext})[s.game](s);}
 async function lekStart(){const s=LEK.s,d=s.data||{},G=LEKAR[s.game];let r;
   if(s.game==="bluff")r=bluffRound({step:0,round:0,rounds:d.rounds||G.opt.def,mode:NEWBVAL&&d.mode==="val"?"val":"bluff",lvl:d.lvl||2},{used:[]});
@@ -5141,7 +5142,7 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
     const opts=rd?"<div class='qzwait'><b>🎙️ Anton läser frågan…</b><small>Alternativen kommer när klockan startar</small></div>":
       "<div class='lkopts qzopts"+(pop?" pop":"")+"'>"+d.opts.map((o,k)=>"<button data-o='"+k+"' style='--i:"+k+"' class='"+(pk===k?"on":"")+"'"+(!inGame||(ff&&d.half.includes(k))?" disabled":"")+"><b>"+QZ_L[k]+"</b><span>"+esc(o)+"</span></button>").join("")+"</div>";
     const hint=!inGame?"👀 Du är ute – titta på hur det går!":td?"":rd?"":pk!=null?"✓ Låst – du kan byta tills tiden är slut.":"Svara snabbt – ju snabbare, desto fler poäng!";
-    return (td?"":qzLad(d)+card)+opts+(canFF&&!rd?"<button class='btn ghost' id='qzFF'>✂️ 50/50 <small style='font-weight:400;opacity:.7'>· en gång per spel</small></button>":"")+
+    return (td?"":qzLad(d)+card)+opts+(rd||!inGame?"":canFF?"<button class='btn ghost' id='qzFF'>✂️ 50/50 <small style='font-weight:400;opacity:.7'>· en gång per spel</small></button>":"<button class='btn ghost' disabled style='opacity:.45'>✂️ 50/50 <small style='font-weight:400'>· använd</small></button>")+
       (hint?"<div class='skhint'>"+hint+"</div>":"");}
   if(d.phase==="show"){const inGame=d.alive.includes(me),wasIn=inGame||(d.outNow||[]).includes(me),mine=d.picks[me];
     const who=k=>Object.keys(d.picks).filter(p=>d.picks[p]===k).map(nm).join(", ");
@@ -5150,7 +5151,7 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
     return (q3dOk()?"":qzLad(d)+card)+"<div class='dtask'>"+msg+"</div><div class='lkopts qzopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b><span>"+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</span></div>").join("")+"</div>"+
       lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+
       ((d.outNow||[]).length?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
-      (d.final?"<div class='skhint'>"+(d.alive.length?"👑 Sist kvar: "+d.alive.map(nm).join(", "):"Ingen klarade sista frågan")+"</div>":"");}
+      (d.final?"<div class='skhint'>"+(d.alive.length?"👑 Sist kvar: "+d.alive.map(nm).join(", "):"Ingen står kvar")+"</div>":"");}
   return "";}
 function qzFit(){document.querySelectorAll("#lekScr .qzopts span").forEach(sp=>{sp.style.fontSize="";let f=parseFloat(getComputedStyle(sp).fontSize)||18;while(sp.scrollWidth>sp.clientWidth+1&&f>11){f-=1;sp.style.fontSize=f+"px";}});}
 function qzWire(s){const d=s.data;qzFit();if(d.phase==="show"&&(d.outNow||[]).includes(ME.id))setTimeout(()=>{try{navigator.vibrate&&navigator.vibrate([60,40,200]);}catch(e){}},500);
@@ -5783,6 +5784,9 @@ function q3dPlaque(id,score){const P=Q3D.pods[id];if(!P||P.sc===score)return;P.s
   g.fillStyle="#ffd23f";g.font="72px Anton, Impact, sans-serif";g.fillText(score+" P",w/2,188);t.needsUpdate=true;}
 function q3dScrZoom(){const T=THREE,Z=Q3D,c=Z.scr,a=Z.R.domElement.clientWidth/Math.max(1,Z.R.domElement.clientHeight),hf=Math.atan(Math.tan(33*Math.PI/180)*a),dist=Math.max(c.h/2/Math.tan(33*Math.PI/180),c.w/2/Math.tan(hf))*1.04;
   q3dAim(new T.Vector3(0,c.y,c.z+dist),new T.Vector3(0,c.y,c.z));}
+function q3dAskCam(){const T=THREE,Z=Q3D,c=Z.scr,a=Z.R.domElement.clientWidth/Math.max(1,Z.R.domElement.clientHeight),hf=Math.atan(Math.tan(33*Math.PI/180)*a),dist=Math.max(c.h/2/Math.tan(33*Math.PI/180),c.w/2/Math.tan(hf))*1.1;
+  q3dAim(new T.Vector3(0,c.y-.5,c.z+dist),new T.Vector3(0,c.y-Math.min(1.3,dist*.14),c.z));}
+function q3dBase(){const s=LEK&&LEK.s,d=s&&s.data;if(Q3D.scr&&s&&s.status==="play"&&d&&d.phase==="ask")q3dAskCam();else q3dHome();}
 function q3dHome(){const T=THREE,Z=Q3D,P=Z.pods[ME.id];
   if(P){const a=P.a*.6,r=P.R+3.5;q3dAim(new T.Vector3(Math.sin(a)*r,4.8,Math.cos(a)*r),new T.Vector3(0,3.4,-4));}
   else q3dAim(new T.Vector3(0,6.8,10.5),new T.Vector3(0,2.2,-1));}
@@ -5797,12 +5801,12 @@ function q3dSync(s){const Z=Q3D,F=Z.F,d=s.data||{},all=d.all||d.alive||s.players
   if(!(s.status==="play"&&d.phase==="intro"))q3dSeat();
   if(s.status==="done"){const w=d.winners||[];all.forEach(id=>{const P=Z.pods[id];P.mode=w.includes(id)?"happy":"gone";P.t0=t;q3dLamp(P,w.includes(id));});
     Z.audMode=w.length?"cheer":"aww";if(w.includes(ME.id))q3dConfetti(ME.id);Z.aFocus=null;q3dHome();
-    q3dSay(w.length?"Och vinnaren är… "+w.map(q3dNm).join(" och ")+"! Grattis!":"Ingen klarade sista frågan. Vi får försöka igen nästa gång!",5000);setTimeout(()=>{if(Q3D.key===key)q3dSay("Tack för ikväll! Jag heter Anton Fust – och glöm inte att läsa din Bibel.",6000);},5600);return;}
+    q3dSay(w.length?"Och vinnaren är… "+w.map(q3dNm).join(" och ")+"! Grattis!":"Ingen står kvar. Vi får försöka igen nästa gång!",5000);setTimeout(()=>{if(Q3D.key===key)q3dSay("Tack för ikväll! Jag heter Anton Fust – och glöm inte att läsa din Bibel.",6000);},5600);return;}
   const lives=id=>d.lives&&d.lives[id]!=null?d.lives[id]:3;
   if(d.phase==="intro"){all.forEach(id=>{const P=Z.pods[id];P.mode="idle";q3dLamp(P,lives(id));btn(P,false);});Z.aT=new THREE.Vector3(0,0,.3);Z.aFocus=new THREE.Vector3(0,0,-6);Z.audMode="cheer";return;}
   if(d.phase==="ask"){all.forEach(id=>{const P=Z.pods[id],a=d.alive.includes(id);P.mode=a?"idle":"gone";q3dLamp(P,a?lives(id):0);btn(P,false);});
     Z.audMode="clap";Z.aFocus=null;Z.aT=new THREE.Vector3(0,0,.3);const lv=SQ[d.q]?SQ[d.q][3]:1;
-    if(Z.scr&&d.go&&lkNow()<d.go){q3dScrZoom();Z.zoomUntil=t+Math.max(1,(d.go-lkNow())/1000);}else if(first||t>Z.zoomUntil)q3dHome();const pre=d.round===1?["Första frågan: ","forsta_fragan"]:d.round>=d.rounds?["Sista frågan: ","sista_fragan"]:lv>(Z.lastLv||1)?["Nu blir det svårare… ","svarare"]:["",null];
+    if(Z.scr&&d.go&&lkNow()<d.go){q3dScrZoom();Z.zoomUntil=t+Math.max(1,(d.go-lkNow())/1000);}else if(first||t>Z.zoomUntil)q3dBase();const pre=d.round===1?["Första frågan: ","forsta_fragan"]:d.round>=d.rounds?["Sista frågan: ","sista_fragan"]:lv>(Z.lastLv||1)?["Nu blir det svårare… ","svarare"]:["",null];
     q3dSay(pre[0].trim().replace(/:$/,"!"),2600,[pre[1],"q"+String(d.q+1).padStart(3,"0")].concat(qzAltKeys(d.q,d.opts)));
     Z.lastLv=lv;return;}
   if(d.phase==="show"){const right=k=>d.picks&&d.picks[k]===d.ans;
@@ -5829,8 +5833,8 @@ function q3dFrame(){const Z=Q3D;
   const t=Z.clock.getElapsedTime(),dt=Math.min(.05,t-Z.last);Z.last=t;const s=LEK.s,d=(s&&s.data)||{};
   if(s){const sig=s.status+"|"+d.step+"|"+d.phase+"|"+(LEK.pick[d.step])+"|"+(LEK.ff&&LEK.ff[d.step]?1:0)+"|"+(d.go&&lkNow()<d.go?1:0)+"|"+(d.lives?d.lives[ME.id]:"");if(sig!==Z.scrSig){Z.scrSig=sig;q3dScreen(s);}}
   const intro=!!(s&&s.status==="play"&&d.phase==="intro");
-  if(!intro){if(t>Z.zoomUntil&&Z.zoomUntil>0){Z.zoomUntil=0;if(t-Z.lastDrag>1)q3dHome();}
-    if(t-Z.lastDrag>6&&Z.lastDrag>0){Z.lastDrag=-99;if(!Z.zoomUntil)q3dHome();}}
+  if(!intro){if(t>Z.zoomUntil&&Z.zoomUntil>0){Z.zoomUntil=0;if(t-Z.lastDrag>1)q3dBase();}
+    if(t-Z.lastDrag>6&&Z.lastDrag>0){Z.lastDrag=-99;if(!Z.zoomUntil)q3dBase();}}
   if(Z.tbar){const on=!!(s&&s.status==="play"&&d.phase==="ask"&&d.ends&&!(d.go&&lkNow()<d.go));Z.tbar.visible=on;
     if(on){const T0=d.go?d.ends-d.go:25e3,ms=Math.max(0,d.ends-lkNow());Z.tbar.scale.x=Math.max(.001,Math.min(1,ms/T0));const low=ms<=5000;if(low!==Z.tbLow){Z.tbLow=low;Z.tbar.material.color=Z.F.C(low?0xff4f4f:0xffd23f);}}}
   q3dAnton(t,dt);Object.values(Z.pods).forEach(P=>q3dAnim(P,t));
@@ -6023,7 +6027,7 @@ function q3dHeart(g,x,y,sz,on){g.save();g.translate(x,y);g.scale(sz/32,sz/32);g.
 function q3dScreen(s){const Z=Q3D,d=s.data||{},g=Z.qt.g,w=1280,h=560;if(s.status!=="done"&&(d.phase==="intro"||d.q==null)){q3dLogo(g,w,h);Z.qt.t.needsUpdate=true;return;}
   q3dScrBg(g,w,h);g.textBaseline="middle";g.textAlign="center";g.lineJoin="round";
   if(s.status==="done"||d.q==null){const win=d.winners||[];g.font="64px "+Q3A;g.fillStyle="#ffd23f";g.fillText(win.length?"👑 VINNARE":"SIST KVAR",w/2,150);
-    const nm=win.length?win.map(id=>id===ME.id?"Du":pName(id)).join(" & "):"Ingen klarade sista frågan";q3dFitFont(g,nm,w-160,110,40,"800",Q3F);
+    const nm=win.length?win.map(id=>id===ME.id?"Du":pName(id)).join(" & "):"Ingen står kvar";q3dFitFont(g,nm,w-160,110,40,"800",Q3F);
     g.lineWidth=14;g.strokeStyle="#020616";g.strokeText(nm,w/2,300);g.fillStyle="#fff";g.fillText(nm,w/2,300);
     g.font="700 34px "+Q3F;g.fillStyle="#cfe0ff";g.fillText("S I S T   K V A R  ·  V E R S J A K T E N",w/2,450);Z.qt.t.needsUpdate=true;return;}
   const Q=SQ[d.q],show=d.phase==="show",pk=LEK.pick[d.step],ff=LEK.ff&&LEK.ff[d.step],rd=!show&&d.go&&lkNow()<d.go,lv=Q[3]||1;
@@ -6131,9 +6135,9 @@ function lekRender(){
     document.querySelectorAll("#lekScr .dlaps [data-bl]").forEach(b=>b.onclick=()=>lekSet("lobby",{...d,lvl:+b.dataset.bl},{}));
     if($("lkGo"))$("lkGo").onclick=()=>{$("lkGo").disabled=true;lekStart();};return;}
   if(s.status==="done"){store.del("vjb_lek");const L=[...s.players].sort((a,b)=>b.score-a.score);
-    lkShow(lkHead(G.ic+" "+G.name)+(s.game==="qz"&&d.all?"<div style='height:26px'></div>"+qzStage(s):"")+"<div class='over' style='margin-top:6px'>"+(s.game==="qz"&&d.all?"":"<div class='big'>🏆</div>")+"<h2>"+esc(L.length>1&&L[0].score===L[1].score?"Delad seger!":L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
+    lkShow(lkHead(G.ic+" "+G.name)+(s.game==="qz"&&d.all?"<div style='height:26px'></div>"+qzStage(s):"")+"<div class='over' style='margin-top:6px'>"+(s.game==="qz"&&d.all?"":"<div class='big'>🏆</div>")+"<h2>"+esc(s.game==="qz"&&d.winners&&!d.winners.length?(L.length>1?"Ingen stod kvar!":"Du ramlade ner!"):s.game==="qz"&&d.winners&&d.winners.length===1?(d.winners[0]===ME.id?"Du vann!":pName(d.winners[0])+" vann!"):L.length>1&&L[0].score===L[1].score?"Delad seger!":L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
       "<div class='mlb'>"+L.map((p,i)=>"<div style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
-      (s.game==="qz"&&d.winners?"<div class='skhint'>"+(d.winners.length?"👑 Sist kvar: "+d.winners.map(id=>esc(id===ME.id?"Du":pName(id))).join(", "):"Ingen klarade sista frågan")+" · "+d.round+" frågor</div>":"")+
+      (s.game==="qz"&&d.winners?"<div class='skhint'>"+(d.winners.length?"👑 Sist kvar: "+d.winners.map(id=>esc(id===ME.id?"Du":pName(id))).join(", "):"Ingen står kvar")+" · "+d.round+" frågor</div>":"")+
       (s.game==="tid"&&d.line?"<h4 class='skh'>Hela tidslinjen</h4><div class='lkline'>"+(()=>{const l=[...d.line];if(d.pos!=null&&!l.includes(d.card))l.splice(d.pos,0,d.card);return l.map(x=>tidEv(x)).join("");})()+"</div>":"")+
       (host?"<button class='btn' id='lkAgain'>▶ Spela igen</button>":"<div class='mut' style='text-align:center;margin-top:8px'>"+esc(pName(s.host))+" kan starta en ny omgång…</div>")+
       (LEKON?"<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>":"<button class='btn ghost' id='lkOther'>🏠 Till startsidan</button>"));
