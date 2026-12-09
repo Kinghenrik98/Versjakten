@@ -432,6 +432,17 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   0,05 under Antons hej → 0 under jingeln → 0,07 resten av spelet (även resultatet). Stoppas när man stänger, går ur appen eller trycker 🔇.
   Jingeln har ett eget ljudspår: 0,75 (förut 1) och tonas ut de sista 1,5 s. Volymen styrs med Web Audio (GainNode) så den fungerar även på
   iPhone (där `audio.volume` inte går att ändra). Ljudet startas/låses upp vid tryck (`pointerdown`) – iPhone kräver det.
+- 👴 **Pelle** (`q3dPelle`, `GUEST.pelle`: flint, vitt skägg, svart kavaj + svart t-shirt): i varje spel – `d.pelle` = fråga 2–9 som inte ligger intill Leon (3) eller
+  Nova (6) (`qzPelleR`; 10 frågor → 8 eller 9). Visningen blir 20 s med `pelleAt` (= +5 s, efter Antons replik): Pelle går ut ur tunneln till Antons sida,
+  "Hej Anton! Bara så alla vet: FFS betyder Fria Församlingar i Samverkan – inget annat! 😄", sen "”När pingstdagen kom var de alla samlade på samma plats.”
+  Apg 2:1 – precis som ni ikväll!" med handen på Antons axel (`q3dReach`: tvåledad IK i framplanet mot Antons axel), Anton: "Haha! Tack, Pelle!" – Pelle går ut.
+- 🟡 **Lukas** (`q3dLukas`, `GUEST.lukas`: snaggad, senapsgul tröja): när någon svarat fel (helst den Anton pratar med, annars en annan = `d.lukP`) kommer han
+  springande till den spelarens pall, viftar med pekfingret: "Läs din bibel mer, X! 📖" och springer ut. Max `QZ_LUK` = 2 gånger per spel, minst 3 frågor
+  emellan (`d.lu`, `d.luR` – OBS `d.lk` är Leons hyss), inte samma fråga som Leon/Nova/Pelle och inte sista frågan. Ersätter Antons kommentar (`cm`) den frågan.
+  `lukAt` = +4,9 s. 2D-läget visar en textrad för båda. Gästernas hjälpfunktioner: `q3dGuest`, `q3dGWalk`, `q3dStill`, `q3dReach`.
+- `q3dSay(txt,ms,key,who)` – `who` = talarens namn i pratbubblan (standard Anton). Gästerna har inget ljud.
+- Test av 3D här: three.js r128 hämtas med `git clone --depth 1 --filter=blob:none --sparse --branch r128 https://github.com/mrdoob/three.js` (cdnjs är blockerat i testmiljön)
+  och serveras lokalt; Chrome med `--use-angle=swiftshader --enable-unsafe-swiftshader`.
 - Testat i headless Chrome mot låtsas-Supabase (2D-läget, three.js nås inte från testmiljön): 10 frågor, ingen ute, minus, spot turas om, vinnare, musiknivåerna.
 
 ## Funktioner

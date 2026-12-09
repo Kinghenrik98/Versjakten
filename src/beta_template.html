@@ -5133,11 +5133,13 @@ function qzPickList(n,seen){const a=2,b=3,c=Math.ceil((n-5)/2),e=n-5-c,last={},u
 function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),d0=s.data||{};
   let loc=store.get("vjb_qz_seen");if(!Array.isArray(loc))loc=[];const seen=qzDedupe([...loc,...(Array.isArray(d0.seen)?d0.seen:[])]),list=qzPickList(n,seen);
   try{store.set("vjb_qz_seen",qzDedupe([...seen,...list]).slice(-80));}catch(e){}
-  const base={step:0,round:0,rounds:n,so:Math.floor(Math.random()*997),leon:n>=4?3:0,lk:Math.floor(Math.random()*4),nova:n>=8?6:0,seen:seen.slice(-80),cmd:[],cmu:[],start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list};
+  const base={step:0,round:0,rounds:n,so:Math.floor(Math.random()*997),leon:n>=4?3:0,lk:Math.floor(Math.random()*4),nova:n>=8?6:0,pelle:qzPelleR(n),lu:0,luR:0,seen:seen.slice(-80),cmd:[],cmu:[],start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list};
   if(!QZINTRO)return qzAsk(base,sec);return {data:{...base,step:1,phase:"smink",ends:lkNow()+QZ_SMINK*1000,order:alive},secret:sec};}
+/* 👴 Pelles fråga: 2–9, inte intill Leon (3) eller Nova (6) */
+function qzPelleR(n){const L=n>=4?3:0,N=n>=8?6:0,pc=[...Array(n).keys()].map(i=>i+1).filter(r=>r>=2&&r<=Math.min(n-1,9)&&(!L||Math.abs(r-L)>=2)&&(!N||Math.abs(r-N)>=2));return pc.length?pc[Math.floor(Math.random()*pc.length)]:0;}
 function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
   const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
-  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),so:d.so||0,leon:d.leon||0,lk:d.lk||0,nova:d.nova||0,seen:qzDedupe([...(d.seen||[]),q]).slice(-80),cmd:d.cmd||[],cmu:d.cmu||[],start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
+  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),so:d.so||0,leon:d.leon||0,lk:d.lk||0,nova:d.nova||0,pelle:d.pelle||0,lu:d.lu||0,luR:d.luR||0,seen:qzDedupe([...(d.seen||[]),q]).slice(-80),cmd:d.cmd||[],cmu:d.cmu||[],start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
     q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used,lives:d.lives},secret:{...sec,ans}};}
 const QZ_SMINK=60;
 /* 2026-12-09 kväll: var och en går ut i studion när den trycker Klar (klar-tid rt, värden lägger ut den i d.rt). Promenaden börjar QZ_GOD s
@@ -5233,7 +5235,11 @@ function qzNext(s){const d=s.data,sec=s.secret||{};
     const onl=new Set(s.players.filter(p=>p.online).map(p=>p.id)),cand=alive.filter(p=>onl.has(p)),cl=cand.length?cand:alive,spot=cl.length?cl[(d.round-1+(d.so||0))%cl.length]:null;
     const final=!alive.length||d.round>=d.rounds;
     const leonNow=!!d.leon&&d.leon===d.round&&!final&&NEW3D,novaNow=!leonNow&&!!d.nova&&d.nova===d.round&&!final&&NEW3D,now=lkNow();let ex={},dur=final?9e3:QZ_SHOW*1e3;
+    const pelleNow=!leonNow&&!novaNow&&!!d.pelle&&d.pelle===d.round&&!final&&NEW3D;
+    // 🟡 Lukas: någon svarade fel (helst den Anton pratar med), max QZ_LUK per spel, minst 3 frågor emellan, inte samma fråga som Leon/Nova/Pelle
+    const lukP=spot&&wrong.includes(spot)?spot:(wrong.find(p=>onl.has(p))||wrong[0]||null),lukNow=!leonNow&&!novaNow&&!pelleNow&&!final&&NEW3D&&!!lukP&&(d.lu||0)<QZ_LUK&&d.round-(d.luR||-9)>=3;
     if(leonNow){dur=18e3;ex.leonAt=now+5200;}else if(novaNow){dur=20e3;ex.novaAt=now+5200;}
+    else if(pelleNow){dur=20e3;ex.pelleAt=now+5000;}else if(lukNow){dur=Math.max(dur,14e3);ex.lukAt=now+4900;ex.lukP=lukP;ex.lu=(d.lu||0)+1;ex.luR=d.round;}
     else if(!final){const cm=qzQuip(s,d,{alive,right,picks,pt,lives,add,wrong,spot});if(cm){ex.cm=cm;ex.cmAt=now+5400;ex.cmd=[...(d.cmd||[]),cm.p].slice(-12);ex.cmu=[...(d.cmu||[]),cm.k].slice(-40);}}
     lekSet("play",{...d,step:d.step+1,phase:"show",ends:now+dur,...ex,ans,picks,alive,order:alive,out:d.out||[],outNow,lost:[],lives,allMiss,used,final,gain:add,spot},sec,add);return;}
   if(d.phase==="show"){if(d.final){const sc=id=>{const p=s.players.find(x=>x.id===id);return p?p.score:0;},top=d.alive.length?Math.max(...d.alive.map(sc)):0;
@@ -5257,7 +5263,7 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
     const msg=!wasIn?"👀 Du tittar på":mine===d.ans?"✅ Rätt!"+(gp?" +"+gp+" p":""):mine==null?"⏱ Du hann inte svara – 0 p":"❌ Fel"+(gp<0?" · −"+(-gp)+" p":"");
     return (q3dOk()?"":qzLad(d)+card)+"<div class='dtask'>"+msg+"</div><div class='lkopts qzopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b><span>"+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</span></div>").join("")+"</div>"+
       lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+(d.leonAt&&!q3dOk()?"<div class='skhint'>🎅 Oj! Leon, 5 år, "+LEON_2D[(d.lk|0)%4]+"</div>":"")+
-      (d.novaAt&&!q3dOk()?"<div class='skhint'>🧸 Lilla Nova tultade in och lade en nalle vid Antons fötter – sen sprang hon ut igen och Antonia kom och fångade henne.</div>":"")+
+      (d.pelleAt&&!q3dOk()?"<div class='skhint'>👴 Pelle kom in: ”FFS betyder Fria Församlingar i Samverkan – inget annat! När pingstdagen kom var de alla samlade på samma plats (Apg 2:1).”</div>":"")+(d.lukAt&&(d.lukP||d.spot)&&!q3dOk()?"<div class='skhint'>📖 Lukas kom in: ”Läs din bibel mer, "+esc((d.lukP||d.spot)===me?"du":pName(d.lukP||d.spot))+"!”</div>":"")+(d.novaAt&&!q3dOk()?"<div class='skhint'>🧸 Lilla Nova tultade in och lade en nalle vid Antons fötter – sen sprang hon ut igen och Antonia kom och fångade henne.</div>":"")+
       (d.cm&&!q3dOk()?"<div class='skhint'>🎤 Anton: "+esc(d.cm.t)+"</div>":"")+
       ((d.outNow||[]).length?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
       (d.final?"<div class='skhint'>🏁 Det var sista frågan!</div>":"");}
@@ -6063,6 +6069,63 @@ function q3dNova(t,s,d){const T=THREE,Z=Q3D,play=!!(s&&s.status==="play"),on=pla
 function q3dQuip(t,s,d){const Z=Q3D;if(!(s&&s.status==="play"&&d.phase==="show"&&d.cm&&d.cmAt)||Z.cmS===d.step||lkNow()<d.cmAt)return;Z.cmS=d.step;if(lkNow()>d.cmAt+6000)return;
   const id=d.cm.p,P=Z.pods[id];q3dSay(d.cm.t,Math.max(3800,Math.min(6500,d.cm.t.length*65)),q3dNameKey(id));Z.audMode=/applåd|publiken/i.test(d.cm.t)?"clap":"cheer";
   if(P&&P.mode!=="gone"&&P.mode!=="fall"){if(t-Z.lastDrag>4)q3dZoom(id);Z.zoomUntil=t+4.6;Z.aFocus=P.g.position;Z.aT=P.g.position.clone().multiplyScalar(2.1/Math.max(.1,P.g.position.length()));P.qg={t0:t+.6,k:d.cm.g|0,len:2.4};}}
+/* 👴 Pelle (2026-12-09): en gång per spel (d.pelle = fråga, väljs i qzStart, inte intill Leon). I visningen efter den frågan (d.pelleAt) går han in
+   ur tunneln, säger FFS-skämtet + Apg 2:1, lägger handen på Antons axel och går ut. Flint, vitt skägg, svart kavaj + svart t-shirt.
+   🟡 Lukas: kommer in när någon har svarat fel (helst den Anton pratar med, d.spot; annars en annan som svarat fel = d.lukP; max QZ_LUK gånger
+   per spel, minst 3 frågor emellan: d.lu, d.luR; d.lukAt), går fram till den spelarens pall, viftar med pekfingret och säger "Läs din bibel mer, X!" och går ut. Snaggad, senapsgul stickad tröja. */
+const QZ_LUK=2;
+const GUEST={pelle:{skin:0xefc2a2,hair:0xd2cfc9,hs:"f",eye:0x5f86b0,beard:0xe2ded6,bs:"h",top:"k",shirt:0x1c1c21,sh2:0x131316,pants:0x2b3954,shoes:0x18181a,shoeT:"f"},
+  lukas:{skin:0xf1c6a5,hair:0xb39572,hs:"k",eye:0x5f8fc0,top:"t",shirt:0xd4a12a,pants:0x3d5a8a,shoes:0xf2f2f2,shoeT:"sn"}};
+function q3dGuest(k){const Z=Q3D;Z.gst=Z.gst||{};if(!Z.gst[k]){const g=q3dPerson(GUEST[k]);g.visible=false;g.add(q3dBlob(.6));Z.S.add(g);Z.gst[k]={g,k:0,at:0};}return Z.gst[k];}
+const gSS=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);};
+function q3dGWalk(g,p,q,f,x,run){const u=g.userData;g.position.copy(p).lerp(q,Math.max(0,Math.min(1,f)));g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
+  const w=run?13:8,sw=Math.sin(x*w)*(run?.85:.55);u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.set(-sw*.7,0,-.08);u.arms[1].rotation.set(sw*.7,0,.08);
+  u.els.forEach(e=>e.rotation.set(run?-1.1:-.3,0,0));u.body.position.y=Math.abs(Math.sin(x*w))*(run?.05:.03);u.body.rotation.set(0,0,0);u.head.rotation.set(0,0,0);}
+function q3dStill(g,yaw){const u=g.userData;g.rotation.y=q3dAng(g.rotation.y,yaw,.18);u.legs.forEach(l=>l.rotation.x=0);u.body.position.y=0;
+  u.arms[0].rotation.set(0,0,-.1);u.arms[1].rotation.set(0,0,.1);u.els.forEach(e=>e.rotation.set(-.15,0,0));}
+/* armen (sida 0/1) når en punkt i världen – tvåledad IK i figurens framplan (rotation runt z i axel och armbåge), armbågen uppåt */
+function q3dReach(G,side,tw,k){const T=THREE,g=G.g,u=g.userData,sh=u.arms[side],el=u.els[side],hd=u.hands[side];
+  if(!G.L){G.L=[];[0,1].forEach(i=>{u.arms[i].rotation.set(0,0,0);u.els[i].rotation.set(0,0,0);});g.updateMatrixWorld(true);
+    [0,1].forEach(i=>{const a=g.worldToLocal(u.arms[i].getWorldPosition(new T.Vector3())),b=g.worldToLocal(u.els[i].getWorldPosition(new T.Vector3())),c=g.worldToLocal(u.hands[i].getWorldPosition(new T.Vector3()));
+      const a1=Math.atan2(b.x-a.x,-(b.y-a.y)),a2=Math.atan2(c.x-b.x,-(c.y-b.y));G.L[i]={l1:a.distanceTo(b),l2:b.distanceTo(c),a1,a2:a2-a1};});}
+  g.updateMatrixWorld(true);const L=G.L[side],S=g.worldToLocal(sh.getWorldPosition(new T.Vector3())),H=g.worldToLocal(tw.clone()),dx=H.x-S.x,dy=H.y-S.y,l1=L.l1,l2=L.l2;
+  const d=Math.max(Math.abs(l1-l2)+.01,Math.min(l1+l2-.005,Math.hypot(dx,dy))),ph=Math.atan2(dx,-dy),cl=v=>Math.max(-1,Math.min(1,v));
+  const al=Math.acos(cl((l1*l1+d*d-l2*l2)/(2*l1*d))),be=Math.acos(cl((l1*l1+l2*l2-d*d)/(2*l1*l2))),s1=[ph-al,Math.PI-be],s2=[ph+al,-(Math.PI-be)];
+  const so=-Math.cos(s1[0])>-Math.cos(s2[0])?s1:s2,z0=sh.rotation.z,e0=el.rotation.z;
+  sh.rotation.set(sh.rotation.x*(1-k),0,z0+(so[0]-L.a1-z0)*k);el.rotation.set(el.rotation.x*(1-k),0,e0+(so[1]-L.a2-e0)*k);}
+function q3dPelle(t,s,d){const T=THREE,Z=Q3D,on=!!(s&&s.status==="play"&&d.phase==="show"&&d.pelleAt);
+  if(!on){if(Z.gst&&Z.gst.pelle)Z.gst.pelle.g.visible=false;return;}
+  const G=q3dGuest("pelle"),g=G.g,u=g.userData,x=(lkNow()-d.pelleAt)/1000,SH=Z.SH;if(G.at!==d.pelleAt){G.at=d.pelleAt;G.k=0;}
+  if(x<0||x>14.4){g.visible=false;if(x>14.4&&G.k<5){G.k=5;Z.audMode="clap";}return;}
+  const A0=new T.Vector3(0,SH,-4.7),AS=new T.Vector3(-.36,0,1.0),PS=new T.Vector3(.46,SH,1.0),An=Z.anton;g.visible=true;
+  Z.aT=AS.clone();Z.aFocus=x<3.6?g.position:new T.Vector3(.1,0,6);
+  if(x<3.6)q3dGWalk(g,A0,PS,x/3.6,x);
+  else if(x<10.7){q3dStill(g,0);const talk=x<7.4;
+    if(talk){u.arms[1].rotation.set(-.55-.12*Math.sin(x*3.1),0,.3+.15*Math.sin(x*2.3));u.els[1].rotation.set(-.85,0,0);u.head.rotation.set(-.05+.04*Math.sin(x*5),.12*Math.sin(x*1.3),0);}
+    else u.head.rotation.set(0,-.45*gSS(7.4,7.9,x),0);
+    const k=gSS(7.45,8.0,x)*(1-gSS(10.1,10.6,x));if(k>0&&An){An.updateMatrixWorld(true);const sp=An.userData.arms[1].getWorldPosition(new T.Vector3());sp.y+=.075;sp.x-=.02;q3dReach(G,0,sp,k);}
+    if(An&&x>7.6)An.userData.head.rotation.y=.4*(1-gSS(10.2,10.6,x));}
+  else{const f=(x-10.7)/3.6;q3dGWalk(g,PS,A0,f,x);if(f<.1)g.rotation.y=q3dAng(0,Math.PI,f*10);}
+  if(G.k<1&&x>=.3){G.k=1;q3dSay("Men titta – Pelle är här!",2600);Z.audMode="cheer";}
+  if(G.k<2&&x>=3.7){G.k=2;Z.audMode="clap";q3dSay("Hej Anton! Bara så alla vet: FFS betyder Fria Församlingar i Samverkan – inget annat! 😄",3700,null,"Pelle");}
+  if(G.k<3&&x>=7.5){G.k=3;q3dSay("”När pingstdagen kom var de alla samlade på samma plats.” Apg 2:1 – precis som ni ikväll!",3100,null,"Pelle");}
+  if(G.k<4&&x>=10.7){G.k=4;Z.audMode="cheer";q3dSay("Haha! Tack, Pelle! Nu kör vi vidare!",3200);}
+  if(t-Z.lastDrag>4){const tg=x<3.6?g.position.clone().setY(SH+1.45):new T.Vector3(0,SH+1.42,1.0);if(x>10.7)tg.copy(g.position).setY(SH+1.4);
+    q3dAim(new T.Vector3(.05,SH+1.6,3.0),tg);Z.zoomUntil=t+.6;}}
+function q3dLukas(t,s,d){const T=THREE,Z=Q3D,who=d&&(d.lukP||d.spot),P=who&&Z.pods[who],on=!!(s&&s.status==="play"&&d.phase==="show"&&d.lukAt&&P);
+  if(!on){if(Z.gst&&Z.gst.lukas)Z.gst.lukas.g.visible=false;return;}
+  const G=q3dGuest("lukas"),g=G.g,u=g.userData,x=(lkNow()-d.lukAt)/1000,SH=Z.SH;if(G.at!==d.lukAt){G.at=d.lukAt;G.k=0;}
+  if(x<0||x>8.6){g.visible=false;return;}
+  const pp=P.g.position,R=Math.hypot(pp.x,pp.z),dir=new T.Vector3(pp.x,0,pp.z).normalize(),pe=new T.Vector3(dir.z,0,-dir.x),A0=new T.Vector3(0,SH,-4.7),
+    LP=dir.clone().multiplyScalar(R-1.05).setY(SH),yaw=Math.atan2(dir.x,dir.z);g.visible=true;Z.aFocus=g.position;Z.aT=dir.clone().multiplyScalar(Math.max(.6,R-2.7)).add(pe.clone().multiplyScalar(-.9)).setY(0);
+  if(x<2.7)q3dGWalk(g,A0,LP,x/2.7,x,true);
+  else if(x<5.9){q3dStill(g,yaw);const w=Math.sin(x*15);u.arms[1].rotation.set(-.7,0,.28+.16*w);u.els[1].rotation.set(-2.05,0,0);
+    u.arms[0].rotation.set(0,0,-.12);u.els[0].rotation.set(-.2,0,0);u.body.rotation.set(.08,0,0);u.head.rotation.set(.05,.12*Math.sin(x*4),0);}
+  else{const f=(x-5.9)/2.7;q3dGWalk(g,LP,A0,f,x,true);if(f<.1)g.rotation.y=q3dAng(yaw,yaw+Math.PI,f*10);}
+  if(G.k<1&&x>=2.8){G.k=1;Z.audMode="aww";q3dSay("Läs din bibel mer, "+q3dNm(who)+"! 📖",3000,null,"Lukas");}
+  if(G.k<2&&x>=6.0){G.k=2;Z.audMode="clap";}
+  if(t-Z.lastDrag>4){const c=dir.clone().multiplyScalar(R-.3).add(pe.clone().multiplyScalar(1.0)).setY(SH+1.55),tg=(x<2.7||x>5.9?g.position.clone():LP.clone()).setY(SH+1.35);
+    q3dAim(c,tg);Z.zoomUntil=t+.6;}}
 function q3dAskCam(){const T=THREE,Z=Q3D,c=Z.scr,a=Z.R.domElement.clientWidth/Math.max(1,Z.R.domElement.clientHeight),hf=Math.atan(Math.tan(33*Math.PI/180)*a),dist=Math.max(c.h/2/Math.tan(33*Math.PI/180),c.w/2/Math.tan(hf))*1.1;
   q3dAim(new T.Vector3(0,c.y-.5,c.z+dist),new T.Vector3(0,c.y-Math.min(1.3,dist*.14),c.z));}
 function q3dBase(){const s=LEK&&LEK.s,d=s&&s.data;if(Q3D.scr&&s&&s.status==="play"&&d&&d.phase==="ask")q3dAskCam();else q3dHome();}
@@ -6120,7 +6183,7 @@ function q3dFrame(){const Z=Q3D;
   q3dAnton(t,dt);Object.values(Z.pods).forEach(P=>q3dAnim(P,t));
   if(intro)q3dIntro(t,s);else if(arrive)q3dArrive(t,s);else{Z.doorOpen=false;if(Z.meEl)Z.meEl.style.opacity=0;}
   if(!intro&&Z.nmEl)Z.nmEl.style.opacity=0;
-  Z.kidReq=null;q3dLeon(t,s,d);q3dNova(t,s,d);q3dQuip(t,s,d);{const r=Z.kidReq;q3dKid(r&&r.t,r&&r.g,r&&r.dy);}
+  Z.kidReq=null;q3dLeon(t,s,d);q3dNova(t,s,d);q3dPelle(t,s,d);q3dLukas(t,s,d);q3dQuip(t,s,d);{const r=Z.kidReq;q3dKid(r&&r.t,r&&r.g,r&&r.dy);}
   const k=intro||arrive?.11:.06;Z.pos.lerp(Z.tPos,k);Z.yaw=q3dAng(Z.yaw,Z.tYaw,k);Z.pitch+=(Z.tPitch-Z.pitch)*k;
   Z.cam.position.copy(Z.pos);Z.cam.lookAt(Z.pos.x+Math.sin(Z.yaw)*Math.cos(Z.pitch),Z.pos.y+Math.sin(Z.pitch),Z.pos.z+Math.cos(Z.yaw)*Math.cos(Z.pitch));
   Z.beams.forEach((m,i)=>m.opacity=.16+.05*Math.sin(t*1.1+i));q3dAud(t);
@@ -6485,7 +6548,7 @@ const alR=a=>a[Math.floor(Math.random()*a.length)];
 const AK={right:["ratt_1","ratt_2","ratt_3","ratt_4","ratt_5","ratt_6"],wrong:["fel_1","fel_2","","fel_4","fel_5"]};
 function alK(a,k){const ok=a.map((_,i)=>i).filter(i=>ANTON_SND.has(k[i]));const p=ok.length?ok:a.map((_,i)=>i);return p[Math.floor(Math.random()*p.length)];}
 function q3dNm(id){return id===ME.id?(ME.name||"Du"):pName(id);}
-function q3dSay(txt,ms,key){const Z=Q3D;if(key)antonSnd(key);if(!Z.capEl)return;if(!txt){Z.capEl.classList.remove("on");return;}Z.capEl.innerHTML="<b>Anton:</b> "+esc(txt);Z.capEl.classList.add("on");clearTimeout(Z.capT);Z.capT=setTimeout(()=>Z.capEl.classList.remove("on"),ms||4200);}
+function q3dSay(txt,ms,key,who){const Z=Q3D;if(key)antonSnd(key);if(!Z.capEl)return;if(!txt){Z.capEl.classList.remove("on");return;}Z.capEl.innerHTML="<b>"+esc(who||"Anton")+":</b> "+esc(txt);Z.capEl.classList.add("on");clearTimeout(Z.capT);Z.capT=setTimeout(()=>Z.capEl.classList.remove("on"),ms||4200);}
 function q3dLabel(){const Z=Q3D;if(!Z.nameEl)return;const v=new THREE.Vector3();Z.anton.userData.head.getWorldPosition(v);v.y+=.42;v.project(Z.cam);
   const w=Z.R.domElement.clientWidth,h=Z.R.domElement.clientHeight;if(v.z>1||v.x<-1.1||v.x>1.1||v.y<-1.1||v.y>1.1){Z.nameEl.style.opacity=0;return;}
   Z.nameEl.style.opacity=1;Z.nameEl.style.transform="translate("+Math.round((v.x+1)/2*w)+"px,"+Math.round((1-v.y)/2*h)+"px) translate(-50%,-100%)";}
