@@ -155,7 +155,12 @@ document.addEventListener("click",e=>{
   if(t.dataset.user){const u=USERS.find(x=>x.id===t.dataset.user);const grp=MEMBERS.filter(m=>m.profile_id===u.id).map(m=>(GROUPS.find(g=>g.id===m.group_id)||{}).name).filter(Boolean);
     sheet("<h2>"+esc((u.emoji||"")+" "+u.name)+"</h2><p class='mut' style='margin:0'>Registrerad "+new Date(u.created_at).toLocaleString("sv-SE",{dateStyle:"medium",timeStyle:"short"})+"<br>"+u.rounds+" verser · "+u.days+" dagar · "+u.points+" p · senast "+fmtDate(u.last_day)+(u.mara_best?"<br>Längsta maraton: "+u.mara_best:"")+(grp.length?"<br>Grupper: "+esc(grp.join(", ")):"")+"</p>"+
       (u.church&&!u.church_id?"<p style='font-size:13px'>Gammal fritext: <b>"+esc(u.church)+"</b></p>":"")+
-      "<label>Församling</label><select class='inp' id='uc'>"+churchOptions(u.church_id)+"</select><label>Ort</label><input class='inp' id='uo' value='"+esc(u.city||"")+"'><div class='row'><button class='b' data-close>Stäng</button><button class='b pri' id='go'>Spara</button></div>");
+      "<div style='margin:10px 0'><button class='b' id='ukod'>🔑 Visa personlig kod</button><div id='ukodv'></div></div><label>Församling</label><select class='inp' id='uc'>"+churchOptions(u.church_id)+"</select><label>Ort</label><input class='inp' id='uo' value='"+esc(u.city||"")+"'><div class='row'><button class='b' data-close>Stäng</button><button class='b pri' id='go'>Spara</button></div>");
+    $("ukod").onclick=async()=>{try{const k=await rpc("admin_user_code",{p_code:CODE,p_user:u.id});if(!k){toast("Ingen kod hittades");return}
+      const txt="Hej "+u.name+"! Din kod till Versjakten är: "+k+"\nÖppna "+location.origin+location.pathname.replace(/admin\/?$/,"")+" → Logga in med din kod. Spara den gärna, t.ex. med en skärmbild 🙂";
+      $("ukodv").innerHTML="<div style='font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:3px;text-align:center;border:1px dashed currentColor;border-radius:10px;padding:10px;margin:8px 0;user-select:all'>"+esc(k)+"</div><p class='mut' style='font-size:12px;margin:0 0 6px'>Kolla att det verkligen är "+esc(u.name)+" som frågar innan du skickar koden.</p><button class='b pri' id='ukods'>📤 Skicka till spelaren</button>";
+      $("ukods").onclick=async()=>{if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);toast("Meddelandet är kopierat")}catch(e){toast(k)}}}
+      catch(e){toast(/admin_user_code|function/i.test(e.message)?"Kör kod_hjalp.sql i Supabase först":e.message)}};
     $("go").onclick=()=>act("admin_set_user_church",{p_user:u.id,p_church_id:$("uc").value?+$("uc").value:null,p_city:$("uo").value},"Sparat");return}
 });
 CODE=readCode();start();
