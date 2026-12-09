@@ -448,7 +448,8 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 ## 2026-12-09 kväll 2 – gästerna (direkt i vanliga)
 - 🚗 Leon bajsar inte längre: hyss 0 = kör in i en leksaksbil (`q3dLeonCar`, `L.car`), varv runt Anton, "Tut tut!". Kameran under Leon alltid högt uppifrån (`q3dLeonCam`).
 - 👴 Pelle kommer alltid efter fråga 1 (`qzPelleR`). Nytt skämt "på våra möten säger vi inte amen – vi säger AAAAMEN!" (armarna upp), visningen 23,5 s.
-- 🟡 Lukas heter "Lukas Mister": Anton ropar "Och där kommer Lukas Mister!", gul namnskylt (`Z.nmEl` via `q3dTag`), kameran visar när han kommer in. Pelle har också skylt.
+- 🟡 Lukas heter "Lukas Gniste" och har prästdräkt (svart + vit prästkrage, `q3dCollar`, `GUEST.lukas.priest`): Anton ropar "Och där kommer Lukas Gniste!", gul namnskylt (`Z.nmEl` via `q3dTag`), kameran visar när han kommer in. Pelle har också skylt.
+- Barnen (`qzKids`): ett av tre per spel efter fråga 3 – Leon (`d.leon`), Nova (`d.nova`) eller båda hjular över scenen (`d.hjul`, `q3dHjul`, visning 17 s, kamera uppifrån).
 - 41 nya frågor i `SQ` (q102–q142, utan inspelning), bl.a. sifferfrågor (5 000 män, 12 korgar, 30 silvermynt, 153 fiskar).
 
 ## Funktioner
