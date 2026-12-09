@@ -15,5 +15,4 @@ begin
   return new;
 exception when others then return new; -- en misslyckad notis får aldrig stoppa duellen
 end $$;
-drop trigger if exists duels_notify_upd on duels;
-create trigger duels_notify_upd after update of c_done, o_done on duels for each row execute function duels_notify_upd();
+create or replace trigger duels_notify_upd after update of c_done, o_done on duels for each row execute function duels_notify_upd();

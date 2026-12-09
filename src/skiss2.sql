@@ -12,5 +12,4 @@ begin
   return new;
 exception when others then return new; -- en misslyckad notis får aldrig stoppa gissningen
 end $$;
-drop trigger if exists sketch_plays_notify on sketch_plays;
-create trigger sketch_plays_notify after insert on sketch_plays for each row execute function sketch_plays_notify();
+create or replace trigger sketch_plays_notify after insert on sketch_plays for each row execute function sketch_plays_notify();
