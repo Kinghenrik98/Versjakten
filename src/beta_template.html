@@ -285,6 +285,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .chv{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:12px 0;text-align:center}.chv .t{font-size:19px;line-height:1.45}.chv .r{margin-top:10px;font-weight:700;color:var(--accent)}.chv .r small{font-weight:400;color:var(--muted)}
 .chhelp{font-size:12px;color:var(--muted);text-align:center;margin:10px 4px 0;line-height:1.4}
 .mrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:14px;margin-top:10px;width:100%;text-align:left;color:var(--text)}
+.ogh{margin:16px 2px 0;font-size:12px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}.mrow.ogrow{margin-top:8px;border-color:var(--accent)}.mrow.ogrow .t{display:block;font-family:var(--serif);font-size:18px;color:var(--text)}.mrow.ogrow small{display:block;margin-top:3px;color:var(--muted);font-size:13px;line-height:1.45}.ogp.me{color:var(--text);font-weight:700}.ogturn{color:var(--accent);font-weight:700}
 .mrow.mbig{margin-top:12px;padding:16px;border-color:var(--accent);background:linear-gradient(135deg,#2c2418,var(--panel))}.mrow.mbig .ic{font-size:40px}.mrow.mbig .t{display:block;font-family:var(--serif);font-size:22px;color:var(--text);line-height:1.1}.mrow.mbig small{color:var(--muted);font-size:13.5px}.mrow.mbig .arr{font-size:26px}
 #duelInv{border-color:var(--accent);background:var(--accent);color:#1c160d;font-weight:700;animation:dpulse 1.6s infinite}#duelInv b{color:#1c160d}#duelInv .arr{color:#1c160d}
 @keyframes dpulse{50%{transform:scale(1.02)}}
@@ -722,6 +723,7 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
     <div class="streakbig" id="streakBig"></div>
     <div class="week" id="week"></div>
     <button class="bigbtn" id="playCard"></button>
+    <div id="openGames"></div>
     <div id="moreWrap" style="display:none"><div class="moreh"><b>Mer att göra</b><span>svep →</span></div><div class="more" id="moreRow"></div></div>
     <button class="mrow cheer" id="cheerRow" style="display:none"><span class="ic">💛</span><span><b style="color:var(--text)">Känner du dig nere?</b><br><small class="mut">Tryck för ett uppmuntrande bibelord</small></span><span class="mut">›</span></button>
     <button class="mrow" id="duelInv" style="display:none"></button>
@@ -1336,6 +1338,7 @@ function renderHome(){renderHomeAds();
     lr.querySelector("small").textContent="🏅 Femkampen · "+Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>LEKAR[k].name).join(" · ")+" · 🎯 öva på kartan";
     if(dr.nextElementSibling!==lr)dr.after(lr);}
   if(NEWAPP){const pr=$("pushRow"),dr=LEKON?$("lekRow"):$("duelRow"),ir=$("installRow");if(dr.nextElementSibling!==pr)dr.after(pr);if(pr.nextElementSibling!==ir)pr.after(ir);ir.style.display=isApp()?"none":"";}
+  {const og=$("openGames");if(og.previousElementSibling!==$("playCard"))$("playCard").after(og);renderOpen();}
   $("churchRow").style.display=!ME.church_id&&!store.get("vjb_church_ask")?"":"none";
   const pc=$("playCard");pc.classList.remove("grp");delete pc.dataset.gid;
   const hg=homeGroup();
@@ -3525,7 +3528,7 @@ function openDuelMenu(){
   $("duelBody").querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>createDuel(b.dataset.dp));
   renderMyDuels();loadMyDuels().then(renderMyDuels);
 }
-async function loadMyDuels(){if(!DB_ON||!ME)return;try{MYDUELS=await rpc("my_duels",{p_code:ME.code})||[];}catch(e){MYDUELS=[];}if(SCREEN==="home")renderDuelRowInfo();}
+async function loadMyDuels(){if(!DB_ON||!ME)return;MYD_T=Date.now();try{MYDUELS=await rpc("my_duels",{p_code:ME.code})||[];}catch(e){MYDUELS=[];}if(SCREEN==="home"){renderDuelRowInfo();renderOpen();}}
 function myDuelState(x){return !x.me_done?"turn":x.status==="done"?"done":"wait"}
 function renderMyDuels(){const el=$("dMine");if(!el)return;if(!MYDUELS.length){el.innerHTML="";return;}
   const seen=store.get("vjb_duel_seen")||{};
@@ -3536,6 +3539,35 @@ function renderMyDuels(){const el=$("dMine");if(!el)return;if(!MYDUELS.length){e
 function renderDuelRowInfo(){const r=$("duelRow");if(!r)return;const sm=r.querySelector("small");if(!sm)return;const seen=store.get("vjb_duel_seen")||{};
   const turn=MYDUELS.filter(x=>!x.me_done).length,nw=MYDUELS.filter(x=>x.status==="done"&&!seen[x.code]).length;
   sm.textContent=turn?turn+" duell"+(turn>1?"er":"")+" väntar på dig":nw?nw+" nytt resultat":"Live, Blint bokmärke, Färre ord, karta, Vem är jag? och siffror";}
+// 🏅 Pågående spel på startsidan: dueller utan tid från de senaste 3 dagarna med ställningen (duel_board).
+// Kopior av samma utmaning (samma utmanare/typ/frö – kräver oppna.sql som skickar verse) slås ihop till en rad.
+var MYD_T=0,OPEN_B={};
+function openGroups(){const now=Date.now(),G={},out=[];
+  for(const x of MYDUELS){if(x.status==="cancelled"||now-new Date(x.created_at).getTime()>3*864e5)continue;
+    const k=x.verse!=null?x.challenger+"|"+x.kind+"|"+x.verse:x.code;
+    if(!G[k]){G[k]={code:x.code,kind:x.kind,me_done:x.me_done,challenger:x.challenger,opp:x.opponent,n:0};out.push(G[k]);}
+    G[k].n++;if(x.opponent&&x.opponent!==ME.id)G[k].opp=G[k].opp||x.opponent;}
+  return out.slice(0,4);}
+function renderOpen(){const el=$("openGames");if(!el)return;
+  if(!DB_ON||!ME||!NEWDUEL){el.innerHTML="";return;}
+  if(Date.now()-MYD_T>20000)loadMyDuels();
+  const L=openGroups();if(!L.length){el.innerHTML="";return;}
+  el.innerHTML="<div class='ogh'>🎮 Pågående spel</div>"+L.map(g=>{const k=DKIND[g.kind]||DKIND.fri,b=OPEN_B[g.code];
+    if(!b||Date.now()-b.t>30000)openBoard(g.code);
+    const by=g.challenger===ME.id?"":" <span class='mut'>från "+esc(pName(g.challenger))+"</span>";
+    let line;
+    if(!g.me_done)line="<span class='ogturn'>Din tur!</span>";
+    const B=(b&&b.L||[]).filter(r=>r.done||(r.pts||[]).length);
+    if(B.length){B.sort((x,y)=>(y.done-x.done)||((y.score!=null?y.score:dgSum(y.pts))-(x.score!=null?x.score:dgSum(x.pts))));
+      const parts=B.slice(0,4).map((r,j)=>{const me=r.id===ME.id,nm=me?"Du":r.name||pName(r.id),p=r.done&&r.score!=null?r.score:dgSum(r.pts);
+        return "<span class='ogp"+(me?" me":"")+"'>"+(r.done?(j===0&&B.length>1?"🥇 ":""):"⏳ ")+esc(nm)+" "+(r.done?p+" p":"spelar")+"</span>";});
+      line=(line?line+" · ":"")+parts.join(" · ")+(B.length>4?" · +"+(B.length-4):"");}
+    else if(!line)line=g.opp?"Väntar på "+esc(pName(g.opp)):"Ingen har spelat än – skicka länken";
+    return "<button class='mrow ogrow' data-og='"+esc(g.code)+"'><span class='ic'>"+k.ic+"</span><span><b class='t'>"+esc(k.name)+by+"</b><small>"+line+"</small></span><span class='arr'>›</span></button>";}).join("");
+  el.querySelectorAll("[data-og]").forEach(b=>b.onclick=()=>{const s=store.get("vjb_duel_seen")||{};s[b.dataset.og]=1;store.set("vjb_duel_seen",s);acceptDuel(b.dataset.og);});}
+function openBoard(code){const o=OPEN_B[code]||(OPEN_B[code]={t:0,L:null});if(o.busy)return;o.busy=1;o.t=Date.now();
+  rpc("duel_board",{p_code:ME.code,p_duel:code}).then(b=>{o.L=Array.isArray(b)?b:[];}).catch(()=>{o.L=o.L||[];})
+    .finally(()=>{o.busy=0;o.t=Date.now();if(SCREEN==="home")renderOpen();});}
 async function createDuel(opp,kind,n){
   if(!DB_ON||!ME)return;kind=kind||DUEL_KIND;n=n||dnPick(kind);const def=DNS[kind]?DNS[kind].d:1;
   const verse=n!==def&&DNS[kind]?dvSeed(n):DGK[kind]?dgSeedNew():Math.floor(Math.random()*vlen(TODAY)); // nya typer: slumpfrö; annat antal: negativt frö
