@@ -87,7 +87,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     med Nilen/deltat, Röda havet, Suez- och Akababukten, grönt medelhavsklimat, skuggade berg (`mt`), etiketter som syns först vid zoom (`data-z`);
     startvy = Nildeltat–Israel, zoom/panorera `mapView`), `DG_PERS` (61 personer à 5 – de 18 sista (Eva … Kornelius) bara i nya dueller,
     ledtrådar, namnlista `DG_NAMES`) och `DG_TAL` (55 sifferfrågor) får bara fyllas på sist. Färre ord väljer bland de 426 första verserna.
-    - 🌫️ Färre ord: nytt ord var 1,5 s, ✋ Jag vet! → boklista GT/NT, fel bok +3 ord, ge upp/missad = antal ord + 5. Minst ord vinner (score 1000 − ord).
+    - 🌫️ Färre ord: nytt ord var 1,5 s, ✋ Jag vet! → boklista (samma som huvudspelet, `bookPick`), fel bok +3 ord, ge upp/missad = antal ord + 5. Minst ord vinner (score 1000 − ord).
     - 🗺️ Var hände det?: tryck på kartan, 100 − km fel. 5 platser.
     - 🕵️ Vem är jag?: 50/40/30/20/10 p per ledtråd, fel namn −5. Välj namn ur förslagen.
       Sedan 2026-12-08 kväll (v3, `dgV3`: frö > 1900000·1009): **8 ledtrådar**, 80/70/…/10 p – 3 mycket svåra ur `DG_VX` (3 per person) först, sen 2 svåra, 2 medel, 1 lätt.
@@ -300,6 +300,12 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   `wPhon` gör nu också Ä→E, Å/Ö→O, J/Y→I. Förslagen kommer inte ur svaret, så de avslöjar inget.
 - 🕵️ Vem är jag?: 18 nya personer sist i `DG_PERS` + `DG_PX` (Eva, Sara, Isak, Rebecka, Rakel, Boas, Jonatan, Hanna, Jesaja, Jeremia, Nehemja,
   Mordokai, Isebel, Marta, Maria Magdalena, Matteus (även Levi), Barnabas, Kornelius) – bara i nya dueller (gamla frön väljer bland de 43 första).
+
+## 2026-12-09 (direkt i vanliga, ingen flagga)
+- Boklistorna är likadana överallt: huvudspelet (`openBooks`, även maraton/live-duell), Rita & gissa (`drawBookPicker`) och Färre ord
+  (`bookPick`, flikarna GT/NT borttagna) visar alla 66 i en lista med rubrikerna GT/NT och öppnas med gränsen Malaki | Matteus mitt i
+  rutan (`bkStart`, NT-rubriken har klassen `ntH`). Undantag: vald bok → den; kan rätt bok bara ligga i ett testamente → första möjliga.
+  Blint bokmärke har kvar sin stapel (börjar med val av testamente).
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.

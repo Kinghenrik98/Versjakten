@@ -646,7 +646,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .bpk{position:fixed;inset:0;z-index:76;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 .bpkin{background:var(--panel);width:100%;max-width:440px;border-radius:16px 16px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom));max-height:82dvh;display:flex;flex-direction:column;gap:8px}
 .bpktab{display:flex;gap:6px}.bpktab button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--cell);font-weight:700;font-size:14px}.bpktab button.on{border-color:var(--accent);color:var(--accent);background:#2c2418}
-.bpkg{overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bpkg button{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--cell);font-size:13px;padding:4px 3px;overflow-wrap:anywhere;line-height:1.15}.bpkg button:disabled{opacity:.3;text-decoration:line-through}
+.bpkin.books{padding:0 0 max(10px,env(safe-area-inset-bottom));gap:0}.bpkin.books .bpkl{overflow:auto;flex:1;min-height:0}.bpkin.books #bpkX{margin:8px 14px 0;width:auto;flex:none}.bpkg{overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bpkg button{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--cell);font-size:13px;padding:4px 3px;overflow-wrap:anywhere;line-height:1.15}.bpkg button:disabled{opacity:.3;text-decoration:line-through}
 .mapbox{position:relative;flex:1;min-height:280px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#3d342b}.mapbox,.mapbox *{touch-action:none}
 .mapbox svg{display:block;width:100%;height:100%;font-family:var(--sans);font-weight:600}.mapbox .ml{fill:#e8dccb}
 .mpset{margin-bottom:8px}.mpset button{font-size:13px;padding:9px 4px}
@@ -1412,15 +1412,20 @@ function submit(){
     if(st.done){if(MODE==="duel")duelDone(true);else if(MODE==="mara")maraDone(true);else if(MODE==="group")groupRoundDone(true);else finish(true);const nb=earnedBadges().filter(b=>!badgesBefore.includes(b));if(nb.length){const b=BADGES.find(x=>x.id===nb[0]);setTimeout(()=>toast("🏅 Nytt märke: "+b.e+" "+b.name+"!",3200),900);}}
   },wait);
 }
+// alla boklistor öppnas med gränsen GT/NT (Malaki | Matteus) mitt i rutan (sedan 2026-12-09). Undantag: vald bok → den;
+// kan rätt bok bara ligga i ett testamente → första möjliga boken. sc = rutan som scrollar, ok[i] = boken kan vara rätt
+function bkStart(sc,ok,sel){if(!sc)return;const q=i=>sc.querySelector("[data-b='"+i+"'],[data-db='"+i+"']");let el=sel!=null?q(sel):null;
+  if(!el){const L=ok.map((x,i)=>x?i:-1).filter(i=>i>=0);el=L.length&&(L[0]>=39||L[L.length-1]<39)?q(L[0]):sc.querySelector("h4.ntH");}
+  if(!el)return;const a=el.getBoundingClientRect(),b=sc.getBoundingClientRect();
+  sc.scrollTop=Math.max(0,sc.scrollTop+a.top-b.top-(sc.clientHeight-a.height)/2);}
 function openBooks(){
   if(st.done||busy)return;
   const ok=possibleBooks();
   const item=i=>"<button class='bk"+(ok[i]?"":" dim")+(cur.b===i?" sel":"")+"' data-b='"+i+"'"+(NEWDEC&&!ok[i]?" disabled":"")+">"+BOOKS[i]+"</button>";
   let h="<h4>Gamla testamentet</h4><div class='ot'>";for(let i=0;i<39;i++)h+=item(i);
-  h+="</div><h4>Nya testamentet</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);h+="</div><div class='pad-b'></div>";
+  h+="</div><h4 class='ntH'>Nya testamentet</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);h+="</div><div class='pad-b'></div>";
   $("bookList").innerHTML=h;$("bookModal").classList.add("on");
-  const first=cur.b!==null?cur.b:ok.indexOf(true);const el=$("bookList").querySelector("[data-b='"+first+"']");
-  $("bookSheet").scrollTop=el&&st.guesses.length?Math.max(0,el.offsetTop-90):0;
+  $("bookSheet").scrollTop=0;bkStart($("bookSheet"),ok,cur.b);
 }
 $("bookList").onclick=e=>{const b=e.target.closest("button[data-b]");if(!b||b.disabled)return;cur.b=+b.dataset.b;$("bookModal").classList.remove("on");renderGrid();};
 
@@ -3161,9 +3166,9 @@ async function drawBookPicker(){
   const item=i=>"<button class='bk"+(out(i)?" bkx":"")+"' data-db='"+i+"'"+(out(i)?" disabled":"")+">"+BOOKS[i]+"</button>";
   let h=(B.hint?"<div class='bkhint'>💡 "+B.hint+"</div>":"")+
     "<h4 class='"+(only==="ot"?"bklit":only==="nt"?"bkdim":"")+"'>Gamla testamentet"+(only==="ot"?" ✨":"")+"</h4><div class='ot'>";for(let i=0;i<39;i++)h+=item(i);
-  h+="</div><h4 class='"+(only==="nt"?"bklit":only==="ot"?"bkdim":"")+"'>Nya testamentet"+(only==="nt"?" ✨":"")+"</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);
+  h+="</div><h4 class='ntH "+(only==="nt"?"bklit":only==="ot"?"bkdim":"")+"'>Nya testamentet"+(only==="nt"?" ✨":"")+"</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);
   $("drawBookList").innerHTML=h+"</div><div class='pad-b'></div>";$("drawBooks").classList.add("on");if($("drGuess"))$("drGuess").style.visibility="hidden";
-  const first=$("drawBookList").querySelector(".bk:not(.bkx)");if(first&&B.lo>0)first.scrollIntoView({block:"center"});
+  {const sc=$("drawBooks").querySelector(".sheet");sc.scrollTop=0;bkStart(sc,BOOKS.map((x,i)=>!out(i)),null);}
   $("drawBookList").querySelectorAll("[data-db]").forEach(b=>b.onclick=async()=>{const g=+b.dataset.db;$("drawBooks").classList.remove("on");
     try{const r=await rpc("draw_guess",{p_code:ME.code,p_room:DRAW.code,p_book:g});
       if(r.ok&&!r.already){toast("🎉 Rätt! +"+r.points+" p"+(r.secs!=null?" · "+r.secs+" s":"")+(r.first?" · först! ⚡":""),2600);try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(e){}}
@@ -3176,7 +3181,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209083451";
+const APP_VER="20261209083713";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -4002,13 +4007,14 @@ function ordReveal(vi,n,ok){const [b,c,v,t]=VERSES[vi];
   dgShow(dgHead((DG.i)+"/"+DG.plan.length)+"<div class='dgrev'><div class='dgbig'>"+(ok?"✅":"❌")+"</div><h2>"+esc(BOOKS[b]+" "+c+":"+v)+"</h2><div class='dgpts'>"+(ok?n+" ord":"Missad – "+n+" ord")+"</div></div>"+
     "<div class='dgverse'>”"+esc(t)+"”</div>"+(NOTES[vi]?"<div class='mut' style='text-align:center'>"+esc(NOTES[vi])+"</div>":"")+"<div class='sp'></div>"+dgBtnNext());
   $("dgNext").onclick=dgRound;}
-function bookPick(el,bad,cb){let t=0;
-  const draw=()=>{el.innerHTML="<div class='bpk'><div class='bpkin'><div class='bpktab'><button data-t='0' class='"+(t===0?"on":"")+"'>Gamla testamentet</button><button data-t='1' class='"+(t===1?"on":"")+"'>Nya testamentet</button></div><div class='bpkg'>"+
-      BOOKS.map((n,i)=>(t===0?i<39:i>=39)?"<button data-b='"+i+"'"+(bad.includes(i)?" disabled":"")+">"+esc(n)+"</button>":"").join("")+"</div><button class='btn ghost' id='bpkX'>Avbryt</button></div></div>";
-    el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{t=+b.dataset.t;draw();});
-    el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{el.innerHTML="";cb(+b.dataset.b);});
-    $("bpkX").onclick=()=>{el.innerHTML="";cb(null);};};
-  draw();}
+function bookPick(el,bad,cb){ // samma boklista som i huvudspelet (sedan 2026-12-09, förut flikar GT/NT)
+  const item=i=>"<button class='bk"+(bad.includes(i)?" dim":"")+"' data-b='"+i+"'"+(bad.includes(i)?" disabled":"")+">"+esc(BOOKS[i])+"</button>";
+  let h="<h4>Gamla testamentet</h4><div class='ot'>";for(let i=0;i<39;i++)h+=item(i);
+  h+="</div><h4 class='ntH'>Nya testamentet</h4><div class='nt'>";for(let i=39;i<66;i++)h+=item(i);
+  el.innerHTML="<div class='bpk'><div class='bpkin books'><div class='head'>Vilken bok?</div><div class='bpkl'>"+h+"</div><div class='pad-b'></div></div><button class='btn ghost' id='bpkX'>Avbryt</button></div></div>";
+  el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(b.disabled)return;el.innerHTML="";cb(+b.dataset.b);});
+  $("bpkX").onclick=()=>{el.innerHTML="";cb(null);};
+  bkStart(el.querySelector(".bpkl"),BOOKS.map((x,i)=>!bad.includes(i)),null);}
 
 /* --- 🗺️ Var hände det? --- */
 // två kartor: il = Israel–Egypten–Sinai, w = Bibelns värld (Rom–Persien). mapUse(id) väljer vilken mxy/mll/mkm räknar på.
