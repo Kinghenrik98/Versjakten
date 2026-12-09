@@ -138,7 +138,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   "Dina teckningar" visar status och hur många som gissat. Live-läget nås via "⚡ Rita live med kompisar".
   Tabeller `sketches`, `sketch_plays`; RPC `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`,
   `sketch_review_list`, `sketch_review` (intern `sketch_json`). Om RPC:erna saknas faller betan tillbaka till live-läget.
-- 🎲 Lekar (flaggan `NEWLEK`, i båda sedan 2026-12-08, `lek.sql`, `lek.sql`): "Mer att göra" → 🎲 Lekar → välj lek → rum, länk `?lek=KOD`.
+- 🎲 Lekar (flaggan `NEWLEK`, i båda sedan 2026-12-08, `lek.sql`, `lek.sql`): startsidan, kortet 🎲 Lekar under Duell (sedan 2026-12-09) → välj lek → rum, länk `?lek=KOD`.
   Gemensamt rumssystem: tabeller `lek_rooms` (game, status, rev, `data` alla ser, `secret` bara värden), `lek_players`, `lek_moves`
   (drag per steg); RPC `lek_create`, `lek_join`, `lek_state`, `lek_set` (bara värden, kräver aktuell `rev` → inga dubbla poäng;
   `p_add` poäng, `p_reset` ny omgång), `lek_move`. Värdens app styr spelet (`lekHost`): går vidare när alla online svarat eller
@@ -316,6 +316,26 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - **Kvar för Henrik, i den här ordningen:** 1) kör `duell5.sql`, 2) deploya om Edge Function `notify` med hela `src/notify_function.ts`,
   3) kör `duell6.sql`. (Fel ordning skadar inget – notiserna uteblir bara.) Inte testat mot databasen.
 
+## 2026-12-09 – Lekar under Duell + välj antal omgångar (direkt i vanliga, ingen flagga)
+- Startsidan: 🎲 Lekar är ett stort kort (`#lekRow`, `mbig`) direkt under ⚔️ Duell → `lekMenu()`. Lekar och Öva på kartan är borttagna ur "Mer att göra".
+- Lekar-menyn: rubrik "Öva ensam" + kort 🎯 Öva på kartan med grön etikett ÖVNING (`.ovtag`). Övningen: rubrik "🎯 Öva på kartan ÖVNING",
+  välj antal platser 5/10/20/∞ före första platsen (`MP_NS`, `vjb_mp_n`, standard 10), räknare "3/10 · 240 p", resultatruta `mpDone`
+  (poäng av möjliga, snitt km, "poängen sparas inte", Öva igen / Utmana någon i Var hände det?).
+- Dueller – välj antal i duellmenyn (`DNS`, raden `.dnsel`, sparas per typ i `vjb_duel_n`): ⚡ Live bäst av 1/3/5, 🔖 Blint bokmärke 1/3/5 verser,
+  🌫️ Färre ord och 🗺️ Var hände det? 3/5/7/10, 🕵️ Vem är jag? 3/5/7, 🔢 Närmast vinner 5/7/10. Beskrivningarna har `{n}` (`dkDesc`).
+  Standardantalet ger samma frö/vers som förut (gamla appar klarar dem). Annat antal → **negativt frö** `-(q·32 + n)` (`dvSeed`, `dvN`, `duelN`):
+  - Nya duelltyper: `dgPlan` tar `n` frågor; negativa frön räknas som v3 (alla listor, 8 ledtrådar). Kartan: round(n·2/5) på stora kartan.
+  - Live/Blint bokmärke: verserna = `dvVerses(verse)` = dgPick(n, 461, frö) (`DV_POOL`, ändras aldrig). State per vers: `vjb_duel_<kod>_<i>` (`duelStKey`).
+  - Blint bokmärke: efter varje vers "Nästa vers →" (`bbGoOn`), framsteg i `vjb_duel_<kod>_m` = {i, rs}. Resultat `{bbm:1,n,rs:[…+sc]}`,
+    score = summan; resultatrutan har tabell per vers (✅❌ + 🎯 / avstånd). `bbRes1()` = en vers.
+  - ⚡ Live bäst av N (`duell7.sql`, **EJ KÖRD än** – utan den säger appen "kör duell7.sql" och avbryter; bäst av 1 funkar som förut):
+    kolumner `round`, `c_wins`, `o_wins`; `duel_move(..., p_round)` ignorerar drag från förra versen. Först rätt tar versen, missar båda
+    tar flest poäng (lika = ingen). Först till n/2+1, annars efter n verser flest vunna (lika = oavgjort). Ny vers: allt nollställs,
+    `started_at` = now()+6 s. Klienten (`duelNewRound`) visar "Du tog versen! · Du 1 – 0 Oskar · Vers 2 av 3" i nedräkningen (`#dcMsg`),
+    ställningen står vid motståndarens namn. Resultat "Du vann 2–1!".
+- 💬 Viskleken: Omgångar 1/2/3 i lobbyn (`opt`, `d.round`/`d.rounds`, använda verser i `secret.used`, `step` fortsätter räkna uppåt).
+  Övriga lekar hade redan val: Sist kvar 10/15/20 frågor, Bluffversen 3/5/8 rundor, Tidslinjen 6/10/15 kort. Rita live: 1/2/3 varv.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -346,7 +366,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08), `duell6.sql` (EJ KÖRD än 2026-12-09 – kör efter duell5 och efter att `notify` är omdeployad)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08), `duell6.sql` (EJ KÖRD än 2026-12-09 – kör efter duell5 och efter att `notify` är omdeployad), `duell7.sql` (Live bäst av N, EJ KÖRD än 2026-12-09)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
