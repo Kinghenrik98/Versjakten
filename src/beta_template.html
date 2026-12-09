@@ -5127,7 +5127,38 @@ const SQ=[
 ["Hur många år vandrade israeliterna i öknen?",["40","12","70","7"],"4 Mos 14:33",2],
 ["Vad hette ängeln som besökte Maria?",["Gabriel","Mikael","Rafael","Uriel"],"Luk 1:26",3],
 ["Vem släpptes fri i stället för Jesus?",["Barabbas","Lasarus","Malkus","Simon"],"Matt 27:26",3],
-["Vem föll ut genom ett fönster när Paulus predikade länge?",["Eutykus","Silas","Ananias","Onesimos"],"Apg 20:9",4]
+["Vem föll ut genom ett fönster när Paulus predikade länge?",["Eutykus","Silas","Ananias","Onesimos"],"Apg 20:9",4],
+["Ungefär hur många män fick mat av fem bröd och två fiskar?",["5 000","500","12 000","1 000"],"Matt 14:21",2],
+["Hur många korgar med bitar blev över när 5 000 fått mat?",["12","5","7","2"],"Matt 14:20",3],
+["Hur många dagar och nätter regnade det under floden?",["40","7","100","12"],"1 Mos 7:12",2],
+["På hur många dagar skapade Gud himmel och jord?",["6","7","3","40"],"2 Mos 20:11",1],
+["Hur många gånger gick israeliterna runt Jeriko på sjunde dagen?",["7","1","3","12"],"Jos 6:15",3],
+["Hur många silvermynt fick Judas för att förråda Jesus?",["30","10","40","100"],"Matt 26:15",2],
+["Ungefär hur gammal var Jesus när han började sin verksamhet?",["30","12","20","40"],"Luk 3:23",3],
+["Hur många dagar hade Lasarus legat i graven när Jesus kom?",["4","3","1","7"],"Joh 11:17",3],
+["Hur många bröd hade lärjungarna när 4 000 fick mat?",["7","5","12","3"],"Mark 8:5",4],
+["Hur många år regerade kung David?",["40","20","12","70"],"1 Kung 2:11",4],
+["Hur många år tog det för Salomo att bygga templet?",["7","3","20","40"],"1 Kung 6:38",4],
+["För hur många rättfärdiga lovade Gud att skona Sodom?",["10","50","1","100"],"1 Mos 18:32",4],
+["Hur gammal var Abraham när han lämnade Haran?",["75","100","40","120"],"1 Mos 12:4",4],
+["Hur många år tjänade Jakob för att få gifta sig med Rakel första gången?",["7","14","3","20"],"1 Mos 29:20",3],
+["Hur många stora fiskar fanns i nätet när Jesus visade sig vid sjön?",["153","100","77","12"],"Joh 21:11",4],
+["I hur många dagar visade sig Jesus efter uppståndelsen?",["40","3","7","50"],"Apg 1:3",3],
+["Hur gammal var Jesus när han blev kvar i templet?",["12","7","15","30"],"Luk 2:42",2],
+["Vilket träd förbannade Jesus?",["Ett fikonträd","Ett olivträd","En ceder","En palm"],"Mark 11:13",2],
+["Vilken kung byggde det första templet i Jerusalem?",["Salomo","David","Saul","Hiskia"],"1 Kung 6",2],
+["Vem tvingades bära Jesu kors?",["Simon från Cyrene","Josef från Arimatea","Nikodemus","Barabbas"],"Mark 15:21",3],
+["Vem kom till Jesus på natten och fick höra om att födas på nytt?",["Nikodemus","Sackeus","Natanael","Tomas"],"Joh 3",3],
+["Vad hette Moses syster?",["Mirjam","Debora","Sippora","Hanna"],"2 Mos 15:20",3],
+["Vilket djur talade till Bileam?",["Hans åsna","En orm","En korp","Ett lejon"],"4 Mos 22:28",3],
+["Vad hette Lasarus systrar?",["Marta och Maria","Rut och Orpa","Lea och Rakel","Mirjam och Sippora"],"Joh 11:1",2],
+["Vad hette tjänaren som Petrus högg örat av?",["Malkus","Onesimos","Gehasi","Eutykus"],"Joh 18:10",4],
+["Vilken kvinna väckte Petrus upp från de döda i Joppe?",["Tabita","Lydia","Rode","Priskilla"],"Apg 9:40",4],
+["Vem reste med Paulus på andra resan i stället för Barnabas?",["Silas","Markus","Lukas","Titus"],"Apg 15:40",4],
+["Vad hette Abrahams son med Hagar?",["Ismael","Isak","Esau","Midjan"],"1 Mos 16:15",3],
+["I vilken stad byggde människorna ett torn upp mot himlen?",["Babel","Ur","Nineve","Sodom"],"1 Mos 11:9",2],
+["Vem tog över efter Elia som profet?",["Elisa","Jona","Amos","Natan"],"2 Kung 2",3],
+["Vilken kung ville döda barnen i Betlehem?",["Herodes","Pilatus","Augustus","Farao"],"Matt 2:16",2]
 ];
 const QZ_L=["A","B","C","D"];
 /* frågeval (2026-12-09): frågor som Anton läst in först, sen sådana som inte varit med på länge.
@@ -5146,7 +5177,7 @@ function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),d0=
   const base={step:0,round:0,rounds:n,so:Math.floor(Math.random()*997),leon:n>=4?3:0,lk:Math.floor(Math.random()*4),nova:n>=8?6:0,pelle:qzPelleR(n),lu:0,luR:0,seen:seen.slice(-80),cmd:[],cmu:[],start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list};
   if(!QZINTRO)return qzAsk(base,sec);return {data:{...base,step:1,phase:"smink",ends:lkNow()+QZ_SMINK*1000,order:alive},secret:sec};}
 /* 👴 Pelles fråga: 2–9, inte intill Leon (3) eller Nova (6) */
-function qzPelleR(n){const L=n>=4?3:0,N=n>=8?6:0,pc=[...Array(n).keys()].map(i=>i+1).filter(r=>r>=2&&r<=Math.min(n-1,9)&&(!L||Math.abs(r-L)>=2)&&(!N||Math.abs(r-N)>=2));return pc.length?pc[Math.floor(Math.random()*pc.length)]:0;}
+function qzPelleR(n){return n>=2?1:0;}
 function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
   const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
   return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),so:d.so||0,leon:d.leon||0,lk:d.lk||0,nova:d.nova||0,pelle:d.pelle||0,lu:d.lu||0,luR:d.luR||0,seen:qzDedupe([...(d.seen||[]),q]).slice(-80),cmd:d.cmd||[],cmu:d.cmu||[],start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),

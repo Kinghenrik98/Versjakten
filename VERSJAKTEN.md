@@ -447,8 +447,9 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 
 ## 2026-12-09 kväll 2 – gästerna (direkt i vanliga)
 - 🚗 Leon bajsar inte längre: hyss 0 = kör in i en leksaksbil (`q3dLeonCar`, `L.car`), varv runt Anton, "Tut tut!". Kameran under Leon alltid högt uppifrån (`q3dLeonCam`).
-- 👴 Pelle: nytt skämt "på våra möten säger vi inte amen – vi säger AAAAMEN!" (armarna upp), visningen 23,5 s.
+- 👴 Pelle kommer alltid efter fråga 1 (`qzPelleR`). Nytt skämt "på våra möten säger vi inte amen – vi säger AAAAMEN!" (armarna upp), visningen 23,5 s.
 - 🟡 Lukas heter "Lukas Mister": Anton ropar "Och där kommer Lukas Mister!", gul namnskylt (`Z.nmEl` via `q3dTag`), kameran visar när han kommer in. Pelle har också skylt.
+- 41 nya frågor i `SQ` (q102–q142, utan inspelning), bl.a. sifferfrågor (5 000 män, 12 korgar, 30 silvermynt, 153 fiskar).
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
