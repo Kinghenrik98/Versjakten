@@ -208,7 +208,26 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
       0–4,5 s `smkExitStart/Step` – figuren vinkar, dörren öppnas och arenan syns genom den (portal: `q3dPortalCam` ritar arenan från tunneln, `q3dPortalCopy` kopierar till dörrytan `SMK.ptx`),
       kameran åker fram tills dörrytan fyller bilden och arenans kamera tar över i samma bild (`smkExitEnd(true)`, fov lånas och går tillbaka till 66) → kameran följer en bakifrån hela vägen till pallen (`Z.fdir`)
       → när alla står (`walkEnd`): Anton "Hej och välkomna!" (`hejEnd`) → jingeln (`jEnd`) → namn → regler → första frågan (`q3dIntroLen`). Andras figurer hämtas om vid introt (`AVTRIED` nollas).
-      💩 Leon (2026-12-09): `d.leon` = slumpad fråga 4–6 (sätts i `qzStart` om ≥5 frågor). I visningen efter den frågan (inte sista) blir den 16 s och får `leonAt`: en blond femåring springer in ur tunneln, bajsar mitt på scenen och springer ut med armarna i luften (`q3dLeon`, Anton: "LEON!! Inte mitt på scenen!"). 2D-läget visar en textrad.
+      💩 Leon (2026-12-09, ändrad kväll): `d.leon` = fråga 3 (om ≥4 frågor), Leon i tomteluva + jultröja. Visningen 18 s med `leonAt`. Hysset slumpas per spel (`d.lk`):
+      0 bajsar mitt på scenen, 1 dansar (snurr, disco, hopp), 2 kastar tre snöbollar på Anton, 3 sätter en tomteluva på Antons huvud (`L.hat`, sitter kvar resten av spelet).
+      Springer sen ut med armarna i luften – pratbubbla "God juuul! 🎅" (`q3dKid`). Repliker i `LEON_SAY`/`LEON_BUB`, 2D-text `LEON_2D`.
+      🧸 Nova + Antonia (2026-12-09 kväll): `d.nova` = fråga 6 (om ≥8 frågor; aldrig samma gång som Leon), visningen 20 s med `novaAt`. Nova (nästan bebis, rosa prickig klänning)
+      tultar ut ur tunneln med en nalle, lägger den vid Antons fötter (Anton går till `N.AN`), springer ut igen – Antonia (blont långt hår) springer efter, fångar henne, lyfter upp
+      henne och bär ut henne (`q3dNova`/`q3dNovaMk`). Pratbubblor via `Z.kidReq` (en åt gången). Nallen ligger kvar på scenen resten av spelet.
+      🎤 Antons roliga kommentar (2026-12-09 kväll, utöver `d.spot`): i varje visning utan Leon/Nova och inte sista väljer värden (`qzQuip`) en annan spelare än `d.spot`
+      (roterar, `d.cmd`) och en rad ur `QZ_Q` (snabbast, fel svar, inget svar, leder, hatt/tröja/glasögon/skägg/fluga … ur figuren, annars allmänna; använda rader `d.cmu`).
+      `d.cm={p,k,g,t}`, visas vid `d.cmAt` (5,4 s in). 3D: `q3dQuip` – kameran på spelaren, Anton säger raden (ljud: bara `namn_…`), spelaren gör gest `g` (`P.qg` i `q3dAnim`). 2D: "🎤 Anton: …".
+      ⏱ Visningen mellan frågorna 16 s (`QZ_SHOW`, var 9 s), sista 9 s. **Värden har ingen Nästa-knapp längre** – allt går automatiskt ("Nästa fråga kommer strax…").
+      🎙️ Frågeval (`qzPickList`): inspelade frågor (`ANTON_MS`) först, sen sådana som inte varit med på länge. Mellannivån har inga inspelningar → lånar inspelade lätta frågor
+      så länge de inte varit med. Sedda frågor: värdens `vjb_qz_seen` (80 senaste) + rummets `d.seen` (följer med "Spela igen"). Första spelet = 10 inspelade frågor.
+      🗣️ Anton säger bara förnamnet (`q3dFirst`; "Ulf Johansson" → "Ulf", `namn_ulf`).
+      🚪 Sminkrummet → direkt ut (2026-12-09 kväll, ersätter "alla går ut samtidigt"): stor grön pulserande knapp "🚪 Klar – gå in i studion!" (`.smkgobtn`), även längst ner i
+      Ändra utseende (där heter den vanliga knappen "✓ Spara"). Klar → `qzReady()`: `lekMove({ready:1,t})` + dörr-animationen direkt; man går ut till sin pall och ser arenan
+      (`q3dArrive`, helskärm, rad "⏳ Väntar på …" `#qzWt`, musiken på `SND_V.up`) och de andra komma ut när de trycker Klar ("Och där kommer Valter!"). Värden lägger ut
+      klar-tiderna i `d.rt` (lek_state visar bara egna drag för icke-värdar). Promenaden börjar `QZ_GOD`=3,75 s efter Klar (`q3dWalk`, högst `QZ_WALK`=6,4 s). När alla är klara
+      eller 60 s gått → `intro` med `rt` (saknade = t0, går ut då) och `w` = när sista står vid pallen. Intro (`q3dIntroLen(n,w)`): hej → jingel → "Här är de som spelar idag!"
+      → **svep** (`q3dSweepCam`: kameran högt på andra sidan scenen, 2–3 pallar i bild, i vinkelordning) där alla vinkar (`q3dWave`) och den som ropas upp gör en rolig gest
+      ur `QZ_FUN` (hopp, dab, muskler, hönsdans, robot, snurr, disco, flygplan, jazzhänder, bugning, klapp, skratt – ordningen roterar med t0) + gul namnskylt (`Z.nmEl`) → regler → första frågan.
       Musik i sminkrummet: `ljud/smink.mp3` (Henriks "Makeup Lobby", loop, volym `SMKMUS.vol` .16, tonas ut när fasen byts; `smkMusic`). Ingen jingel i sminkfasen.
       Sminkrummet: fliken 🎉 Outfit (`AVERA`/`AVFIT`: Bibeltid, 60-, 70-, 80-, 90-, 00-tal, Nu, Svenskt – slumpar färdig outfit), hattar `pb` pannband, `mk` midsommarkrans, `sm` studentmössa, `bh` bucket hat.
       Titta på figurer utan att spela: kör `await eval(await (await fetch('src/skiss_ansikte.js')).text())` i konsolen (galleri; `window.__figs` = egna figurer).

@@ -421,7 +421,14 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .avsw{display:flex;gap:8px;overflow-x:auto;padding:4px 3px 6px}.avsw b{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.18)}
 .avsw b.on{outline:2.5px solid #fff;outline-offset:2px}.avsw b.no{background:#2a2420;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;font-weight:400}
 .avfoot{display:flex;gap:8px;margin-top:16px}.avfoot .btn{margin-top:0}.avself{flex:none;width:112px;line-height:46px;text-align:center}
-#avScr .avgo{flex:1;background:linear-gradient(#ffe27a,#ffd23f 50%,#eab21f);color:#2b1c00;font-weight:800}
+#avScr .avgo{flex:1;background:linear-gradient(#ffe27a,#ffd23f 50%,#eab21f);color:#2b1c00;font-weight:800}#avScr .avgo.avsm{flex:1;background:var(--cell);color:var(--text);border:1px solid var(--line)}
+.btn.smkgobtn{display:block;width:100%;margin-top:12px;padding:19px 12px;font-size:21px;font-weight:900;border-radius:18px;border:0;background:linear-gradient(#8dffb0,#2fd46a 55%,#18a048);color:#04210f;box-shadow:0 8px 26px rgba(47,212,106,.45),inset 0 2px 0 rgba(255,255,255,.5);animation:smkpls 1.7s ease-in-out infinite}
+.btn.smkgobtn:disabled{animation:none;opacity:.6}
+@keyframes smkpls{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.qzwt{position:fixed;z-index:6;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:rgba(6,10,34,.78);border:1px solid rgba(255,210,63,.4);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.q3dkid{position:absolute;left:0;top:0;background:#fff;color:#2a1a3a;border-radius:12px;padding:5px 10px;font-weight:900;font-size:15px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .2s;box-shadow:0 3px 12px rgba(0,0,0,.4);z-index:2}
+.q3dkid:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.q3dnm{color:#ffd23f;font-size:22px;text-shadow:0 2px 4px #000,0 0 14px rgba(255,210,63,.7);letter-spacing:.5px}
 #qzT.rd b{opacity:.55;font-size:22px}
 .q3dsnd{position:absolute;left:8px;bottom:8px;border:1px solid #2f4fa0;background:rgba(8,20,64,.7);color:#fff;border-radius:8px;font-size:14px;padding:3px 7px;z-index:3}
 #lekScr.qzintro .q3dsnd{bottom:auto;top:calc(env(safe-area-inset-top) + 62px);left:auto;right:12px}
@@ -4828,7 +4835,7 @@ async function lekPoll(){
 function lekInput(s){const d=s.data||{};return s.status==="play"&&["write","vote","place","guess","ask","pick","smink"].includes(d.phase);}
 function lekLeft(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||!d.ends||s.status!=="play")return null;if(d.go&&lkNow()<d.go)return Math.round((d.ends-d.go)/1000);return Math.max(0,Math.ceil((d.ends-lkNow())/1000));}
 function lekChips(){const s=LEK.s,inp=lekInput(s);const qa=s.game==="qz"&&s.status==="play"&&s.data&&s.data.alive;return s.players.map(p=>"<span class='"+(inp&&s.done.includes(p.id)?"ok":"")+(p.online&&!(qa&&!qa.includes(p.id))?"":" off")+"'>"+(qa&&!qa.includes(p.id)?"❌ ":"")+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(inp&&s.done.includes(p.id)?" ✓":"")+"</span>").join("")}
-function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",lekDone(LEK.s,id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}
+function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",lekDone(LEK.s,id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();if($("qzWt")&&LEK.s.data&&LEK.s.data.phase==="smink")$("qzWt").textContent=qzWaitTxt(LEK.s);const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}
 setInterval(()=>{if(LEK&&LEK.s&&$("lkTime")){const l=lekLeft();$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}},500);
 setInterval(()=>{if(LEK&&LEK.readUntil&&lkNow()>=LEK.readUntil){LEK.readUntil=0;lekRender();}const s=LEK&&LEK.s,on=!!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="ask"&&s.data.ends&&$("lekScr")&&$("lekScr").classList.contains("on"));let qt=$("qzT");
   if(!qt){if(!on)return;qt=document.createElement("div");qt.id="qzT";qt.innerHTML="<svg viewBox='0 0 70 70'><circle class='bg' cx='35' cy='35' r='30'/><circle class='fg' cx='35' cy='35' r='30' stroke-dasharray='188.5'/></svg><b></b>";document.body.appendChild(qt);}
@@ -4842,6 +4849,8 @@ function lekExpected(s){const on=s.players.filter(p=>p.online).map(p=>p.id),o=s.
 function lekDone(s,id){return s.game==="qz"&&!(s.data&&s.data.phase==="smink")?(s.moves||[]).some(m=>m.p===id&&m.d&&m.d.o!=null&&m.d.o>=0):s.done.includes(id);}
 function lekHost(force){const s=LEK.s,d=s.data;if(LEK.busy||!d||!d.phase||d.phase==="end")return;
   const late=d.ends&&lkNow()>=d.ends;
+  if(s.game==="qz"&&d.phase==="smink"&&!late){const rt=d.rt||{},nw={};(s.moves||[]).forEach(m=>{if(m.d&&m.d.ready&&rt[m.p]==null)nw[m.p]=qzRtClamp(m.d.t);});
+    const ex=lekExpected(s);if(Object.keys(nw).length&&!(ex.length&&ex.every(id=>lekDone(s,id)))){lekSet("play",{...d,rt:{...rt,...nw}},s.secret||{});return;}}
   if(!force){if(lekInput(s)){const ex=lekExpected(s);if(!late&&!(ex.length&&ex.every(id=>lekDone(s,id))))return;}else if(!late)return;}
   ({bluff:bluffNext,tid:tidNext,visk:viskNext,qz:qzNext})[s.game](s);}
 async function lekStart(){const s=LEK.s,d=s.data||{},G=LEKAR[s.game];let r;
@@ -5111,15 +5120,74 @@ const SQ=[
 ["Var led Paulus skeppsbrott?",["Malta","Kreta","Cypern","Sicilien"],"Apg 28:1",4]
 ];
 const QZ_L=["A","B","C","D"];
-function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),a=2,b=3,c=Math.ceil((n-5)/2),e=n-5-c;
-  const lv=(l,k)=>lkShuf([...SQ.keys()].filter(i=>SQ[i][3]===l)).slice(0,k);
-  const base={step:0,round:0,rounds:n,so:Math.floor(Math.random()*997),leon:n>=5?4+Math.floor(Math.random()*Math.min(3,n-4)):0,start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]};
+/* frågeval (2026-12-09): frågor som Anton läst in först, sen sådana som inte varit med på länge.
+   Mellannivån saknar inspelningar → där lånas inspelade lätta frågor så länge de inte varit med. Sedda frågor: värdens vjb_qz_seen + rummets d.seen. */
+function qzRec(i){return !!ANTON_MS["q"+String(i+1).padStart(3,"0")];}
+function qzDedupe(a){const r=[];a.forEach(x=>{if(typeof x!=="number")return;const k=r.indexOf(x);if(k>=0)r.splice(k,1);r.push(x);});return r;}
+function qzPickList(n,seen){const a=2,b=3,c=Math.ceil((n-5)/2),e=n-5-c,last={},used=new Set(),out=[];(seen||[]).forEach((q,k)=>last[q]=k+1);
+  const sc=(i,l)=>(last[i]?1e6+last[i]*10:0)+(qzRec(i)?0:1000)+(SQ[i][3]===l?0:500)+Math.random();
+  [[1,a],[2,b],[3,c],[4,e]].forEach(([l,k])=>{for(let j=0;j<k;j++){let best=-1,bs=Infinity;
+    SQ.forEach((Q,i)=>{if(used.has(i))return;if(Q[3]!==l&&!(l===2&&Q[3]===1&&qzRec(i)&&!last[i]))return;const v=sc(i,l);if(v<bs){bs=v;best=i;}});
+    if(best<0)break;used.add(best);out.push(best);}});
+  return out;}
+function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),d0=s.data||{};
+  let loc=store.get("vjb_qz_seen");if(!Array.isArray(loc))loc=[];const seen=qzDedupe([...loc,...(Array.isArray(d0.seen)?d0.seen:[])]),list=qzPickList(n,seen);
+  try{store.set("vjb_qz_seen",qzDedupe([...seen,...list]).slice(-80));}catch(e){}
+  const base={step:0,round:0,rounds:n,so:Math.floor(Math.random()*997),leon:n>=4?3:0,lk:Math.floor(Math.random()*4),nova:n>=8?6:0,seen:seen.slice(-80),cmd:[],cmu:[],start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list};
   if(!QZINTRO)return qzAsk(base,sec);return {data:{...base,step:1,phase:"smink",ends:lkNow()+QZ_SMINK*1000,order:alive},secret:sec};}
 function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
   const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
-  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),so:d.so||0,leon:d.leon||0,start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
+  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),so:d.so||0,leon:d.leon||0,lk:d.lk||0,nova:d.nova||0,seen:qzDedupe([...(d.seen||[]),q]).slice(-80),cmd:d.cmd||[],cmu:d.cmu||[],start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
     q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used,lives:d.lives},secret:{...sec,ans}};}
 const QZ_SMINK=60;
+/* 2026-12-09 kväll: var och en går ut i studion när den trycker Klar (klar-tid rt, värden lägger ut den i d.rt). Promenaden börjar QZ_GOD s
+   efter Klar (dörr-animationen i sminkrummet = SMK_EXIT − SMK_LEAD) och tar högst QZ_WALK s. Visningen mellan frågorna: QZ_SHOW s. */
+const QZ_GOD=3.75,QZ_WALK=6.4,QZ_SHOW=16;
+function qzRtClamp(t){const n=lkNow();t=+t;return t&&t>n-120e3&&t<=n+3e3?Math.min(t,n):n;}
+function qzInStudio(s){const d=(s&&s.data)||{};return !(d.all||[]).includes(ME.id)||(s.done||[]).includes(ME.id);}
+function qzWaitTxt(s){const d=s.data||{},wait=(d.all||[]).filter(id=>!s.done.includes(id)),l=lekLeft();
+  if(!wait.length)return "✓ Alla är här – nu börjar vi!";const nm=wait.map(id=>id===ME.id?"dig":q3dFirst(id));
+  return "⏳ Väntar på "+(nm.length>3?nm.slice(0,3).join(", ")+" m.fl.":nm.length>1?nm.slice(0,-1).join(", ")+" och "+nm[nm.length-1]:nm[0])+"…"+(l!=null?" ("+l+" s)":"");}
+async function qzReady(){const s=LEK&&LEK.s;if(!s||s.game!=="qz"||s.status!=="play"||!s.data||s.data.phase!=="smink"||s.done.includes(ME.id)||LEK.rdyBusy)return;
+  LEK.rdyBusy=1;const rt=lkNow();LEK.myRt={st:s.data.step,t:rt};
+  if(q3dOk()&&window.THREE&&SMK.R)try{smkExitStart(rt,rt);}catch(e){}
+  const ok=await lekMove({ready:1,t:rt});LEK.rdyBusy=0;if(!ok){LEK.myRt=null;const o=$("smkExit");if(o)o.remove();SMK.ex=null;}lekRender();}
+/* 🎤 Antons roliga kommentar om en spelare i pausen mellan frågorna (värden väljer: d.cm = {p,k,g,t}, visas vid d.cmAt) */
+const QZ_Q={
+ hat:{ke:"{n} har keps på sig. Vänd den bak och fram, så går det fortare!",mo:"{n}, mössa inomhus? Fryser du – eller är det nerverna?",co:"{n} – snygg cowboyhatt! Var har du parkerat hästen?",
+  kr:"{n} har krona på sig. Är det kung Salomo som tävlar idag?",tl:"{n} har redan tomteluvan på sig. Har du med dig någon julklapp till mig?",ko:"{n} har kockmössa. Var det du som bakade bröden till de femtusen?",
+  pa:"{n} har partyhatt på sig. Firar du redan? Det är långt kvar!",hh:"{n} i hög hatt – vilken stil! Har du en kanin i den också?",vi:"{n} har vikingahjälm. Nu blir jag faktiskt lite rädd…",
+  so:"{n}, sombrero! Är det så varmt under strålkastarna?",pb:"{n} har pannband – redo för gympa i pausen?",mk:"{n} har midsommarkrans – mitt i december! Modigt!",
+  sm:"{n} har studentmössan på sig. Nu ska vi se om du tar examen i Bibelkunskap!",bh:"{n} i bucket hat – ska du till stranden efteråt?"},
+ top:{j:"{n}, vilken jultröja! Tomten blir avundsjuk.",f:"{n} har fotbollströja med nummer tio. Lagkapten i Bibelkunskap?",r:"{n} har kommit i bibeldräkt! Du har verkligen levt dig in i det här.",
+  k:"{n} i kavaj – det här är ju nästan Nobelfesten!",d:"{n} – vilken fin klänning! Är det bröllopet i Kana idag?",h:"{n} har hoodien på sig. Mysigt – men somna inte nu!"},
+ x:{g:"{n} har glasögon. Ser du svaren bättre då, eller?",b:"{n}, fint skägg! Nästan som Mose.",hp:"{n}, ta av hörlurarna – det är jag som pratar nu!",fl:"{n} har fluga! Du är finast i hela studion.",
+  sl:"{n} har slips. Ska du predika efteråt?",sc:"{n} har halsduk – det drar visst från dörren.",blm:"{n} har Hawaiiskjorta. Någon längtar efter sommaren!"},
+ fast:"{n} var snabbast av alla! Trycker du innan jag ens har läst klart?",
+ miss:"{n}, minus tio – men ingen fara! Det står i Bibeln att man ska förlåta sjuttio gånger sju.",
+ none:"{n}, du hann inte svara! Sov du, eller bad du?",
+ lead:"{n} leder just nu! Publiken – ska vi låta det vara så?",
+ gen:["{n}, vinka till publiken!","{n} ser lite nervös ut. Ta ett djupt andetag – det är bara Bibeln!","{n}, jag såg dig läsa Tredje Mosebok på bussen i morse. Imponerande!",
+  "{n} har tränat hela veckan inför det här. Eller hur?","{n}, din mamma ringde precis – hon säger lycka till!","{n} ser ut att vara redo. Eller hungrig. Svårt att säga.",
+  "{n}, säg hej till kameran – hela Sverige tittar!","{n} har den finaste pallen i studion. Jag säger bara det.","{n}, jag hörde att du kan alla Bibelns 66 böcker utantill. Stämmer det?",
+  "{n}, om du vinner får du låna min mikrofon en stund!","{n} – ler du eller grimaserar du? Svårt att se härifrån.","{n}, publiken älskar dig. Hör du applåderna?"]};
+// gest för den som får kommentaren (q3dGest): 0 vinkar, 5 visar musklerna, 8 bugar, 11 jazzhänder, 12 rycker på axlarna, 13 skrattar
+const QZ_QG={fast:5,miss:12,none:12,lead:8,hat:13,top:13,x:13,gen:[0,12,8,5,0,13,0,8,12,11,13,0]};
+function qzQuip(s,d,c){const ids=(c.alive||[]).filter(id=>s.players.some(p=>p.id===id));if(!ids.length)return null;if(ids.length>1&&c.spot&&ids.includes(c.spot)&&ids.length>1)ids.splice(ids.indexOf(c.spot),1);  // inte samma som Anton nyss pratade med
+  const done=d.cmd||[],used=new Set(d.cmu||[]),fresh=ids.filter(id=>!done.includes(id)),pool=fresh.length?fresh:ids.filter(id=>id!==done[done.length-1]),cand=pool.length?pool:ids;
+  const p=cand[Math.floor(Math.random()*cand.length)],L=[],add=(k,t,g,w)=>{if(t&&!used.has(k))L.push({k,t,g,w:w||1});};
+  const sc=id=>{const x=s.players.find(q=>q.id===id);return (x?x.score:0)+((c.add||{})[id]||0);},right=c.right||[];
+  if(right.includes(p)&&right.length>1){const f=right.filter(id=>c.pt[id]!=null).sort((a,b)=>c.pt[a]-c.pt[b])[0];if(f===p)add("fast",QZ_Q.fast,QZ_QG.fast,3);}
+  if((c.wrong||[]).includes(p))add("miss",QZ_Q.miss,12,2);else if(c.picks[p]==null)add("none",QZ_Q.none,12,1.5);
+  if(ids.length>1&&d.round>=2){const top=Math.max(...ids.map(sc));if(top>0&&sc(p)===top&&ids.filter(id=>sc(id)===top).length===1)add("lead",QZ_Q.lead,QZ_QG.lead);}
+  const av=avOf(p);if(av){const v=k=>avV(av,k),ht=v("ht"),tp=v("tp");
+    if(ht&&QZ_Q.hat[ht])add("h_"+ht,QZ_Q.hat[ht],QZ_QG.hat,2);if(tp!=="t"&&QZ_Q.top[tp])add("t_"+tp,QZ_Q.top[tp],QZ_QG.top,1.5);
+    if(v("g"))add("x_g",QZ_Q.x.g,QZ_QG.x);if(v("b")&&v("bs")!=="s")add("x_b",QZ_Q.x.b,QZ_QG.x);if(v("hp"))add("x_hp",QZ_Q.x.hp,QZ_QG.x);
+    if(v("ti")==="fl")add("x_fl",QZ_Q.x.fl,QZ_QG.x);if(v("ti")==="sl")add("x_sl",QZ_Q.x.sl,QZ_QG.x);if(v("sc"))add("x_sc",QZ_Q.x.sc,QZ_QG.x);if(v("pt")==="blm")add("x_blm",QZ_Q.x.blm,QZ_QG.x);}
+  QZ_Q.gen.forEach((t,i)=>add("g"+i,t,QZ_QG.gen[i],.6));
+  if(!L.length)QZ_Q.gen.forEach((t,i)=>L.push({k:"g"+i,t,g:QZ_QG.gen[i],w:1}));
+  let r=Math.random()*L.reduce((a,x)=>a+x.w,0),q=L[L.length-1];for(const x of L){r-=x.w;if(r<=0){q=x;break;}}
+  return {p,k:q.k,g:q.g,t:q.t.split("{n}").join(q3dFirst(p))};}
 /* 🎵 bakgrundsmusik i Sist kvar (ljud/smink.mp3, loop), sedan 2026-12-09 under HELA spelet:
    sminkrummet 0,16 → går upp (0,24) när alla går in → tonas ner under Antons hej och ut helt under jingeln → ligger lågt (0,07) resten av spelet.
    Jingeln spelas på 0,75 (förut 1) och tonas ut de sista 1,5 s. Volymen går via Web Audio (GainNode) så den fungerar även på iPhone. */
@@ -5134,8 +5202,8 @@ function sndGo(T){if(!T.el.paused)return;const p=T.el.play();if(p&&p.catch)p.cat
 function sndInit(){if(SND.bed)return;SND.bed=sndTrack("ljud/smink.mp3",true);SND.jgl=sndTrack("ljud/jingel.mp3",false);SND.jgl.el.addEventListener("ended",()=>{SND.jl=0;});}
 /* önskad nivå för musiken just nu (null = stoppa) */
 function sndTarget(){const s=LEK&&LEK.s;if(document.hidden||store.get("vjb_mute")||!s||s.game!=="qz"||!$("lekScr").classList.contains("on"))return null;
-  const d=s.data||{};if(s.status==="done")return SND_V.low;if(s.status!=="play")return null;if(d.phase==="smink")return SND_V.smk;
-  if(d.phase==="intro"&&d.t0){const it=(lkNow()-d.t0)/1000,L=q3dIntroLen((d.all||[]).length);if(it<L.walkEnd-.8)return SND_V.up;if(it<L.hejEnd-.6)return SND_V.duck;if(it<L.jEnd-.3)return 0;}
+  const d=s.data||{};if(s.status==="done")return SND_V.low;if(s.status!=="play")return null;if(d.phase==="smink")return qzInStudio(s)?SND_V.up:SND_V.smk;
+  if(d.phase==="intro"&&d.t0){const it=(lkNow()-d.t0)/1000,L=q3dIntroLen((d.all||[]).length,d.w);if(it<L.walkEnd-.8)return SND_V.up;if(it<L.hejEnd-.6)return SND_V.duck;if(it<L.jEnd-.3)return 0;}
   return SND_V.low;}
 function sndJingle(off){if(store.get("vjb_mute"))return;sndInit();const J=SND.jgl;try{J.el.currentTime=Math.max(0,off||0);}catch(e){}
   SND.jl=1;sndSet(J,SND_V.jgl);const p=J.el.play();if(p&&p.catch)p.catch(()=>{SND.jl=0;vjPlay("ljud/jingel.mp3",off,SND_V.jgl);});}
@@ -5148,7 +5216,10 @@ setInterval(()=>{const tg=sndTarget(),B=SND.bed;
 document.addEventListener("pointerdown",()=>{if(sndTarget()==null)return;sndCtx();sndInit();if(SND.bed.el.paused)sndGo(SND.bed);
   const J=SND.jgl;if(!J.ok&&!SND.jl){J.ok=1;const p=J.el.play();if(p&&p.then)p.then(()=>{if(!SND.jl){J.el.pause();try{J.el.currentTime=0;}catch(e){}}}).catch(()=>{J.ok=0;});}},true);
 function qzNext(s){const d=s.data,sec=s.secret||{};
-  if(d.phase==="smink"){const t0=lkNow()+700;lekSet("play",{...d,step:d.step+1,phase:"intro",t0,ends:t0+Math.round(q3dIntroLen(d.alive.length).total*1000)},sec);return;}
+  if(d.phase==="smink"){const t0=lkNow()+700,rt=Object.assign({},d.rt||{});
+    (s.moves||[]).forEach(m=>{if(m.d&&m.d.ready&&rt[m.p]==null)rt[m.p]=qzRtClamp(m.d.t);});(d.all||[]).forEach(id=>{if(rt[id]==null)rt[id]=t0;});
+    const last=Math.max(t0,...(d.all||[]).map(id=>rt[id])),w=Math.max(.3,Math.round(((last-t0)/1000+QZ_GOD+QZ_WALK)*10)/10);
+    lekSet("play",{...d,step:d.step+1,phase:"intro",t0,w,rt,ends:t0+Math.round(q3dIntroLen(d.alive.length,w).total*1000)},sec);return;}
   if(d.phase==="intro"){const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);return;}
   if(d.phase==="ask"){const ans=sec.ans,picks={},pt={},used=[...d.used];
     (s.moves||[]).forEach(m=>{if(!d.alive.includes(m.p))return;const o=m.d&&m.d.o,t=m.d&&m.d.t!=null?+m.d.t:null;
@@ -5161,8 +5232,10 @@ function qzNext(s){const d=s.data,sec=s.secret||{};
     // 🎙️ Anton pratar med EN spelare per fråga – samma för alla, turas om (online först)
     const onl=new Set(s.players.filter(p=>p.online).map(p=>p.id)),cand=alive.filter(p=>onl.has(p)),cl=cand.length?cand:alive,spot=cl.length?cl[(d.round-1+(d.so||0))%cl.length]:null;
     const final=!alive.length||d.round>=d.rounds;
-    const leonNow=!!d.leon&&d.leon===d.round&&!final&&NEW3D;
-    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+(leonNow?16e3:9e3),...(leonNow?{leonAt:lkNow()+5200}:{}),ans,picks,alive,order:alive,out:d.out||[],outNow,lost:[],lives,allMiss,used,final,gain:add,spot},sec,add);return;}
+    const leonNow=!!d.leon&&d.leon===d.round&&!final&&NEW3D,novaNow=!leonNow&&!!d.nova&&d.nova===d.round&&!final&&NEW3D,now=lkNow();let ex={},dur=final?9e3:QZ_SHOW*1e3;
+    if(leonNow){dur=18e3;ex.leonAt=now+5200;}else if(novaNow){dur=20e3;ex.novaAt=now+5200;}
+    else if(!final){const cm=qzQuip(s,d,{alive,right,picks,pt,lives,add,wrong,spot});if(cm){ex.cm=cm;ex.cmAt=now+5400;ex.cmd=[...(d.cmd||[]),cm.p].slice(-12);ex.cmu=[...(d.cmu||[]),cm.k].slice(-40);}}
+    lekSet("play",{...d,step:d.step+1,phase:"show",ends:now+dur,...ex,ans,picks,alive,order:alive,out:d.out||[],outNow,lost:[],lives,allMiss,used,final,gain:add,spot},sec,add);return;}
   if(d.phase==="show"){if(d.final){const sc=id=>{const p=s.players.find(x=>x.id===id);return p?p.score:0;},top=d.alive.length?Math.max(...d.alive.map(sc)):0;
       lekSet("done",{...d,phase:"end",winners:d.alive.filter(id=>sc(id)===top)},sec);return;}
     const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);}}
@@ -5183,7 +5256,9 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
     const gp=d.gain&&d.gain[me];
     const msg=!wasIn?"👀 Du tittar på":mine===d.ans?"✅ Rätt!"+(gp?" +"+gp+" p":""):mine==null?"⏱ Du hann inte svara – 0 p":"❌ Fel"+(gp<0?" · −"+(-gp)+" p":"");
     return (q3dOk()?"":qzLad(d)+card)+"<div class='dtask'>"+msg+"</div><div class='lkopts qzopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b><span>"+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</span></div>").join("")+"</div>"+
-      lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+(d.leonAt&&!q3dOk()?"<div class='skhint'>💩 Oj! Leon, 5 år, sprang in, bajsade mitt på scenen och sprang ut och skrattade.</div>":"")+
+      lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+(d.leonAt&&!q3dOk()?"<div class='skhint'>🎅 Oj! Leon, 5 år, "+LEON_2D[(d.lk|0)%4]+"</div>":"")+
+      (d.novaAt&&!q3dOk()?"<div class='skhint'>🧸 Lilla Nova tultade in och lade en nalle vid Antons fötter – sen sprang hon ut igen och Antonia kom och fångade henne.</div>":"")+
+      (d.cm&&!q3dOk()?"<div class='skhint'>🎤 Anton: "+esc(d.cm.t)+"</div>":"")+
       ((d.outNow||[]).length?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
       (d.final?"<div class='skhint'>🏁 Det var sista frågan!</div>":"");}
   return "";}
@@ -5694,6 +5769,7 @@ function q3dInit(){const T=THREE,Z=Q3D;if(!Z.F)Z.F=vjFig();const F=Z.F,C=F.C;
   Z.capEl=document.createElement("div");Z.capEl.className="q3dcap";el.appendChild(Z.capEl);
   Z.nameEl=document.createElement("div");Z.nameEl.className="q3dname";Z.nameEl.innerHTML="Anton Fust<br>▼";el.appendChild(Z.nameEl);
   Z.meEl=document.createElement("div");Z.meEl.className="q3dme";Z.meEl.innerHTML="DU<br>▼";el.appendChild(Z.meEl);
+  Z.nmEl=document.createElement("div");Z.nmEl.className="q3dme q3dnm";el.appendChild(Z.nmEl);
   const S=new T.Scene();S.background=C(0x03050f);S.fog=new T.Fog(C(0x03050f),15,36);Z.S=S;Z.SH=.3;
   Z.cam=new T.PerspectiveCamera(66,1,.05,90);
   Z.mkTex=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return{c,g:c.getContext("2d"),t};};
@@ -5881,24 +5957,112 @@ function q3dPlaque(id,score){const P=Q3D.pods[id];if(!P||P.sc===score)return;P.s
   g.fillStyle="#ffd23f";g.font="72px Anton, Impact, sans-serif";g.fillText(score+" P",w/2,188);t.needsUpdate=true;}
 function q3dScrZoom(){const T=THREE,Z=Q3D,c=Z.scr,a=Z.R.domElement.clientWidth/Math.max(1,Z.R.domElement.clientHeight),hf=Math.atan(Math.tan(33*Math.PI/180)*a),dist=Math.max(c.h/2/Math.tan(33*Math.PI/180),c.w/2/Math.tan(hf))*1.04;
   q3dAim(new T.Vector3(0,c.y,c.z+dist),new T.Vector3(0,c.y,c.z));}
-/* 💩 Leon, 5 år: springer in efter en slumpad fråga (d.leon, från fråga 4), bajsar mitt på scenen och springer ut och skrattar (d.leonAt i visningsfasen) */
-function q3dLeon(t,s,d){const T=THREE,Z=Q3D,on=!!(s&&s.status==="play"&&d.phase==="show"&&d.leonAt);
-  if(!on){if(Z.leon){Z.leon.g.visible=false;Z.leon.poo.visible=false;Z.leon.k=0;Z.leon.at=0;}return;}
-  if(!Z.leon){const g=q3dPerson({skin:0xf2c9a8,hair:0xf5e08a,hs:"k",eye:0x4a7ab0,top:"t",shirt:0xd03a3a,sh2:0xffffff,pat:"str",pants:0x3a6ad0,bottom:"s"});g.scale.setScalar(.56);g.userData.head.scale.setScalar(1.22);Z.S.add(g);
-    const poo=new T.Group(),pm=Z.F.M(0x6b4423,{roughness:.75});[[.1,.05],[.075,.125],[.048,.185],[.022,.228]].forEach(([r,y])=>{const m=new T.Mesh(new T.SphereGeometry(r,14,10),pm);m.scale.y=.72;m.position.y=y;poo.add(m);});Z.S.add(poo);Z.leon={g,poo,k:0,at:0};}
-  const L=Z.leon,g=L.g,u=g.userData,x=(lkNow()-d.leonAt)/1000,SH=Z.SH,A=new T.Vector3(0,SH,-4.7),B=new T.Vector3(1.0,SH,1.5),ss=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);};
-  if(L.at!==d.leonAt){L.at=d.leonAt;L.k=0;}
-  L.poo.position.set(B.x,SH,B.z-.16);L.poo.visible=x>=2.9;if(L.poo.visible)L.poo.scale.setScalar(Math.min(1,(x-2.9)/.4)*.95+.05);
-  if(x<0||x>6.4){g.visible=false;if(x>6.4&&L.k<4){L.k=4;Z.audMode="clap";}return;}
-  g.visible=true;const run=(p,q,k,up)=>{g.position.copy(p).lerp(q,k);g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);const sw=Math.sin(x*17)*.95;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;g.position.y=SH+Math.abs(Math.sin(x*17))*.07;
+/* 💩 Leon, 5 år (tomteluva + jultröja): springer in efter fråga 3 (d.leon) och gör ett hyss – d.lk slumpas per spel: 0 bajsar mitt på scenen,
+   1 dansar, 2 kastar snöbollar på Anton, 3 sätter en tomteluva på Anton (sitter kvar resten av spelet). Springer sen ut och ropar "God jul!" (d.leonAt i visningen). */
+const LEON_SAY=[[[.2,"Men… vem är det som kommer där?!"],[2.9,"LEON!! Inte mitt på scenen! 💩"],[4.6,"…och god jul på dig också, Leon! Förlåt – det där var Leon, 5 år. Nu kör vi vidare!"]],
+  [[.2,"Men… vem är det som kommer där?!"],[2.3,"LEON! Det här är ingen dansshow!"],[4.6,"…okej, det var faktiskt riktigt bra. En applåd för Leon, 5 år!"]],
+  [[.2,"Men… vem är det som kommer där?!"],[2.62,"Aj! Leon – var fick du snö ifrån?!"],[4.0,"Inte i mikrofonen! Det där var Leon, 5 år. God jul på dig också… Vi kör vidare!"]],
+  [[.2,"Men… vem är det som kommer där?!"],[2.7,"Leon?! Vad gör du med mitt huvud?"],[4.6,"…okej. Nu är det jul i studion! Tack, Leon!"]]];
+const LEON_BUB=[[],[[2.05,3.3,"Titta på mig! 🕺"]],[[1.3,2.15,"Snöbollskrig! ❄️"]],[[3.0,3.85,"Nu är du tomte! 🎅"]]];
+const LEON_2D=["i tomteluva sprang in, bajsade mitt på scenen och sprang ut och ropade ”God jul!”","i tomteluva sprang in och dansade framför Anton – publiken jublade!",
+  "i tomteluva sprang in och kastade snöbollar på Anton!","sprang in och satte en tomteluva på Anton – nu är det jul i studion!"];
+function q3dLeon(t,s,d){const T=THREE,Z=Q3D,play=!!(s&&s.status==="play"),on=play&&d.phase==="show"&&!!d.leonAt,lk=(d.lk|0)%4,
+    hatOn=play&&!!d.leon&&lk===3&&(d.round>d.leon||(d.round===d.leon&&d.phase==="show"));
+  if(!Z.leon){if(!on&&!hatOn)return;
+    const g=q3dPerson({skin:0xf2c9a8,hair:0xf5e08a,hs:"k",eye:0x4a7ab0,top:"j",shirt:0xc0303a,sh2:0xffffff,pants:0x2a6a3a,bottom:"p",hat:"tl",hatC:0xd03a3a,shoes:0x6a4a2a,shoeT:"k"});g.scale.setScalar(.56);g.userData.head.scale.setScalar(1.22);g.visible=false;Z.S.add(g);
+    const poo=new T.Group(),pm=Z.F.M(0x6b4423,{roughness:.75});[[.1,.05],[.075,.125],[.048,.185],[.022,.228]].forEach(([r,y])=>{const m=new T.Mesh(new T.SphereGeometry(r,14,10),pm);m.scale.y=.72;m.position.y=y;poo.add(m);});poo.visible=false;Z.S.add(poo);
+    const snow=Z.F.M(0xf4f8ff,{roughness:.6}),balls=[0,1,2].map(()=>{const m=new T.Mesh(new T.SphereGeometry(.07,12,9),snow);m.visible=false;Z.S.add(m);return m;});
+    const hat=new T.Group(),red=Z.F.M(0xd02a2a,{roughness:.7}),wh=Z.F.M(0xffffff,{roughness:.9}),cone=new T.Mesh(new T.ConeGeometry(.12,.3,18),red);cone.position.y=.15;cone.rotation.z=-.25;hat.add(cone);
+    const br=new T.Mesh(new T.TorusGeometry(.12,.035,8,20),wh);br.rotation.x=Math.PI/2;hat.add(br);const pp=new T.Mesh(new T.SphereGeometry(.045,10,8),wh);pp.position.set(.075,.28,0);hat.add(pp);hat.visible=false;Z.S.add(hat);
+    Z.leon={g,poo,balls,hat,k:0,at:0};}
+  const L=Z.leon,g=L.g,u=g.userData,x=on?(lkNow()-d.leonAt)/1000:99,SH=Z.SH,A=new T.Vector3(0,SH,-4.7),B=new T.Vector3(1.0,SH,1.5),AP=new T.Vector3(-.9,SH,1.0),
+    P1=lk===3?AP.clone().lerp(B,.22):B,ss=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);},AH=new T.Vector3();
+  Z.anton.userData.head.getWorldPosition(AH);
+  if(on&&L.at!==d.leonAt){L.at=d.leonAt;L.k=0;}
+  L.balls.forEach(b=>b.visible=false);L.poo.visible=on&&lk===0&&x>=2.9&&x<12;if(L.poo.visible){L.poo.position.set(B.x,SH,B.z-.16);L.poo.scale.setScalar(Math.min(1,(x-2.9)/.4)*.95+.05);}
+  const hat=()=>{const H=L.hat;H.visible=hatOn&&!(on&&x<0);if(!H.visible)return;
+    if(on&&x<2.65){const lh=g.position.clone().addScaledVector(new T.Vector3(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y)),.08);lh.y+=1.02+(x>=2.0?.22*ss(2.0,2.3,x):0);H.position.copy(lh).lerp(AH.clone().setY(AH.y+.1),ss(2.3,2.65,x));H.rotation.set(0,g.rotation.y,0);}
+    else{H.position.copy(AH);H.position.y+=.1;H.rotation.set(0,Z.anton.rotation.y,0);}};
+  if(!on||x<0||x>6.4){g.visible=false;hat();if(on&&x<0&&x>-3.5)Z.aT=new T.Vector3(AP.x,0,AP.z);if(on&&x>6.4&&L.k<4){L.k=4;Z.audMode="clap";}return;}
+  g.visible=true;u.body.rotation.set(0,0,0);u.body.position.y=0;u.head.rotation.set(0,0,0);u.els.forEach(e=>e.rotation.set(-.9,0,0));
+  const run=(p,q,k,up)=>{g.position.copy(p).lerp(q,k);g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);const sw=Math.sin(x*17)*.95;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;g.position.y=SH+Math.abs(Math.sin(x*17))*.07;
     if(up){u.arms[0].rotation.set(0,0,-2.7+.25*Math.sin(x*20));u.arms[1].rotation.set(0,0,2.7-.25*Math.sin(x*20));u.els.forEach(e=>e.rotation.set(0,0,0));u.head.rotation.x=-.3;}else{u.arms[0].rotation.set(-sw*.8,0,0);u.arms[1].rotation.set(sw*.8,0,0);u.els.forEach(e=>e.rotation.x=-.9);u.head.rotation.x=0;}};
-  if(x<2.0)run(A,B,x/2.0);
-  else if(x<3.9){const q=ss(2.0,2.4,x)*(1-ss(3.5,3.9,x));g.position.copy(B);g.position.y=SH-.17*q+(q>.9?Math.sin(x*30)*.006:0);g.rotation.y=.35;u.legs.forEach(l=>l.rotation.x=-1.25*q);u.arms.forEach(a=>a.rotation.set(-.9*q,0,0));u.els.forEach(e=>e.rotation.x=-1.2);u.head.rotation.x=.15*q;}
-  else run(B,A,(x-3.9)/2.5,true);
-  if(L.k<1&&x>=.2){L.k=1;q3dSay("Men… vem är det som kommer där?!",2400);}
-  if(L.k<2&&x>=2.9){L.k=2;Z.audMode="cheer";q3dSay("LEON!! Inte mitt på scenen! 💩",2600);}
-  if(L.k<3&&x>=4.6){L.k=3;q3dSay("Förlåt… det där var Leon, 5 år. Nu kör vi vidare!",3400);}
-  Z.aT=new T.Vector3(-.9,0,1.0);Z.aFocus=g.position;if(t-Z.lastDrag>4){q3dAim(new T.Vector3(2.6,1.2,4.2),new T.Vector3(1.0,.6,1.4));Z.zoomUntil=t+.6;}}
+  if(x<2.0){run(A,P1,x/2.0);if(lk===3){u.arms[1].rotation.set(-2.6,0,.15);u.els[1].rotation.set(0,0,0);}}
+  else if(x<3.9){g.position.copy(P1);g.position.y=SH;u.legs.forEach(l=>l.rotation.x=0);
+    if(lk===0){const q=ss(2.0,2.4,x)*(1-ss(3.5,3.9,x));g.position.y=SH-.17*q+(q>.9?Math.sin(x*30)*.006:0);g.rotation.y=.35;u.legs.forEach(l=>l.rotation.x=-1.25*q);u.arms.forEach(a=>a.rotation.set(-.9*q,0,0));u.els.forEach(e=>e.rotation.x=-1.2);u.head.rotation.x=.15*q;}
+    else if(lk===1){g.rotation.y=.35;const e=x-2.0,st=Math.sin(e*14)*.4;if(e<.7)q3dGest(u,2,e*1.3);else if(e<1.5){q3dGest(u,9,e-.7);u.legs[0].rotation.x=st;u.legs[1].rotation.x=-st;}else q3dGest(u,1,e-1.5);}
+    else if(lk===2){g.rotation.y=Math.atan2(AP.x-P1.x,AP.z-P1.z);let arm=0;
+      [2.15,2.75,3.35].forEach((ti,i)=>{const e=x-ti;if(e>-.3&&e<.12)arm=e<0?-2.9*(e+.3)/.3:-2.9+1.9*(e/.12);
+        if(e>=0&&e<.45){const b=L.balls[i],k=e/.45,st=g.position.clone();st.y+=.62;b.position.copy(st).lerp(AH,k);b.position.y+=.5*4*k*(1-k);b.scale.setScalar(k>.88?1+(k-.88)*7:1);b.visible=true;}});
+      u.arms[1].rotation.set(arm||-.3,0,.15);u.els[1].rotation.set(arm?-.2:-.9,0,0);u.arms[0].rotation.set(-.7,0,-.2);}
+    else{g.rotation.y=Math.atan2(AP.x-P1.x,AP.z-P1.z);const jp=ss(2.0,2.3,x)*(1-ss(2.55,2.85,x));g.position.y=SH+.22*jp;u.legs.forEach(l=>l.rotation.x=-.5*jp);
+      if(x<2.7){u.arms.forEach((a,i)=>a.rotation.set(-2.7,0,i?.1:-.1));u.els.forEach(e=>e.rotation.set(0,0,0));}else q3dGest(u,1,x-2.7);}}
+  else run(P1,A,(x-3.9)/2.5,true);
+  hat();
+  LEON_SAY[lk].forEach(([a,txt],i)=>{if(L.k<i+1&&x>=a){L.k=i+1;q3dSay(txt,i===2?4400:2600);if(i===1)Z.audMode="cheer";if(i===2&&lk===1)Z.audMode="clap";}});
+  LEON_BUB[lk].concat([[3.95,6.1,"God juuul! 🎅"]]).forEach(([a,b,tx])=>{if(x>=a&&x<b)Z.kidReq={t:tx,g,dy:.34};});
+  Z.aT=new T.Vector3(AP.x,0,AP.z);Z.aFocus=g.position;if(t-Z.lastDrag>4){q3dAim(new T.Vector3(2.6,1.2,4.2),new T.Vector3(1.0,.6,1.4));Z.zoomUntil=t+.6;}}
+/* 🧸 Nova (nästan bebis) tultar in med en nalle, lägger den vid Antons fötter och springer ut igen – Antonia (blont hår) kommer efter och fångar henne.
+   Visningen efter fråga d.nova (d.novaAt). Nallen ligger kvar på scenen resten av spelet. */
+function q3dNovaMk(){const T=THREE,Z=Q3D,F=Z.F,SH=Z.SH;
+  const nova=q3dPerson({skin:0xf5d0b0,hair:0xe8c77a,hs:"c",eye:0x2f6aa0,top:"d",shirt:0xff8fb0,sh2:0xffffff,pat:"dot",shoes:0xffffff,shoeT:"sn"});nova.scale.setScalar(.4);nova.userData.head.scale.setScalar(1.38);nova.add(q3dBlob(1.1));nova.visible=false;Z.S.add(nova);
+  const mom=q3dPerson({skin:0xf2c9a8,hair:0xf2d98c,hs:"l",eye:0x2f6aa0,top:"s",shirt:0x2f8f83,sh2:0xffffff,pants:0x26324d,bottom:"p",shoes:0x8a5a3a,shoeT:"k",lip:0xd2607a});mom.scale.setScalar(.93);mom.add(q3dBlob(.8));mom.visible=false;Z.S.add(mom);
+  const toy=new T.Group(),tm=F.M(0xb0763a,{roughness:.9}),lm=F.M(0xe6c49a,{roughness:.9}),dm=F.M(0x24160c,{roughness:.5}),
+    bl=(r,x,y,z,m,sx,sy,sz)=>{const o=new T.Mesh(new T.SphereGeometry(r,14,10),m||tm);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);toy.add(o);return o;};
+  bl(.075,0,.08,0,null,1,1.12,.9);bl(.06,0,.19,0);bl(.024,-.046,.24,0);bl(.024,.046,.24,0);bl(.026,-.075,.1,.01);bl(.026,.075,.1,.01);bl(.029,-.04,.022,.025);bl(.029,.04,.022,.025);
+  bl(.03,0,.07,.055,lm,1,1.1,.6);bl(.022,0,.172,.05,lm,1,.8,.8);bl(.008,-.022,.2,.052,dm);bl(.008,.022,.2,.052,dm);bl(.009,0,.176,.07,dm);
+  const bow=new T.Mesh(new T.TorusGeometry(.022,.009,6,14),F.M(0xd03a3a,{roughness:.5}));bow.position.set(0,.135,.05);toy.add(bow);toy.add(q3dBlob(.3));toy.visible=false;Z.S.add(toy);
+  const A=new T.Vector3(0,SH,-4.7),AN=new T.Vector3(-.3,0,.5),fw=new T.Vector3(AN.x-A.x,0,AN.z-A.z).normalize(),N1=new T.Vector3(AN.x,SH,AN.z).addScaledVector(fw,-.62),TP=N1.clone().addScaledVector(fw,.2);
+  return{nova,mom,toy,A,AN,fw,N1,TP,D:N1.distanceTo(A),k:0,at:0,cp:null};}
+function q3dNova(t,s,d){const T=THREE,Z=Q3D,play=!!(s&&s.status==="play"),on=play&&d.phase==="show"&&!!d.novaAt,toyOn=play&&!!d.nova&&(d.round>d.nova||(d.round===d.nova&&d.phase==="show"));
+  if(!Z.nv){if(!on&&!toyOn)return;Z.nv=q3dNovaMk();}
+  const N=Z.nv,nv=N.nova,mo=N.mom,un=nv.userData,um=mo.userData,SH=Z.SH,A=N.A,fw=N.fw,N1=N.N1,x=on?(lkNow()-d.novaAt)/1000:99,sin=Math.sin,ab=Math.abs,
+    ss=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);},ang=v=>Math.atan2(v.x,v.z),xc=(N.D-.38+1.9*4.9+3.0*5.4)/4.9;
+  if(on&&N.at!==d.novaAt){N.at=d.novaAt;N.k=0;N.cp=null;}
+  const held=on&&x>=0&&x<3.85;N.toy.visible=toyOn&&!(on&&x<0);
+  if(N.toy.visible&&!held){N.toy.position.copy(N.TP);N.toy.rotation.set(0,.6,0);}
+  if(!on||x<0||x>10.6){nv.visible=mo.visible=false;if(on&&x<0&&x>-3.2){Z.aT=N.AN.clone();Z.aFocus=null;}if(on&&x>10.6&&N.k<9){N.k=9;Z.audMode="clap";Z.aFocus=null;}return;}
+  nv.visible=true;Z.aT=N.AN.clone();
+  let carried=false;
+  if(x<3.2){nv.position.copy(A).lerp(N1,x/3.2);nv.rotation.set(0,ang(fw),0);const sw=sin(x*13)*.45;un.legs[0].rotation.x=sw;un.legs[1].rotation.x=-sw;un.body.rotation.set(0,0,.1*sin(x*6.5));un.body.position.y=ab(sin(x*13))*.03;
+    un.arms[0].rotation.set(-1.1,0,.22);un.arms[1].rotation.set(-1.1,0,-.22);un.els.forEach(e=>e.rotation.set(-.5,0,0));un.head.rotation.set(-.08,0,0);}
+  else if(x<4.9){const q=ss(3.25,3.65,x)*(1-ss(4.0,4.4,x));nv.position.copy(N1);nv.rotation.set(0,ang(fw)+Math.PI*ss(4.4,4.9,x),0);un.body.rotation.set(0,0,0);un.body.position.y=-.28*q;un.legs.forEach(l=>l.rotation.x=-1.2*q);
+    if(x<3.85){const a=-1.1+.5*q;un.arms[0].rotation.set(a,0,.22);un.arms[1].rotation.set(a,0,-.22);un.els.forEach(e=>e.rotation.set(-.4+.2*q,0,0));}
+    else{un.arms[0].rotation.set(-.2,0,-.15);un.arms[1].rotation.set(-.2,0,.15);un.els.forEach(e=>e.rotation.set(-.3,0,0));}un.head.rotation.set(.25*q,0,0);}
+  else if(x<xc){nv.position.copy(N1).addScaledVector(fw,-1.9*(x-4.9));nv.rotation.set(0,ang(fw)+Math.PI,0);const sw=sin(x*16)*.7,w=.25*sin(x*18);un.legs[0].rotation.x=sw;un.legs[1].rotation.x=-sw;un.body.position.y=ab(sin(x*16))*.05;un.body.rotation.set(0,0,0);
+    un.arms[0].rotation.set(0,0,-2.6+w);un.arms[1].rotation.set(0,0,2.6-w);un.els.forEach(e=>e.rotation.set(0,0,0));un.head.rotation.set(-.25,0,0);}
+  else carried=true;
+  if(held){const f=x<3.2?0:ss(3.25,3.65,x),hp=nv.position.clone().addScaledVector(fw,.2);hp.y=SH+.27-.25*f;N.toy.position.copy(hp);N.toy.rotation.set(0,ang(fw),0);}
+  // Antonia springer ut efter Nova, fångar henne, lyfter upp henne och bär ut henne
+  mo.visible=x>=5.4;
+  if(mo.visible){let mp,mr;
+    if(x<xc){mp=A.clone().addScaledVector(fw,3.0*(x-5.4));mr=ang(fw);const sw=sin(x*11)*.75;um.legs[0].rotation.x=sw;um.legs[1].rotation.x=-sw;um.arms[0].rotation.set(-sw*.6,0,-.1);um.arms[1].rotation.set(sw*.6,0,.1);um.els.forEach(e=>e.rotation.set(-1.0,0,0));um.body.position.y=ab(sin(x*11))*.04;um.body.rotation.set(.08,0,0);um.head.rotation.set(0,0,0);}
+    else{if(!N.cp)N.cp=A.clone().addScaledVector(fw,3.0*(xc-5.4));const q=ss(xc,xc+.35,x);
+      if(x<xc+1.0){mp=N.cp.clone();mr=ang(fw)+Math.PI*ss(xc+.5,xc+1.0,x);um.legs.forEach(l=>l.rotation.x=0);um.body.position.y=0;um.body.rotation.set(.18*q*(1-ss(xc+.35,xc+.6,x)),0,0);}
+      else{const dd=(x-xc-1.0)*1.6,d1=N.cp.distanceTo(A);mr=ang(fw)+Math.PI;
+        if(dd<d1)mp=N.cp.clone().lerp(A,dd/d1);else{const R2=new T.Vector3(A.x,0,-6.5),k=Math.min(1,(dd-d1)/A.distanceTo(R2));mp=A.clone().lerp(R2,k);if(k>=1)mo.visible=false;}
+        const sw=sin(x*7.5)*.5;um.legs[0].rotation.x=sw;um.legs[1].rotation.x=-sw;um.body.position.y=ab(sin(x*7.5))*.025;um.body.rotation.set(0,0,0);}
+      um.arms[0].rotation.set(-1.05*q,0,.3*q);um.arms[1].rotation.set(-1.05*q,0,-.3*q);um.els.forEach(e=>e.rotation.set(-1.05*q,0,0));um.head.rotation.set(.2*q,0,0);}
+    mo.position.copy(mp);mo.rotation.set(0,mr,0);}
+  if(carried){const q=ss(xc,xc+.35,x),f=new T.Vector3(Math.sin(mo.rotation.y),0,Math.cos(mo.rotation.y)),cpos=mo.position.clone().addScaledVector(f,.24);cpos.y+=.52;
+    nv.position.copy(N1).addScaledVector(fw,-1.9*(xc-4.9)).lerp(cpos,q);nv.rotation.set(0,q3dAng(ang(fw)+Math.PI,mo.rotation.y,q),0);nv.visible=mo.visible;
+    const w=sin(x*12);un.legs.forEach(l=>l.rotation.x=-1.3*q);un.body.position.y=0;un.body.rotation.set(0,0,0);un.arms[0].rotation.set(-.3,0,-.3);un.els[0].rotation.set(-.6,0,0);
+    un.arms[1].rotation.set(-.15,0,2.3*q);un.els[1].rotation.set(0,0,.6+.45*w);un.head.rotation.set(-.1,0,.12*w);}
+  Z.aFocus=x<xc?nv.position:mo.visible?mo.position:null;
+  if(t-Z.lastDrag>4){const tg=x<4.9?nv.position.clone().lerp(N.AN.clone().setY(SH),.35):mo.visible?nv.position.clone().lerp(mo.position,.5):nv.position.clone();tg.y=SH+.55;
+    q3dAim(tg.clone().add(new T.Vector3(2.9,1.7,3.6)),tg);Z.zoomUntil=t+.6;}
+  const say=(k,a,txt,ms,mode)=>{if(N.k<k&&x>=a){N.k=k;q3dSay(txt,ms);if(mode)Z.audMode=mode;}};
+  say(1,.3,"Oj – vem är den lilla som kommer där?",2800,"clap");
+  say(2,3.5,"Åh… tack, Nova! Är nallen till mig?",2600,"aww");
+  say(3,5.5,"Nova, vart ska du? – Och där kommer Antonia!",2600,"cheer");
+  say(4,xc+.35,"Fångad! Tack, Antonia! 😄",2200,"clap");
+  say(5,8.7,"Det var lilla Nova. Nallen får stanna här – vi kör vidare!",3400,"clap");
+  const kb=(a,b,txt,g,dy)=>{if(x>=a&&x<b&&g.visible)Z.kidReq={t:txt,g,dy};};
+  kb(.6,2.6,"Anton! 🧸",nv,.22);kb(3.75,4.6,"Varsågod!",nv,.22);kb(4.95,5.5,"Hihihi!",nv,.22);kb(5.5,xc+.3,"Nova, kom hit!",mo,.32);kb(xc+1.1,xc+2.5,"Hejdå! 👋",nv,.22);}
+/* 🎤 Antons roliga kommentar om en spelare (d.cm, värden valde den) – kameran på spelaren som gör en gest */
+function q3dQuip(t,s,d){const Z=Q3D;if(!(s&&s.status==="play"&&d.phase==="show"&&d.cm&&d.cmAt)||Z.cmS===d.step||lkNow()<d.cmAt)return;Z.cmS=d.step;if(lkNow()>d.cmAt+6000)return;
+  const id=d.cm.p,P=Z.pods[id];q3dSay(d.cm.t,Math.max(3800,Math.min(6500,d.cm.t.length*65)),q3dNameKey(id));Z.audMode=/applåd|publiken/i.test(d.cm.t)?"clap":"cheer";
+  if(P&&P.mode!=="gone"&&P.mode!=="fall"){if(t-Z.lastDrag>4)q3dZoom(id);Z.zoomUntil=t+4.6;Z.aFocus=P.g.position;Z.aT=P.g.position.clone().multiplyScalar(2.1/Math.max(.1,P.g.position.length()));P.qg={t0:t+.6,k:d.cm.g|0,len:2.4};}}
 function q3dAskCam(){const T=THREE,Z=Q3D,c=Z.scr,a=Z.R.domElement.clientWidth/Math.max(1,Z.R.domElement.clientHeight),hf=Math.atan(Math.tan(33*Math.PI/180)*a),dist=Math.max(c.h/2/Math.tan(33*Math.PI/180),c.w/2/Math.tan(hf))*1.1;
   q3dAim(new T.Vector3(0,c.y-.5,c.z+dist),new T.Vector3(0,c.y-Math.min(1.3,dist*.14),c.z));}
 function q3dBase(){const s=LEK&&LEK.s,d=s&&s.data;if(Q3D.scr&&s&&s.status==="play"&&d&&d.phase==="ask")q3dAskCam();else q3dHome();}
@@ -5906,19 +6070,20 @@ function q3dHome(){const T=THREE,Z=Q3D,P=Z.pods[ME.id];
   if(P){const a=P.a*.6,r=P.R+3.5;q3dAim(new T.Vector3(Math.sin(a)*r,4.8,Math.cos(a)*r),new T.Vector3(0,3.4,-4));}
   else q3dAim(new T.Vector3(0,6.8,10.5),new T.Vector3(0,2.2,-1));}
 function q3dRest(u){u.legs.forEach(l=>l.rotation.x=0);u.arms.forEach(a=>a.rotation.x=-.6);u.els.forEach(e=>e.rotation.x=-.9);u.body.position.y=0;}
-function q3dSeat(){Object.values(Q3D.pods).forEach(P=>{P.p.position.set(0,0,-.62);P.p.rotation.y=0;P.walk=0;q3dRest(P.p.userData);});}
+function q3dSeat(){Object.values(Q3D.pods).forEach(P=>{P.p.position.set(0,0,-.62);P.p.rotation.y=0;P.walk=0;P.qg=null;P.gest=0;q3dReset(P.p.userData);});}
 function q3dSync(s){const Z=Q3D,F=Z.F,d=s.data||{},all=d.all||d.alive||s.players.map(p=>p.id),t=Z.clock.getElapsedTime();
   q3dPods(all);all.forEach(id=>{const pl=s.players.find(p=>p.id===id);q3dPlaque(id,pl?pl.score:0);});
   const btn=(P,ok)=>{const c=F.C(ok?0x2bff6a:0xff2b2b);P.btnM.color.copy(c);P.btnM.emissive.copy(c);};
   const key=s.status+"|"+d.step+"|"+d.phase;
   if(key===Z.key){if(s.status==="play"&&d.phase==="ask")all.forEach(id=>{const P=Z.pods[id];if(P)btn(P,s.done.includes(id));});return;}
   const first=Z.key==null;Z.key=key;Z.conf.visible=false;Z.iph=null;
-  if(!(s.status==="play"&&d.phase==="intro"))q3dSeat();
+  if(!(s.status==="play"&&(d.phase==="intro"||d.phase==="smink")))q3dSeat();
   if(s.status==="done"){const w=d.winners||[];all.forEach(id=>{const P=Z.pods[id];P.mode=w.includes(id)?"happy":"gone";P.t0=t;q3dLamp(P,w.includes(id));});
     Z.audMode=w.length?"cheer":"aww";if(w.includes(ME.id))q3dConfetti(ME.id);Z.aFocus=null;q3dHome();
-    q3dSay(w.length?"Och vinnaren är… "+w.map(q3dNm).join(" och ")+"! Grattis!":"Ingen står kvar. Vi får försöka igen nästa gång!",5000);setTimeout(()=>{if(Q3D.key===key)q3dSay("Tack för ikväll! Jag heter Anton Fust – och glöm inte att läsa din Bibel.",6000);},5600);return;}
+    q3dSay(w.length?"Och vinnaren är… "+w.map(q3dFirst).join(" och ")+"! Grattis!":"Ingen står kvar. Vi får försöka igen nästa gång!",5000);setTimeout(()=>{if(Q3D.key===key)q3dSay("Tack för ikväll! Jag heter Anton Fust – och glöm inte att läsa din Bibel.",6000);},5600);return;}
   const lives=id=>d.lives&&d.lives[id]!=null?d.lives[id]:3;
   if(d.phase==="intro"){all.forEach(id=>{const P=Z.pods[id];P.mode="idle";q3dLamp(P,lives(id));btn(P,false);});Z.aT=new THREE.Vector3(0,0,.3);Z.aFocus=new THREE.Vector3(0,0,-6);Z.audMode="cheer";return;}
+  if(d.phase==="smink"){all.forEach(id=>{const P=Z.pods[id];P.mode="idle";q3dLamp(P,lives(id));btn(P,false);});Z.aT=new THREE.Vector3(0,0,.3);Z.aFocus=null;Z.audMode="clap";if(first)q3dWideCam(null);return;}
   if(d.phase==="ask"){all.forEach(id=>{const P=Z.pods[id],a=d.alive.includes(id);P.mode=a?"idle":"gone";q3dLamp(P,a?lives(id):0);btn(P,false);});
     Z.audMode="clap";Z.aFocus=null;Z.aT=new THREE.Vector3(0,0,.3);const lv=SQ[d.q]?SQ[d.q][3]:1;
     if(Z.scr&&d.go&&lkNow()<d.go){q3dScrZoom();Z.zoomUntil=t+Math.max(1,(d.go-lkNow())/1000);}else if(first||t>Z.zoomUntil)q3dBase();const pre=d.round===1?["Första frågan: ","forsta_fragan"]:d.round>=d.rounds?["Sista frågan: ","sista_fragan"]:lv>(Z.lastLv||1)?["Nu blir det svårare… ","svarare"]:["",null];
@@ -5929,7 +6094,7 @@ function q3dSync(s){const Z=Q3D,F=Z.F,d=s.data||{},all=d.all||d.alive||s.players
     const meIn=all.includes(ME.id),meOk=right(ME.id)&&d.alive.includes(ME.id),anyOk=all.some(id=>right(id));
     Z.audMode=(meIn?meOk:anyOk)?"cheer":"aww";if(meOk)setTimeout(()=>q3dConfetti(ME.id),400);
     const focus=d.spot&&Z.pods[d.spot]?d.spot:meIn&&(d.alive.includes(ME.id)||(d.outNow||[]).includes(ME.id))?ME.id:(all.find(id=>right(id))||all[0]);
-    const tried=Object.keys(d.picks||{}).length;const nk=q3dNameKey(focus),ri=alK(AL.right,AK.right),wi=alK(AL.wrong,AK.wrong);const fp=d.picks?d.picks[focus]:null,fg=d.gain&&d.gain[focus];const say=d.spot?(fp==null?["Hallå, "+q3dNm(focus)+"? Sover du?",[nk]]:right(focus)?["Åh, "+q3dNm(focus)+"! "+AL.right[ri]+(fg>0?" Plus "+fg+"!":""),[nk,AK.right[ri]]]:["Nej, "+q3dNm(focus)+"… "+AL.wrong[wi]+" Minus "+QZ_MINUS+".",["nej",nk,AK.wrong[wi]]]):!tried?["Hallå? Sover ni?","sover"]:d.allMiss?["Alla hade fel! Ni får stå kvar – av nåd.",null]:right(focus)?["Åh, "+q3dNm(focus)+"! "+AL.right[ri],[nk,AK.right[ri]]]:(d.outNow||[]).includes(focus)?["Nej, "+q3dNm(focus)+" "+AL.wrong[wi],["nej",nk,AK.wrong[wi]]]:["Aj, "+q3dNm(focus)+" – där gick ett liv!",[nk,"liv_aj"]];q3dSay(say[0],4500,say[1]);
+    const tried=Object.keys(d.picks||{}).length;const nk=q3dNameKey(focus),ri=alK(AL.right,AK.right),wi=alK(AL.wrong,AK.wrong);const fp=d.picks?d.picks[focus]:null,fg=d.gain&&d.gain[focus];const say=d.spot?(fp==null?["Hallå, "+q3dFirst(focus)+"? Sover du?",[nk]]:right(focus)?["Åh, "+q3dFirst(focus)+"! "+AL.right[ri]+(fg>0?" Plus "+fg+"!":""),[nk,AK.right[ri]]]:["Nej, "+q3dFirst(focus)+"… "+AL.wrong[wi]+" Minus "+QZ_MINUS+".",["nej",nk,AK.wrong[wi]]]):!tried?["Hallå? Sover ni?","sover"]:d.allMiss?["Alla hade fel! Ni får stå kvar – av nåd.",null]:right(focus)?["Åh, "+q3dFirst(focus)+"! "+AL.right[ri],[nk,AK.right[ri]]]:(d.outNow||[]).includes(focus)?["Nej, "+q3dFirst(focus)+" "+AL.wrong[wi],["nej",nk,AK.wrong[wi]]]:["Aj, "+q3dFirst(focus)+" – där gick ett liv!",[nk,"liv_aj"]];q3dSay(say[0],4500,say[1]);
     if(Z.pods[focus]){q3dZoom(focus);Z.aFocus=Z.pods[focus].g.position;Z.aT=Z.pods[focus].g.position.clone().multiplyScalar(2.1/Z.pods[focus].g.position.length());}}}
 function q3dAnton(t,dt){const T=THREE,Z=Q3D,A=Z.anton,p=A.position,u=A.userData,d=Z.aT.clone().sub(p);d.y=0;const dist=d.length();let wk=false;
   if(dist>.05){wk=true;A.rotation.y=q3dAng(A.rotation.y,Math.atan2(d.x,d.z),.12);p.add(d.normalize().multiplyScalar(Math.min(dist,1.1*dt)));}
@@ -5947,60 +6112,121 @@ function q3dAud(t){const Z=Q3D,A=Z.AU;if(!A)return;Z.fr=(Z.fr||0)+1;if(Z.fr%2)re
 function q3dFrame(){const Z=Q3D;
   const t=Z.clock.getElapsedTime(),dt=Math.min(.05,t-Z.last);Z.last=t;const s=LEK.s,d=(s&&s.data)||{};
   if(s){const sig=s.status+"|"+d.step+"|"+d.phase+"|"+(LEK.pick[d.step])+"|"+(LEK.ff&&LEK.ff[d.step]?1:0)+"|"+(d.go&&lkNow()<d.go?1:0)+"|"+(d.lives?d.lives[ME.id]:"");if(sig!==Z.scrSig){Z.scrSig=sig;q3dScreen(s);}}
-  const intro=!!(s&&s.status==="play"&&d.phase==="intro");
-  if(!intro){if(t>Z.zoomUntil&&Z.zoomUntil>0){Z.zoomUntil=0;if(t-Z.lastDrag>1)q3dBase();}
+  const intro=!!(s&&s.status==="play"&&d.phase==="intro"),arrive=!!(s&&s.status==="play"&&d.phase==="smink");
+  if(!intro&&!arrive){if(t>Z.zoomUntil&&Z.zoomUntil>0){Z.zoomUntil=0;if(t-Z.lastDrag>1)q3dBase();}
     if(t-Z.lastDrag>6&&Z.lastDrag>0){Z.lastDrag=-99;if(!Z.zoomUntil)q3dBase();}}
   if(Z.tbar){const on=!!(s&&s.status==="play"&&d.phase==="ask"&&d.ends&&!(d.go&&lkNow()<d.go));Z.tbar.visible=on;
     if(on){const T0=d.go?d.ends-d.go:25e3,ms=Math.max(0,d.ends-lkNow());Z.tbar.scale.x=Math.max(.001,Math.min(1,ms/T0));const low=ms<=5000;if(low!==Z.tbLow){Z.tbLow=low;Z.tbar.material.color=Z.F.C(low?0xff4f4f:0xffd23f);}}}
   q3dAnton(t,dt);Object.values(Z.pods).forEach(P=>q3dAnim(P,t));
-  if(intro)q3dIntro(t,s);else{Z.doorOpen=false;if(Z.meEl)Z.meEl.style.opacity=0;}
-  q3dLeon(t,s,d);
-  const k=intro?.11:.06;Z.pos.lerp(Z.tPos,k);Z.yaw=q3dAng(Z.yaw,Z.tYaw,k);Z.pitch+=(Z.tPitch-Z.pitch)*k;
+  if(intro)q3dIntro(t,s);else if(arrive)q3dArrive(t,s);else{Z.doorOpen=false;if(Z.meEl)Z.meEl.style.opacity=0;}
+  if(!intro&&Z.nmEl)Z.nmEl.style.opacity=0;
+  Z.kidReq=null;q3dLeon(t,s,d);q3dNova(t,s,d);q3dQuip(t,s,d);{const r=Z.kidReq;q3dKid(r&&r.t,r&&r.g,r&&r.dy);}
+  const k=intro||arrive?.11:.06;Z.pos.lerp(Z.tPos,k);Z.yaw=q3dAng(Z.yaw,Z.tYaw,k);Z.pitch+=(Z.tPitch-Z.pitch)*k;
   Z.cam.position.copy(Z.pos);Z.cam.lookAt(Z.pos.x+Math.sin(Z.yaw)*Math.cos(Z.pitch),Z.pos.y+Math.sin(Z.pitch),Z.pos.z+Math.cos(Z.yaw)*Math.cos(Z.pitch));
   Z.beams.forEach((m,i)=>m.opacity=.16+.05*Math.sin(t*1.1+i));q3dAud(t);
   if(Z.door)Z.door.rotation.y+=((Z.doorOpen?-1.35:0)-Z.door.rotation.y)*.08;
   if(Z.conf.visible){for(let i=0;i<Z.CN;i++){Z.cp[i*3]+=Z.cv[i].x*dt+Math.sin(t*3+i)*.004;Z.cp[i*3+1]=Math.max(.02,Z.cp[i*3+1]+Z.cv[i].y*dt);Z.cp[i*3+2]+=Z.cv[i].z*dt;}Z.cg.attributes.position.needsUpdate=true;}
-  if(SMK.ex&&intro){q3dPortalCam();Z.R.render(Z.S,Z.cam);q3dPortalCopy();return;}
+  if(SMK.ex&&(intro||arrive)){q3dPortalCam();Z.R.render(Z.S,Z.cam);q3dPortalCopy();return;}
   if(Z.cam.fov!==66){Z.cam.fov+=(66-Z.cam.fov)*.05;if(Math.abs(66-Z.cam.fov)<.3)Z.cam.fov=66;Z.cam.updateProjectionMatrix();}
   q3dLabel();Z.R.render(Z.S,Z.cam);}
 
-/* --- entré + Antons presentation (fasen "intro" före första frågan, synkad med d.t0) --- */
+/* --- entré + Antons presentation ---
+   2026-12-09 kväll: man går ut ur sminkrummet så fort man tryckt Klar (fasen "smink", klar-tider i d.rt). Fasen "intro" (synkad med d.t0):
+   d.w = när sista spelaren står vid sin pall → Anton hälsar → jingel → "Här är de som spelar idag!" → kameran sveper högt längs pallarna,
+   alla vinkar och den som ropas upp gör en rolig gest (olika varje spel) → regler → första frågan. */
 const QZ_JINGLE=6.9;
-function q3dIntroLen(n){const J=QZ_JINGLE,st=n>6?.5:.65,zp=n>6?1.2:1.5,w0=4.0,walkEnd=w0+Math.max(0,n-1)*st+6.2,hejEnd=walkEnd+4.4,jEnd=hejEnd+J,namesEnd=jEnd+n*zp,rulesEnd=namesEnd+6.2;
-  return{J,st,zp,hejEnd,jEnd,w0,walkEnd,namesEnd,rulesEnd,total:rulesEnd+2.4};}
-function q3dNameKey(id){return "namn_"+String(q3dNm(id)).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");}
-/* varje spelare gör en rörelse när Anton ropar namnet: 0 vinkar, 1 hoppar och jublar, 2 snurrar, 3 dabbar, 4 klappar */
-function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin;
+function q3dIntroLen(n,w){const J=QZ_JINGLE,zp=n>6?1.15:1.4,walkEnd=w==null?QZ_GOD+QZ_WALK:Math.max(.3,w),hejEnd=walkEnd+4.0,jEnd=hejEnd+J,spEnd=jEnd+1.9,namesEnd=spEnd+n*zp+.3,rulesEnd=namesEnd+6.4;
+  return{J,zp,walkEnd,hejEnd,jEnd,spEnd,namesEnd,rulesEnd,total:rulesEnd+2.4};}
+/* Anton säger bara förnamnet ("Ulf Johansson" → "Ulf", ljudfilen namn_ulf) */
+function q3dFirst(id){return String(q3dNm(id)||"").trim().split(/\s+/)[0]||"Du";}
+function q3dNameKey(id){return "namn_"+q3dFirst(id).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");}
+/* gester: 0 vinkar, 1 hoppar och jublar, 2 snurrar, 3 dabbar, 4 klappar, 5 visar musklerna, 6 hönsdans, 7 robot, 8 bugar, 9 disco, 10 flygplan,
+   11 jazzhänder, 12 rycker på axlarna, 13 skrattar. QZ_FUN = de roliga i introt (ordningen roteras med d.t0 → olika varje gång). */
+const QZ_FUN=[1,3,5,6,7,2,9,10,11,8,4,13];
+function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin,ab=Math.abs;
   if(k===0){R.rotation.set(-.15,0,2.5);eR.rotation.set(0,0,.6+.5*s(dt*14));}
-  else if(k===1){u.body.position.y=Math.abs(s(dt*7))*.28;L.rotation.set(-.1,0,-2.6-.2*s(dt*16));R.rotation.set(-.1,0,2.6+.2*s(dt*16));eL.rotation.set(0,0,0);eR.rotation.set(0,0,0);}
+  else if(k===1){u.body.position.y=ab(s(dt*7))*.28;L.rotation.set(-.1,0,-2.6-.2*s(dt*16));R.rotation.set(-.1,0,2.6+.2*s(dt*16));eL.rotation.set(0,0,0);eR.rotation.set(0,0,0);}
   else if(k===2){u.body.rotation.y=Math.min(1,dt/.9)*Math.PI*2;L.rotation.set(0,0,-1.3);R.rotation.set(0,0,1.3);eL.rotation.set(0,0,0);eR.rotation.set(0,0,0);}
   else if(k===3){u.head.rotation.set(.35,0,.35);L.rotation.set(-.4,0,-2.2);R.rotation.set(-1.3,0,-.6);eR.rotation.set(-1.4,0,0);eL.rotation.set(0,0,0);}
-  else{const c=Math.abs(s(dt*10));L.rotation.set(-1.25,0,.25+.25*c);R.rotation.set(-1.25,0,-.25-.25*c);eL.rotation.set(-.3,0,0);eR.rotation.set(-.3,0,0);u.body.position.y=Math.abs(s(dt*5))*.08;}}
-function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z.pods[id]),n=all.length,it=(lkNow()-d.t0)/1000,L=q3dIntroLen(n),free=t-Z.lastDrag>4;
+  else if(k===5){const p=.12*s(dt*9);L.rotation.set(0,0,-1.45);R.rotation.set(0,0,1.45);eL.rotation.set(0,0,-1.55-p);eR.rotation.set(0,0,1.55+p);u.body.position.y=ab(s(dt*4.5))*.05;u.head.rotation.set(-.1,0,.15*s(dt*4.5));}
+  else if(k===6){const f=ab(s(dt*12));L.rotation.set(0,0,-.35-.55*f);R.rotation.set(0,0,.35+.55*f);eL.rotation.set(0,0,-2.3);eR.rotation.set(0,0,2.3);u.head.rotation.set(.28*s(dt*12),0,0);u.body.position.y=ab(s(dt*6))*.06;}
+  else if(k===7){const st=Math.floor(dt/.32)%2,a=st?-.45:.45;L.rotation.set(0,0,-.25);R.rotation.set(0,0,.25);eL.rotation.set(st?-1.57:0,0,st?0:-1.57);eR.rotation.set(st?0:-1.57,0,st?1.57:0);u.head.rotation.set(0,a,0);u.body.rotation.set(0,a*.4,0);}
+  else if(k===8){const q=Math.min(1,dt/.35)*(1-Math.max(0,Math.min(1,(dt-.9)/.35)));u.body.rotation.set(.42*q,0,0);u.head.rotation.set(.3*q,0,0);R.rotation.set(-.9*q,0,-.35*q);eR.rotation.set(-1.3*q,0,0);L.rotation.set(.45*q,0,-.1);eL.rotation.set(-.3*q,0,0);}
+  else if(k===9){const up=Math.floor(dt/.45)%2===0;R.rotation.set(0,0,up?2.6:-.25);L.rotation.set(0,0,up?-.3:-2.6);eL.rotation.set(0,0,0);eR.rotation.set(0,0,0);u.body.rotation.set(0,0,.12*s(dt*7));u.body.position.y=ab(s(dt*7))*.04;u.head.rotation.set(0,up?.3:-.3,0);}
+  else if(k===10){L.rotation.set(0,0,-1.5);R.rotation.set(0,0,1.5);eL.rotation.set(0,0,0);eR.rotation.set(0,0,0);u.body.rotation.set(0,.3*s(dt*2.5),.28*s(dt*4));}
+  else if(k===11){const j=.22*s(dt*38);L.rotation.set(-.35,0,-2.35);R.rotation.set(-.35,0,2.35);eL.rotation.set(0,0,-.35+j);eR.rotation.set(0,0,.35-j);u.body.position.y=ab(s(dt*9))*.07;u.head.rotation.set(-.15,0,.12*s(dt*9));}
+  else if(k===12){const q=Math.min(1,dt/.25)*(1-Math.max(0,Math.min(1,(dt-1.6)/.3)));L.rotation.set(-.2*q,0,-.35*q);R.rotation.set(-.2*q,0,.35*q);eL.rotation.set(-1.2*q,0,-.6*q);eR.rotation.set(-1.2*q,0,.6*q);u.head.rotation.set(0,0,.28*q);u.body.position.y=.03*q;}
+  else if(k===13){const h=s(dt*22);u.body.rotation.set(-.12+.05*h,0,0);u.head.rotation.set(-.3+.1*h,0,0);R.rotation.set(-.7,0,-.25);eR.rotation.set(-1.5,0,0);L.rotation.set(-.2,0,-.5);eL.rotation.set(-1.6,0,-.4);u.body.position.y=ab(h)*.02;}
+  else{const c=ab(s(dt*10));L.rotation.set(-1.25,0,.25+.25*c);R.rotation.set(-1.25,0,-.25-.25*c);eL.rotation.set(-.3,0,0);eR.rotation.set(-.3,0,0);u.body.position.y=ab(s(dt*5))*.08;}}
+/* vinkar mot kameran under svepet: 0 höger hand, 1 vänster, 2 båda över huvudet */
+function q3dWave(u,v,dt){const [L,R]=u.arms,[eL,eR]=u.els,w=.55*Math.sin(dt*11);u.body.rotation.set(0,0,0);u.body.position.y=0;u.head.rotation.set(-.08,0,.1*Math.sin(dt*3));u.legs.forEach(l=>l.rotation.x=0);
+  if(v===2){L.rotation.set(-.2,0,-2.55);R.rotation.set(-.2,0,2.55);eL.rotation.set(0,0,-.4+w*.6);eR.rotation.set(0,0,.4-w*.6);return;}
+  const sg=v?-1:1,A=v?L:R,B=v?R:L,eA=v?eL:eR,eB=v?eR:eL;A.rotation.set(-.15,0,2.45*sg);eA.rotation.set(0,0,(.55+w)*sg);B.rotation.set(-.6,0,-.2*sg);eB.rotation.set(-.9,0,0);}
+/* tillbaka till pallen-läget (efter en gest) */
+function q3dReset(u){q3dRest(u);u.arms[0].rotation.set(-.6,0,-.2);u.arms[1].rotation.set(-.6,0,.2);u.els.forEach(e=>e.rotation.set(-.9,0,0));u.body.rotation.set(0,0,0);u.head.rotation.set(0,0,0);}
+/* klar-tider: värdens d.rt + min egen (innan värden hunnit lägga ut den). I introt är alla som saknas klara vid t0. */
+function q3dRtOf(s){const d=s.data||{},r=Object.assign({},d.rt||{});
+  if(d.phase==="smink"&&LEK&&LEK.myRt&&LEK.myRt.st===d.step&&r[ME.id]==null)r[ME.id]=LEK.myRt.t;
+  if(d.phase==="intro")(d.all||[]).forEach(id=>{if(r[id]==null)r[id]=d.t0;});return r;}
+function q3dDoorOpen(rt,all){const now=lkNow();return (all||[]).some(id=>{const r=rt[id];if(r==null)return false;const x=(now-r)/1000-QZ_GOD;return x>-.4&&x<1.6;});}
+/* alla som är klara går från tunneln till sin pall (QZ_GOD s efter Klar, 4 m/s) */
+function q3dWalk(t,s,rt){const T=THREE,Z=Q3D,d=s.data,now=lkNow(),v=new T.Vector3(),res={myPos:null,walking:0,newIn:[]};
+  (d.all||[]).forEach(id=>{const P=Z.pods[id];if(!P)return;const u=P.p.userData,r=rt[id],dist=r==null?-1:((now-r)/1000-QZ_GOD)*4.0;
+    if(dist<0){P.p.visible=false;P.walk=0;P.seen0=1;return;}
+    const path=q3dPath(P);
+    if(dist>=path.len){if(P.walk){P.walk=0;P.p.position.set(0,0,-.62);P.p.rotation.y=0;q3dReset(u);}if(id===ME.id)res.myPos=P.p.getWorldPosition(v.clone());return;}
+    if(!P.walk&&P.seen0&&dist<3)res.newIn.push(id);
+    P.walk=1;res.walking++;P.p.visible=true;let i=1;while(i<path.L.length-1&&path.L[i]<dist)i++;const a=path.pts[i-1],b=path.pts[i],f=(dist-path.L[i-1])/Math.max(1e-6,path.L[i]-path.L[i-1]);
+    const w=a.clone().lerp(b,f),dir=b.clone().sub(a);P.p.position.copy(P.g.worldToLocal(w.clone()));const dl=P.g.worldToLocal(w.clone().add(dir)).sub(P.p.position);P.p.rotation.y=Math.atan2(dl.x,dl.z);
+    const sw=Math.sin(dist*2.6)*.55;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.set(-sw*.7,0,-.12);u.arms[1].rotation.set(sw*.7,0,.12);u.els.forEach(e=>e.rotation.set(-.25,0,0));u.body.position.y=Math.abs(Math.sin(dist*2.6))*.04;u.body.rotation.set(0,0,0);u.head.rotation.set(0,0,0);
+    if(id===ME.id)res.myPos=w;});
+  return res;}
+function q3dFollow(myPos,free){const T=THREE,Z=Q3D,dv=Z.fprev?myPos.clone().sub(Z.fprev):new T.Vector3(0,0,1);dv.y=0;if(!Z.fdir)Z.fdir=new T.Vector3(0,0,1);if(dv.length()>1e-4)Z.fdir.lerp(dv.normalize(),.12).normalize();Z.fprev=myPos.clone();
+  if(free)q3dAim(new T.Vector3(myPos.x-Z.fdir.x*3.0,1.75+myPos.y,Math.max(Z.doorZ+1.05,myPos.z-Z.fdir.z*3.0)),new T.Vector3(myPos.x+Z.fdir.x*2,1.1+myPos.y,myPos.z+Z.fdir.z*2));}
+function q3dWideCam(myPos){const T=THREE,tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
+function q3dMeTag(myPos){const Z=Q3D;if(!Z.meEl)return;if(!myPos){Z.meEl.style.opacity=0;return;}const q=myPos.clone();q.y+=2.0;q.project(Z.cam);const W=Z.R.domElement.clientWidth,H=Z.R.domElement.clientHeight;
+  Z.meEl.style.opacity=q.z<1&&Math.abs(q.x)<1.1&&Math.abs(q.y)<1.1?1:0;Z.meEl.style.transform="translate("+Math.round((q.x+1)/2*W)+"px,"+Math.round((1-q.y)/2*H)+"px) translate(-50%,-100%)";}
+/* namnskylt över huvudet (svepet) */
+function q3dTag(el,P,txt,dy){const Z=Q3D;if(!el)return;if(!P||!P.p.visible){el.style.opacity=0;return;}const h=new THREE.Vector3();P.p.userData.head.getWorldPosition(h);h.y+=dy||.5;h.project(Z.cam);
+  const W=Z.R.domElement.clientWidth,H=Z.R.domElement.clientHeight;if(el.dataset.t!==txt){el.dataset.t=txt;el.innerHTML=esc(txt)+"<br>▼";}
+  el.style.opacity=h.z<1&&Math.abs(h.x)<1.1&&Math.abs(h.y)<1.1?1:0;el.style.transform="translate("+Math.round((h.x+1)/2*W)+"px,"+Math.round((1-h.y)/2*H)+"px) translate(-50%,-100%)";}
+/* pratbubbla för barnen (Leon, Nova, Antonia) */
+function q3dKid(txt,g,dy){const Z=Q3D;if(!Z.kidEl){if(!txt||!Z.el)return;Z.kidEl=document.createElement("div");Z.kidEl.className="q3dkid";Z.el.appendChild(Z.kidEl);}const el=Z.kidEl;
+  if(!txt||!g||!g.visible){el.style.opacity=0;return;}const h=new THREE.Vector3();(g.userData.head||g).getWorldPosition(h);h.y+=dy||.32;h.project(Z.cam);
+  const W=Z.R.domElement.clientWidth,H=Z.R.domElement.clientHeight;if(el.textContent!==txt)el.textContent=txt;
+  el.style.opacity=h.z<1&&Math.abs(h.x)<1.05&&Math.abs(h.y)<1.05?1:0;el.style.transform="translate("+Math.round((h.x+1)/2*W)+"px,"+Math.round((1-h.y)/2*H)+"px) translate(-50%,-100%)";}
+/* svepet: kameran högt upp på andra sidan scenen, tittar ner på pallen x (decimaltal = på väg till nästa) → 2–3 spelare i bild */
+function q3dSweepCam(sw,x){const T=THREE,Z=Q3D,n=sw.length,k=Math.max(0,Math.min(n-1,Math.floor(x))),f=Math.max(0,Math.min(1,x-k)),P0=Z.pods[sw[k]],P1=Z.pods[sw[Math.min(n-1,k+1)]];if(!P0||!P1)return;
+  const e0=Math.max(0,(f-.35)/.65),e=e0*e0*(3-2*e0),a=P0.a+(P1.a-P0.a)*e,R=P0.R+.62,dx=Math.sin(a),dz=Math.cos(a);
+  q3dAim(new T.Vector3(-dx*4.4,5.4,-dz*4.4),new T.Vector3(dx*R,Z.SH+1.35,dz*R));}
+/* sminkfasen sedd från studion (man är klar eller tittar på): de andra kommer ut ur tunneln när de trycker Klar */
+function q3dArrive(t,s){const T=THREE,Z=Q3D,d=s.data,rt=q3dRtOf(s),now=lkNow(),free=t-Z.lastDrag>4;
+  {const r=rt[ME.id];if(r!=null&&Z.pods[ME.id]&&Z.scr&&now>=r-1500&&now<r+(SMK_EXIT-1.5)*1000)smkExitStart(r,r);}
+  const W=q3dWalk(t,s,rt),Pm=Z.pods[ME.id];Z.doorOpen=q3dDoorOpen(rt,d.all);q3dMeTag(W.myPos);
+  if(Pm&&Pm.walk&&W.myPos&&!SMK.ex)q3dFollow(W.myPos,free);else if(free)q3dWideCam(W.myPos);
+  W.newIn.forEach(id=>{if(Z.inSaid!==id+d.step){Z.inSaid=id+d.step;q3dSay(id===ME.id?"Och här kommer du, "+q3dFirst(id)+"!":"Och där kommer "+q3dFirst(id)+"!",2600);}});
+  Z.audMode=W.walking?"cheer":"clap";Z.aFocus=W.walking?(Z.tunV||(Z.tunV=new T.Vector3(0,0,-6))):null;}
+function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z.pods[id]),n=all.length,it=(lkNow()-d.t0)/1000,L=q3dIntroLen(n,d.w),free=t-Z.lastDrag>4,rt=q3dRtOf(s),now=lkNow();
   if(Z.jgl!==d.t0&&it>=L.hejEnd){Z.jgl=d.t0;if(it<L.jEnd-.4)sndJingle(Math.max(0,it-L.hejEnd));}
   if(Z.avT!==d.t0+(it>3?1:0)){Z.avT=d.t0+(it>3?1:0);(d.all||[]).forEach(id=>{if(id!==ME.id)delete AVTRIED[id];});avLoad((d.all||[]).filter(id=>id!==ME.id));}
-  {const Pm=Z.pods[ME.id];if(Pm&&Z.scr){const hEnd=L.w0+Pm.rank*L.st+SMK_LEAD,s0=hEnd-SMK_EXIT;if(it>=s0-1.5&&it<hEnd-1.5)smkExitStart(d.t0,d.t0+s0*1000);}}
-  Z.doorOpen=it>L.w0-.3&&it<L.walkEnd;let myPos=null;const v=new T.Vector3();
-  all.forEach(id=>{const P=Z.pods[id],u=P.p.userData,path=q3dPath(P),dist=(it-L.w0-P.rank*L.st)*4.0;
-    if(dist<0){P.p.visible=false;return;}
-    if(dist>=path.len){if(P.walk){P.walk=0;P.p.position.set(0,0,-.62);P.p.rotation.y=0;q3dRest(u);}if(id===ME.id)myPos=P.p.getWorldPosition(v.clone());return;}
-    P.walk=1;P.p.visible=true;let i=1;while(i<path.L.length-1&&path.L[i]<dist)i++;const a=path.pts[i-1],b=path.pts[i],f=(dist-path.L[i-1])/Math.max(1e-6,path.L[i]-path.L[i-1]);
-    const w=a.clone().lerp(b,f),dir=b.clone().sub(a);P.p.position.copy(P.g.worldToLocal(w.clone()));const dl=P.g.worldToLocal(w.clone().add(dir)).sub(P.p.position);P.p.rotation.y=Math.atan2(dl.x,dl.z);
-    const sw=Math.sin(dist*2.6)*.55;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw*.7;u.arms[1].rotation.x=sw*.7;u.els.forEach(e=>e.rotation.x=-.25);u.body.position.y=Math.abs(Math.sin(dist*2.6))*.04;
-    if(id===ME.id)myPos=w;});
-  all.forEach((id,k)=>{const P=Z.pods[id],u=P.p.userData,dt=it-(L.jEnd+k*L.zp);
-    if(dt>=0&&dt<L.zp-.1&&!P.walk){P.gest=1;q3dGest(u,q3dHash(id)%5,dt);}else if(P.gest){P.gest=0;q3dRest(u);u.body.rotation.y=0;u.head.rotation.set(0,0,0);}});
-  if(Z.meEl){if(myPos){const q=myPos.clone();q.y+=2.0;q.project(Z.cam);const W=Z.R.domElement.clientWidth,H=Z.R.domElement.clientHeight;
-      Z.meEl.style.opacity=q.z<1&&Math.abs(q.x)<1.1&&Math.abs(q.y)<1.1?1:0;Z.meEl.style.transform="translate("+Math.round((q.x+1)/2*W)+"px,"+Math.round((1-q.y)/2*H)+"px) translate(-50%,-100%)";}
-    else Z.meEl.style.opacity=0;}
-  const ph=it<L.walkEnd?2:it<L.hejEnd?1:it<L.jEnd?0:it<L.namesEnd?3:it<L.rulesEnd?4:5,ms=x=>Math.round(Math.max(1.2,x-it)*1000),A=Z.anton.position,onAnton=()=>{if(free)q3dAim(new T.Vector3(A.x+.3,1.75,A.z+4.3),new T.Vector3(A.x,2.6,A.z-3));};
+  {const r=rt[ME.id];if(r!=null&&Z.pods[ME.id]&&Z.scr&&now>=r-1500&&now<r+(SMK_EXIT-1.5)*1000)smkExitStart(r,r);}
+  const W=q3dWalk(t,s,rt),myPos=W.myPos;Z.doorOpen=q3dDoorOpen(rt,d.all);q3dMeTag(myPos);
+  const sw=all.slice().sort((a,b)=>Z.pods[a].a-Z.pods[b].a),seed=Math.floor(d.t0/1000);
+  all.forEach(id=>{const P=Z.pods[id],u=P.p.userData;if(P.walk||!P.p.visible){P.gest=0;return;}const k=sw.indexOf(id),dt=it-(L.spEnd+k*L.zp),wv=it-L.jEnd;
+    if(dt>=0&&dt<L.zp-.08){P.gest=1;q3dGest(u,QZ_FUN[(seed+k)%QZ_FUN.length],dt);}
+    else if(wv>=0&&it<L.namesEnd){P.gest=1;q3dWave(u,q3dHash(id)%3,wv+P.ph*.37);}
+    else if(P.gest){P.gest=0;q3dReset(u);}});
+  const ph=it<L.walkEnd?2:it<L.hejEnd?1:it<L.jEnd?0:it<L.spEnd?6:it<L.namesEnd?3:it<L.rulesEnd?4:5,ms=x=>Math.round(Math.max(1.2,x-it)*1000),A=Z.anton.position,onAnton=()=>{if(free)q3dAim(new T.Vector3(A.x+.3,1.75,A.z+4.3),new T.Vector3(A.x,2.6,A.z-3));};
+  if(Z.nmEl&&ph!==3)Z.nmEl.style.opacity=0;
   if(ph===0){if(free)q3dAim(new T.Vector3(Math.sin(it*.08)*3,8.4,11.8),new T.Vector3(0,3.4,0));if(Z.iph!==0){Z.iph=0;Z.audMode="cheer";Z.aFocus=null;}}
   else if(ph===1){onAnton();if(Z.iph!==1){Z.iph=1;Z.audMode="clap";Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);q3dSay("Hej och välkomna! Nu kör vi – välkomna till Sist kvar!",ms(L.hejEnd),"hej");}}
-  else if(ph===2){const Pm=Z.pods[ME.id];if(Pm&&Pm.walk&&myPos&&!SMK.ex){const dv=Z.fprev?myPos.clone().sub(Z.fprev):new T.Vector3(0,0,1);dv.y=0;if(!Z.fdir)Z.fdir=new T.Vector3(0,0,1);if(dv.length()>1e-4)Z.fdir.lerp(dv.normalize(),.12).normalize();Z.fprev=myPos.clone();
-      if(free)q3dAim(new T.Vector3(myPos.x-Z.fdir.x*3.0,1.75+myPos.y,Math.max(Z.doorZ+1.05,myPos.z-Z.fdir.z*3.0)),new T.Vector3(myPos.x+Z.fdir.x*2,1.1+myPos.y,myPos.z+Z.fdir.z*2));}
-    else if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
-    if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);q3dSay("Här är de som spelar idag!",3600,"spelare");}}
-  else if(ph===3){const k=Math.min(n-1,Math.floor((it-L.jEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}}
+  else if(ph===2){const Pm=Z.pods[ME.id];if(Pm&&Pm.walk&&myPos&&!SMK.ex)q3dFollow(myPos,free);else if(free)q3dWideCam(myPos);
+    if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);}
+    W.newIn.forEach(id=>{if(Z.inSaid!==id+d.step){Z.inSaid=id+d.step;q3dSay(id===ME.id?"Och här kommer du, "+q3dFirst(id)+"!":"Och där kommer "+q3dFirst(id)+"!",2600);}});}
+  else if(ph===6){if(free&&n)q3dSweepCam(sw,0);if(Z.iph!==6){Z.iph=6;Z.audMode="cheer";Z.aT=new T.Vector3(0,0,.3);Z.aFocus=null;q3dSay("Här är de som spelar idag!",2200,"spelare");}}
+  else if(ph===3){const x=Math.max(0,(it-L.spEnd)/L.zp),k=Math.min(n-1,Math.floor(x)),id=sw[k];if(free)q3dSweepCam(sw,x);
+    if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";Z.aFocus=Z.pods[id].g.position;q3dSay(q3dFirst(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}
+    q3dTag(Z.nmEl,Z.pods[id],q3dFirst(id).toUpperCase(),.55);if(id===ME.id&&Z.meEl)Z.meEl.style.opacity=0;}
   else if(ph===4){onAnton();if(Z.iph!==4){Z.iph=4;Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);Z.audMode="clap";q3dSay("Ingen åker ut ikväll! Ju snabbare du svarar rätt, desto fler poäng – men fel svar kostar tio poäng.",ms(L.rulesEnd),"regler_poang");}}
   else if(Z.iph!==5){Z.iph=5;Z.aFocus=null;Z.zoomUntil=0;q3dHome();q3dSay("Då kör vi – här kommer första frågan!",2600,"kor_vi");}}
 function q3dLamp(P,v){const lv=v===true?3:v===false?0:Math.max(0,Math.min(3,v|0));if(P.lampOn===lv)return;P.lampOn=lv;const c=[0x2a2a3a,0xff4a3a,0xffa53a,0xffe27a][lv];
@@ -6111,7 +6337,7 @@ function q3dPortalCam(){const Z=Q3D,X=SMK.ex,c=Z.cam,a=c.aspect,pa=SMK.DW/SMK.DH
   c.fov=2*Math.atan(Math.tan(sf)*Math.max(1,a/pa))*180/Math.PI;c.updateProjectionMatrix();Z.doorOpen=true;const P=Z.pods[ME.id];if(P&&SMK.fig&&SMK.fig.visible)P.p.visible=false;}
 function q3dPortalCopy(){const Z=Q3D,cv=Z.R.domElement,g=SMK.pc.getContext("2d"),W=cv.width,H=cv.height,pa=SMK.DW/SMK.DH,a=W/H;
   try{if(a>=pa){const w=H*pa;g.drawImage(cv,(W-w)/2,0,w,H,0,0,SMK.pc.width,SMK.pc.height);}else{const h=W/pa;g.drawImage(cv,0,(H-h)/2,W,h,0,0,SMK.pc.width,SMK.pc.height);}SMK.ptx.needsUpdate=true;}catch(e){}}
-function smkExitStep(){const X=SMK.ex,s=LEK&&LEK.s,ok=s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="intro"&&s.data.t0===X.t0,it=ok?(lkNow()-X.at)/1000:99;
+function smkExitStep(){const X=SMK.ex,s=LEK&&LEK.s,ok=s&&s.game==="qz"&&s.status==="play"&&s.data&&(s.data.phase==="intro"||s.data.phase==="smink"),it=ok?(lkNow()-X.at)/1000:99;
   if(it>=SMK_EXIT||!SMK.fig){smkExitEnd(ok&&it<SMK_EXIT+1.5);return;}
   const f=SMK.fig,u=f.userData,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);},DX=SMK.DX,WZ=SMK.WZ,ax=DX,az=WZ+.3,ang=Math.atan2(ax,az);
   let r0=X.r0%(Math.PI*2);if(r0>Math.PI)r0-=Math.PI*2;if(r0<-Math.PI)r0+=Math.PI*2;
@@ -6143,7 +6369,8 @@ const AVFIT={bib:[{tp:"r",sh:0xc9a27a,s2:0x8a5a3a,sk:"k",so:0x8a5a3a},{tp:"r",sh
 function avUI(){let av=Object.assign({},avOf(ME.id)||avDefault(ME.id)),tab="fun",eraK="",eraI=-1;const cur=k=>avV(av,k);
   const el=document.createElement("div");el.id="avScr";el.className="smk";document.body.appendChild(el);
   el.innerHTML="<div class='avtop' id='avTop'><div class='dhead avhd'><button class='dx' id='avX'>✕</button><div class='avtt'><b>Sminkrummet</b><span>Gör din figur innan du går in</span></div><button class='dx' id='avRnd'>🎲</button></div><div class='avhint'>↔ Dra för att snurra</div></div>"+
-    "<div class='avsheet'><div class='avtabs' id='avTabs'></div><div id='avBody'></div><div class='avfoot'><label class='btn ghost avself'>📸 Selfie<input type='file' accept='image/*' capture='user' id='avCam' hidden></label><button class='btn avgo' id='avSave'>✓ Klar</button></div></div>";
+    "<div class='avsheet'><div class='avtabs' id='avTabs'></div><div id='avBody'></div><div class='avfoot'><label class='btn ghost avself'>📸 Selfie<input type='file' accept='image/*' capture='user' id='avCam' hidden></label><button class='btn avgo"+(qzSminkMe()?" avsm":"")+"' id='avSave'>"+(qzSminkMe()?"✓ Spara":"✓ Klar")+"</button></div>"+
+    (qzSminkMe()?"<button class='btn smkgobtn' id='avGo'>🚪 Klar – gå in i studion!</button>":"")+"</div>";
   if(!smkMount($("avTop"),av)){el.remove();toast("Kunde inte starta sminkrummet");return;}
   const TABS=[["fun","🎉","Outfit"],["face","🙂","Ansikte"],["hair","💇","Hår"],["hat","🎩","Hatt"],["top","👕","Tröja"],["bot","👖","Byxor"],["shoe","👟","Skor"],["x","👓","Extra"]];
   const sw=(k,list,none)=>"<div class='avsw'>"+(none?"<b class='no"+(!cur(k)?" on":"")+"' data-k='"+k+"' data-v='0'>✕</b>":"")+list.map(c=>"<b style='background:"+avHex(c)+"' class='"+(cur(k)===c?"on":"")+"' data-k='"+k+"' data-v='"+c+"'></b>").join("")+"</div>";
@@ -6177,8 +6404,10 @@ function avUI(){let av=Object.assign({},avOf(ME.id)||avDefault(ME.id)),tab="fun"
   $("avX").onclick=close;
   $("avCam").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const r=avSample(img);URL.revokeObjectURL(img.src);
     av.s=r.av.s;av.h=r.av.h;av.sh=r.av.sh;if(r.av.b){av.b=r.av.b;av.bs=av.bs||"h";}draw();toast("📸 Färgerna hämtade från bilden");};img.src=URL.createObjectURL(f);};
-  $("avSave").onclick=async()=>{let a=avPack(av);if(JSON.stringify(a).length>400){delete a.tc;delete a.gc;}store.set("vjb_av",a);AVS[ME.id]=a;Q3D.podKey="";close();
-    try{await rpc("save_avatar",{p_code:ME.code,p_av:a});toast("✓ Din figur är sparad");}catch(e){toast("Sparad på den här mobilen");}};}
+  const save=async go=>{let a=avPack(av);if(JSON.stringify(a).length>400){delete a.tc;delete a.gc;}store.set("vjb_av",a);AVS[ME.id]=a;Q3D.podKey="";close();if(go)qzReady();
+    try{await rpc("save_avatar",{p_code:ME.code,p_av:a});if(!go)toast("✓ Din figur är sparad");}catch(e){if(!go)toast("Sparad på den här mobilen");}};
+  $("avSave").onclick=()=>save(false);if($("avGo"))$("avGo").onclick=()=>{$("avGo").disabled=true;save(true);};}
+function qzSminkMe(){const s=LEK&&LEK.s;return !!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="smink"&&(s.data.all||[]).includes(ME.id)&&!s.done.includes(ME.id));}
 function q3dWrap(g,txt,maxW){const ws=txt.split(" "),out=[];let l="";ws.forEach(w=>{const t=l?l+" "+w:w;if(g.measureText(t).width>maxW&&l){out.push(l);l=w;}else l=t;});out.push(l);return out;}
 const Q3F="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",Q3A="Anton,Impact,'Arial Black',sans-serif";
 function q3dRR(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
@@ -6228,6 +6457,7 @@ function q3dConfetti(id){const Z=Q3D,P=Z.pods[id];if(!P)return;const c=P.g.posit
   Z.cg.attributes.position.needsUpdate=true;Z.conf.visible=true;}
 function q3dAng(a,b,k){let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k;}
 function q3dAnim(P,t){const u=P.p.userData,[aL,aR]=u.arms,dt=t-P.t0;P.p.visible=P.mode!=="gone";
+  if(P.qg){const g=P.qg,e=t-g.t0;if(e>=g.len||P.mode==="gone"||P.mode==="fall"){P.qg=null;q3dReset(u);}else if(e>=0){q3dGest(u,g.k,e);return;}}
   if(P.mode==="happy"&&dt>0){u.body.position.y=Math.abs(Math.sin(dt*7))*.28;const w=2.7+Math.sin(dt*14)*.25;aL.rotation.z=-w;aR.rotation.z=w;u.head.rotation.x=-.2;u.head.rotation.y=0;u.mouth.rotation.z=Math.PI;u.body.rotation.y=dt<1.2?dt*Math.PI*2/1.2:0;return;}
   if((P.mode==="sad"||P.mode==="fall")&&dt>0){const f=P.mode==="fall"&&dt>1.8?Math.min(3,(dt-1.8)*(dt-1.8)*4):0;u.body.position.y=-.06-f;aL.rotation.z=-.03-(f?.8:0);aR.rotation.z=.03+(f?.8:0);
     u.head.rotation.x=.42;u.head.rotation.y=dt<1.8?Math.sin(dt*9)*.25*(1-dt/1.8):0;u.mouth.rotation.z=0;u.body.rotation.y=0;if(f>=3)P.p.visible=false;return;}
@@ -6281,7 +6511,7 @@ function qzStage(s){if(q3dOk())return q3dSlot();const d=s.data||{},all=d.all||d.
   return lkStage(all,id=>d.alive.includes(id)?(d.phase==="ask"&&s.done.includes(id)?"ok":""):d.phase==="show"&&(d.outNow||[]).includes(id)?"fall":"gone");}
 function lekRender(){
   if(!LEK)return;const s=LEK.s,G=LEKAR[s.game]||{ic:"🎲",name:"Lek"},d=s.data||{},host=s.host===ME.id;
-  {const ls=$("lekScr"),qp=s.game==="qz"&&s.status==="play";ls.classList.toggle("qzplay",qp);ls.classList.toggle("qzintro",qp&&d.phase==="intro"&&q3dOk());}
+  {const ls=$("lekScr"),qp=s.game==="qz"&&s.status==="play";ls.classList.toggle("qzplay",qp);ls.classList.toggle("qzintro",qp&&(d.phase==="intro"||(d.phase==="smink"&&qzInStudio(s)))&&q3dOk());}
   const keep=$("lkIn")?{st:LEK.kst,v:$("lkIn").value}:null;LEK.kst=d.step;
   const chips="<div class='dplayers' id='lkPl'>"+lekChips()+"</div>";
   if(s.status==="lobby"){const pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length,bv=s.game==="bluff"&&NEWBVAL,val=bv&&d.mode==="val",ok=n>=(val?1:G.min)||tester,o=G.opt;
@@ -6306,20 +6536,22 @@ function lekRender(){
       (s.game==="tid"&&d.line?"<h4 class='skh'>Hela tidslinjen</h4><div class='lkline'>"+(()=>{const l=[...d.line];if(d.pos!=null&&!l.includes(d.card))l.splice(d.pos,0,d.card);return l.map(x=>tidEv(x)).join("");})()+"</div>":"")+
       (host?"<button class='btn' id='lkAgain'>▶ Spela igen</button>":"<div class='mut' style='text-align:center;margin-top:8px'>"+esc(pName(s.host))+" kan starta en ny omgång…</div>")+
       (LEKON?"<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>":"<button class='btn ghost' id='lkOther'>🏠 Till startsidan</button>"));
-    $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{rounds:d.rounds,mode:d.mode,lvl:d.lvl},{},{},true);
+    $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{rounds:d.rounds,mode:d.mode,lvl:d.lvl,...(s.game==="qz"&&d.seen?{seen:d.seen}:{})},{},{},true);
     $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
-  if(s.game==="qz"&&d.phase==="smink"){const td=q3dOk(),rdy=s.done.includes(ME.id),inG=(d.all||[]).includes(ME.id),wait=(d.all||[]).filter(id=>!s.done.includes(id)&&id!==ME.id).map(id=>pName(id));
+  if(s.game==="qz"&&d.phase==="smink"){const td=q3dOk(),rdy=s.done.includes(ME.id),inG=(d.all||[]).includes(ME.id),wait=(d.all||[]).filter(id=>!s.done.includes(id)&&id!==ME.id).map(id=>pName(id)),nIn=(d.all||[]).filter(id=>s.done.includes(id)).length;
+    // klar (eller tittare) → ute i studion: arenan i helskärm, de andra kommer in när de är klara
+    if(td&&(rdy||!inG)){lkShow(lkHead("Välkommen!").replace("<b>",lkLogo(G,1)+"<b>")+qzStage(s)+"<div class='qzwt' id='qzWt'>"+esc(qzWaitTxt(s))+"</div>");$("lkX").onclick=lekClose;lekTick();return;}
     lkShow(lkHead("💄 Sminkrummet")+(td?"<div class='smkslot smkbig' id='smkSlot'><div class='q3dmsg'>Laddar sminkrummet…</div>"+(rdy||!inG?"":"<button class='smkedit' id='smkEdit'>🎨 Ändra utseende</button>")+"</div>":lkLogo(G))+chips+
-      "<div class='skhint'>"+(!inG?"👀 Spelarna gör sig klara…":rdy?(wait.length?"✓ Du är klar – väntar på "+esc(wait.slice(0,3).join(", "))+(wait.length>3?" m.fl.":"")+"…":"✓ Klar – nu går vi in!"):"Spelet har börjat! Gör dig i ordning – dörren öppnas när alla är klara.")+"</div>"+
-      (inG&&!rdy?"<button class='btn' id='smkReady'>🚪 Klar – gå in i studion</button>":""));
-    $("lkX").onclick=lekClose;if($("smkEdit"))$("smkEdit").onclick=avOpen;if($("smkReady"))$("smkReady").onclick=async()=>{$("smkReady").disabled=true;await lekMove({ready:1});lekRender();};
+      "<div class='skhint'>"+(!inG?"👀 Spelarna gör sig klara…":rdy?(wait.length?"✓ Du är klar – väntar på "+esc(wait.slice(0,3).join(", "))+(wait.length>3?" m.fl.":"")+"…":"✓ Klar – nu går vi in!"):"Gör dig i ordning och tryck på knappen – då går du direkt ut i studion."+(nIn?" "+nIn+" av "+(d.all||[]).length+" är redan där.":""))+"</div>"+
+      (inG&&!rdy?"<button class='btn smkgobtn' id='smkReady'>🚪 Klar – gå in i studion!</button>":""));
+    $("lkX").onclick=lekClose;if($("smkEdit"))$("smkEdit").onclick=avOpen;if($("smkReady"))$("smkReady").onclick=()=>{$("smkReady").disabled=true;qzReady();};
     if(td&&!$("avScr")&&!SMK.ex)q3dLoad(ok=>{if(ok&&$("smkSlot")&&!$("avScr")&&!SMK.ex)smkMount($("smkSlot"));if(ok&&!Q3D.el&&!Q3D.pre){Q3D.pre=1;setTimeout(()=>{try{if(!Q3D.el)q3dInit();}catch(e){}},400);}});
     lekTick();return;}
-  if(s.game==="qz"&&d.phase==="intro"&&q3dOk()&&SMK.R&&(d.all||[]).includes(ME.id)&&lkNow()<d.t0+2500)smkExitStart(d.t0,d.t0+Math.round((q3dIntroLen(1).w0+SMK_LEAD-SMK_EXIT)*1000));
+  if(s.game==="qz"&&d.phase==="intro"&&q3dOk()&&SMK.R&&(d.all||[]).includes(ME.id)){const r=(d.rt||{})[ME.id]!=null?d.rt[ME.id]:d.t0;if(lkNow()>=r-1500&&lkNow()<r+2500)smkExitStart(r,r);}
   const body=({bluff:bluffBody,tid:tidBody,visk:viskBody,qz:qzBody})[s.game](s);
   const show=d.phase==="show",last=show&&(s.game==="qz"?!!d.final:s.game==="visk"?d.ci+1>=d.chains.length&&(d.round||1)>=(d.rounds||1):d.round>=d.rounds);
   const title=s.game==="qz"&&d.phase==="intro"?"Välkommen!":s.game==="visk"?((d.rounds||1)>1?"Omgång "+(d.round||1)+"/"+d.rounds+" · ":"")+(d.phase==="show"?"Kedjorna":d.phase==="guess"?"Gissa versen":"Steg "+((d.k||0)+1)+" av "+d.L):(s.game==="qz"?"Fråga ":"Runda ")+d.round+" av "+d.rounds;
-  lkShow((s.game==="qz"?lkHead(title).replace("<b>",lkLogo(G,1)+"<b>")+qzStage(s):lkHead(G.ic+" "+title)+chips)+body+(show&&host?"<button class='btn' id='lkNext'>"+(last?"🏆 Resultat":"Nästa ▶")+"</button>":show?"<div class='mut' style='text-align:center'>Nästa kommer strax…</div>":""));
+  lkShow((s.game==="qz"?lkHead(title).replace("<b>",lkLogo(G,1)+"<b>")+qzStage(s):lkHead(G.ic+" "+title)+chips)+body+(show&&host&&s.game!=="qz"?"<button class='btn' id='lkNext'>"+(last?"🏆 Resultat":"Nästa ▶")+"</button>":show?"<div class='mut' style='text-align:center'>"+(s.game==="qz"?(last?"Resultatet kommer strax…":"Nästa fråga kommer strax…"):"Nästa kommer strax…")+"</div>":""));
   $("lkX").onclick=lekClose;if($("lkNext"))$("lkNext").onclick=()=>{$("lkNext").disabled=true;lekHost(true);};
   if(keep&&keep.st===d.step&&$("lkIn"))$("lkIn").value=keep.v;
   ({bluff:bluffWire,tid:tidWire,visk:viskWire,qz:qzWire})[s.game](s);lekTick();
