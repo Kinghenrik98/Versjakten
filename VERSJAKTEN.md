@@ -380,6 +380,8 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   `openGroups`). Varje rad: typ + "från X" om någon annan utmanat, "Din tur!" och ställningen ur `duel_board` (🥇 Du 165 p · Oskar 140 p ·
   ⏳ Valter spelar), hämtas var 30:e s (`OPEN_B`). Tryck → `acceptDuel`. `my_duels` (oppna.sql) skickar nu `verse` och tar 30 rader, så kopior
   av samma utmaning (samma utmanare/typ/frö) blir en rad.
+- Femkampens resultatruta: tabell med en kolumn per spelare (`femTable`, poäng per lek ur `duel_board`, bäst per rad grön, "…" = inte där än,
+  totalt + "spelar"). Ritas om när `dgBoardLoad` hämtat (`dgAllRender` → `#femTbl`); "Alla som kört" visas inte för fem.
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.

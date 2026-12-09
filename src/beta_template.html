@@ -702,7 +702,7 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .dgintro.fmintro{margin-top:2px}.dgintro.fmintro .dgic{font-size:44px}.dgintro.fmintro h2{font-size:26px;margin:2px 0}.dgintro.fmintro p{margin:4px 0}#dgScr .fmrow{padding:7px 10px}#dgScr .fmrow .t small{font-size:12px}
 .fmnew{font-size:10.5px;background:var(--accent);color:#1c160d;border-radius:5px;padding:1px 6px;vertical-align:middle;letter-spacing:.5px;font-family:var(--sans)}
 .skcard.fmcard{background:linear-gradient(135deg,#3a2c14,#2c2418);box-shadow:0 0 0 1px var(--accent) inset}
-table.dgres{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:14px;margin:8px 0}table.dgres th{font-size:12px;color:var(--muted);font-weight:600}
+div.femscroll{overflow-x:auto;margin:0 -4px}table.dgres.femt td{padding:8px 5px}table.dgres.femt th{white-space:nowrap;padding:0 4px}table.dgres{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:14px;margin:8px 0}table.dgres th{font-size:12px;color:var(--muted);font-weight:600}
 table.dgres td{background:var(--cell);padding:8px 6px;text-align:center;font-family:var(--serif);font-size:16px}table.dgres td small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted)}
 table.dgres td:first-child{text-align:left;font-family:var(--sans);font-size:13px;border-radius:9px 0 0 9px;max-width:150px}table.dgres td:last-child{border-radius:0 9px 9px 0}
 table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6332}table.dgres tr.tot td{background:#2c2418;font-weight:800}
@@ -4151,7 +4151,8 @@ function dgStandRender(){const el=$("dgStand");if(!el||!DG||!DG.i)return;const n
   el.innerHTML="<div class='dsh'><span class='kick'>🏆 STÄLLNING · "+lbl+"</span>"+(last?"<span class='dsg"+(last.pts<0?" neg":"")+"'>Nu: "+(last.pts>0?"+":"")+last.pts+" p</span>":"")+"</div>"+
     L.map((x,j)=>"<div class='dsr"+(x.me?" me":"")+"'><span class='dsn'>"+(j+1)+"</span><b>"+esc(x.nm)+"</b><em>"+x.p+" p"+(x.k<n?" <small>("+x.k+" av "+n+" klara)</small>":"")+"</em></div>").join("")+
     (B&&L.length===1?"<div class='mut dse'>Ingen annan har kört än – du ser dem här när de spelar.</div>":"");}
-function dgAllRender(){const el=$("dgAll");if(!el||!DUEL)return;const B=(DUEL._board||[]).filter(b=>b.done||(b.pts||[]).length);
+function dgAllRender(){if(DUEL&&DUEL.kind==="fem"&&$("femTbl")){const s2=duelSide(DUEL);$("femTbl").innerHTML=femTable(DUEL[s2.me+"_res"]||dgResult().res);return;}
+  const el=$("dgAll");if(!el||!DUEL)return;const B=(DUEL._board||[]).filter(b=>b.done||(b.pts||[]).length);
   const sd=duelSide(DUEL),myR=ME&&DUEL[sd.me+"_res"];if(myR){const m=B.find(b=>b.id===ME.id),me={id:ME.id,done:true,score:DUEL[sd.me+"_score"]!=null?DUEL[sd.me+"_score"]:myR.tot,pts:(myR.rs||[]).map(r=>r&&r.pts)};if(m)Object.assign(m,me);else B.push(me);}
   if(B.length<2){el.innerHTML="";return;}const tot=DUEL.kind==="fem"&&DUEL.cfg?femPlan(DUEL.cfg).plan.length:5;
   const L=B.map(b=>({id:b.id,nm:ME&&b.id===ME.id?"Du":b.name||pName(b.id),p:b.done&&b.score!=null?b.score:dgSum(b.pts),done:b.done,k:(b.pts||[]).length,me:ME&&b.id===ME.id}));
@@ -4592,6 +4593,15 @@ function dgTable(k,my,op,opLab){const rs=(my&&my.rs)||[],ors=(op&&op.rs)||[];
     return "<tr><td>"+esc(dgRowLbl(k,r))+"</td><td class='"+(w>0?"w":"")+"'>"+dgCell(k,r)+"</td>"+(opLab?"<td class='"+(w<0?"w":"")+"'>"+(op?dgCell(k,o):"?")+"</td>":"")+"</tr>";}).join("")+
     "<tr class='tot'><td>Totalt</td><td>"+(my?my.tot+(k==="ord"?" ord":" p"):"")+"</td>"+(opLab?"<td>"+(op?op.tot+(k==="ord"?" ord":" p"):"?")+"</td>":"")+"</tr></table>"}
 
+// Femkampen: en kolumn per spelare som kört samma utmaning (poäng per lek ur duel_board), bäst per rad markeras
+function femTable(my){const rs=(my&&my.rs)||[],B=(DUEL&&DUEL._board||[]).filter(b=>ME&&b.id!==ME.id&&(b.done||(b.pts||[]).length));
+  const O=B.map(b=>({nm:(b.name||pName(b.id)).split(" ")[0],pts:b.pts||[],done:b.done,tot:b.done&&b.score!=null?b.score:dgSum(b.pts)})).sort((x,y)=>(y.done-x.done)||(y.tot-x.tot));
+  const myTot=my?my.tot:0,best=Math.max(myTot,...O.map(o=>o.tot));
+  const rows=rs.map((r,j)=>{const vals=[r&&r.pts,...O.map(o=>o.pts[j])].filter(v=>v!=null).map(Number),mx=vals.length>1?Math.max(...vals):null;
+    return "<tr><td>"+esc(dgRowLbl("fem",r))+"</td><td class='"+(mx!=null&&r&&+r.pts===mx?"w":"")+"'>"+dgCell("fem",r)+"</td>"+
+      O.map(o=>{const v=o.pts[j];return "<td class='"+(mx!=null&&v!=null&&+v===mx?"w":"")+"'>"+(v==null?"<span class='mut'>"+(o.done?"–":"…")+"</span>":+v)+"</td>";}).join("")+"</tr>";}).join("");
+  return "<div class='femscroll'><table class='dgres femt'><tr><th></th><th>Du</th>"+O.map(o=>"<th>"+esc(o.nm)+"</th>").join("")+"</tr>"+rows+
+    "<tr class='tot'><td>Totalt</td><td class='"+(O.length&&myTot===best?"w":"")+"'>"+myTot+" p</td>"+O.map(o=>"<td class='"+(o.done&&o.tot===best?"w":"")+"'>"+o.tot+" p"+(o.done?"":"<small>spelar</small>")+"</td>").join("")+"</tr></table></div>";}
 function dgAsyncResult(){
   if(!DUEL)return;const k=duelKind(),s=duelSide(DUEL),me=ME.id,op=s.opId,done=DUEL.status==="done";
   const myR=DUEL[s.me+"_res"]||dgResult().res,opR=done?DUEL[s.op+"_res"]:null;
@@ -4599,7 +4609,7 @@ function dgAsyncResult(){
   const win=done&&DUEL.winner===me,draw=done&&!DUEL.winner;
   const head=done?"<div class='big'>"+(win?"🏆":draw?"🤝":"⚔️")+"</div><h2>"+(win?"Du vann!":draw?"Oavgjort!":esc(pName(DUEL.winner))+" vann!")+"</h2>"
     :"<div class='big'>✅</div><h2>Klart!</h2><div class='died'>"+(op?"Nu är det "+esc(pName(op))+"s tur. Du ser vem som vann här och under Duell när hen har spelat.":"Skicka länken – den som öppnar den får samma frågor.")+"</div>";
-  $("duelBody").innerHTML="<div class='duelres'>"+head+"<div class='died'>"+DKIND[k].ic+" "+DKIND[k].name+" · "+(k==="ord"?"minst antal ord vinner":"flest poäng vinner")+"</div>"+dgTable(k,myR,opR,op?pEmoji(op)+" "+pName(op):"")+"<div id='dgAll'></div></div>"+
+  $("duelBody").innerHTML="<div class='duelres'>"+head+"<div class='died'>"+DKIND[k].ic+" "+DKIND[k].name+" · "+(k==="ord"?"minst antal ord vinner":"flest poäng vinner")+"</div>"+(k==="fem"?"<div id='femTbl'>"+femTable(myR)+"</div>":dgTable(k,myR,opR,op?pEmoji(op)+" "+pName(op):""))+"<div id='dgAll'></div></div>"+
     (!done&&(!op||!DUEL[s.op+"_done"])?"<button class='btn' id='dShare2'>📨 Skicka länken"+(op?" till "+esc(pName(op)):"")+"</button>":"")+
     (DUEL.challenger===me?"<button class='btn ghost' id='dMore'>⚔️ Utmana fler med samma frågor</button>":"")+
     (done&&op?"<button class='btn' id='dAgain'>⚔️ Revansch</button>":"")+
