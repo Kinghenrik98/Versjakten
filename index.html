@@ -3258,7 +3258,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209182016";
+const APP_VER="20261209182242";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -5874,7 +5874,7 @@ function q3dLeon(t,s,d){const T=THREE,Z=Q3D,on=!!(s&&s.status==="play"&&d.phase=
   if(L.k<1&&x>=.2){L.k=1;q3dSay("Men… vem är det som kommer där?!",2400);}
   if(L.k<2&&x>=2.9){L.k=2;Z.audMode="cheer";q3dSay("LEON!! Inte mitt på scenen! 💩",2600);}
   if(L.k<3&&x>=4.6){L.k=3;q3dSay("Förlåt… det där var Leon, 5 år. Nu kör vi vidare!",3400);}
-  if(t-Z.lastDrag>4){q3dAim(new T.Vector3(3.4,2.3,6.4),new T.Vector3(.5,.75,.2));Z.zoomUntil=t+.6;}}
+  Z.aT=new T.Vector3(-.9,0,1.0);Z.aFocus=g.position;if(t-Z.lastDrag>4){q3dAim(new T.Vector3(2.6,1.2,4.2),new T.Vector3(1.0,.6,1.4));Z.zoomUntil=t+.6;}}
 function q3dAskCam(){const T=THREE,Z=Q3D,c=Z.scr,a=Z.R.domElement.clientWidth/Math.max(1,Z.R.domElement.clientHeight),hf=Math.atan(Math.tan(33*Math.PI/180)*a),dist=Math.max(c.h/2/Math.tan(33*Math.PI/180),c.w/2/Math.tan(hf))*1.1;
   q3dAim(new T.Vector3(0,c.y-.5,c.z+dist),new T.Vector3(0,c.y-Math.min(1.3,dist*.14),c.z));}
 function q3dBase(){const s=LEK&&LEK.s,d=s&&s.data;if(Q3D.scr&&s&&s.status==="play"&&d&&d.phase==="ask")q3dAskCam();else q3dHome();}
@@ -6084,7 +6084,7 @@ function smkExitEnd(hand){const X=SMK.ex;SMK.ex=null;const o=$("smkExit");if(o)o
 /* arenans kamera medan man är kvar i sminkrummet: står i tunneln och tittar ut mot scenen */
 function q3dPortalCam(){const Z=Q3D,X=SMK.ex,c=Z.cam,a=c.aspect,pa=SMK.DW/SMK.DH,sf=SMK.cam.fov*Math.PI/360,d=(SMK.DW/2)/(Math.tan(sf)*SMK.cam.aspect);
   const z=Math.max(Z.doorZ+1.05,Z.doorZ+.4+SMK_LEAD*4.0-d);Z.pc={p:new THREE.Vector3(0,1.0,z)};c.position.copy(Z.pc.p);c.lookAt(0,1.0,z+5);
-  c.fov=2*Math.atan(Math.tan(sf)*Math.max(1,a/pa))*180/Math.PI;c.updateProjectionMatrix();Z.doorOpen=true;const P=Z.pods[ME.id];if(P)P.p.visible=false;}
+  c.fov=2*Math.atan(Math.tan(sf)*Math.max(1,a/pa))*180/Math.PI;c.updateProjectionMatrix();Z.doorOpen=true;const P=Z.pods[ME.id];if(P&&SMK.fig&&SMK.fig.visible)P.p.visible=false;}
 function q3dPortalCopy(){const Z=Q3D,cv=Z.R.domElement,g=SMK.pc.getContext("2d"),W=cv.width,H=cv.height,pa=SMK.DW/SMK.DH,a=W/H;
   try{if(a>=pa){const w=H*pa;g.drawImage(cv,(W-w)/2,0,w,H,0,0,SMK.pc.width,SMK.pc.height);}else{const h=W/pa;g.drawImage(cv,0,(H-h)/2,W,h,0,0,SMK.pc.width,SMK.pc.height);}SMK.ptx.needsUpdate=true;}catch(e){}}
 function smkExitStep(){const X=SMK.ex,s=LEK&&LEK.s,ok=s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="intro"&&s.data.t0===X.t0,it=ok?(lkNow()-X.at)/1000:99;
