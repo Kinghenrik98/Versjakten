@@ -3240,7 +3240,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209155000";
+const APP_VER="20261209155528";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -5785,7 +5785,7 @@ function q3dSync(s){const Z=Q3D,F=Z.F,d=s.data||{},all=d.all||d.alive||s.players
     const meIn=all.includes(ME.id),meOk=right(ME.id)&&d.alive.includes(ME.id),anyOk=all.some(id=>right(id));
     Z.audMode=(meIn?meOk:anyOk)?"cheer":"aww";if(meOk)setTimeout(()=>q3dConfetti(ME.id),400);
     const focus=meIn&&(d.alive.includes(ME.id)||(d.outNow||[]).includes(ME.id))?ME.id:(all.find(id=>right(id))||all[0]);
-    const tried=Object.keys(d.picks||{}).length;q3dSay(!tried?"Hallå? Sover ni?":d.allMiss?"Alla hade fel! Ni får stå kvar – av nåd.":right(focus)?"Åh, "+q3dNm(focus)+"! "+alR(AL.right):(d.outNow||[]).includes(focus)?"Nej, "+q3dNm(focus)+" "+alR(AL.wrong):"Aj, "+q3dNm(focus)+" – där gick ett liv!",4500);
+    const tried=Object.keys(d.picks||{}).length;const nk=q3dNameKey(focus),ri=alK(AL.right,AK.right),wi=alK(AL.wrong,AK.wrong);const say=!tried?["Hallå? Sover ni?","sover"]:d.allMiss?["Alla hade fel! Ni får stå kvar – av nåd.",null]:right(focus)?["Åh, "+q3dNm(focus)+"! "+AL.right[ri],[nk,AK.right[ri]]]:(d.outNow||[]).includes(focus)?["Nej, "+q3dNm(focus)+" "+AL.wrong[wi],["nej",nk,AK.wrong[wi]]]:["Aj, "+q3dNm(focus)+" – där gick ett liv!",[nk,"liv_aj"]];q3dSay(say[0],4500,say[1]);
     if(Z.pods[focus]){q3dZoom(focus);Z.aFocus=Z.pods[focus].g.position;Z.aT=Z.pods[focus].g.position.clone().multiplyScalar(2.1/Z.pods[focus].g.position.length());}}}
 function q3dAnton(t,dt){const T=THREE,Z=Q3D,A=Z.anton,p=A.position,u=A.userData,d=Z.aT.clone().sub(p);d.y=0;const dist=d.length();let wk=false;
   if(dist>.05){wk=true;A.rotation.y=q3dAng(A.rotation.y,Math.atan2(d.x,d.z),.12);p.add(d.normalize().multiplyScalar(Math.min(dist,1.1*dt)));}
@@ -5853,7 +5853,7 @@ function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z
 function q3dLamp(P,v){const lv=v===true?3:v===false?0:Math.max(0,Math.min(3,v|0));if(P.lampOn===lv)return;P.lampOn=lv;const c=[0x2a2a3a,0xff4a3a,0xffa53a,0xffe27a][lv];
   P.lm.color.copy(Q3D.F.C(c));P.lg.visible=lv>0;if(lv>0)P.lg.material.color.copy(Q3D.F.C(c));}
 /* --- ljud: jingel + Antons röst (filerna i ljud/; Antons rader läggs till i ANTON_SND när de finns) --- */
-const ANTON_SND=new Set(["hej","spelare","namn_henke","namn_valter","namn_johan","namn_oskar","regler","kor_vi","forsta_fragan","q001","q002","q003","ratt_1","nej","fel_1"]);
+const ANTON_SND=new Set(["fel_1","fel_2","forsta_fragan","hej","kor_vi","liv_aj","namn_anna","namn_daniel","namn_elias","namn_emma","namn_erik","namn_evelina","namn_henke","namn_johan","namn_maria","namn_oskar","namn_rickard","namn_sara","namn_ulf","namn_valter","nej","q001","q002","q003","q004","q064","q069","q073","q077","q084","q087","q092","q094","q101","ratt_1","ratt_2","ratt_3","ratt_4","ratt_5","ratt_6","ratt_svar_ar","regler","sista_livet","spelare","tiden_ute"]);
 const VJA={el:null,q:[]};
 function vjAudio(){if(!VJA.el){VJA.el=new Audio();VJA.el.preload="auto";VJA.el.addEventListener("ended",()=>{const n=VJA.q.shift();if(n)vjPlayNow(n);});}return VJA.el;}
 function vjPlayNow(src,off){const a=vjAudio();try{a.muted=false;a.src=(src.startsWith("data:")?"":siteBase())+src;const p=a.play();if(p&&p.then)p.then(()=>{if(off>.2)try{a.currentTime=off;}catch(e){}}).catch(()=>{});}catch(e){}}
@@ -6025,6 +6025,9 @@ const AL={right:["Helt rätt!","Snyggt!","Där satt den!","Halleluja, rätt svar
   wrong:["…det var fel.","Aj aj aj…","Ojdå. Där slocknade en lampa.","Det där får vi be för.","Nära – men inte riktigt."],
   next:["Nästa fråga.","Okej, vi fortsätter!","Lätt som en plätt, eller?","Nästa fråga – håll i er!"]};
 const alR=a=>a[Math.floor(Math.random()*a.length)];
+/* ljudnycklar till AL (samma ordning); alK väljer helst en replik som har inspelat ljud */
+const AK={right:["ratt_1","ratt_2","ratt_3","ratt_4","ratt_5","ratt_6"],wrong:["fel_1","fel_2","","fel_4","fel_5"]};
+function alK(a,k){const ok=a.map((_,i)=>i).filter(i=>ANTON_SND.has(k[i]));const p=ok.length?ok:a.map((_,i)=>i);return p[Math.floor(Math.random()*p.length)];}
 function q3dNm(id){return id===ME.id?(ME.name||"Du"):pName(id);}
 function q3dSay(txt,ms,key){const Z=Q3D;if(key)antonSnd(key);if(!Z.capEl)return;Z.capEl.innerHTML="<b>Anton:</b> "+esc(txt);Z.capEl.classList.add("on");clearTimeout(Z.capT);Z.capT=setTimeout(()=>Z.capEl.classList.remove("on"),ms||4200);}
 function q3dLabel(){const Z=Q3D;if(!Z.nameEl)return;const v=new THREE.Vector3();Z.anton.userData.head.getWorldPosition(v);v.y+=.42;v.project(Z.cam);
