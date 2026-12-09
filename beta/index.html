@@ -399,6 +399,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .q3dme{position:absolute;left:0;top:0;color:#7cff6b;font-weight:900;font-size:17px;text-align:center;pointer-events:none;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 12px rgba(124,255,107,.7);line-height:1.05;opacity:0;transition:opacity .2s}
 .smkslot{position:relative;flex:none;height:min(42vh,320px);border-radius:14px;overflow:hidden;background:#1a0e18}
 .smkslot .q3dmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f3e4cf}
+#smkExit{position:fixed;inset:0;z-index:74;background:#1a0e18}.smkgo{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);background:#fff;color:#24124a;border-radius:12px;padding:10px 15px;font-size:16px;font-weight:700;white-space:nowrap}
 .smkbox{position:absolute;inset:0}.smkbox canvas{display:block;width:100%;height:100%}
 .smktag{position:absolute;left:10px;top:8px;background:rgba(20,12,18,.6);border:1px solid rgba(255,220,170,.25);border-radius:999px;padding:4px 10px;font-size:12px;color:#f3e4cf;pointer-events:none}
 .smkedit{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;background:linear-gradient(#ffe27a,#ffd23f 50%,#eab21f);color:#2b1c00;box-shadow:0 6px 18px rgba(0,0,0,.4);font-family:inherit;white-space:nowrap}
@@ -3256,7 +3257,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209175226";
+const APP_VER="20261209180848";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -5907,6 +5908,7 @@ function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin;
   else{const c=Math.abs(s(dt*10));L.rotation.set(-1.25,0,.25+.25*c);R.rotation.set(-1.25,0,-.25-.25*c);eL.rotation.set(-.3,0,0);eR.rotation.set(-.3,0,0);u.body.position.y=Math.abs(s(dt*5))*.08;}}
 function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z.pods[id]),n=all.length,it=(lkNow()-d.t0)/1000,L=q3dIntroLen(n),free=t-Z.lastDrag>4;
   if(Z.jgl!==d.t0){Z.jgl=d.t0;if(it<L.J-.4)vjPlay("ljud/jingel.mp3",Math.max(0,it));}
+  if(it<SMK_EXIT-1.2&&(d.all||[]).includes(ME.id))smkExitStart(d.t0);
   Z.doorOpen=it>L.w0-.3&&it<L.walkEnd;let myPos=null;const v=new T.Vector3();
   all.forEach(id=>{const P=Z.pods[id],u=P.p.userData,path=q3dPath(P),dist=(it-L.w0-P.rank*L.st)*4.0;
     if(dist<0){P.p.visible=false;return;}
@@ -6011,7 +6013,7 @@ function smkInit(){if(SMK.R)return;const T=THREE,Z=Q3D;if(!Z.F)Z.F=vjFig();const
   add(new T.PointLight(C(0xffd9b8),6,8,2),1.6,1.6,3);
   const rim=new T.SpotLight(C(0xb9a0ff),26,8,.5,.7,2);rim.position.set(1.2,3.0,-.6);rim.target.position.set(0,1.2,0);S.add(rim,rim.target);
   const wash=new T.SpotLight(C(0xffc8a0),30,8,.42,.9,2);wash.position.set(0,3.4,1.2);wash.target.position.set(0,1.7,WZ);S.add(wash,wash.target);
-  Object.assign(SMK,{R,S,el,cam:new T.PerspectiveCamera(34,1,.05,30),rot:-.12,vel:0,sig:null});
+  Object.assign(SMK,{R,S,el,door,DX,WZ,cam:new T.PerspectiveCamera(34,1,.05,30),rot:-.12,vel:0,sig:null});
   const cv=R.domElement;cv.style.touchAction="none";let dr=false,lx=0;
   cv.addEventListener("pointerdown",e=>{dr=true;SMK.drag=1;lx=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener("pointermove",e=>{if(!dr)return;const dx=(e.clientX-lx)*.012;SMK.rot+=dx;SMK.vel=dx;lx=e.clientX;});
@@ -6021,7 +6023,28 @@ function smkSet(av){const F=Q3D.F,sig=JSON.stringify(avPack(av||{}));if(SMK.fig&
   const f=F.bake(F.mkPerson(avFig(av||{})));F.pose(f,"rest");f.position.y=.08;f.traverse(m=>{if(m.isMesh)m.castShadow=true;});SMK.S.add(f);SMK.fig=f;}
 function smkSize(){const p=SMK.el&&SMK.el.parentNode;if(!p)return;const w=p.clientWidth||360,h=p.clientHeight||300,a=w/h,c=SMK.cam;SMK.R.setSize(w,h);c.aspect=a;c.fov=a<.8?38:34;
   c.position.set(0,1.0,a<.8?5.4:5.0);c.lookAt(0,.97,0);c.updateProjectionMatrix();}
+/* 🚪 Start: man ser sig själv gå ut genom sminkrummets dörr (första sekunderna av introt, synkat på d.t0) */
+const SMK_EXIT=4.6;
+function smkExitStart(t0){if(SMK.exDone===t0||store.get("vjb_no3d"))return;SMK.exDone=t0;try{smkInit();smkSet(avOf(ME.id)||avDefault(ME.id));}catch(e){return;}
+  let o=$("smkExit");if(o)o.remove();o=document.createElement("div");o.id="smkExit";o.innerHTML="<div class='smkgo'>🎬 Nu börjar det – ut i studion!</div>";document.body.appendChild(o);o.prepend(SMK.el);smkSize();
+  SMK.ex={t0,r0:SMK.rot};SMK.drag=0;SMK.vel=0;if(!SMK.on){SMK.on=true;requestAnimationFrame(smkLoop);}}
+function smkExitEnd(){SMK.ex=null;const o=$("smkExit");if(o)o.remove();const f=SMK.fig;if(f){f.position.set(0,.08,0);f.rotation.y=SMK.rot;try{Q3D.F.pose(f,"rest");}catch(e){}const u=f.userData;if(u.legs)u.legs.forEach(l=>l.rotation.x=0);}
+  if(SMK.door)SMK.door.rotation.y=.3;SMK.cam.lookAt(0,.97,0);}
+function smkExitStep(){const X=SMK.ex,s=LEK&&LEK.s,ok=s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="intro"&&s.data.t0===X.t0,it=ok?(lkNow()-X.t0)/1000:99;
+  if(it>=SMK_EXIT||!SMK.fig){smkExitEnd();return;}
+  const f=SMK.fig,u=f.userData,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);},DX=SMK.DX,WZ=SMK.WZ,ax=DX,az=WZ+.3,ang=Math.atan2(ax,az);
+  let r0=X.r0%(Math.PI*2);if(r0>Math.PI)r0-=Math.PI*2;if(r0<-Math.PI)r0+=Math.PI*2;
+  const k1=ss(.3,1.1,it),k2=Math.max(0,Math.min(1,(it-1.0)/2.1)),k3=Math.max(0,Math.min(1,(it-3.1)/1.0));
+  f.rotation.y=k3>0?ang+(Math.PI-ang)*Math.min(1,k3*3):r0+(ang-r0)*k1;
+  f.position.set(ax*k2,.08*(1-Math.min(1,k2*6)),az*k2-(k3*.95));
+  const wk=it>1.0,sw=wk?Math.sin(it*9.5)*.55:0;if(u.legs){u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;}
+  if(u.arms)u.arms.forEach((a,i)=>{const sh=a.sh||a;if(it<1.0&&i===1){sh.rotation.z=2.4*ss(.1,.5,it)*(1-ss(.8,1.0,it));}else{sh.rotation.z=0;sh.rotation.x=wk?(i?sw:-sw)*.6:sh.rotation.x;}});
+  if(u.body)u.body.position.y=wk?Math.abs(Math.sin(it*9.5))*.025:0;
+  if(SMK.door)SMK.door.rotation.y=.3+1.2*ss(1.5,2.5,it);
+  SMK.cam.lookAt(.5*ss(.6,2.6,it),.97,0);
+  const o=$("smkExit");if(o)o.style.opacity=Math.min(1,(SMK_EXIT-it)/.45);}
 function smkLoop(){if(!SMK.el||!SMK.el.isConnected){SMK.on=false;return;}requestAnimationFrame(smkLoop);
+  if(SMK.ex){smkExitStep();if(SMK.R)SMK.R.render(SMK.S,SMK.cam);return;}
   if(SMK.fig){if(!SMK.drag){SMK.rot+=SMK.vel;SMK.vel*=.92;}SMK.fig.rotation.y=SMK.rot;const t=performance.now()/1000,h=SMK.fig.userData.head;h.rotation.y=Math.sin(t*.7)*.12;h.rotation.z=Math.sin(t*.5)*.03;}SMK.R.render(SMK.S,SMK.cam);}
 function smkMount(box,av){try{smkInit();smkSet(av||avOf(ME.id)||avDefault(ME.id));}catch(e){console.log("smink",e);return false;}box.querySelectorAll(".q3dmsg").forEach(x=>x.remove());box.prepend(SMK.el);smkSize();if(!SMK.on){SMK.on=true;requestAnimationFrame(smkLoop);}return true;}
 function avOpen(){q3dLoad(ok=>{if(!ok){toast("Kunde inte ladda 3D just nu");return;}avUI();});}
