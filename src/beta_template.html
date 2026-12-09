@@ -5119,6 +5119,11 @@ function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),a
   return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
     q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used,lives:d.lives},secret:{...sec,ans}};}
 const QZ_SMINK=60;
+/* 🎵 låg bakgrundsmusik i sminkrummet (ljud/smink.mp3, loop); tonas ut när dörren öppnas */
+const SMKMUS={el:null,vol:.16,t:0};
+function smkMusic(on){const M=SMKMUS;if(on){if(store.get("vjb_mute"))return;if(!M.el){M.el=new Audio(siteBase()+"ljud/smink.mp3");M.el.loop=true;M.el.preload="auto";}clearInterval(M.t);M.el.volume=M.vol;if(M.el.paused){const p=M.el.play();if(p&&p.catch)p.catch(()=>{});}return;}
+  if(!M.el||M.el.paused)return;clearInterval(M.t);M.t=setInterval(()=>{const v=M.el.volume-.02;if(v<=.01){clearInterval(M.t);M.el.pause();try{M.el.currentTime=0;}catch(e){}}else M.el.volume=v;},120);}
+setInterval(()=>{const s=LEK&&LEK.s;if(SMKMUS.el&&!SMKMUS.el.paused&&!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="smink"))smkMusic(false);},500);
 function qzNext(s){const d=s.data,sec=s.secret||{};
   if(d.phase==="smink"){const t0=lkNow()+700;lekSet("play",{...d,step:d.step+1,phase:"intro",t0,ends:t0+Math.round(q3dIntroLen(d.alive.length).total*1000)},sec);return;}
   if(d.phase==="intro"){const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);return;}
@@ -6260,7 +6265,7 @@ function lekRender(){
     $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{rounds:d.rounds,mode:d.mode,lvl:d.lvl},{},{},true);
     $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
   if(s.game==="qz"&&d.phase==="smink"){const td=q3dOk(),rdy=s.done.includes(ME.id),inG=(d.all||[]).includes(ME.id),wait=(d.all||[]).filter(id=>!s.done.includes(id)&&id!==ME.id).map(id=>pName(id));
-    if(SMK.jg!==d.ends){SMK.jg=d.ends;vjPlay("ljud/jingel.mp3");}
+    smkMusic(true);
     lkShow(lkHead("💄 Sminkrummet")+(td?"<div class='smkslot smkbig' id='smkSlot'><div class='q3dmsg'>Laddar sminkrummet…</div>"+(rdy||!inG?"":"<button class='smkedit' id='smkEdit'>🎨 Ändra utseende</button>")+"</div>":lkLogo(G))+chips+
       "<div class='skhint'>"+(!inG?"👀 Spelarna gör sig klara…":rdy?(wait.length?"✓ Du är klar – väntar på "+esc(wait.slice(0,3).join(", "))+(wait.length>3?" m.fl.":"")+"…":"✓ Klar – nu går vi in!"):"Spelet har börjat! Gör dig i ordning – dörren öppnas när alla är klara.")+"</div>"+
       (inG&&!rdy?"<button class='btn' id='smkReady'>🚪 Klar – gå in i studion</button>":""));

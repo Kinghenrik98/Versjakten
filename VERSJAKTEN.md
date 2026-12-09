@@ -208,6 +208,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
       0–4,5 s `smkExitStart/Step` – figuren vinkar, dörren öppnas och arenan syns genom den (portal: `q3dPortalCam` ritar arenan från tunneln, `q3dPortalCopy` kopierar till dörrytan `SMK.ptx`),
       kameran åker fram tills dörrytan fyller bilden och arenans kamera tar över i samma bild (`smkExitEnd(true)`, fov lånas och går tillbaka till 66) → kameran följer en bakifrån hela vägen till pallen (`Z.fdir`)
       → när alla står (`walkEnd`): Anton "Hej och välkomna!" (`hejEnd`) → jingeln (`jEnd`) → namn → regler → första frågan (`q3dIntroLen`). Andras figurer hämtas om vid introt (`AVTRIED` nollas).
+      Musik i sminkrummet: `ljud/smink.mp3` (Henriks "Makeup Lobby", loop, volym `SMKMUS.vol` .16, tonas ut när fasen byts; `smkMusic`). Ingen jingel i sminkfasen.
       Sminkrummet: fliken 🎉 Outfit (`AVERA`/`AVFIT`: Bibeltid, 60-, 70-, 80-, 90-, 00-tal, Nu, Svenskt – slumpar färdig outfit), hattar `pb` pannband, `mk` midsommarkrans, `sm` studentmössa, `bh` bucket hat.
       Titta på figurer utan att spela: kör `await eval(await (await fetch('src/skiss_ansikte.js')).text())` i konsolen (galleri; `window.__figs` = egna figurer).
       Storskärmen (`q3dScreen`, ny 2026-12-09): strålbakgrund + guldram (`q3dScrBg`), rubrikrad FRÅGA x / y + ❤️ (`q3dHeart`) + nivåskylt, frågan i ruta (stor medan Anton läser),
