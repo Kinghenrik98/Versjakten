@@ -3208,7 +3208,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209090532";
+const APP_VER="20261209095753";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -5772,11 +5772,11 @@ function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z
     else Z.meEl.style.opacity=0;}
   const ph=it<L.J?0:it<L.hejEnd?1:it<L.walkEnd?2:it<L.namesEnd?3:it<L.rulesEnd?4:5,ms=x=>Math.round(Math.max(1.2,x-it)*1000),A=Z.anton.position,onAnton=()=>{if(free)q3dAim(new T.Vector3(A.x+.5,2.3,A.z+2.9),new T.Vector3(A.x,1.9,A.z));};
   if(ph===0){if(free)q3dAim(new T.Vector3(Math.sin(it*.08)*3,8.4,11.8),new T.Vector3(0,3.4,0));if(Z.iph!==0){Z.iph=0;Z.audMode="cheer";Z.aFocus=null;}}
-  else if(ph===1){onAnton();if(Z.iph!==1){Z.iph=1;Z.audMode="clap";Z.aFocus=null;q3dSay("Hej och välkomna! Nu kör vi – välkomna till Sist kvar!",ms(L.hejEnd),"hej");}}
+  else if(ph===1){onAnton();if(Z.iph!==1){Z.iph=1;Z.audMode="clap";Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);q3dSay("Hej och välkomna! Nu kör vi – välkomna till Sist kvar!",ms(L.hejEnd),"hej");}}
   else if(ph===2){if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
     if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);q3dSay("Här är de som spelar idag!",ms(L.walkEnd),"spelare");}}
   else if(ph===3){const k=Math.min(n-1,Math.floor((it-L.walkEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}}
-  else if(ph===4){onAnton();if(Z.iph!==4){Z.iph=4;Z.aFocus=null;Z.audMode="clap";q3dSay("Ni har tre liv – svarar du fel släcks en lampa. Och ju snabbare du svarar, desto fler poäng!",ms(L.rulesEnd),"regler");}}
+  else if(ph===4){onAnton();if(Z.iph!==4){Z.iph=4;Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);Z.audMode="clap";q3dSay("Ni har tre liv – svarar du fel släcks en lampa. Och ju snabbare du svarar, desto fler poäng!",ms(L.rulesEnd),"regler");}}
   else if(Z.iph!==5){Z.iph=5;Z.aFocus=null;Z.zoomUntil=0;q3dHome();q3dSay("Då kör vi – här kommer första frågan!",2600,"kor_vi");}}
 function q3dLamp(P,v){const lv=v===true?3:v===false?0:Math.max(0,Math.min(3,v|0));if(P.lampOn===lv)return;P.lampOn=lv;const c=[0x2a2a3a,0xff4a3a,0xffa53a,0xffe27a][lv];
   P.lm.color.copy(Q3D.F.C(c));P.lg.visible=lv>0;if(lv>0)P.lg.material.color.copy(Q3D.F.C(c));}
