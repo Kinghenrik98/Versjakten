@@ -307,6 +307,15 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   rutan (`bkStart`, NT-rubriken har klassen `ntH`). Undantag: vald bok → den; kan rätt bok bara ligga i ett testamente → första möjliga.
   Blint bokmärke har kvar sin stapel (börjar med val av testamente).
 
+## 2026-12-09 – notis när en duell utan tid är spelad (skrivet, INTE aktivt än)
+- `duell6.sql`: trigger `duels_notify_upd` (efter update av `c_done`/`o_done`, inte live) → `notify_push`:
+  `duel_done` (båda klara → notis till den som spelade först, `to` = c | o: "⚔️ X har spelat klart! Er duell är avgjord – tryck för
+  att se vem som vann.") och `duel_turn` (motståndaren spelade före utmanaren → "⚔️ Din tur mot X!" till utmanaren).
+  Utmanaren först → ingen ny notis (motståndaren har redan "X utmanar dig"). Samma tag `duel-KOD` → ersätter utmaningsnotisen.
+- `notify_function.ts` har de två nya typerna (+ texterna för de nya duelltyperna). Ingen ändring i appen.
+- **Kvar för Henrik, i den här ordningen:** 1) kör `duell5.sql`, 2) deploya om Edge Function `notify` med hela `src/notify_function.ts`,
+  3) kör `duell6.sql`. (Fel ordning skadar inget – notiserna uteblir bara.) Inte testat mot databasen.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -337,7 +346,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08), `duell6.sql` (EJ KÖRD än 2026-12-09 – kör efter duell5 och efter att `notify` är omdeployad)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
@@ -351,7 +360,6 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 ## Idéer som inte är gjorda än
 - Skisser: topplista (snabbast idag), notis när någon gissat din teckning, fler ord, lansera på riktiga.
 - Rita & gissa live: bjud in gruppmedlemmar direkt med notis, fler omgångar.
-- Notis när motståndaren spelat klart en duell utan tid (resultatet klart).
 - Lätt läge i Blint bokmärke (boknamn synliga) – kräver ny duelltyp i `create_duel`.
 - Dela-bild med ✅❌-stegen efter Blint bokmärke.
 - Fler notiser: nytt i gruppchatten, någon slog ditt rekord.

@@ -2,6 +2,8 @@
 // Hemligheter (Edge Functions → Secrets): VAPID_KEYS (JWK-par som JSON), NOTIFY_SECRET.
 // "Verify JWT" ska vara AV – funktionen kontrollerar själv hemlighet eller personlig kod.
 //   {type:"duel", code, secret}  – från databasen när någon blir utmanad
+//   {type:"duel_done", code, to, secret} – duell utan tid: båda har spelat, notis till den som spelade först (to = "c" | "o")
+//   {type:"duel_turn", code, secret}     – motståndaren har spelat före utmanaren: "din tur" till utmanaren
 //   {type:"daily", secret}       – från pg_cron varje morgon (bara de som inte spelat idag)
 //   {type:"test", p_code}        – från appen: testnotis till mig själv
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
@@ -55,6 +57,20 @@ Deno.serve(async (req) => {
     const { data: c } = await db.from("profiles").select("name,emoji").eq("id", d.challenger).maybeSingle();
     const { data: subs } = await db.from("push_subs").select("id,endpoint,p256dh,auth").eq("profile_id", d.opponent);
     return json(await send(subs || [], { title: "⚔️ " + (c?.name || "Någon") + " utmanar dig!", body: d.kind === "steg" ? "🔖 Blint bokmärke – minst missar vinner. Spela när du vill!" : d.kind === "fri" ? "♾️ Obegränsat – minst gissningar vinner. Spela när du vill!" : d.kind === "ord" ? "🌫️ Färre ord – gissa boken med så få ord som möjligt. Spela när du vill!" : d.kind === "karta" ? "🗺️ Var hände det? – tryck på kartan. Spela när du vill!" : d.kind === "vem" ? "🕵️ Vem är jag? – gissa bibelpersonen. Spela när du vill!" : d.kind === "tal" ? "🔢 Närmast vinner – gissa siffran. Spela när du vill!" : "Duell i Versjakten – samma vers, först rätt vinner. Tryck för att köra!", url: BASE + "?duell=" + d.code, tag: "duel-" + d.code }));
+  }
+
+  if (b.type === "duel_done" || b.type === "duel_turn") {
+    const { data: d } = await db.from("duels").select("code,challenger,opponent,status,kind,c_done,o_done").eq("code", b.code).maybeSingle();
+    if (!d || !d.opponent || d.kind === "live" || d.status === "cancelled") return json({ skipped: true });
+    const turn = b.type === "duel_turn";
+    if (turn ? (d.c_done || !d.o_done) : !(d.c_done && d.o_done)) return json({ skipped: true });
+    const toC = turn || b.to === "c"; // mottagare: utmanaren eller motståndaren
+    const { data: o } = await db.from("profiles").select("name").eq("id", toC ? d.opponent : d.challenger).maybeSingle();
+    const { data: subs } = await db.from("push_subs").select("id,endpoint,p256dh,auth").eq("profile_id", toC ? d.challenger : d.opponent);
+    const n = o?.name || "Motståndaren";
+    return json(await send(subs || [], turn
+      ? { title: "⚔️ Din tur mot " + n + "!", body: n + " har redan spelat er duell. Tryck för att köra!", url: BASE + "?duell=" + d.code, tag: "duel-" + d.code }
+      : { title: "⚔️ " + n + " har spelat klart!", body: "Er duell är avgjord – tryck för att se vem som vann.", url: BASE + "?duell=" + d.code, tag: "duel-" + d.code }));
   }
 
   if (b.type === "daily") { // körs var 15:e min; skickar till dem vars valda tid har passerats idag
