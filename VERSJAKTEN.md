@@ -332,7 +332,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   - Live/Blint bokmärke: verserna = `dvVerses(verse)` = dgPick(n, 461, frö) (`DV_POOL`, ändras aldrig). State per vers: `vjb_duel_<kod>_<i>` (`duelStKey`).
   - Blint bokmärke: efter varje vers "Nästa vers →" (`bbGoOn`), framsteg i `vjb_duel_<kod>_m` = {i, rs}. Resultat `{bbm:1,n,rs:[…+sc]}`,
     score = summan; resultatrutan har tabell per vers (✅❌ + 🎯 / avstånd). `bbRes1()` = en vers.
-  - ⚡ Live bäst av N (`duell7.sql`, **EJ KÖRD än** – utan den säger appen "kör duell7.sql" och avbryter; bäst av 1 funkar som förut):
+  - ⚡ Live bäst av N (`duell7.sql`, körd 2026-12-09):
     kolumner `round`, `c_wins`, `o_wins`; `duel_move(..., p_round)` ignorerar drag från förra versen. Först rätt tar versen, missar båda
     tar flest poäng (lika = ingen). Först till n/2+1, annars efter n verser flest vunna (lika = oavgjort). Ny vers: allt nollställs,
     `started_at` = now()+6 s. Klienten (`duelNewRound`) visar "Du tog versen! · Du 1 – 0 Oskar · Vers 2 av 3" i nedräkningen (`#dcMsg`),
@@ -370,7 +370,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08), `duell6.sql` (EJ KÖRD än 2026-12-09 – kör efter duell5 och efter att `notify` är omdeployad), `duell7.sql` (Live bäst av N, EJ KÖRD än 2026-12-09), `skiss2.sql` (EJ KÖRD än 2026-12-09 – kräver omdeployad `notify`)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08), `duell6.sql` (EJ KÖRD än 2026-12-09 – kör efter duell5 och efter att `notify` är omdeployad), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (EJ KÖRD än 2026-12-09 – kräver omdeployad `notify`)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
