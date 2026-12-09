@@ -5816,7 +5816,7 @@ function q3dFrame(){const Z=Q3D;
   q3dLabel();Z.R.render(Z.S,Z.cam);}
 
 /* --- entré + Antons presentation (fasen "intro" före första frågan, synkad med d.t0) --- */
-const QZ_JINGLE=5.3;
+const QZ_JINGLE=8.3;
 function q3dIntroLen(n){const J=QZ_JINGLE,st=n>6?.5:.65,zp=n>6?1.2:1.5,hejEnd=J+4.2,w0=hejEnd+.3,walkEnd=w0+Math.max(0,n-1)*st+5.8,namesEnd=walkEnd+n*zp,rulesEnd=namesEnd+6.2;
   return{J,st,zp,hejEnd,w0,walkEnd,namesEnd,rulesEnd,total:rulesEnd+2.4};}
 function q3dNameKey(id){return "namn_"+String(q3dNm(id)).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");}
