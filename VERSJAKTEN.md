@@ -200,6 +200,9 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
     - Frågevyn utan scroll (`#lekScr.qzplay`): 3D-remsan krymper (min 150 px), svaren 2×2, 2D-knappen uppe till vänster.
       Sedan 2026-12-09: i 3D syns bara alternativen nere (stora knappar `.qzopts`, blå/guld, `qzFit` krymper långa ord) + 50/50 – frågan, nivå, fråga x/y och ens ❤️ står på storskärmen.
       Anton har ingen pratbubbla med frågetexten (bara "Första frågan!" osv.). 2D-läget visar fortfarande frågekortet + stegen.
+      2026-12-09 kväll: kameran stannar nära storskärmen hela svarstiden (`q3dAskCam`/`q3dBase`, hem igen vid visning), 3D-ytan fyller höjden, rubrikens ⏱ dold under svarstiden (runda klockan räcker), 50/50 visas som "använd".
+      Buggar rättade: 50/50 räknades som svar och avslutade frågan (`lekDone` kräver `o>=0` i qz), `lekShare`-felet vid nytt rum, slutrubriken ("Du ramlade ner!"/"Ingen stod kvar!" när ingen vinner; texten "Ingen står kvar").
+      Skiss (ej byggt): verkligare ansikten – `src/skiss_ansikte.js` (körs i konsolen på sidan: jämför nu/förslag).
       Storskärmen (`q3dScreen`, ny 2026-12-09): strålbakgrund + guldram (`q3dScrBg`), rubrikrad FRÅGA x / y + ❤️ (`q3dHeart`) + nivåskylt, frågan i ruta (stor medan Anton läser),
       alternativen som tv-sexkanter med linje genom raden (orange = ditt val, grönt/rött vid visning), text krymps (`q3dFitFont`) i stället för att klippas. Tidsremsa `Z.tbar` under alternativen (guld → röd sista 5 s).
     - Figurer `vjFig()` (`mkPerson`, `bake` slår ihop delar per material): ögon, ögonbryn, mun, 7 frisyrer (kort/hög panna/långt/lockigt/hästsvans/
