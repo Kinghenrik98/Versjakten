@@ -445,6 +445,11 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   och serveras lokalt; Chrome med `--use-angle=swiftshader --enable-unsafe-swiftshader`.
 - Testat i headless Chrome mot låtsas-Supabase (2D-läget, three.js nås inte från testmiljön): 10 frågor, ingen ute, minus, spot turas om, vinnare, musiknivåerna.
 
+## 2026-12-09 kväll 2 – gästerna (direkt i vanliga)
+- 🚗 Leon bajsar inte längre: hyss 0 = kör in i en leksaksbil (`q3dLeonCar`, `L.car`), varv runt Anton, "Tut tut!". Kameran under Leon alltid högt uppifrån (`q3dLeonCam`).
+- 👴 Pelle: nytt skämt "på våra möten säger vi inte amen – vi säger AAAAMEN!" (armarna upp), visningen 23,5 s.
+- 🟡 Lukas heter "Lukas Mister": Anton ropar "Och där kommer Lukas Mister!", gul namnskylt (`Z.nmEl` via `q3dTag`), kameran visar när han kommer in. Pelle har också skylt.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
