@@ -3240,7 +3240,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209113145";
+const APP_VER="20261209155000";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -5817,7 +5817,7 @@ function q3dFrame(){const Z=Q3D;
 
 /* --- entré + Antons presentation (fasen "intro" före första frågan, synkad med d.t0) --- */
 const QZ_JINGLE=5.3;
-function q3dIntroLen(n){const J=QZ_JINGLE,st=n>6?.5:.65,zp=n>6?1.2:1.5,hejEnd=J+4.2,w0=hejEnd+.3,walkEnd=w0+Math.max(0,n-1)*st+5.8,namesEnd=walkEnd+n*zp,rulesEnd=namesEnd+4.4;
+function q3dIntroLen(n){const J=QZ_JINGLE,st=n>6?.5:.65,zp=n>6?1.2:1.5,hejEnd=J+4.2,w0=hejEnd+.3,walkEnd=w0+Math.max(0,n-1)*st+5.8,namesEnd=walkEnd+n*zp,rulesEnd=namesEnd+6.2;
   return{J,st,zp,hejEnd,w0,walkEnd,namesEnd,rulesEnd,total:rulesEnd+2.4};}
 function q3dNameKey(id){return "namn_"+String(q3dNm(id)).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");}
 /* varje spelare gör en rörelse när Anton ropar namnet: 0 vinkar, 1 hoppar och jublar, 2 snurrar, 3 dabbar, 4 klappar */
@@ -5853,7 +5853,7 @@ function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z
 function q3dLamp(P,v){const lv=v===true?3:v===false?0:Math.max(0,Math.min(3,v|0));if(P.lampOn===lv)return;P.lampOn=lv;const c=[0x2a2a3a,0xff4a3a,0xffa53a,0xffe27a][lv];
   P.lm.color.copy(Q3D.F.C(c));P.lg.visible=lv>0;if(lv>0)P.lg.material.color.copy(Q3D.F.C(c));}
 /* --- ljud: jingel + Antons röst (filerna i ljud/; Antons rader läggs till i ANTON_SND när de finns) --- */
-const ANTON_SND=new Set([]);
+const ANTON_SND=new Set(["hej","spelare","namn_henke","namn_valter","namn_johan","namn_oskar","regler","kor_vi","forsta_fragan","q001","q002","q003","ratt_1","nej","fel_1"]);
 const VJA={el:null,q:[]};
 function vjAudio(){if(!VJA.el){VJA.el=new Audio();VJA.el.preload="auto";VJA.el.addEventListener("ended",()=>{const n=VJA.q.shift();if(n)vjPlayNow(n);});}return VJA.el;}
 function vjPlayNow(src,off){const a=vjAudio();try{a.muted=false;a.src=(src.startsWith("data:")?"":siteBase())+src;const p=a.play();if(p&&p.then)p.then(()=>{if(off>.2)try{a.currentTime=off;}catch(e){}}).catch(()=>{});}catch(e){}}

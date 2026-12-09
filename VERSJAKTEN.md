@@ -192,7 +192,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
       Ordning sedan 2026-12-08 kl 19 (`q3dIntroLen`, ~33 s för 6 spelare): jingel `ljud/jingel.mp3` (5,3 s, Henriks egen) → Anton "Hej och välkomna! Nu kör vi –
       välkomna till Sist kvar!" → "Här är de som spelar idag!" + entrén → namn för namn, och spelaren gör en rörelse (`q3dGest`: vinkar/hoppar/snurrar/dabbar/klappar,
       efter `q3dHash(id)%5`) → regler (tre liv, snabbhet) → "Då kör vi – här kommer första frågan!". Lampringen visar liven (gul/orange/röd/släckt, `q3dLamp`).
-    - Ljud: `vjPlay` (jingeln), `antonSnd(keys)` spelar `ljud/anton/<nyckel>.mp3` för nycklar som finns i `ANTON_SND` (tom tills Antons filer läggs in;
+    - Ljud: `vjPlay` (jingeln), `antonSnd(keys)` spelar `ljud/anton/<nyckel>.mp3` för nycklar som finns i `ANTON_SND` (sedan 2026-12-09: 15 testfiler från Resemble AI – hej, spelare, namn_henke/valter/johan/oskar, regler, kor_vi, forsta_fragan, q001–q003, ratt_1, nej, fel_1 (de tre sista inte inkopplade än); regelrutan i introt förlängd till 6,2 s; Resemble ignorerade `<break time="2s"/>` men gav ~0,5 s pauser – klipps med `silencedetect`-liknande analys;
       manus med filnamn i projektdokumentet `claude/Anton-manus.md`). `q3dSay(txt,ms,key)`. Ljudet låses upp vid första tryck (tyst data-mp3). 🔊/🔇-knapp i 3D-rutan (`vjb_mute`).
     - Storskärm (2026-12-09, ersätter kuben): stor skärm `Z.scr` (7 m bred, guldram + LED-list) ovanför tunneln bakom Anton, visar frågan `Z.qt`.
       Pallarna står nu på närmre halvan vända mot Anton/skärmen (`q3dPods` a=off, `q3dPath` anpassad, gånghastighet 4,0). Medan Anton läser frågan
