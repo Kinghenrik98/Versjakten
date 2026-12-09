@@ -4,6 +4,7 @@
 //   {type:"duel", code, secret}  – från databasen när någon blir utmanad
 //   {type:"duel_done", code, to, secret} – duell utan tid: båda har spelat, notis till den som spelade först (to = "c" | "o")
 //   {type:"duel_turn", code, secret}     – motståndaren har spelat före utmanaren: "din tur" till utmanaren
+//   {type:"sketch", id, by, secret}      – Rita & gissa: någon (by) gissade rätt på en teckning → notis till tecknaren
 //   {type:"daily", secret}       – från pg_cron varje morgon (bara de som inte spelat idag)
 //   {type:"test", p_code}        – från appen: testnotis till mig själv
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
@@ -71,6 +72,19 @@ Deno.serve(async (req) => {
     return json(await send(subs || [], turn
       ? { title: "⚔️ Din tur mot " + n + "!", body: n + " har redan spelat er duell. Tryck för att köra!", url: BASE + "?duell=" + d.code, tag: "duel-" + d.code }
       : { title: "⚔️ " + n + " har spelat klart!", body: "Er duell är avgjord – tryck för att se vem som vann.", url: BASE + "?duell=" + d.code, tag: "duel-" + d.code }));
+  }
+
+  if (b.type === "sketch") {
+    const { data: k } = await db.from("sketches").select("id,author,word,status").eq("id", b.id).maybeSingle();
+    if (!k || k.status !== "ok" || k.author === b.by) return json({ skipped: true });
+    const { data: pl } = await db.from("sketch_plays").select("ms,solved").eq("sketch_id", k.id).eq("profile_id", b.by).maybeSingle();
+    if (!pl || !pl.solved) return json({ skipped: true });
+    const { data: g } = await db.from("profiles").select("name").eq("id", b.by).maybeSingle();
+    const { count } = await db.from("sketch_plays").select("profile_id", { count: "exact", head: true }).eq("sketch_id", k.id).eq("solved", true);
+    const { data: subs } = await db.from("push_subs").select("id,endpoint,p256dh,auth").eq("profile_id", k.author);
+    const sec = Math.max(1, Math.round((pl.ms || 0) / 1000));
+    return json(await send(subs || [], { title: "🎨 " + (g?.name || "Någon") + " gissade din teckning!",
+      body: k.word + " på " + sec + " s" + ((count || 0) > 1 ? " – " + count + " har klarat den nu." : "."), url: BASE, tag: "sk-" + k.id }));
   }
 
   if (b.type === "daily") { // körs var 15:e min; skickar till dem vars valda tid har passerats idag
