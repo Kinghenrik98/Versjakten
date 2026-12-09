@@ -194,6 +194,9 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
       efter `q3dHash(id)%5`) → regler (tre liv, snabbhet) → "Då kör vi – här kommer första frågan!". Lampringen visar liven (gul/orange/röd/släckt, `q3dLamp`).
     - Ljud: `vjPlay` (jingeln), `antonSnd(keys)` spelar `ljud/anton/<nyckel>.mp3` för nycklar som finns i `ANTON_SND` (tom tills Antons filer läggs in;
       manus med filnamn i projektdokumentet `claude/Anton-manus.md`). `q3dSay(txt,ms,key)`. Ljudet låses upp vid första tryck (tyst data-mp3). 🔊/🔇-knapp i 3D-rutan (`vjb_mute`).
+    - Storskärm (2026-12-09, ersätter kuben): stor skärm `Z.scr` (7 m bred, guldram + LED-list) ovanför tunneln bakom Anton, visar frågan `Z.qt`.
+      Pallarna står nu på närmre halvan vända mot Anton/skärmen (`q3dPods` a=off, `q3dPath` anpassad, gånghastighet 4,0). Medan Anton läser frågan
+      (`d.go`) zoomar kameran in på skärmen (`q3dScrZoom`), sedan tillbaka bakom din pall (`q3dHome`, tittar mot skärmen). Backup utan skärm: ingen i repot (git-historik).
     - Frågevyn utan scroll (`#lekScr.qzplay`): 3D-remsan krymper (min 150 px), svaren 2×2, 2D-knappen uppe till vänster.
     - Figurer `vjFig()` (`mkPerson`, `bake` slår ihop delar per material): ögon, ögonbryn, mun, 7 frisyrer (kort/hög panna/långt/lockigt/hästsvans/
       knut/flint), skägg (hel/mustasch/stubb), fräknar, läppstift, glasögon (runda/fyrkantiga), hattar (keps/mössa/cowboyhatt/krona/tomteluva),
