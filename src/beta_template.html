@@ -398,6 +398,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 #lekScr.qzintro .q3dcap{bottom:calc(env(safe-area-inset-bottom) + 26px);font-size:16px;padding:10px 15px;max-width:86%}
 .q3dme{position:absolute;left:0;top:0;color:#7cff6b;font-weight:900;font-size:17px;text-align:center;pointer-events:none;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 12px rgba(124,255,107,.7);line-height:1.05;opacity:0;transition:opacity .2s}
 .smkslot{position:relative;flex:none;height:min(42vh,320px);border-radius:14px;overflow:hidden;background:#1a0e18}
+.smkslot.smkbig{flex:1 1 240px;height:auto;min-height:240px}
 .smkslot .q3dmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f3e4cf}
 #smkExit{position:fixed;inset:0;z-index:74;background:#1a0e18}.smkgo{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);background:#fff;color:#24124a;border-radius:12px;padding:10px 15px;font-size:16px;font-weight:700;white-space:nowrap}
 .smkbox{position:absolute;inset:0}.smkbox canvas{display:block;width:100%;height:100%}
@@ -4823,7 +4824,7 @@ async function lekPoll(){
   if(full)lekRender();else lekTick();
   if(s.host===ME.id&&s.status==="play")lekHost();
 }
-function lekInput(s){const d=s.data||{};return s.status==="play"&&["write","vote","place","guess","ask","pick"].includes(d.phase);}
+function lekInput(s){const d=s.data||{};return s.status==="play"&&["write","vote","place","guess","ask","pick","smink"].includes(d.phase);}
 function lekLeft(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||!d.ends||s.status!=="play")return null;if(d.go&&lkNow()<d.go)return Math.round((d.ends-d.go)/1000);return Math.max(0,Math.ceil((d.ends-lkNow())/1000));}
 function lekChips(){const s=LEK.s,inp=lekInput(s);const qa=s.game==="qz"&&s.status==="play"&&s.data&&s.data.alive;return s.players.map(p=>"<span class='"+(inp&&s.done.includes(p.id)?"ok":"")+(p.online&&!(qa&&!qa.includes(p.id))?"":" off")+"'>"+(qa&&!qa.includes(p.id)?"❌ ":"")+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(inp&&s.done.includes(p.id)?" ✓":"")+"</span>").join("")}
 function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",lekDone(LEK.s,id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}
@@ -4837,7 +4838,7 @@ async function lekSet(status,data,secret,add,reset){const L=LEK;if(!L||L.busy)re
   catch(e){toast(e.message,3000);return false;}finally{L.busy=false;setTimeout(lekPoll,60);}}
 // värden: gå vidare när alla (som är online) svarat eller tiden är slut
 function lekExpected(s){const on=s.players.filter(p=>p.online).map(p=>p.id),o=s.data.order;return o?on.filter(id=>o.includes(id)):on;}
-function lekDone(s,id){return s.game==="qz"?(s.moves||[]).some(m=>m.p===id&&m.d&&m.d.o!=null&&m.d.o>=0):s.done.includes(id);}
+function lekDone(s,id){return s.game==="qz"&&!(s.data&&s.data.phase==="smink")?(s.moves||[]).some(m=>m.p===id&&m.d&&m.d.o!=null&&m.d.o>=0):s.done.includes(id);}
 function lekHost(force){const s=LEK.s,d=s.data;if(LEK.busy||!d||!d.phase||d.phase==="end")return;
   const late=d.ends&&lkNow()>=d.ends;
   if(!force){if(lekInput(s)){const ex=lekExpected(s);if(!late&&!(ex.length&&ex.every(id=>lekDone(s,id))))return;}else if(!late)return;}
@@ -5112,12 +5113,14 @@ const QZ_L=["A","B","C","D"];
 function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),a=2,b=3,c=Math.ceil((n-5)/2),e=n-5-c;
   const lv=(l,k)=>lkShuf([...SQ.keys()].filter(i=>SQ[i][3]===l)).slice(0,k);
   const base={step:0,round:0,rounds:n,start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]};
-  if(!QZINTRO)return qzAsk(base,sec);const t0=lkNow();return {data:{...base,step:1,phase:"intro",t0,ends:t0+Math.round(q3dIntroLen(alive.length).total*1000),order:alive},secret:sec};}
+  if(!QZINTRO)return qzAsk(base,sec);return {data:{...base,step:1,phase:"smink",ends:lkNow()+QZ_SMINK*1000,order:alive},secret:sec};}
 function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
   const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
   return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
     q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used,lives:d.lives},secret:{...sec,ans}};}
+const QZ_SMINK=60;
 function qzNext(s){const d=s.data,sec=s.secret||{};
+  if(d.phase==="smink"){const t0=lkNow()+700;lekSet("play",{...d,step:d.step+1,phase:"intro",t0,ends:t0+Math.round(q3dIntroLen(d.alive.length).total*1000)},sec);return;}
   if(d.phase==="intro"){const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);return;}
   if(d.phase==="ask"){const ans=sec.ans,picks={},pt={},used=[...d.used];
     (s.moves||[]).forEach(m=>{if(!d.alive.includes(m.p))return;const o=m.d&&m.d.o,t=m.d&&m.d.t!=null?+m.d.t:null;
@@ -5914,8 +5917,8 @@ function q3dFrame(){const Z=Q3D;
 
 /* --- entré + Antons presentation (fasen "intro" före första frågan, synkad med d.t0) --- */
 const QZ_JINGLE=6.9;
-function q3dIntroLen(n){const J=QZ_JINGLE,st=n>6?.5:.65,zp=n>6?1.2:1.5,hejEnd=J+4.2,w0=hejEnd+.3,walkEnd=w0+Math.max(0,n-1)*st+5.8,namesEnd=walkEnd+n*zp,rulesEnd=namesEnd+6.2;
-  return{J,st,zp,hejEnd,w0,walkEnd,namesEnd,rulesEnd,total:rulesEnd+2.4};}
+function q3dIntroLen(n){const J=QZ_JINGLE,st=n>6?.5:.65,zp=n>6?1.2:1.5,w0=4.0,walkEnd=w0+Math.max(0,n-1)*st+6.2,hejEnd=walkEnd+4.4,jEnd=hejEnd+J,namesEnd=jEnd+n*zp,rulesEnd=namesEnd+6.2;
+  return{J,st,zp,hejEnd,jEnd,w0,walkEnd,namesEnd,rulesEnd,total:rulesEnd+2.4};}
 function q3dNameKey(id){return "namn_"+String(q3dNm(id)).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");}
 /* varje spelare gör en rörelse när Anton ropar namnet: 0 vinkar, 1 hoppar och jublar, 2 snurrar, 3 dabbar, 4 klappar */
 function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin;
@@ -5925,8 +5928,9 @@ function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin;
   else if(k===3){u.head.rotation.set(.35,0,.35);L.rotation.set(-.4,0,-2.2);R.rotation.set(-1.3,0,-.6);eR.rotation.set(-1.4,0,0);eL.rotation.set(0,0,0);}
   else{const c=Math.abs(s(dt*10));L.rotation.set(-1.25,0,.25+.25*c);R.rotation.set(-1.25,0,-.25-.25*c);eL.rotation.set(-.3,0,0);eR.rotation.set(-.3,0,0);u.body.position.y=Math.abs(s(dt*5))*.08;}}
 function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z.pods[id]),n=all.length,it=(lkNow()-d.t0)/1000,L=q3dIntroLen(n),free=t-Z.lastDrag>4;
-  if(Z.jgl!==d.t0){Z.jgl=d.t0;if(it<L.J-.4)vjPlay("ljud/jingel.mp3",Math.max(0,it));}
-  {const Pm=Z.pods[ME.id];if(Pm&&Z.scr){const hEnd=L.w0+Pm.rank*L.st+.5,s0=hEnd-SMK_EXIT;if(it>=s0&&it<hEnd-1.5)smkExitStart(d.t0,d.t0+s0*1000);}}
+  if(Z.jgl!==d.t0&&it>=L.hejEnd){Z.jgl=d.t0;if(it<L.jEnd-.4)vjPlay("ljud/jingel.mp3",Math.max(0,it-L.hejEnd));}
+  if(Z.avT!==d.t0+(it>3?1:0)){Z.avT=d.t0+(it>3?1:0);(d.all||[]).forEach(id=>{if(id!==ME.id)delete AVTRIED[id];});avLoad((d.all||[]).filter(id=>id!==ME.id));}
+  {const Pm=Z.pods[ME.id];if(Pm&&Z.scr){const hEnd=L.w0+Pm.rank*L.st+.5,s0=hEnd-SMK_EXIT;if(it>=s0-1.5&&it<hEnd-1.5)smkExitStart(d.t0,d.t0+s0*1000);}}
   Z.doorOpen=it>L.w0-.3&&it<L.walkEnd;let myPos=null;const v=new T.Vector3();
   all.forEach(id=>{const P=Z.pods[id],u=P.p.userData,path=q3dPath(P),dist=(it-L.w0-P.rank*L.st)*4.0;
     if(dist<0){P.p.visible=false;return;}
@@ -5935,18 +5939,19 @@ function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z
     const w=a.clone().lerp(b,f),dir=b.clone().sub(a);P.p.position.copy(P.g.worldToLocal(w.clone()));const dl=P.g.worldToLocal(w.clone().add(dir)).sub(P.p.position);P.p.rotation.y=Math.atan2(dl.x,dl.z);
     const sw=Math.sin(dist*2.6)*.55;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw*.7;u.arms[1].rotation.x=sw*.7;u.els.forEach(e=>e.rotation.x=-.25);u.body.position.y=Math.abs(Math.sin(dist*2.6))*.04;
     if(id===ME.id)myPos=w;});
-  all.forEach((id,k)=>{const P=Z.pods[id],u=P.p.userData,dt=it-(L.walkEnd+k*L.zp);
+  all.forEach((id,k)=>{const P=Z.pods[id],u=P.p.userData,dt=it-(L.jEnd+k*L.zp);
     if(dt>=0&&dt<L.zp-.1&&!P.walk){P.gest=1;q3dGest(u,q3dHash(id)%5,dt);}else if(P.gest){P.gest=0;q3dRest(u);u.body.rotation.y=0;u.head.rotation.set(0,0,0);}});
   if(Z.meEl){if(myPos){const q=myPos.clone();q.y+=2.0;q.project(Z.cam);const W=Z.R.domElement.clientWidth,H=Z.R.domElement.clientHeight;
       Z.meEl.style.opacity=q.z<1&&Math.abs(q.x)<1.1&&Math.abs(q.y)<1.1?1:0;Z.meEl.style.transform="translate("+Math.round((q.x+1)/2*W)+"px,"+Math.round((1-q.y)/2*H)+"px) translate(-50%,-100%)";}
     else Z.meEl.style.opacity=0;}
-  const ph=it<L.J?0:it<L.hejEnd?1:it<L.walkEnd?2:it<L.namesEnd?3:it<L.rulesEnd?4:5,ms=x=>Math.round(Math.max(1.2,x-it)*1000),A=Z.anton.position,onAnton=()=>{if(free)q3dAim(new T.Vector3(A.x+.3,1.75,A.z+4.3),new T.Vector3(A.x,2.6,A.z-3));};
+  const ph=it<L.walkEnd?2:it<L.hejEnd?1:it<L.jEnd?0:it<L.namesEnd?3:it<L.rulesEnd?4:5,ms=x=>Math.round(Math.max(1.2,x-it)*1000),A=Z.anton.position,onAnton=()=>{if(free)q3dAim(new T.Vector3(A.x+.3,1.75,A.z+4.3),new T.Vector3(A.x,2.6,A.z-3));};
   if(ph===0){if(free)q3dAim(new T.Vector3(Math.sin(it*.08)*3,8.4,11.8),new T.Vector3(0,3.4,0));if(Z.iph!==0){Z.iph=0;Z.audMode="cheer";Z.aFocus=null;}}
   else if(ph===1){onAnton();if(Z.iph!==1){Z.iph=1;Z.audMode="clap";Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);q3dSay("Hej och välkomna! Nu kör vi – välkomna till Sist kvar!",ms(L.hejEnd),"hej");}}
-  else if(ph===2){if(Z.follow&&t<Z.follow&&myPos&&!SMK.ex){if(free)q3dAim(new T.Vector3(myPos.x*.5,1.5+myPos.y,Math.max(Z.doorZ+.12,myPos.z-2.6)),new T.Vector3(myPos.x,1.1+myPos.y,myPos.z+2));}
+  else if(ph===2){const Pm=Z.pods[ME.id];if(Pm&&Pm.walk&&myPos&&!SMK.ex){const dv=Z.fprev?myPos.clone().sub(Z.fprev):new T.Vector3(0,0,1);dv.y=0;if(!Z.fdir)Z.fdir=new T.Vector3(0,0,1);if(dv.length()>1e-4)Z.fdir.lerp(dv.normalize(),.12).normalize();Z.fprev=myPos.clone();
+      if(free)q3dAim(new T.Vector3(myPos.x-Z.fdir.x*3.0,1.75+myPos.y,Math.max(Z.doorZ+.12,myPos.z-Z.fdir.z*3.0)),new T.Vector3(myPos.x+Z.fdir.x*2,1.1+myPos.y,myPos.z+Z.fdir.z*2));}
     else if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
-    if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);q3dSay("Här är de som spelar idag!",ms(L.walkEnd),"spelare");}}
-  else if(ph===3){const k=Math.min(n-1,Math.floor((it-L.walkEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}}
+    if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);q3dSay("Här är de som spelar idag!",3600,"spelare");}}
+  else if(ph===3){const k=Math.min(n-1,Math.floor((it-L.jEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}}
   else if(ph===4){onAnton();if(Z.iph!==4){Z.iph=4;Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);Z.audMode="clap";q3dSay("Ni har tre liv – svarar du fel släcks en lampa. Och ju snabbare du svarar, desto fler poäng!",ms(L.rulesEnd),"regler");}}
   else if(Z.iph!==5){Z.iph=5;Z.aFocus=null;Z.zoomUntil=0;q3dHome();q3dSay("Då kör vi – här kommer första frågan!",2600,"kor_vi");}}
 function q3dLamp(P,v){const lv=v===true?3:v===false?0:Math.max(0,Math.min(3,v|0));if(P.lampOn===lv)return;P.lampOn=lv;const c=[0x2a2a3a,0xff4a3a,0xffa53a,0xffe27a][lv];
@@ -6045,12 +6050,12 @@ function smkSize(){const p=SMK.el&&SMK.el.parentNode;if(!p)return;const w=p.clie
 /* 🚪 Start: man ser sig själv gå ut genom sminkrummets dörr – genom dörren syns arenan (portal: arenan ritas från tunneln och kopieras till dörrytan),
    kameran åker fram tills dörrytan fyller bilden och då tar arenans kamera över i exakt samma bild. Slutar .5 s efter att ens egen figur börjat gå i tunneln. */
 const SMK_EXIT=4.5;
-function smkExitStart(t0,at){if(SMK.exDone===t0||store.get("vjb_no3d"))return;SMK.exDone=t0;try{smkInit();smkSet(avOf(ME.id)||avDefault(ME.id));}catch(e){return;}
+function smkExitStart(t0,at){if(SMK.exDone===t0||store.get("vjb_no3d"))return;SMK.exDone=t0;if($("avSave"))try{$("avSave").click();}catch(e){}try{smkInit();smkSet(avOf(ME.id)||avDefault(ME.id));}catch(e){return;}
   let o=$("smkExit");if(o)o.remove();o=document.createElement("div");o.id="smkExit";o.innerHTML="<div class='smkgo'>🎬 Din tur – ut i studion!</div>";document.body.appendChild(o);o.prepend(SMK.el);smkSize();
   SMK.portal.material.map=SMK.ptx;SMK.portal.material.needsUpdate=true;SMK.ex={t0,at,r0:SMK.rot,c0:SMK.cam.position.clone()};SMK.drag=0;SMK.vel=0;if(!SMK.on){SMK.on=true;requestAnimationFrame(smkLoop);}}
 function smkExitEnd(hand){const X=SMK.ex;SMK.ex=null;const o=$("smkExit");if(o)o.remove();const f=SMK.fig;if(f){f.visible=true;f.position.set(0,.08,0);f.rotation.y=SMK.rot;try{Q3D.F.pose(f,"rest");}catch(e){}const u=f.userData;if(u.legs)u.legs.forEach(l=>l.rotation.x=0);if(u.body)u.body.position.y=0;}
   if(SMK.door)SMK.door.rotation.y=.3;SMK.portal.material.map=SMK.stT;SMK.portal.material.needsUpdate=true;if(X)SMK.cam.position.copy(X.c0);SMK.cam.lookAt(0,.97,0);
-  const Z=Q3D;if(hand&&Z.cam&&Z.pc){Z.pos.copy(Z.pc.p);Z.tPos.copy(Z.pc.p);Z.yaw=Z.tYaw=0;Z.pitch=Z.tPitch=0;Z.cam.fov=SMK.cam.fov;Z.cam.updateProjectionMatrix();Z.follow=Z.clock.getElapsedTime()+1.7;}Z.pc=null;}
+  const Z=Q3D;if(hand&&Z.cam&&Z.pc){Z.pos.copy(Z.pc.p);Z.tPos.copy(Z.pc.p);Z.yaw=Z.tYaw=0;Z.pitch=Z.tPitch=0;Z.cam.fov=SMK.cam.fov;Z.cam.updateProjectionMatrix();Z.fprev=null;Z.fdir=new THREE.Vector3(0,0,1);}Z.pc=null;}
 /* arenans kamera medan man är kvar i sminkrummet: står i tunneln och tittar ut mot scenen */
 function q3dPortalCam(){const Z=Q3D,X=SMK.ex,c=Z.cam,a=c.aspect,pa=SMK.DW/SMK.DH,sf=SMK.cam.fov*Math.PI/360,d=(SMK.DW/2)/(Math.tan(sf)*SMK.cam.aspect);
   const z=Math.max(Z.doorZ+.12,Z.doorZ+.4+.5*4.0-d);Z.pc={p:new THREE.Vector3(0,1.0,z)};c.position.copy(Z.pc.p);c.lookAt(0,1.0,z+5);
@@ -6231,7 +6236,7 @@ function lekRender(){
   const keep=$("lkIn")?{st:LEK.kst,v:$("lkIn").value}:null;LEK.kst=d.step;
   const chips="<div class='dplayers' id='lkPl'>"+lekChips()+"</div>";
   if(s.status==="lobby"){const pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length,bv=s.game==="bluff"&&NEWBVAL,val=bv&&d.mode==="val",ok=n>=(val?1:G.min)||tester,o=G.opt;
-    const smk=s.game==="qz"&&q3dOk();
+    const smk=false;if(s.game==="qz"&&q3dOk())q3dLoad(()=>{});
     lkShow(lkHead(G.ic+" "+G.name)+(smk?"<div class='smkslot' id='smkSlot'><div class='q3dmsg'>Laddar sminkrummet…</div><div class='smktag'>💄 Sminkrummet</div><button class='smkedit' id='smkEdit'>🎨 Ändra utseende</button></div>":lkLogo(G))+"<div class='lkhow'>"+(val?"Ett ord saknas i versen. Välj rätt ord bland färdiga alternativ – alla gissar samtidigt.<br>Ju svårare, desto mer lika är orden och desto fler poäng.":G.how)+"</div>"+
       (bv?(host?"<div class='dlaps'><button data-bm='bluff' class='"+(val?"":"on")+"'>✍️ Hitta på bluff</button><button data-bm='val' class='"+(val?"on":"")+"'>🔤 Välj ordet</button></div>"+
         (val?"<div class='dlaps'>"+[1,2,3].map(l=>"<button data-bl='"+l+"' class='"+((d.lvl||2)===l?"on":"")+"'>"+BV_LVL[l].name+"</button>").join("")+"</div><div class='skhint'>"+BV_LVL[d.lvl||2].sub+"</div>":""):
@@ -6254,6 +6259,15 @@ function lekRender(){
       (LEKON?"<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>":"<button class='btn ghost' id='lkOther'>🏠 Till startsidan</button>"));
     $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{rounds:d.rounds,mode:d.mode,lvl:d.lvl},{},{},true);
     $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
+  if(s.game==="qz"&&d.phase==="smink"){const td=q3dOk(),rdy=s.done.includes(ME.id),inG=(d.all||[]).includes(ME.id),wait=(d.all||[]).filter(id=>!s.done.includes(id)&&id!==ME.id).map(id=>pName(id));
+    if(SMK.jg!==d.ends){SMK.jg=d.ends;vjPlay("ljud/jingel.mp3");}
+    lkShow(lkHead("💄 Sminkrummet")+(td?"<div class='smkslot smkbig' id='smkSlot'><div class='q3dmsg'>Laddar sminkrummet…</div>"+(rdy||!inG?"":"<button class='smkedit' id='smkEdit'>🎨 Ändra utseende</button>")+"</div>":lkLogo(G))+chips+
+      "<div class='skhint'>"+(!inG?"👀 Spelarna gör sig klara…":rdy?(wait.length?"✓ Du är klar – väntar på "+esc(wait.slice(0,3).join(", "))+(wait.length>3?" m.fl.":"")+"…":"✓ Klar – nu går vi in!"):"Spelet har börjat! Gör dig i ordning – dörren öppnas när alla är klara.")+"</div>"+
+      (inG&&!rdy?"<button class='btn' id='smkReady'>🚪 Klar – gå in i studion</button>":""));
+    $("lkX").onclick=lekClose;if($("smkEdit"))$("smkEdit").onclick=avOpen;if($("smkReady"))$("smkReady").onclick=async()=>{$("smkReady").disabled=true;await lekMove({ready:1});lekRender();};
+    if(td&&!$("avScr")&&!SMK.ex)q3dLoad(ok=>{if(ok&&$("smkSlot")&&!$("avScr")&&!SMK.ex)smkMount($("smkSlot"));if(ok&&!Q3D.el&&!Q3D.pre){Q3D.pre=1;setTimeout(()=>{try{if(!Q3D.el)q3dInit();}catch(e){}},400);}});
+    lekTick();return;}
+  if(s.game==="qz"&&d.phase==="intro"&&q3dOk()&&SMK.R&&(d.all||[]).includes(ME.id)&&lkNow()<d.t0+2500)smkExitStart(d.t0,d.t0);
   const body=({bluff:bluffBody,tid:tidBody,visk:viskBody,qz:qzBody})[s.game](s);
   const show=d.phase==="show",last=show&&(s.game==="qz"?!!d.final:s.game==="visk"?d.ci+1>=d.chains.length&&(d.round||1)>=(d.rounds||1):d.round>=d.rounds);
   const title=s.game==="qz"&&d.phase==="intro"?"Välkommen!":s.game==="visk"?((d.rounds||1)>1?"Omgång "+(d.round||1)+"/"+d.rounds+" · ":"")+(d.phase==="show"?"Kedjorna":d.phase==="guess"?"Gissa versen":"Steg "+((d.k||0)+1)+" av "+d.L):(s.game==="qz"?"Fråga ":"Runda ")+d.round+" av "+d.rounds;
