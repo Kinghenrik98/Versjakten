@@ -3258,7 +3258,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209181700";
+const APP_VER="20261209182016";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -5112,11 +5112,11 @@ const SQ=[
 const QZ_L=["A","B","C","D"];
 function qzStart(s,n){const alive=s.players.filter(p=>p.online).map(p=>p.id),a=2,b=3,c=Math.ceil((n-5)/2),e=n-5-c;
   const lv=(l,k)=>lkShuf([...SQ.keys()].filter(i=>SQ[i][3]===l)).slice(0,k);
-  const base={step:0,round:0,rounds:n,start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]};
+  const base={step:0,round:0,rounds:n,leon:n>=5?4+Math.floor(Math.random()*Math.min(3,n-4)):0,start:alive.length,all:alive,alive,out:[],used:[],lives:Object.fromEntries(alive.map(id=>[id,QZ_LIVES]))},sec={list:[...lv(1,a),...lv(2,b),...lv(3,c),...lv(4,e)]};
   if(!QZINTRO)return qzAsk(base,sec);return {data:{...base,step:1,phase:"smink",ends:lkNow()+QZ_SMINK*1000,order:alive},secret:sec};}
 function qzAsk(d,sec){const r=d.round+1,q=sec.list[r-1],perm=lkShuf([0,1,2,3]),ans=perm.indexOf(0);
   const half=lkShuf([0,1,2,3].filter(k=>k!==ans)).slice(0,2),lvl=SQ[q][3];
-  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
+  return {data:{step:d.step+1,round:r,rounds:Math.min(d.rounds,sec.list.length),leon:d.leon||0,start:d.start,all:d.all,phase:"ask",...qzTimes(q,r),
     q,opts:perm.map(i=>SQ[q][1][i]),half,alive:d.alive,order:d.alive,out:d.out,used:d.used,lives:d.lives},secret:{...sec,ans}};}
 const QZ_SMINK=60;
 /* 🎵 låg bakgrundsmusik i sminkrummet (ljud/smink.mp3, loop); tonas ut när dörren öppnas */
@@ -5137,7 +5137,8 @@ function qzNext(s){const d=s.data,sec=s.secret||{};
     const alive=d.alive.filter(p=>lives[p]>0),outNow=d.alive.filter(p=>lives[p]<=0),add={},go=d.go||(d.ends-25e3),T=Math.max(1,d.ends-go);
     right.forEach(p=>{const t=pt[p];add[p]=t==null?50:Math.round(100-90*Math.min(1,Math.max(0,(t-go)/T)));});
     const final=!alive.length||(d.start>1&&alive.length<=1)||d.round>=d.rounds;
-    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+9e3,ans,picks,alive,order:alive,out:[...d.out,...outNow],outNow,lost:wrong.filter(p=>lives[p]>0),lives,allMiss,used,final,gain:add},sec,add);return;}
+    const leonNow=!!d.leon&&d.leon===d.round&&!final&&NEW3D;
+    lekSet("play",{...d,step:d.step+1,phase:"show",ends:lkNow()+(leonNow?16e3:9e3),...(leonNow?{leonAt:lkNow()+5200}:{}),ans,picks,alive,order:alive,out:[...d.out,...outNow],outNow,lost:wrong.filter(p=>lives[p]>0),lives,allMiss,used,final,gain:add},sec,add);return;}
   if(d.phase==="show"){if(d.final){const sc=id=>{const p=s.players.find(x=>x.id===id);return p?p.score:0;},top=d.alive.length?Math.max(...d.alive.map(sc)):0;
       lekSet("done",{...d,phase:"end",winners:d.alive.filter(id=>sc(id)===top)},sec);return;}
     const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);}}
@@ -5158,7 +5159,7 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
     const lv=d.lives?d.lives[me]:0,outMe=(d.outNow||[]).includes(me),gp=d.gain&&d.gain[me],tail=outMe||!d.lives?" – du ramlar ner!":" – "+(lv===1?"sista livet!":lv+" liv kvar");
     const msg=!wasIn?"👀 Du tittar på":mine===d.ans?(d.final&&d.start>1&&d.alive.length===1?"👑 Rätt – du är sist kvar!":"✅ Rätt!"+(gp?" +"+gp+" p":"")+" Du är kvar"):d.allMiss&&mine!=null?"😅 Alla svarade fel – ingen förlorar liv!":mine==null?"⏱ Du hann inte svara"+tail:"❌ Fel"+tail;
     return (q3dOk()?"":qzLad(d)+card)+"<div class='dtask'>"+msg+"</div><div class='lkopts qzopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b><span>"+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</span></div>").join("")+"</div>"+
-      lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+
+      lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+(d.leonAt&&!q3dOk()?"<div class='skhint'>💩 Oj! Leon, 5 år, sprang in, bajsade mitt på scenen och sprang ut och skrattade.</div>":"")+
       ((d.outNow||[]).length?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
       (d.final?"<div class='skhint'>"+(d.alive.length?"👑 Sist kvar: "+d.alive.map(nm).join(", "):"Ingen står kvar")+"</div>":"");}
   return "";}
@@ -5856,6 +5857,24 @@ function q3dPlaque(id,score){const P=Q3D.pods[id];if(!P||P.sc===score)return;P.s
   g.fillStyle="#ffd23f";g.font="72px Anton, Impact, sans-serif";g.fillText(score+" P",w/2,188);t.needsUpdate=true;}
 function q3dScrZoom(){const T=THREE,Z=Q3D,c=Z.scr,a=Z.R.domElement.clientWidth/Math.max(1,Z.R.domElement.clientHeight),hf=Math.atan(Math.tan(33*Math.PI/180)*a),dist=Math.max(c.h/2/Math.tan(33*Math.PI/180),c.w/2/Math.tan(hf))*1.04;
   q3dAim(new T.Vector3(0,c.y,c.z+dist),new T.Vector3(0,c.y,c.z));}
+/* 💩 Leon, 5 år: springer in efter en slumpad fråga (d.leon, från fråga 4), bajsar mitt på scenen och springer ut och skrattar (d.leonAt i visningsfasen) */
+function q3dLeon(t,s,d){const T=THREE,Z=Q3D,on=!!(s&&s.status==="play"&&d.phase==="show"&&d.leonAt);
+  if(!on){if(Z.leon){Z.leon.g.visible=false;Z.leon.poo.visible=false;Z.leon.k=0;Z.leon.at=0;}return;}
+  if(!Z.leon){const g=q3dPerson({skin:0xf2c9a8,hair:0xf5e08a,hs:"k",eye:0x4a7ab0,top:"t",shirt:0xd03a3a,sh2:0xffffff,pat:"str",pants:0x3a6ad0,bottom:"s"});g.scale.setScalar(.56);g.userData.head.scale.setScalar(1.22);Z.S.add(g);
+    const poo=new T.Group(),pm=Z.F.M(0x6b4423,{roughness:.75});[[.1,.05],[.075,.125],[.048,.185],[.022,.228]].forEach(([r,y])=>{const m=new T.Mesh(new T.SphereGeometry(r,14,10),pm);m.scale.y=.72;m.position.y=y;poo.add(m);});Z.S.add(poo);Z.leon={g,poo,k:0,at:0};}
+  const L=Z.leon,g=L.g,u=g.userData,x=(lkNow()-d.leonAt)/1000,SH=Z.SH,A=new T.Vector3(0,SH,-4.7),B=new T.Vector3(1.0,SH,1.5),ss=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q);};
+  if(L.at!==d.leonAt){L.at=d.leonAt;L.k=0;}
+  L.poo.position.set(B.x,SH,B.z-.16);L.poo.visible=x>=2.9;if(L.poo.visible)L.poo.scale.setScalar(Math.min(1,(x-2.9)/.4)*.95+.05);
+  if(x<0||x>6.4){g.visible=false;if(x>6.4&&L.k<4){L.k=4;Z.audMode="clap";}return;}
+  g.visible=true;const run=(p,q,k,up)=>{g.position.copy(p).lerp(q,k);g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);const sw=Math.sin(x*17)*.95;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;g.position.y=SH+Math.abs(Math.sin(x*17))*.07;
+    if(up){u.arms[0].rotation.set(0,0,-2.7+.25*Math.sin(x*20));u.arms[1].rotation.set(0,0,2.7-.25*Math.sin(x*20));u.els.forEach(e=>e.rotation.set(0,0,0));u.head.rotation.x=-.3;}else{u.arms[0].rotation.set(-sw*.8,0,0);u.arms[1].rotation.set(sw*.8,0,0);u.els.forEach(e=>e.rotation.x=-.9);u.head.rotation.x=0;}};
+  if(x<2.0)run(A,B,x/2.0);
+  else if(x<3.9){const q=ss(2.0,2.4,x)*(1-ss(3.5,3.9,x));g.position.copy(B);g.position.y=SH-.17*q+(q>.9?Math.sin(x*30)*.006:0);g.rotation.y=.35;u.legs.forEach(l=>l.rotation.x=-1.25*q);u.arms.forEach(a=>a.rotation.set(-.9*q,0,0));u.els.forEach(e=>e.rotation.x=-1.2);u.head.rotation.x=.15*q;}
+  else run(B,A,(x-3.9)/2.5,true);
+  if(L.k<1&&x>=.2){L.k=1;q3dSay("Men… vem är det som kommer där?!",2400);}
+  if(L.k<2&&x>=2.9){L.k=2;Z.audMode="cheer";q3dSay("LEON!! Inte mitt på scenen! 💩",2600);}
+  if(L.k<3&&x>=4.6){L.k=3;q3dSay("Förlåt… det där var Leon, 5 år. Nu kör vi vidare!",3400);}
+  if(t-Z.lastDrag>4){q3dAim(new T.Vector3(3.4,2.3,6.4),new T.Vector3(.5,.75,.2));Z.zoomUntil=t+.6;}}
 function q3dAskCam(){const T=THREE,Z=Q3D,c=Z.scr,a=Z.R.domElement.clientWidth/Math.max(1,Z.R.domElement.clientHeight),hf=Math.atan(Math.tan(33*Math.PI/180)*a),dist=Math.max(c.h/2/Math.tan(33*Math.PI/180),c.w/2/Math.tan(hf))*1.1;
   q3dAim(new T.Vector3(0,c.y-.5,c.z+dist),new T.Vector3(0,c.y-Math.min(1.3,dist*.14),c.z));}
 function q3dBase(){const s=LEK&&LEK.s,d=s&&s.data;if(Q3D.scr&&s&&s.status==="play"&&d&&d.phase==="ask")q3dAskCam();else q3dHome();}
@@ -5911,6 +5930,7 @@ function q3dFrame(){const Z=Q3D;
     if(on){const T0=d.go?d.ends-d.go:25e3,ms=Math.max(0,d.ends-lkNow());Z.tbar.scale.x=Math.max(.001,Math.min(1,ms/T0));const low=ms<=5000;if(low!==Z.tbLow){Z.tbLow=low;Z.tbar.material.color=Z.F.C(low?0xff4f4f:0xffd23f);}}}
   q3dAnton(t,dt);Object.values(Z.pods).forEach(P=>q3dAnim(P,t));
   if(intro)q3dIntro(t,s);else{Z.doorOpen=false;if(Z.meEl)Z.meEl.style.opacity=0;}
+  q3dLeon(t,s,d);
   const k=intro?.11:.06;Z.pos.lerp(Z.tPos,k);Z.yaw=q3dAng(Z.yaw,Z.tYaw,k);Z.pitch+=(Z.tPitch-Z.pitch)*k;
   Z.cam.position.copy(Z.pos);Z.cam.lookAt(Z.pos.x+Math.sin(Z.yaw)*Math.cos(Z.pitch),Z.pos.y+Math.sin(Z.pitch),Z.pos.z+Math.cos(Z.yaw)*Math.cos(Z.pitch));
   Z.beams.forEach((m,i)=>m.opacity=.16+.05*Math.sin(t*1.1+i));q3dAud(t);
@@ -5935,7 +5955,7 @@ function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin;
 function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z.pods[id]),n=all.length,it=(lkNow()-d.t0)/1000,L=q3dIntroLen(n),free=t-Z.lastDrag>4;
   if(Z.jgl!==d.t0&&it>=L.hejEnd){Z.jgl=d.t0;if(it<L.jEnd-.4)vjPlay("ljud/jingel.mp3",Math.max(0,it-L.hejEnd));}
   if(Z.avT!==d.t0+(it>3?1:0)){Z.avT=d.t0+(it>3?1:0);(d.all||[]).forEach(id=>{if(id!==ME.id)delete AVTRIED[id];});avLoad((d.all||[]).filter(id=>id!==ME.id));}
-  {const Pm=Z.pods[ME.id];if(Pm&&Z.scr){const hEnd=L.w0+Pm.rank*L.st+.5,s0=hEnd-SMK_EXIT;if(it>=s0-1.5&&it<hEnd-1.5)smkExitStart(d.t0,d.t0+s0*1000);}}
+  {const Pm=Z.pods[ME.id];if(Pm&&Z.scr){const hEnd=L.w0+Pm.rank*L.st+SMK_LEAD,s0=hEnd-SMK_EXIT;if(it>=s0-1.5&&it<hEnd-1.5)smkExitStart(d.t0,d.t0+s0*1000);}}
   Z.doorOpen=it>L.w0-.3&&it<L.walkEnd;let myPos=null;const v=new T.Vector3();
   all.forEach(id=>{const P=Z.pods[id],u=P.p.userData,path=q3dPath(P),dist=(it-L.w0-P.rank*L.st)*4.0;
     if(dist<0){P.p.visible=false;return;}
@@ -5953,7 +5973,7 @@ function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z
   if(ph===0){if(free)q3dAim(new T.Vector3(Math.sin(it*.08)*3,8.4,11.8),new T.Vector3(0,3.4,0));if(Z.iph!==0){Z.iph=0;Z.audMode="cheer";Z.aFocus=null;}}
   else if(ph===1){onAnton();if(Z.iph!==1){Z.iph=1;Z.audMode="clap";Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);q3dSay("Hej och välkomna! Nu kör vi – välkomna till Sist kvar!",ms(L.hejEnd),"hej");}}
   else if(ph===2){const Pm=Z.pods[ME.id];if(Pm&&Pm.walk&&myPos&&!SMK.ex){const dv=Z.fprev?myPos.clone().sub(Z.fprev):new T.Vector3(0,0,1);dv.y=0;if(!Z.fdir)Z.fdir=new T.Vector3(0,0,1);if(dv.length()>1e-4)Z.fdir.lerp(dv.normalize(),.12).normalize();Z.fprev=myPos.clone();
-      if(free)q3dAim(new T.Vector3(myPos.x-Z.fdir.x*3.0,1.75+myPos.y,Math.max(Z.doorZ+.12,myPos.z-Z.fdir.z*3.0)),new T.Vector3(myPos.x+Z.fdir.x*2,1.1+myPos.y,myPos.z+Z.fdir.z*2));}
+      if(free)q3dAim(new T.Vector3(myPos.x-Z.fdir.x*3.0,1.75+myPos.y,Math.max(Z.doorZ+1.05,myPos.z-Z.fdir.z*3.0)),new T.Vector3(myPos.x+Z.fdir.x*2,1.1+myPos.y,myPos.z+Z.fdir.z*2));}
     else if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
     if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);q3dSay("Här är de som spelar idag!",3600,"spelare");}}
   else if(ph===3){const k=Math.min(n-1,Math.floor((it-L.jEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}}
@@ -6054,7 +6074,7 @@ function smkSize(){const p=SMK.el&&SMK.el.parentNode;if(!p)return;const w=p.clie
   c.position.set(0,1.0,a<.8?5.4:5.0);c.lookAt(0,.97,0);c.updateProjectionMatrix();}
 /* 🚪 Start: man ser sig själv gå ut genom sminkrummets dörr – genom dörren syns arenan (portal: arenan ritas från tunneln och kopieras till dörrytan),
    kameran åker fram tills dörrytan fyller bilden och då tar arenans kamera över i exakt samma bild. Slutar .5 s efter att ens egen figur börjat gå i tunneln. */
-const SMK_EXIT=4.5;
+const SMK_EXIT=4.5,SMK_LEAD=.75;
 function smkExitStart(t0,at){if(SMK.exDone===t0||store.get("vjb_no3d"))return;SMK.exDone=t0;if($("avSave"))try{$("avSave").click();}catch(e){}try{smkInit();smkSet(avOf(ME.id)||avDefault(ME.id));}catch(e){return;}
   let o=$("smkExit");if(o)o.remove();o=document.createElement("div");o.id="smkExit";o.innerHTML="<div class='smkgo'>🎬 Din tur – ut i studion!</div>";document.body.appendChild(o);o.prepend(SMK.el);smkSize();
   SMK.portal.material.map=SMK.ptx;SMK.portal.material.needsUpdate=true;SMK.ex={t0,at,r0:SMK.rot,c0:SMK.cam.position.clone()};SMK.drag=0;SMK.vel=0;if(!SMK.on){SMK.on=true;requestAnimationFrame(smkLoop);}}
@@ -6063,7 +6083,7 @@ function smkExitEnd(hand){const X=SMK.ex;SMK.ex=null;const o=$("smkExit");if(o)o
   const Z=Q3D;if(hand&&Z.cam&&Z.pc){Z.pos.copy(Z.pc.p);Z.tPos.copy(Z.pc.p);Z.yaw=Z.tYaw=0;Z.pitch=Z.tPitch=0;Z.cam.fov=SMK.cam.fov;Z.cam.updateProjectionMatrix();Z.fprev=null;Z.fdir=new THREE.Vector3(0,0,1);}Z.pc=null;}
 /* arenans kamera medan man är kvar i sminkrummet: står i tunneln och tittar ut mot scenen */
 function q3dPortalCam(){const Z=Q3D,X=SMK.ex,c=Z.cam,a=c.aspect,pa=SMK.DW/SMK.DH,sf=SMK.cam.fov*Math.PI/360,d=(SMK.DW/2)/(Math.tan(sf)*SMK.cam.aspect);
-  const z=Math.max(Z.doorZ+.12,Z.doorZ+.4+.5*4.0-d);Z.pc={p:new THREE.Vector3(0,1.0,z)};c.position.copy(Z.pc.p);c.lookAt(0,1.0,z+5);
+  const z=Math.max(Z.doorZ+1.05,Z.doorZ+.4+SMK_LEAD*4.0-d);Z.pc={p:new THREE.Vector3(0,1.0,z)};c.position.copy(Z.pc.p);c.lookAt(0,1.0,z+5);
   c.fov=2*Math.atan(Math.tan(sf)*Math.max(1,a/pa))*180/Math.PI;c.updateProjectionMatrix();Z.doorOpen=true;const P=Z.pods[ME.id];if(P)P.p.visible=false;}
 function q3dPortalCopy(){const Z=Q3D,cv=Z.R.domElement,g=SMK.pc.getContext("2d"),W=cv.width,H=cv.height,pa=SMK.DW/SMK.DH,a=W/H;
   try{if(a>=pa){const w=H*pa;g.drawImage(cv,(W-w)/2,0,w,H,0,0,SMK.pc.width,SMK.pc.height);}else{const h=W/pa;g.drawImage(cv,0,(H-h)/2,W,h,0,0,SMK.pc.width,SMK.pc.height);}SMK.ptx.needsUpdate=true;}catch(e){}}
@@ -6272,7 +6292,7 @@ function lekRender(){
     $("lkX").onclick=lekClose;if($("smkEdit"))$("smkEdit").onclick=avOpen;if($("smkReady"))$("smkReady").onclick=async()=>{$("smkReady").disabled=true;await lekMove({ready:1});lekRender();};
     if(td&&!$("avScr")&&!SMK.ex)q3dLoad(ok=>{if(ok&&$("smkSlot")&&!$("avScr")&&!SMK.ex)smkMount($("smkSlot"));if(ok&&!Q3D.el&&!Q3D.pre){Q3D.pre=1;setTimeout(()=>{try{if(!Q3D.el)q3dInit();}catch(e){}},400);}});
     lekTick();return;}
-  if(s.game==="qz"&&d.phase==="intro"&&q3dOk()&&SMK.R&&(d.all||[]).includes(ME.id)&&lkNow()<d.t0+2500)smkExitStart(d.t0,d.t0);
+  if(s.game==="qz"&&d.phase==="intro"&&q3dOk()&&SMK.R&&(d.all||[]).includes(ME.id)&&lkNow()<d.t0+2500)smkExitStart(d.t0,d.t0+Math.round((q3dIntroLen(1).w0+SMK_LEAD-SMK_EXIT)*1000));
   const body=({bluff:bluffBody,tid:tidBody,visk:viskBody,qz:qzBody})[s.game](s);
   const show=d.phase==="show",last=show&&(s.game==="qz"?!!d.final:s.game==="visk"?d.ci+1>=d.chains.length&&(d.round||1)>=(d.rounds||1):d.round>=d.rounds);
   const title=s.game==="qz"&&d.phase==="intro"?"Välkommen!":s.game==="visk"?((d.rounds||1)>1?"Omgång "+(d.round||1)+"/"+d.rounds+" · ":"")+(d.phase==="show"?"Kedjorna":d.phase==="guess"?"Gissa versen":"Steg "+((d.k||0)+1)+" av "+d.L):(s.game==="qz"?"Fråga ":"Runda ")+d.round+" av "+d.rounds;
