@@ -410,8 +410,8 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .avtt{flex:1;text-align:center;line-height:1.1}.avtt b{display:block;font-family:var(--serif);font-size:21px;text-shadow:0 2px 8px rgba(0,0,0,.6)}.avtt span{font-size:12px;color:#f3d9b5}
 .avhint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,12,18,.6);border:1px solid rgba(255,220,170,.22);border-radius:999px;padding:4px 11px;font-size:12px;color:#f3e4cf;pointer-events:none;z-index:2;white-space:nowrap}
 .avsheet{flex:1;overflow:auto;margin-top:-16px;position:relative;z-index:3;background:linear-gradient(#221d19,#161210);border-radius:20px 20px 0 0;border-top:1px solid #4a3e33;box-shadow:0 -10px 30px rgba(0,0,0,.5);padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
-.avtabs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.avtabs button{height:50px;border-radius:12px;background:linear-gradient(#3a302a,#2a2420);border:1px solid #4a3e33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9.5px;font-weight:700;color:#d8ccbb;font-family:inherit;padding:0}
+.avtabs{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.avtabs button{height:50px;border-radius:11px;min-width:0;overflow:hidden;background:linear-gradient(#3a302a,#2a2420);border:1px solid #4a3e33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9.5px;font-weight:700;color:#d8ccbb;font-family:inherit;padding:0}
 .avtabs button i{font-style:normal;font-size:18px;line-height:1}
 .avtabs button.on{background:linear-gradient(#fff0a8,#ffd23f 55%,#e9b21e);color:#2b1c00;border-color:#fff3c4;box-shadow:0 4px 14px rgba(255,190,40,.35)}
 .avl{font-size:11px;font-weight:800;letter-spacing:1.1px;color:var(--muted);margin:12px 2px 6px;text-transform:uppercase}
@@ -3257,7 +3257,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209180848";
+const APP_VER="20261209181419";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -5443,6 +5443,22 @@ function mkHat(h, o) {
     const cone = add(new T.ConeGeometry(.175, .34, 28, 1, true), M(o.hatC, { roughness: .8, side: T.DoubleSide })); cone.scale.z = .92; cone.position.set(.03, .27, -.02); cone.rotation.z = -.42;
     const br = add(new T.TorusGeometry(.172, .04, 10, 32), M(0xf6f6f6, { roughness: 1 })); br.rotation.x = Math.PI / 2; br.scale.y = .92; br.position.y = .125;
     const pp = add(SPH(14, 10), M(0xf6f6f6, { roughness: 1 })); pp.scale.setScalar(.048); pp.position.set(.105, .405, -.02);
+  } else if (t === "pb") { // pannband (80-tal)
+    const b = add(new T.TorusGeometry(.158, .019, 8, 40), M(o.hatC, { roughness: .9 })); b.rotation.x = Math.PI / 2 - .12; b.scale.set(1, .97, 1.6); b.position.set(0, .095, -.004);
+  } else if (t === "mk") { // midsommarkrans
+    const b = add(new T.TorusGeometry(.152, .02, 8, 40), M(0x3f8f3a, { roughness: .9 })); b.rotation.x = Math.PI / 2 - .2; b.scale.y = .96; b.position.set(0, .125, -.01);
+    const fc = [0xffffff, 0xf2d14b, 0xff8fb0, 0x3fa8d8, 0xffffff, 0xd03a3a, 0xf2d14b, 0xffffff, 0x7a3fd1, 0xff8fb0, 0xffffff, 0x3fa8d8];
+    fc.forEach((c, i) => { const a = i / fc.length * Math.PI * 2, f = add(SPH(10, 8), M(c, { roughness: .8 })); f.scale.setScalar(i % 2 ? .022 : .028); f.position.set(Math.sin(a) * .156, .125 + Math.cos(a) * -.031 + .018, -.01 + Math.cos(a) * .146); });
+  } else if (t === "sm") { // studentmössa
+    const wm = M(0xfafafa, { roughness: .8 }), bk = M(0x16161c, { roughness: .4 });
+    const lo = add(new T.CylinderGeometry(.168, .15, .07, 32), wm); lo.scale.z = .93; lo.position.set(0, .2, -.005); const tp = add(new T.CylinderGeometry(.165, .17, .022, 32), wm); tp.scale.z = .93; tp.position.set(0, .245, -.005);
+    const bd = add(new T.CylinderGeometry(.151, .151, .034, 32), bk); bd.scale.z = .93; bd.position.set(0, .152, -.005);
+    const vi = add(new T.CylinderGeometry(.13, .13, .012, 28, 1, false, -Math.PI / 2, Math.PI), bk); vi.scale.set(1.05, 1, .95); vi.position.set(0, .132, .1); vi.rotation.x = .3;
+    const ck = add(SPH(10, 8), M(0xffd23f, { roughness: .3, metalness: .8 })); ck.scale.set(.02, .02, .01); ck.position.set(0, .158, .142);
+  } else if (t === "bh") { // bucket hat
+    const cr = add(new T.CylinderGeometry(.135, .163, .13, 30)); cr.scale.z = .93; cr.position.y = .2;
+    const P = [[.16, 0], [.2, -.018], [.245, -.062]].map(([r, y]) => new T.Vector2(r, y)); const bg = new T.LatheGeometry(P, 36); bg.scale(1, 1, .93);
+    add(bg, M(shade(o.hatC, .9), { roughness: .8, side: T.DoubleSide })).position.y = .14;
   } else if (t === "ko") { // kockmössa
     const wm = M(0xfafafa, { roughness: .9 }), bd = add(new T.CylinderGeometry(.148, .15, .1, 30), wm); bd.scale.z = .92; bd.position.y = .175;
     [[0, .3, 0, .2, .1, .18], [-.09, .29, .02, .11, .09, .11], [.09, .29, .02, .11, .09, .11], [0, .29, -.07, .12, .09, .1], [0, .335, .02, .13, .08, .12]].forEach(([x, y, z, a, b, c]) => { const p = add(SPH(16, 12), wm); p.scale.set(a, b, c); p.position.set(x, y, z); });
@@ -5892,6 +5908,8 @@ function q3dFrame(){const Z=Q3D;
   Z.beams.forEach((m,i)=>m.opacity=.16+.05*Math.sin(t*1.1+i));q3dAud(t);
   if(Z.door)Z.door.rotation.y+=((Z.doorOpen?-1.35:0)-Z.door.rotation.y)*.08;
   if(Z.conf.visible){for(let i=0;i<Z.CN;i++){Z.cp[i*3]+=Z.cv[i].x*dt+Math.sin(t*3+i)*.004;Z.cp[i*3+1]=Math.max(.02,Z.cp[i*3+1]+Z.cv[i].y*dt);Z.cp[i*3+2]+=Z.cv[i].z*dt;}Z.cg.attributes.position.needsUpdate=true;}
+  if(SMK.ex&&intro){q3dPortalCam();Z.R.render(Z.S,Z.cam);q3dPortalCopy();return;}
+  if(Z.cam.fov!==66){Z.cam.fov+=(66-Z.cam.fov)*.05;if(Math.abs(66-Z.cam.fov)<.3)Z.cam.fov=66;Z.cam.updateProjectionMatrix();}
   q3dLabel();Z.R.render(Z.S,Z.cam);}
 
 /* --- entré + Antons presentation (fasen "intro" före första frågan, synkad med d.t0) --- */
@@ -5908,7 +5926,7 @@ function q3dGest(u,k,dt){const [L,R]=u.arms,[eL,eR]=u.els,s=Math.sin;
   else{const c=Math.abs(s(dt*10));L.rotation.set(-1.25,0,.25+.25*c);R.rotation.set(-1.25,0,-.25-.25*c);eL.rotation.set(-.3,0,0);eR.rotation.set(-.3,0,0);u.body.position.y=Math.abs(s(dt*5))*.08;}}
 function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z.pods[id]),n=all.length,it=(lkNow()-d.t0)/1000,L=q3dIntroLen(n),free=t-Z.lastDrag>4;
   if(Z.jgl!==d.t0){Z.jgl=d.t0;if(it<L.J-.4)vjPlay("ljud/jingel.mp3",Math.max(0,it));}
-  if(it<SMK_EXIT-1.2&&(d.all||[]).includes(ME.id))smkExitStart(d.t0);
+  {const Pm=Z.pods[ME.id];if(Pm&&Z.scr){const hEnd=L.w0+Pm.rank*L.st+.5,s0=hEnd-SMK_EXIT;if(it>=s0&&it<hEnd-1.5)smkExitStart(d.t0,d.t0+s0*1000);}}
   Z.doorOpen=it>L.w0-.3&&it<L.walkEnd;let myPos=null;const v=new T.Vector3();
   all.forEach(id=>{const P=Z.pods[id],u=P.p.userData,path=q3dPath(P),dist=(it-L.w0-P.rank*L.st)*4.0;
     if(dist<0){P.p.visible=false;return;}
@@ -5925,7 +5943,8 @@ function q3dIntro(t,s){const T=THREE,Z=Q3D,d=s.data,all=(d.all||[]).filter(id=>Z
   const ph=it<L.J?0:it<L.hejEnd?1:it<L.walkEnd?2:it<L.namesEnd?3:it<L.rulesEnd?4:5,ms=x=>Math.round(Math.max(1.2,x-it)*1000),A=Z.anton.position,onAnton=()=>{if(free)q3dAim(new T.Vector3(A.x+.3,1.75,A.z+4.3),new T.Vector3(A.x,2.6,A.z-3));};
   if(ph===0){if(free)q3dAim(new T.Vector3(Math.sin(it*.08)*3,8.4,11.8),new T.Vector3(0,3.4,0));if(Z.iph!==0){Z.iph=0;Z.audMode="cheer";Z.aFocus=null;}}
   else if(ph===1){onAnton();if(Z.iph!==1){Z.iph=1;Z.audMode="clap";Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);q3dSay("Hej och välkomna! Nu kör vi – välkomna till Sist kvar!",ms(L.hejEnd),"hej");}}
-  else if(ph===2){if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
+  else if(ph===2){if(Z.follow&&t<Z.follow&&myPos&&!SMK.ex){if(free)q3dAim(new T.Vector3(myPos.x*.5,1.5+myPos.y,Math.max(Z.doorZ+.12,myPos.z-2.6)),new T.Vector3(myPos.x,1.1+myPos.y,myPos.z+2));}
+    else if(free){const tg=new T.Vector3(0,1.2,-1.6);if(myPos)tg.lerp(myPos.clone().setY(1.1),.6);q3dAim(new T.Vector3(0,7.6,11.4),tg);}
     if(Z.iph!==2){Z.iph=2;Z.audMode="cheer";Z.aFocus=new T.Vector3(0,0,-6);q3dSay("Här är de som spelar idag!",ms(L.walkEnd),"spelare");}}
   else if(ph===3){const k=Math.min(n-1,Math.floor((it-L.walkEnd)/L.zp)),id=all[k];if(Z.iph!==10+k){Z.iph=10+k;Z.audMode="cheer";if(free)q3dZoom(id);Z.aFocus=Z.pods[id].g.position;q3dSay(q3dNm(id)+"!",Math.round(L.zp*1000),q3dNameKey(id));}}
   else if(ph===4){onAnton();if(Z.iph!==4){Z.iph=4;Z.aT=A.clone().setY(0);Z.aFocus=new T.Vector3(A.x+.5,0,A.z+4);Z.audMode="clap";q3dSay("Ni har tre liv – svarar du fel släcks en lampa. Och ju snabbare du svarar, desto fler poäng!",ms(L.rulesEnd),"regler");}}
@@ -5992,7 +6011,7 @@ function smkInit(){if(SMK.R)return;const T=THREE,Z=Q3D;if(!Z.F)Z.F=vjFig();const
   add(new T.Mesh(new T.CylinderGeometry(.17,.17,.08,24),M(0xc0405f,{roughness:.6})),MX0+.05,.5,WZ+.62).castShadow=true;
   [0,1,2].forEach(i=>{const a=i*Math.PI*2/3;add(new T.Mesh(new T.CylinderGeometry(.012,.012,.46,6),M(0xd9b45a,{metalness:.9,roughness:.3})),MX0+.05+Math.sin(a)*.12,.23,WZ+.62+Math.cos(a)*.12);});
   // dörren till studion (ungefär lika hög som figuren), lite på glänt
-  add(new T.Mesh(new T.PlaneGeometry(DW,DH),B(0xffffff,{map:stT,toneMapped:false})),DX,DH/2,WZ-.3);
+  const pc=document.createElement("canvas");pc.width=512;pc.height=Math.round(512*DH/DW);const ptx=new T.CanvasTexture(pc);ptx.encoding=T.sRGBEncoding;const portal=add(new T.Mesh(new T.PlaneGeometry(DW,DH),B(0xffffff,{map:stT,toneMapped:false})),DX,DH/2,WZ-.3);
   [-1,1].forEach(s=>add(new T.Mesh(new T.BoxGeometry(.03,DH,.3),M(0xd9e4ff,{roughness:.5})),DX+s*(DW/2+.015),DH/2,WZ-.15));
   const trim=M(0xf3e6cf,{roughness:.35});[-1,1].forEach(s=>add(new T.Mesh(new T.BoxGeometry(.07,DH+.07,.06),trim),DX+s*(DW/2+.035),(DH+.07)/2,WZ+.03));add(new T.Mesh(new T.BoxGeometry(DW+.2,.08,.07),trim),DX,DH+.07,WZ+.035);
   const door=add(new T.Group(),X1,0,WZ+.02);door.rotation.y=.3;const sl=new T.Mesh(new T.BoxGeometry(DW-.02,DH-.02,.05),M(0x2d3f8f,{roughness:.45}));sl.position.set(-(DW-.02)/2,DH/2,0);sl.castShadow=true;door.add(sl);
@@ -6013,7 +6032,7 @@ function smkInit(){if(SMK.R)return;const T=THREE,Z=Q3D;if(!Z.F)Z.F=vjFig();const
   add(new T.PointLight(C(0xffd9b8),6,8,2),1.6,1.6,3);
   const rim=new T.SpotLight(C(0xb9a0ff),26,8,.5,.7,2);rim.position.set(1.2,3.0,-.6);rim.target.position.set(0,1.2,0);S.add(rim,rim.target);
   const wash=new T.SpotLight(C(0xffc8a0),30,8,.42,.9,2);wash.position.set(0,3.4,1.2);wash.target.position.set(0,1.7,WZ);S.add(wash,wash.target);
-  Object.assign(SMK,{R,S,el,door,DX,WZ,cam:new T.PerspectiveCamera(34,1,.05,30),rot:-.12,vel:0,sig:null});
+  Object.assign(SMK,{R,S,el,door,DX,WZ,DW,DH,portal,pc,ptx,stT,cam:new T.PerspectiveCamera(34,1,.05,30),rot:-.12,vel:0,sig:null});
   const cv=R.domElement;cv.style.touchAction="none";let dr=false,lx=0;
   cv.addEventListener("pointerdown",e=>{dr=true;SMK.drag=1;lx=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener("pointermove",e=>{if(!dr)return;const dx=(e.clientX-lx)*.012;SMK.rot+=dx;SMK.vel=dx;lx=e.clientX;});
@@ -6023,45 +6042,65 @@ function smkSet(av){const F=Q3D.F,sig=JSON.stringify(avPack(av||{}));if(SMK.fig&
   const f=F.bake(F.mkPerson(avFig(av||{})));F.pose(f,"rest");f.position.y=.08;f.traverse(m=>{if(m.isMesh)m.castShadow=true;});SMK.S.add(f);SMK.fig=f;}
 function smkSize(){const p=SMK.el&&SMK.el.parentNode;if(!p)return;const w=p.clientWidth||360,h=p.clientHeight||300,a=w/h,c=SMK.cam;SMK.R.setSize(w,h);c.aspect=a;c.fov=a<.8?38:34;
   c.position.set(0,1.0,a<.8?5.4:5.0);c.lookAt(0,.97,0);c.updateProjectionMatrix();}
-/* 🚪 Start: man ser sig själv gå ut genom sminkrummets dörr (första sekunderna av introt, synkat på d.t0) */
-const SMK_EXIT=4.6;
-function smkExitStart(t0){if(SMK.exDone===t0||store.get("vjb_no3d"))return;SMK.exDone=t0;try{smkInit();smkSet(avOf(ME.id)||avDefault(ME.id));}catch(e){return;}
-  let o=$("smkExit");if(o)o.remove();o=document.createElement("div");o.id="smkExit";o.innerHTML="<div class='smkgo'>🎬 Nu börjar det – ut i studion!</div>";document.body.appendChild(o);o.prepend(SMK.el);smkSize();
-  SMK.ex={t0,r0:SMK.rot};SMK.drag=0;SMK.vel=0;if(!SMK.on){SMK.on=true;requestAnimationFrame(smkLoop);}}
-function smkExitEnd(){SMK.ex=null;const o=$("smkExit");if(o)o.remove();const f=SMK.fig;if(f){f.position.set(0,.08,0);f.rotation.y=SMK.rot;try{Q3D.F.pose(f,"rest");}catch(e){}const u=f.userData;if(u.legs)u.legs.forEach(l=>l.rotation.x=0);}
-  if(SMK.door)SMK.door.rotation.y=.3;SMK.cam.lookAt(0,.97,0);}
-function smkExitStep(){const X=SMK.ex,s=LEK&&LEK.s,ok=s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="intro"&&s.data.t0===X.t0,it=ok?(lkNow()-X.t0)/1000:99;
-  if(it>=SMK_EXIT||!SMK.fig){smkExitEnd();return;}
+/* 🚪 Start: man ser sig själv gå ut genom sminkrummets dörr – genom dörren syns arenan (portal: arenan ritas från tunneln och kopieras till dörrytan),
+   kameran åker fram tills dörrytan fyller bilden och då tar arenans kamera över i exakt samma bild. Slutar .5 s efter att ens egen figur börjat gå i tunneln. */
+const SMK_EXIT=4.5;
+function smkExitStart(t0,at){if(SMK.exDone===t0||store.get("vjb_no3d"))return;SMK.exDone=t0;try{smkInit();smkSet(avOf(ME.id)||avDefault(ME.id));}catch(e){return;}
+  let o=$("smkExit");if(o)o.remove();o=document.createElement("div");o.id="smkExit";o.innerHTML="<div class='smkgo'>🎬 Din tur – ut i studion!</div>";document.body.appendChild(o);o.prepend(SMK.el);smkSize();
+  SMK.portal.material.map=SMK.ptx;SMK.portal.material.needsUpdate=true;SMK.ex={t0,at,r0:SMK.rot,c0:SMK.cam.position.clone()};SMK.drag=0;SMK.vel=0;if(!SMK.on){SMK.on=true;requestAnimationFrame(smkLoop);}}
+function smkExitEnd(hand){const X=SMK.ex;SMK.ex=null;const o=$("smkExit");if(o)o.remove();const f=SMK.fig;if(f){f.visible=true;f.position.set(0,.08,0);f.rotation.y=SMK.rot;try{Q3D.F.pose(f,"rest");}catch(e){}const u=f.userData;if(u.legs)u.legs.forEach(l=>l.rotation.x=0);if(u.body)u.body.position.y=0;}
+  if(SMK.door)SMK.door.rotation.y=.3;SMK.portal.material.map=SMK.stT;SMK.portal.material.needsUpdate=true;if(X)SMK.cam.position.copy(X.c0);SMK.cam.lookAt(0,.97,0);
+  const Z=Q3D;if(hand&&Z.cam&&Z.pc){Z.pos.copy(Z.pc.p);Z.tPos.copy(Z.pc.p);Z.yaw=Z.tYaw=0;Z.pitch=Z.tPitch=0;Z.cam.fov=SMK.cam.fov;Z.cam.updateProjectionMatrix();Z.follow=Z.clock.getElapsedTime()+1.7;}Z.pc=null;}
+/* arenans kamera medan man är kvar i sminkrummet: står i tunneln och tittar ut mot scenen */
+function q3dPortalCam(){const Z=Q3D,X=SMK.ex,c=Z.cam,a=c.aspect,pa=SMK.DW/SMK.DH,sf=SMK.cam.fov*Math.PI/360,d=(SMK.DW/2)/(Math.tan(sf)*SMK.cam.aspect);
+  const z=Math.max(Z.doorZ+.12,Z.doorZ+.4+.5*4.0-d);Z.pc={p:new THREE.Vector3(0,1.0,z)};c.position.copy(Z.pc.p);c.lookAt(0,1.0,z+5);
+  c.fov=2*Math.atan(Math.tan(sf)*Math.max(1,a/pa))*180/Math.PI;c.updateProjectionMatrix();Z.doorOpen=true;const P=Z.pods[ME.id];if(P)P.p.visible=false;}
+function q3dPortalCopy(){const Z=Q3D,cv=Z.R.domElement,g=SMK.pc.getContext("2d"),W=cv.width,H=cv.height,pa=SMK.DW/SMK.DH,a=W/H;
+  try{if(a>=pa){const w=H*pa;g.drawImage(cv,(W-w)/2,0,w,H,0,0,SMK.pc.width,SMK.pc.height);}else{const h=W/pa;g.drawImage(cv,0,(H-h)/2,W,h,0,0,SMK.pc.width,SMK.pc.height);}SMK.ptx.needsUpdate=true;}catch(e){}}
+function smkExitStep(){const X=SMK.ex,s=LEK&&LEK.s,ok=s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="intro"&&s.data.t0===X.t0,it=ok?(lkNow()-X.at)/1000:99;
+  if(it>=SMK_EXIT||!SMK.fig){smkExitEnd(ok&&it<SMK_EXIT+1.5);return;}
   const f=SMK.fig,u=f.userData,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);},DX=SMK.DX,WZ=SMK.WZ,ax=DX,az=WZ+.3,ang=Math.atan2(ax,az);
   let r0=X.r0%(Math.PI*2);if(r0>Math.PI)r0-=Math.PI*2;if(r0<-Math.PI)r0+=Math.PI*2;
-  const k1=ss(.3,1.1,it),k2=Math.max(0,Math.min(1,(it-1.0)/2.1)),k3=Math.max(0,Math.min(1,(it-3.1)/1.0));
+  const k1=ss(.9,1.7,it),k2=Math.max(0,Math.min(1,(it-1.7)/1.75)),k3=Math.max(0,Math.min(1,(it-3.45)/.95));
   f.rotation.y=k3>0?ang+(Math.PI-ang)*Math.min(1,k3*3):r0+(ang-r0)*k1;
-  f.position.set(ax*k2,.08*(1-Math.min(1,k2*6)),az*k2-(k3*.95));
-  const wk=it>1.0,sw=wk?Math.sin(it*9.5)*.55:0;if(u.legs){u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;}
-  if(u.arms)u.arms.forEach((a,i)=>{const sh=a.sh||a;if(it<1.0&&i===1){sh.rotation.z=2.4*ss(.1,.5,it)*(1-ss(.8,1.0,it));}else{sh.rotation.z=0;sh.rotation.x=wk?(i?sw:-sw)*.6:sh.rotation.x;}});
+  f.position.set(ax*k2,.08*(1-Math.min(1,k2*6)),az*k2-(k3*.66));f.visible=f.position.z>WZ-.3;
+  const wk=it>1.7,sw=wk?Math.sin(it*9.5)*.55:0;if(u.legs){u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;}
+  if(u.arms)u.arms.forEach((a,i)=>{const sh=a.sh||a;if(it<1.7&&i===1){sh.rotation.z=2.4*ss(.15,.5,it)*(1-ss(1.3,1.6,it));}else{sh.rotation.z=0;sh.rotation.x=wk?(i?sw:-sw)*.6:sh.rotation.x;}});
   if(u.body)u.body.position.y=wk?Math.abs(Math.sin(it*9.5))*.025:0;
-  if(SMK.door)SMK.door.rotation.y=.3+1.2*ss(1.5,2.5,it);
-  SMK.cam.lookAt(.5*ss(.6,2.6,it),.97,0);
-  const o=$("smkExit");if(o)o.style.opacity=Math.min(1,(SMK_EXIT-it)/.45);}
+  if(SMK.door)SMK.door.rotation.y=.3+1.45*ss(.9,1.9,it);
+  const c=SMK.cam,sf=c.fov*Math.PI/360,d=(SMK.DW/2)/(Math.tan(sf)*c.aspect),k=ss(2.3,SMK_EXIT,it),py=SMK.DH/2,pz=WZ-.3;
+  c.position.set(X.c0.x+(DX-X.c0.x)*k,X.c0.y+(py-X.c0.y)*k,X.c0.z+(pz+d-X.c0.z)*k);const l0=.5*ss(.9,2.3,it);c.lookAt(l0+(DX-l0)*k,.97+(py-.97)*k,pz*k);
+  const o=$("smkExit"),lab=o&&o.querySelector(".smkgo");if(lab)lab.style.opacity=1-ss(2.6,3.2,it);}
 function smkLoop(){if(!SMK.el||!SMK.el.isConnected){SMK.on=false;return;}requestAnimationFrame(smkLoop);
   if(SMK.ex){smkExitStep();if(SMK.R)SMK.R.render(SMK.S,SMK.cam);return;}
   if(SMK.fig){if(!SMK.drag){SMK.rot+=SMK.vel;SMK.vel*=.92;}SMK.fig.rotation.y=SMK.rot;const t=performance.now()/1000,h=SMK.fig.userData.head;h.rotation.y=Math.sin(t*.7)*.12;h.rotation.z=Math.sin(t*.5)*.03;}SMK.R.render(SMK.S,SMK.cam);}
 function smkMount(box,av){try{smkInit();smkSet(av||avOf(ME.id)||avDefault(ME.id));}catch(e){console.log("smink",e);return false;}box.querySelectorAll(".q3dmsg").forEach(x=>x.remove());box.prepend(SMK.el);smkSize();if(!SMK.on){SMK.on=true;requestAnimationFrame(smkLoop);}return true;}
 function avOpen(){q3dLoad(ok=>{if(!ok){toast("Kunde inte ladda 3D just nu");return;}avUI();});}
-function avUI(){let av=Object.assign({},avOf(ME.id)||avDefault(ME.id)),tab="top";const cur=k=>avV(av,k);
+/* 🎉 Roliga outfits per årtionde (bara delar som finns i avUI; varje tryck slumpar en ny variant) */
+const AVERA=[["bib","📜 Bibeltid"],["60","60-tal"],["70","70-tal"],["80","🤸 80-tal"],["90","90-tal"],["00","00-tal"],["nu","Nu"],["sv","🇸🇪 Svenskt"]];
+const AVFIT={bib:[{tp:"r",sh:0xc9a27a,s2:0x8a5a3a,sk:"k",so:0x8a5a3a},{tp:"r",sh:0xf2efe8,s2:0xd03a3a,ht:"kr",sk:"k",so:0x8a5a3a},{tp:"r",sh:0x3a6ad0,s2:0xf2d14b,sk:"k",so:0x8a5a3a},{tp:"r",sh:0x7a3fd1,s2:0xf2d14b,ht:"kr",sk:"k",so:0x8a5a3a}],
+  "60":[{tp:"d",sh:0xe08a00,s2:0xf2efe8,pt:"blm",st:"u",sk:"f",so:0xf2efe8},{tp:"k",sh:0x222226,s2:0xf2efe8,bo:"p",pa:0x222226,ti:"sl",tc:0x222226,st:"k",sk:"f",so:0x222226},{tp:"s",sh:0xf2d14b,s2:0xd03a3a,pt:"dot",bo:"sk",pa:0xd03a3a,sk:"f",so:0xf2efe8},{tp:"t",sh:0x2f8f83,s2:0xf2efe8,pt:"str",bo:"p",pa:0x8a5a3a,g:1,sk:"f",so:0x8a5a3a}],
+  "70":[{tp:"s",sh:0xe08a00,s2:0x8a5a3a,pt:"zig",bo:"p",pa:0x8a5a3a,st:"l",sk:"k",so:0x8a5a3a},{tp:"d",sh:0x7a3fd1,s2:0xf2d14b,pt:"blm",st:"l",sk:"k",so:0xc9a27a},{tp:"s",sh:0x7cc242,s2:0xf2d14b,pt:"blm",bo:"p",pa:0x3a6ad0,st:"c",g:1,gc:0xe08a00,sk:"k",so:0x8a5a3a}],
+  "80":[{tp:"t",sh:0xff8fb0,s2:0x3fa8d8,pt:"zig",bo:"s",pa:0x7a3fd1,ht:"pb",hc:0xf2d14b,sk:"sn",so:0xf2efe8,st:"c"},{tp:"h",sh:0x3fa8d8,s2:0xff8fb0,pt:"str",bo:"p",pa:0x3fa8d8,ht:"pb",hc:0xd03a3a,sk:"sn",so:0xf2efe8},{tp:"t",sh:0xf2d14b,s2:0x7a3fd1,pt:"dot",bo:"p",pa:0xff8fb0,ht:"pb",hc:0x3fa8d8,st:"p",sk:"sn",so:0xff8fb0},{tp:"t",sh:0x7a3fd1,s2:0x7cc242,pt:"str",bo:"s",pa:0x222226,ht:"pb",hc:0xff8fb0,st:"l",sk:"sn",so:0xf2d14b}],
+  "90":[{tp:"s",sh:0xd03a3a,s2:0x222226,pt:"chk",bo:"p",pa:0x3a6ad0,st:"l",sk:"k",so:0x222226},{tp:"h",sh:0x9a9aa2,s2:0x222226,bo:"p",pa:0x26324d,ht:"ke",hc:0x222226,sk:"sn",so:0xf2efe8},{tp:"t",sh:0x222226,s2:0xf2d14b,pr:"st",bo:"o",pa:0x3a6ad0,sk:"k",so:0xf2d14b}],
+  "00":[{tp:"s",sh:0xff8fb0,s2:0xf2efe8,bo:"p",pa:0x3fa8d8,ht:"ke",hc:0xf2efe8,sk:"sn",so:0xf2efe8},{tp:"h",sh:0xd24b6a,s2:0xf2efe8,pr:"hj",bo:"p",pa:0x3a6ad0,hp:0xf2efe8,sk:"sn",so:0xf2efe8},{tp:"t",sh:0xf2efe8,s2:0xd03a3a,pt:"str",bo:"s",pa:0xc9a27a,ht:"ke",hc:0xd03a3a,g:2,sk:"sn",so:0xf2efe8}],
+  nu:[{tp:"h",sh:0xc9a27a,s2:0xf2efe8,bo:"p",pa:0x222226,ht:"bh",hc:0x2f8f83,sk:"sn",so:0xf2efe8},{tp:"t",sh:0x222226,s2:0xf2efe8,pr:"vj",bo:"p",pa:0x9a9aa2,hp:0x222226,sk:"sn",so:0xf2efe8},{tp:"h",sh:0x7cc242,s2:0x222226,bo:"s",pa:0x222226,ht:"mo",hc:0xe08a00,sk:"sn",so:0xf2efe8}],
+  sv:[{tp:"f",sh:0xf2d14b,s2:0x3a6ad0,bo:"s",pa:0x3a6ad0,sk:"sn",so:0xf2d14b},{tp:"d",sh:0xf2efe8,s2:0x7cc242,ht:"mk",sk:"f",so:0xf2efe8,st:"l"},{tp:"k",sh:0x26324d,s2:0xf2efe8,ht:"sm",ti:"sl",tc:0x26324d,bo:"p",pa:0x26324d,sk:"f",so:0x222226},{tp:"j",sh:0xd03a3a,s2:0xf2efe8,ht:"tl",hc:0xd03a3a,bo:"p",pa:0x26324d,sk:"k",so:0x222226}]};
+function avUI(){let av=Object.assign({},avOf(ME.id)||avDefault(ME.id)),tab="fun",eraK="",eraI=-1;const cur=k=>avV(av,k);
   const el=document.createElement("div");el.id="avScr";el.className="smk";document.body.appendChild(el);
   el.innerHTML="<div class='avtop' id='avTop'><div class='dhead avhd'><button class='dx' id='avX'>✕</button><div class='avtt'><b>Sminkrummet</b><span>Gör din figur innan du går in</span></div><button class='dx' id='avRnd'>🎲</button></div><div class='avhint'>↔ Dra för att snurra</div></div>"+
     "<div class='avsheet'><div class='avtabs' id='avTabs'></div><div id='avBody'></div><div class='avfoot'><label class='btn ghost avself'>📸 Selfie<input type='file' accept='image/*' capture='user' id='avCam' hidden></label><button class='btn avgo' id='avSave'>✓ Klar</button></div></div>";
   if(!smkMount($("avTop"),av)){el.remove();toast("Kunde inte starta sminkrummet");return;}
-  const TABS=[["face","🙂","Ansikte"],["hair","💇","Hår"],["hat","🎩","Hatt"],["top","👕","Tröja"],["bot","👖","Byxor"],["shoe","👟","Skor"],["x","👓","Extra"]];
+  const TABS=[["fun","🎉","Outfit"],["face","🙂","Ansikte"],["hair","💇","Hår"],["hat","🎩","Hatt"],["top","👕","Tröja"],["bot","👖","Byxor"],["shoe","👟","Skor"],["x","👓","Extra"]];
   const sw=(k,list,none)=>"<div class='avsw'>"+(none?"<b class='no"+(!cur(k)?" on":"")+"' data-k='"+k+"' data-v='0'>✕</b>":"")+list.map(c=>"<b style='background:"+avHex(c)+"' class='"+(cur(k)===c?"on":"")+"' data-k='"+k+"' data-v='"+c+"'></b>").join("")+"</div>";
   const ch=(k,opts,cv)=>"<div class='avch'>"+opts.map(([v,l])=>"<button class='"+(String(cv!==undefined?cv:cur(k))===String(v)?"on":"")+"' data-k='"+k+"' data-v='"+v+"'>"+l+"</button>").join("")+"</div>";
   const sec=(l,h)=>"<div class='avl'>"+l+"</div>"+h;
   const bodyHtml=()=>{const tp=cur("tp");
+    if(tab==="fun")return sec("Rolig outfit – välj årtionde","<div class='avch'>"+AVERA.map(([v,l])=>"<button class='"+(eraK===v?"on":"")+"' data-k='era' data-v='"+v+"'>"+l+"</button>").join("")+"</div>")+"<div class='mut' style='margin-top:10px'>Tryck igen för en ny variant. Hud, ögon, hårfärg och skägg ändras inte – finjustera under de andra flikarna.</div>";
     if(tab==="face")return sec("Hudfärg",sw("s",AVP.skin))+sec("Ögon",sw("e",AVP.eye))+sec("Skägg",ch("beard",[["no","Inget"],["h","🧔 Helskägg"],["m","👨 Mustasch"],["s","Stubb"]],cur("b")?cur("bs"):"no"))+(cur("b")?sec("Skäggfärg",sw("b",AVP.hair)):"")+
       sec("Fräknar",ch("fr",[[0,"Inga"],[1,"✨ Fräknar"]]))+sec("Läppstift",sw("lp",AVP.lip,1));
     if(tab==="hair")return sec("Frisyr",ch("st",[["k","Kort"],["h","Hög panna"],["l","Långt"],["c","Lockigt"],["p","Hästsvans"],["u","Knut"],["f","Flint"]]))+sec("Hårfärg",sw("h",AVP.hair));
-    if(tab==="hat")return sec("Huvudbonad",ch("ht",[["","Ingen"],["ke","🧢 Keps"],["mo","🧶 Mössa"],["co","🤠 Cowboyhatt"],["kr","👑 Krona"],["tl","🎅 Tomteluva"],["ko","👨‍🍳 Kockmössa"],["pa","🥳 Partyhatt"],["hh","🎩 Hög hatt"],["vi","⚔️ Vikingahjälm"],["so","👒 Sombrero"]]))+(cur("ht")&&!["kr","ko","vi"].includes(cur("ht"))?sec("Färg",sw("hc",AVP.col)):"");
+    if(tab==="hat")return sec("Huvudbonad",ch("ht",[["","Ingen"],["ke","🧢 Keps"],["mo","🧶 Mössa"],["co","🤠 Cowboyhatt"],["kr","👑 Krona"],["tl","🎅 Tomteluva"],["ko","👨‍🍳 Kockmössa"],["pa","🥳 Partyhatt"],["hh","🎩 Hög hatt"],["vi","⚔️ Vikingahjälm"],["so","👒 Sombrero"],["pb","🤸 Pannband"],["mk","🌼 Midsommarkrans"],["sm","🎓 Studentmössa"],["bh","🪣 Bucket hat"]]))+(cur("ht")&&!["kr","ko","vi","mk","sm"].includes(cur("ht"))?sec("Färg",sw("hc",AVP.col)):"");
     if(tab==="top")return sec("Modell",ch("tp",[["t","👕 T-shirt"],["h","🧥 Hoodie"],["s","👔 Skjorta"],["k","🤵 Kavaj"],["j","🎄 Jultröja"],["f","⚽ Fotboll"],["d","👗 Klänning"],["r","🐑 Bibeldräkt"]]))+
       ("thsd".includes(tp)?sec("Mönster",ch("pt",[["","Enfärgad"],["str","Randig"],["chk","Rutig"],["dot","Prickig"],["zig","Sicksack"],["blm","🌺 Hawaii"]])):"")+("thjd".includes(tp)?sec("Tryck",ch("pr",[["","Inget"],["kors","✝️ Kors"],["fisk","🐟 Fisk"],["hj","❤️ Hjärta"],["st","⭐ Stjärna"],["vj","VJ"]])):"")+
       sec(tp==="k"?"Kavajens färg":"Färg",sw("sh",AVP.col))+sec(tp==="k"?"Skjortan under":tp==="r"?"Bältet":"Färg 2 (mönster, tryck, detaljer)",sw("s2",AVP.col));
@@ -6074,10 +6113,12 @@ function avUI(){let av=Object.assign({},avOf(ME.id)||avDefault(ME.id)),tab="top"
   draw();
   $("avTabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;draw();};
   $("avBody").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,raw=b.dataset.v,v=/^\d+$/.test(raw)?+raw:raw;
+    if(k==="era"){const L=AVFIT[raw]||[];if(!L.length)return;let i=Math.floor(Math.random()*L.length);if(raw===eraK&&L.length>1&&i===eraI)i=(i+1)%L.length;eraK=raw;eraI=i;
+      av=Object.assign({},av,{pt:"",pr:"",ht:"",hp:0,sc:0,ti:"",bo:"p"},L[i]);draw();return;}
     if(k==="beard"){if(v==="no")av.b=0;else{av.bs=v;if(!av.b)av.b=cur("h")||0x3a281c;}}else if(k==="suit"){av.pa=cur("sh");av.bo="p";}else av[k]=v;draw();};
   $("avRnd").onclick=()=>{const r=a=>a[Math.floor(Math.random()*a.length)],c=()=>r(AVP.col);
     av=Object.assign({},av,{st:r(["k","h","l","c","p","u","f","k"]),h:r(AVP.hair),tp:r(["t","h","s","k","j","f","d","r","t","h"]),sh:c(),s2:c(),pt:r(["","","","str","chk","dot","zig","blm"]),pr:r(["","","kors","fisk","hj","st","vj"]),
-      bo:r(["p","p","s","sk","o"]),pa:c(),sk:r(["sn","k","f"]),so:c(),ht:r(["","","","ke","mo","co","kr","tl","ko","pa","hh","vi","so"]),hc:c(),g:r([0,0,1,2]),hp:r([0,0,0,c()]),sc:r([0,0,0,c()]),ti:r(["","","sl","fl"]),tc:c(),fr:r([0,0,1]),lp:r([0,0,0,r(AVP.lip)])});draw();};
+      bo:r(["p","p","s","sk","o"]),pa:c(),sk:r(["sn","k","f"]),so:c(),ht:r(["","","","ke","mo","co","kr","tl","ko","pa","hh","vi","so","pb","mk","sm","bh"]),hc:c(),g:r([0,0,1,2]),hp:r([0,0,0,c()]),sc:r([0,0,0,c()]),ti:r(["","","sl","fl"]),tc:c(),fr:r([0,0,1]),lp:r([0,0,0,r(AVP.lip)])});draw();};
   const close=()=>{el.remove();if(LEK&&LEK.s)lekRender();};
   $("avX").onclick=close;
   $("avCam").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const r=avSample(img);URL.revokeObjectURL(img.src);
