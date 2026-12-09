@@ -340,6 +340,30 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - 💬 Viskleken: Omgångar 1/2/3 i lobbyn (`opt`, `d.round`/`d.rounds`, använda verser i `secret.used`, `step` fortsätter räkna uppåt).
   Övriga lekar hade redan val: Sist kvar 10/15/20 frågor, Bluffversen 3/5/8 rundor, Tidslinjen 6/10/15 kort. Rita live: 1/2/3 varv.
 
+## 2026-12-09 – 🏅 Femkampen + hårdare minus i 🕵️ Vem är jag? (direkt i vanliga, `femkamp.sql`)
+- 🏅 Femkampen = duell utan tid med kind `fem`: 5 olika lekar i rad, samma frågor för alla, länk `?duell=KOD` (samma länk-/kopiesystem som
+  andra dueller, "Utmana fler" fungerar). Nås överst i 🎲 Lekar och via kortet i duellmenyn → `femBuild()` (i `#lekScr`): 5 platser med
+  "Byt ›" (väljer bland `FEMT`: 📖 vers, 🎨 rita, 🗺️ karta, 🔖 bokmärke, 🕵️ vem, 🌫️ ord, 🔢 tal), 🎲 Slumpa, ↺ Standard (`FEM_DEF` = vers, rita,
+  karta, bok, vem; valet sparas i `vjb_fem_s`). "📨 Skapa och skicka länken" → `femCreate`: `fem_sketch` (2 skisser av olika personer, inte
+  ens egna) + `femMake` väljer frågorna → `duels.cfg = {v:4, s:[lekar], x:[frågor]}` (index i VERSES/DG_PLACES/DG_PERS/DG_TAL, skiss-id).
+- Spelas i `#dgScr` med duellmotorn: `femPlan(cfg)` → `DG.plan/ft/fs` (karta = 2 frågor: 1 Israel + 1 Bibelns värld), `dgRound` väljer lek per
+  fråga, `DG.cx` = frågan som visas, `dgPos()`/`dgKick()` ger "Lek 3/5"/"PLATS 1 AV 2". Nya delar: `femVers` (som huvudspelet: rutnät,
+  boklista med spärrade böcker, knappsats, TIDIGARE/SENARE), `femBok` (Blint bokmärke via `BBX` – bb*-funktionerna och `renderStep` tar
+  state/ruta ur `BBX` när den finns), `femRita` (spelar upp skissen via `sketch_get`; egen/borttagen skiss → nästa id, annars 50 p).
+- Poäng (max 100 per lek, `femPts`): vers 100/80/60/40/20 (miss: 10 om rätt bok), rita 100 − 1,5 p/s (min 10; 60 s = 0), karta 50 per plats
+  (halva `mapPts`), bokmärke rätt bok 40 + kapitel 30 + exakt vers 30 (annars 20 − 2 per vers ifrån) − 5 per miss, vem 100/90/…/30 − 20 per fel,
+  ord 105 − 5·ord, tal som i duellen. Resultat `{dg:1,rs:[…{t,pts}],tot}`, tabellen via `femRowLbl`/`femCell`.
+- 🕵️ Vem är jag? v4 (`dgV4()` = `DUEL.cfg.v>=4`; nya Vem-dueller skapas med `p_cfg {v:4}`, utan SQL:en skapas de som förut): **−20 p per fel
+  namn och man kan hamna under 0** (även om man ger upp: −20 × antal fel). Röd ruta "⚠️ Obs! Du förlorar mycket på att gissa fel" + raden
+  "Rätt: +X p · Fel: −20 p · Du har: Y p". Gamla dueller har kvar −5.
+- 🏆 Ställning mot de andra (Vem är jag? och Femkampen): efter varje person/lek sparas poängen per fråga (`duel_progress` → `c_prog`/`o_prog`)
+  och `duel_board` hämtar alla som kört samma utmaning (samma challenger/kind/verse – bara namn + poäng, aldrig svaren) → rutan `#dgStand`
+  (`dgStandRender`, "Du 140 · Oskar 110 (2 av 3 klara)") och "ALLA SOM KÖRT" i resultatrutan (`dgAllRender`, uppdateras när duelPoll går).
+- `femkamp.sql` (innehåller också `duel_submit` från duell5.sql): kolumner `duels.cfg`, `c_prog`, `o_prog`; `create_duel(..., p_cfg)` (kind `fem`),
+  `get_duel` (= duell7 + `cfg`), `duel_clone` (tar med cfg/c_prog), `duel_progress`, `duel_board`, `fem_sketch`, `sketch_get`. Utan SQL:en:
+  Femkampen säger "inte igång än", Vem är jag? blir som förut och ställningen visar bara dig.
+- Live-version av Femkampen (alla samtidigt i ett Lekar-rum, samma lekskärmar) – planerad till kvällen 2026-12-09.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -367,10 +391,11 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `my_group_activity`, `create_duel` (p_kind), `get_duel`, `join_duel`, `cancel_duel`, `duel_move`, `duel_submit`, `duel_invite`,
 `my_duel_invites`, `my_duels`, `save_push` (p_time), `delete_push`, `set_push_time`, `my_push`,
 `draw_create`, `draw_join`, `draw_start`, `draw_pick`, `draw_stroke`, `draw_guess`, `draw_finish`, `draw_state`,
-`sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `admin_*`.
+`sketch_save`, `sketch_today`, `sketch_submit`, `sketch_report`, `sketch_mine`, `sketch_review_list`, `sketch_review`, `sketch_get`,
+`duel_progress`, `duel_board`, `fem_sketch`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08), `duell6.sql` (EJ KÖRD än 2026-12-09 – kör efter duell5 och efter att `notify` är omdeployad), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (EJ KÖRD än 2026-12-09 – kräver omdeployad `notify`)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (EJ KÖRD än 2026-12-08), `duell6.sql` (EJ KÖRD än 2026-12-09 – kör efter duell5 och efter att `notify` är omdeployad), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (EJ KÖRD än 2026-12-09 – kräver omdeployad `notify`), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
