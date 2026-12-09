@@ -213,7 +213,21 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .grp b{display:block;font-size:14.5px}.grp small{color:var(--muted);font-size:12px}
 .grp .rk{margin-left:auto;color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap}
 .ad{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#3a1f3d,#5b2a4a);border:1px solid #7a3f66;border-radius:14px;padding:12px 14px;margin:0 0 12px;position:relative;color:#fff;text-align:left}
-.ad .ae{font-size:34px}
+.ad .ae{font-size:34px;line-height:0}.ad .kartlogo{width:44px;height:44px}
+#homeAds{margin-top:26px}#homeAds .moreh{margin:0 0 6px}
+.hads{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}.hads::-webkit-scrollbar{display:none}
+.hadc{flex:none;width:205px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,#3a1f3d,#5b2a4a);border:1px solid #7a3f66;scroll-snap-align:start;color:#fff}
+.hadc .ae{font-size:28px;line-height:0;flex:none}.hadc b{display:block;font-size:14.5px}.hadc small{font-size:12px;opacity:.85}
+.hadc.kart{background:linear-gradient(135deg,#3b2a10,#7a3a12);border-color:#e0471b}
+.kartlogo{width:42px;height:42px;display:block}
+.kartlogo .kbody{animation:kbump .5s ease-in-out infinite alternate}
+.kartlogo .kwh{transform-box:fill-box;transform-origin:center;animation:kspin .45s linear infinite}
+.kartlogo .kspd{animation:kspd .6s linear infinite}
+.kartlogo .kpuff{transform-box:fill-box;transform-origin:center;animation:kpuff 1s ease-out infinite}
+@keyframes kbump{to{transform:translateY(-1.2px)}}@keyframes kspin{to{transform:rotate(360deg)}}
+@keyframes kspd{0%{opacity:1;transform:translateX(0)}100%{opacity:.2;transform:translateX(-4px)}}
+@keyframes kpuff{0%{opacity:.8;transform:scale(.6) translateX(0)}100%{opacity:0;transform:scale(1.6) translateX(-6px)}}
+@media (prefers-reduced-motion:reduce){.kartlogo *{animation:none!important}}
 .ad b{display:block;font-size:16px}.ad span.at{font-size:12.5px;opacity:.85}
 .ad .al{position:absolute;right:8px;top:6px;font-size:9px;letter-spacing:1px;opacity:.7}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12px;padding:6px 0}
@@ -719,6 +733,7 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
     <button class="mrow" id="groupRow" style="display:none"></button>
     <a class="mrow" id="tipRow" target="_blank" rel="noopener" style="display:none;text-decoration:none"><span class="ic">📱</span><span><small class="mut" style="font-size:11px;letter-spacing:1px">TIPS</small><br>Läs Bibeln i <b>Kärnbibeln</b>-appen – gratis och med förklaringar</span><span class="arr">›</span></a>
     <button class="mrow" id="churchRow" style="display:none;border-color:var(--accent)"><span class="ic">⛪</span><span>Nytt: välj din <b>församling</b> och <b>ort</b> i listan</span><span class="arr">›</span></button>
+    <div id="homeAds"></div>
     <button class="btn ghost" id="pasteInv" style="display:none;width:auto;height:40px;margin:18px auto 0;padding:0 16px;font-size:14px;font-weight:600">📋 Klistra in inbjudningslänk</button>
     <p class="mut" id="testNote" style="text-align:center;font-size:11px;margin-top:22px">Testversion · här provar vi nya saker innan de kommer ut till alla</p>
   </div>
@@ -991,9 +1006,20 @@ const IS_BETA = true;
 const GROUP_FIRST = true; // grupp först: gruppen som startknapp, 5 i rad, intro, chattkort – ute i båda versionerna
 const GROUPS_ON = true; // gruppsida, chatt, gruppverser – ute i båda versionerna
 const ALLB=true; // allt som bara fanns i betan ligger i båda sedan 2026-12-08 (utom 👥-knappen)
-const ADS=[["🍭","Polkapengen","Tjäna pengar till din klass och förening"],["🏎️","Valters rabalder","Gocart nära dig"],["👕","Klasströjor","Egna tröjor till klassen"]];
+const KART_LOGO="<svg class='kartlogo' viewBox='0 0 64 64' aria-label='Valters rabalder'>"+
+ "<defs><pattern id='kchk' width='8' height='8' patternUnits='userSpaceOnUse'><rect width='8' height='8' fill='#fff'/><rect width='4' height='4' fill='#111'/><rect x='4' y='4' width='4' height='4' fill='#111'/></pattern></defs>"+
+ "<circle cx='32' cy='32' r='31' fill='url(#kchk)'/><circle cx='32' cy='32' r='26' fill='#ffcf2e'/>"+
+ "<g class='kspd' stroke='#e0471b' stroke-width='3' stroke-linecap='round'><path d='M9 30h8'/><path d='M7 37h10'/><path d='M10 44h6'/></g>"+
+ "<g class='kbody'><circle cx='14' cy='43' r='3.2' fill='#bbb' class='kpuff'/>"+
+ "<path d='M19 44 L22 36 H38 L42 30 H47 L49 37 L54 39 L53 44 Z' fill='#e0471b' stroke='#111' stroke-width='1.6' stroke-linejoin='round'/>"+
+ "<circle cx='38' cy='26' r='6' fill='#1f6fd6' stroke='#111' stroke-width='1.6'/><path d='M38 22.5 h5.5 a1.5 1.5 0 0 1 0 4 h-4' fill='#9fd8ff' stroke='#111' stroke-width='1.2'/>"+
+ "<path d='M44 33 L50 29' stroke='#111' stroke-width='2' stroke-linecap='round'/>"+
+ "<g class='kwh'><circle cx='25' cy='45' r='5.5' fill='#222'/><path d='M25 40.5v9M20.5 45h9' stroke='#888' stroke-width='1.4'/></g>"+
+ "<g class='kwh'><circle cx='47' cy='45' r='5.5' fill='#222'/><path d='M47 40.5v9M42.5 45h9' stroke='#888' stroke-width='1.4'/></g></g>"+
+ "</svg>";
+const ADS=[["🍭","Polkapengen","Tjäna pengar till din klass och förening"],["🏎️","Valters rabalder","Gocart nära dig",KART_LOGO],["👕","Klasströjor","Egna tröjor till klassen"]];
 let adN=Math.floor(Math.random()*ADS.length);
-function adHtml(){const a=ADS[adN++%ADS.length];return "<div class='ad' style='margin-top:12px'><span class='al'>ANNONS · EXEMPEL</span><span class='ae'>"+a[0]+"</span><span><b>"+a[1]+"</b><span class='at'>"+a[2]+"</span></span></div>";}
+function adHtml(){const a=ADS[adN++%ADS.length];return "<div class='ad' style='margin-top:12px'><span class='al'>ANNONS · EXEMPEL</span><span class='ae'>"+(a[3]||a[0])+"</span><span><b>"+a[1]+"</b><span class='at'>"+a[2]+"</span></span></div>";}
 const BADGE = IS_BETA?"<i class='beta'>BETA</i>":"";
 if(GROUP_FIRST)document.getElementById("s-home").classList.add("home2");
 document.getElementById("s-home").classList.add("home3");
@@ -1262,7 +1288,10 @@ function firstOpen(){for(let r=0;r<DAYN;r++)if(!loadSt(r).done)return r;return D
 function doneCount(){let n=0;for(let r=0;r<DAYN;r++)if(loadSt(r).done)n++;return n}
 function avatar(p,size){return "<span class='av' style='width:"+size+"px;height:"+size+"px;font-size:"+Math.round(size*.55)+"px'>"+esc((p&&p.emoji)||"🙂")+"</span>"}
 
-function renderHome(){
+function renderHomeAds(){const el=$("homeAds");if(!el||el.dataset.on)return;el.dataset.on=1;
+  el.innerHTML="<div class='moreh'><b style='font-size:13px;letter-spacing:1px;color:var(--muted)'>ANNONSER · EXEMPEL</b></div><div class='hads'>"+
+    [1,0,2].map(i=>{const a=ADS[i];return "<div class='hadc"+(a[3]?" kart":"")+"'><span class='ae'>"+(a[3]||a[0])+"</span><span><b>"+a[1]+"</b><small>"+a[2]+"</small></span></div>";}).join("")+"</div>";}
+function renderHome(){renderHomeAds();
   if(!ME) return;
   $("homeAv").textContent=ME.emoji||"👤";
   $("vSwitch").innerHTML=vSwitchHTML();
@@ -3208,7 +3237,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261209101100";
+const APP_VER="20261209110605";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";

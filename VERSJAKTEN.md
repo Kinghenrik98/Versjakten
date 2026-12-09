@@ -370,6 +370,11 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   Femkampen säger "inte igång än", Vem är jag? blir som förut och ställningen visar bara dig.
 - Live-version av Femkampen (alla samtidigt i ett Lekar-rum, samma lekskärmar) – planerad till kvällen 2026-12-09.
 
+## 2026-12-09 – Reklam på startsidan (direkt i vanliga, ingen flagga)
+- Längst ner på startsidan (`#homeAds`, `renderHomeAds`, ovanför "Klistra in inbjudningslänk"): rubrik "ANNONSER · EXEMPEL" + en liten svep-rad
+  (`.hads`/`.hadc`) med alla tre `ADS`, Valters rabalder först. Valter har egen logga `KART_LOGO` (SVG: rutflaggsring, gul botten, röd gocart som
+  guppar, snurrande hjul, fartstreck och rökpuff; stilla vid prefers-reduced-motion). Loggan används också i `adHtml()` (4:e fältet i `ADS`).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
