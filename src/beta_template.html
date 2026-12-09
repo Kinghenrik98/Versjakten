@@ -3539,11 +3539,11 @@ function renderMyDuels(){const el=$("dMine");if(!el)return;if(!MYDUELS.length){e
 function renderDuelRowInfo(){const r=$("duelRow");if(!r)return;const sm=r.querySelector("small");if(!sm)return;const seen=store.get("vjb_duel_seen")||{};
   const turn=MYDUELS.filter(x=>!x.me_done).length,nw=MYDUELS.filter(x=>x.status==="done"&&!seen[x.code]).length;
   sm.textContent=turn?turn+" duell"+(turn>1?"er":"")+" väntar på dig":nw?nw+" nytt resultat":"Live, Blint bokmärke, Färre ord, karta, Vem är jag? och siffror";}
-// 🏅 Pågående spel på startsidan: dueller utan tid från de senaste 3 dagarna med ställningen (duel_board).
+// 🏅 Pågående spel på startsidan: bara Femkampen (kind fem) från de senaste 3 dagarna med ställningen (duel_board).
 // Kopior av samma utmaning (samma utmanare/typ/frö – kräver oppna.sql som skickar verse) slås ihop till en rad.
 var MYD_T=0,OPEN_B={};
 function openGroups(){const now=Date.now(),G={},out=[];
-  for(const x of MYDUELS){if(x.status==="cancelled"||now-new Date(x.created_at).getTime()>3*864e5)continue;
+  for(const x of MYDUELS){if(x.kind!=="fem"||x.status==="cancelled"||now-new Date(x.created_at).getTime()>3*864e5)continue;
     const k=x.verse!=null?x.challenger+"|"+x.kind+"|"+x.verse:x.code;
     if(!G[k]){G[k]={code:x.code,kind:x.kind,me_done:x.me_done,challenger:x.challenger,opp:x.opponent,n:0};out.push(G[k]);}
     G[k].n++;if(x.opponent&&x.opponent!==ME.id)G[k].opp=G[k].opp||x.opponent;}

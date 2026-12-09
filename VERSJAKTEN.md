@@ -376,7 +376,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   guppar, snurrande hjul, fartstreck och rökpuff; stilla vid prefers-reduced-motion). Loggan används också i `adHtml()` (4:e fältet i `ADS`).
 
 ## 2026-12-09 – 🎮 Pågående spel på startsidan (direkt i vanliga, `oppna.sql`, körd 2026-12-09)
-- `#openGames` direkt under Spela dagens vers: dueller utan tid (Femkampen m.fl.) från de senaste 3 dagarna, max 4 rader (`renderOpen`,
+- `#openGames` direkt under Spela dagens vers: bara 🏅 Femkampen (sedan 11:30) från de senaste 3 dagarna, max 4 rader (`renderOpen`,
   `openGroups`). Varje rad: typ + "från X" om någon annan utmanat, "Din tur!" och ställningen ur `duel_board` (🥇 Du 165 p · Oskar 140 p ·
   ⏳ Valter spelar), hämtas var 30:e s (`OPEN_B`). Tryck → `acceptDuel`. `my_duels` (oppna.sql) skickar nu `verse` och tar 30 rader, så kopior
   av samma utmaning (samma utmanare/typ/frö) blir en rad.
