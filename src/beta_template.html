@@ -583,6 +583,22 @@ body.nav-on .navback{visibility:hidden}
 /* fokusläge när man gissar (beta) */
 #fdots{display:none}
 body.focus #s-play header{border-bottom:none;padding:6px 0 0}
+#standStrip{flex:none;display:none;margin:6px 0 0;cursor:pointer}
+#standStrip.on{display:block}
+#standStrip .sr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 2px}
+#standStrip .sr::-webkit-scrollbar{display:none}
+#standStrip .sc{flex:0 0 auto;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px 5px;font-size:12.5px;display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--text)}
+#standStrip .sc b{font-weight:700}
+#standStrip .sc.me{position:sticky;right:0;border-color:#6b5332;color:var(--accent);background:#241d16;box-shadow:-8px 0 8px var(--bg)}
+#standStrip .sc .ck{color:#7fbf63;font-weight:800}
+#standStrip .sg{position:absolute;left:9px;right:9px;bottom:1px;display:flex;gap:2px}
+#standStrip .sg i{flex:1;height:2px;border-radius:1px;background:var(--gray)}
+#standStrip .sg i.d{background:#7fbf63}#standStrip .sg i.now{background:var(--accent)}
+#standStrip .gp{font-size:11.5px;color:var(--muted);text-align:center;margin-top:3px;transition:color .3s}
+#standStrip .gp b{color:var(--accent)}
+#standStrip.fl .gp{color:var(--text)}
+#standStrip.fl .sc.me{animation:ssFl 1.2s ease 2}
+@keyframes ssFl{50%{background:#5a4320;border-color:var(--accent)}}
 body.focus #playTitle,body.focus #rounds,body.focus #s-play .src{display:none}
 body.focus #fdots{display:flex;gap:8px;align-items:center}
 #fdots button{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:11px;font-weight:700;color:var(--muted);padding:0;display:grid;place-items:center}
@@ -877,6 +893,7 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
     <div class="hdrR"><button class="iconbtn" id="cmpNow" aria-label="Jämför med andra" style="display:none">👥</button><button class="iconbtn" id="standBtn" aria-label="Ställning" style="display:none">🏆</button><button class="iconbtn" data-open="infoModal" aria-label="Regler">?</button></div>
   </header>
   <div class="rounds" id="rounds"></div>
+  <div id="standStrip"></div>
   <div class="verseBox" id="verseBox"><p class="verse" id="verse"></p><div id="legendBox"></div></div>
   <div class="src">Svenska Folkbibeln 2015</div>
   <div id="cmpTop"></div>
@@ -1670,7 +1687,7 @@ function renderFdots(){
     b.onclick=()=>{if(busy||!unlocked||r===R)return;MODE==="group"?loadGroupRound(GID,r):loadRound(r);};f.appendChild(b);}
 }
 function renderRounds(){
-  renderFdots();
+  renderFdots();stripRender();stripRefresh();
   const el=$("rounds");el.innerHTML="";el.style.flexDirection=MODE==="mara"?"column":"";
   if(MODE==="duel"){el.style.flexDirection="column";el.appendChild(duelOppEl());return;}
   if(MODE==="mara"){el.innerHTML="<div class='mcount'><span class='n'>"+RUN.n+"</span><span class='l'>"+(RUN.n===1?"vers":"verser")+"<br>i rad</span><span class='rb'>Rekord "+maraBest()+"</span></div><div class='mcred'>Valters spelläge · klara versen så kommer nästa</div>";return;}
@@ -1694,15 +1711,51 @@ $("playHome").onclick=()=>go("home");
 
 /* ställning medan man spelar (NEWDEC) */
 let STAND={per:"day"};
-function standShow(){const b=$("standBtn");if(b)b.style.display=NEWDEC&&ME&&MODE!=="duel"?"":"none";}
+function standShow(){const b=$("standBtn");if(b)b.style.display=NEWDEC&&ME&&MODE!=="duel"&&!stripOn()?"":"none";}
+/* ställningsremsan överst i spelvyn (2026-12-10) – ersätter 🏆 i dagens/gruppens verser */
+const STRIP={last:null,t:0,timer:null};
+function stripOn(){return !!(NEWDEC&&ME&&(MODE==="day"||MODE==="group"))}
+function stripRows(){ // alla i gruppen (även de som inte spelat), annars Hela Sverige idag
+  const gid=MODE==="group"?GID:homeGroup();
+  if(gid){const rows=gRows(gid,TODAY,TODAY,true),seen=new Set(rows.map(r=>r.id));
+    grpMembers(gid).forEach(id=>{if(!seen.has(id)&&!hidden(PROFILES[id]))rows.push({id,pts:0,n:0,parts:Array(GROUND).fill(null)});});
+    if(ME&&!rows.some(r=>r.id===ME.id))rows.push({id:ME.id,pts:0,n:0,parts:Array(GROUND).fill(null)});
+    return {gid,n:GROUND,rows:rows.sort((a,b)=>b.pts-a.pts||b.n-a.n)};}
+  const rows=aggregate("all","day");
+  if(ME&&!rows.some(r=>r.id===ME.id)){let t=0,c=0;for(let r=0;r<DAYN;r++){const x=loadSt(r);if(x.done){t+=x.points;c++;}}rows.push({id:ME.id,pts:t,n:c,parts:[]});rows.sort((a,b)=>b.pts-a.pts);}
+  return {gid:null,n:DAYN,rows};
+}
+function stripRender(){
+  const el=$("standStrip");if(!el)return;
+  if(!stripOn()){el.classList.remove("on");return;}
+  const {gid,n,rows}=stripRows();el.classList.add("on");
+  const chip=a=>{const me=ME&&a.id===ME.id,done=a.parts&&a.parts.length?a.parts.slice(0,n).filter(x=>x!==null).length:a.n;
+    let seg="";if(done>=n)seg=" <span class='ck'>✓</span>";
+    else if(n>1){seg="<span class='sg'>";for(let k=0;k<n;k++){const d=a.parts&&a.parts[k]!==null;seg+="<i class='"+(d?"d":me&&k===R&&!st.done?"now":"")+"'></i>";}seg+="</span>";}
+    return "<span class='sc"+(me?" me":"")+"'><span>"+esc(pEmoji(a.id))+"</span>"+(me?"Du":esc(pName(a.id).split(" ")[0]))+" <b>"+a.pts+"</b>"+seg+"</span>";};
+  const i=ME?rows.findIndex(r=>r.id===ME.id):-1,mine=i>=0?{rank:i+1,pts:rows[i].pts,key:(gid||"all")+TODAY}:null;
+  const L=STRIP.last;let gap=standGap(rows.filter(r=>r.pts>0||ME&&r.id===ME.id&&r.pts>0));
+  const fl=L&&mine&&L.key===mine.key&&mine.pts>L.pts;
+  if(fl)gap=(mine.rank<L.rank?"↑ ":"")+"Du är <b>"+mine.rank+":a</b> · +"+(mine.pts-L.pts)+" p";
+  el.innerHTML="<div class='sr'>"+rows.map(chip).join("")+"</div><div class='gp'>"+gap+"</div>";
+  if(mine)STRIP.last=mine;
+  if(fl){el.classList.remove("fl");void el.offsetWidth;el.classList.add("fl");clearTimeout(STRIP.ft);STRIP.ft=setTimeout(()=>{el.classList.remove("fl");stripRender();},4500);}
+}
+async function standFetch(){
+  try{const sc=await get("beta_scores?select=profile_id,day,round,attempts,solved,points,guesses&day=gte."+weekStart(TODAY)+"&limit=20000");
+    SCORES=SCORES.filter(x=>x.day<weekStart(TODAY)).concat(sc.filter(x=>!hidden(PROFILES[x.profile_id])));}catch(e){}
+  await loadGroupData().catch(()=>{});}
+async function stripRefresh(force){ // hämtar andras poäng högst var 20:e s
+  if(!stripOn()||SCREEN!=="play"||!DB_ON)return;if(!force&&Date.now()-STRIP.t<20000)return;STRIP.t=Date.now();
+  await standFetch();if(SCREEN==="play"&&!(STRIP.ft&&$("standStrip").classList.contains("fl")))stripRender();}
+STRIP.timer=setInterval(()=>{if(!document.hidden)stripRefresh();},45000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SCREEN==="play")stripRefresh();});
 function standGap(rows){const i=rows.findIndex(r=>ME&&r.id===ME.id);if(i<0)return rows.length?"Du har inte fått poäng än – "+esc(pName(rows[0].id))+" leder med <b>"+rows[0].pts+" p</b>":"Ingen har poäng än";
   if(i===0)return rows.length>1?"🥇 Du leder med <b>"+(rows[0].pts-rows[1].pts)+" p</b> före "+esc(pName(rows[1].id)):"🥇 Du leder!";
   const a=rows[i-1];return "Du är <b>"+(i+1)+":a</b> · <b>"+(a.pts-rows[i].pts)+" p</b> efter "+esc(pName(a.id));}
 async function openStand(){
   $("standBody").innerHTML="<div class='mut' style='text-align:center;padding:20px'>Hämtar ställningen…</div>";$("standModal").classList.add("on");
-  try{const sc=await get("beta_scores?select=profile_id,day,round,attempts,solved,points,guesses&day=gte."+weekStart(TODAY)+"&limit=20000");
-    SCORES=SCORES.filter(x=>x.day<weekStart(TODAY)).concat(sc.filter(x=>!hidden(PROFILES[x.profile_id])));}catch(e){}
-  await loadGroupData().catch(()=>{});renderStand();}
+  await standFetch();renderStand();stripRender();}
 function renderStand(){
   const gid=MODE==="group"?GID:homeGroup();let h="",rows;
   if(MODE==="mara"){const sc=gid?"g"+gid:"all";rows=maraRows(sc).map(r=>({id:r.id,pts:Math.max(r.len,r.live)}));
@@ -1718,7 +1771,7 @@ function renderStand(){
   h+="<p class='mut' style='font-size:12px;margin:8px 0 0'>Poängen räknas för verser som är klara. Din pågående vers räknas när du är klar.</p><button class='btn' data-close>Fortsätt gissa</button>";
   $("standBody").innerHTML=h;const sg=$("standSeg");if(sg)sg.onclick=e=>{const b=e.target.closest("[data-per]");if(b){STAND.per=b.dataset.per;renderStand();}};
 }
-$("standBtn").onclick=openStand;
+$("standBtn").onclick=openStand;$("standStrip").onclick=openStand;
 function loadRound(r){
   MODE="day";setPlayHeader();
   R=r;ANS=ansFor(r);st=loadSt(r);cur={b:null,d:""};cur.b=autoBook(null);busy=false;$("legendBox").innerHTML="";$("cmpTop").innerHTML="";
