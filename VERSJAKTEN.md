@@ -526,6 +526,8 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 - 👤 Jag (`renderStats`): figur, namn, ort/församling, 🔥 + totalpoäng, MINA GRUPPER (tryck → gruppsidan, ← tillbaka till Jag via `GRP_BACK`), ＋ Ny grupp / 🔗 Gå med,
   📊 Statistik (ny skärm `s-mystats`, `renderMyStats` = gamla statistiken), 🎨 Ändra profil och figur, Bjud in fler. Admin ser Admin-länken överst.
 - Menyn: bara Hem, Topplista, Jag (Grupper och Utbildning borta; `go("groups")` → Jag; röd prick för nytt i gruppchatt sitter på Jag).
+  **Ändrat 2026-12-10:** menyn = Hem, 🎲 Lekar (`#navLek` → `lekMenu()`/`lekRender()`, ingen egen skärm), Jag. Topplistan nås från Jag (`#jBoard`, ← tillbaka till Jag)
+  och övriga ställen som förut; `board` är inte längre i `NAV_SCREENS` (så ←-knappen syns). Startsidans `#duo4` har tre rutor: ⚔️ Duell, 🎲 Lekar, 🎨 Rita & gissa (`#duo4r` → `skHome()`).
 - 📲 Installera appen (`s-install`, `openInstall(os)`/`renderInstall`): Android/iPhone (förvald efter telefonen), steg (samma texter som hemskärmsnotisen) + "📋 Kopiera länken",
   "📲 Installera nu" om Chrome erbjuder det, sist röd ruta "Viktigt när appen funkar: logga ut här" + knapp → loggar ut i webbläsaren och visar "Öppna Versjakten från hemskärmen och skriv ditt namn".
   OBS Android: appen delar lagring med Chrome, så utloggningen loggar ut appen också – då skriver man bara namnet igen. Hemskärmsnotisen (`APPINTRO`) visas först efter 3 besök (`vjb_visits`) och knapparna går till installationssidan.

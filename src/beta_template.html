@@ -762,7 +762,7 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
 #s-home.home4 #playCard .vgo{display:block;text-align:center;background:linear-gradient(160deg,#e0b066,#c48c3e);color:#1c160d;border-radius:14px;padding:13px;font-family:var(--serif);font-weight:800;font-size:19px}
 .duo4{display:flex;gap:10px;margin-top:10px}
 .duo4 button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;color:var(--text)}
-.duo4 .ic{display:block;font-size:30px}.duo4 b{display:block;margin-top:4px;font-size:17px}.duo4 small{color:var(--muted);font-size:12px}
+.duo4 .ic{display:block;font-size:30px}.duo4 b{display:block;margin-top:4px;font-size:15.5px;white-space:nowrap}.duo4 button{padding:14px 4px;min-width:0}.duo4 small{color:var(--muted);font-size:12px}
 #installRow.inst4{border:2px dashed var(--accent);background:#211a12}#installRow.inst4 b{color:var(--accent);font-size:15px}
 #s-home.home4 .scroll{padding-bottom:60px}
 .ogrow{position:relative}.ogx{position:absolute;top:6px;right:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--cell);color:var(--muted);font-size:14px;z-index:2}
@@ -814,7 +814,7 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
     <button class="mrow" id="churchRow" style="display:none;border-color:var(--accent)"><span class="ic">⛪</span><span>Nytt: välj din <b>församling</b> och <b>ort</b> i listan</span><span class="arr">›</span></button>
     <div id="homeAds"></div>
     <div id="invBox4" style="display:none"></div>
-    <div class="duo4" id="duo4" style="display:none"><button id="duo4d"><span class="ic">⚔️</span><b>Duell</b><small>Utmana någon</small></button><button id="duo4l"><span class="ic">🎲</span><b>Lekar</b><small>Sist kvar m.fl.</small></button></div>
+    <div class="duo4" id="duo4" style="display:none"><button id="duo4d"><span class="ic">⚔️</span><b>Duell</b><small>Utmana någon</small></button><button id="duo4l"><span class="ic">🎲</span><b>Lekar</b><small>Sist kvar m.fl.</small></button><button id="duo4r"><span class="ic">🎨</span><b>Rita & gissa</b><small>Gissa teckningar</small></button></div>
     <button class="mrow" id="kidsRow4" style="display:none"><span class="ic">🧸</span><span><b style="color:var(--text)">Versjakten för barn</b><br><small class="mut">Flanelltavlan, lär dig versen och lärospel</small></span><span class="arr">›</span></button>
     <button class="mrow" id="learnRow4" style="display:none"><span class="ic">📚</span><span><b style="color:var(--text)">Utbildning</b><br><small class="mut">Böckernas ordning, fakta och filmer</small></span><span class="arr">›</span></button>
     <button class="more4" id="moreBtn4" style="display:none">Mer ▾</button>
@@ -986,7 +986,7 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
 
 <nav id="nav"><div class="in">
   <button data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Hem</button>
-  <button data-nav="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Topplista</button>
+  <button id="navLek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/></svg>Lekar</button>
   <button data-nav="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Jag</button>
 </div></nav>
 
@@ -1318,7 +1318,7 @@ function possibleBooks(){
 
 /* ---- navigering ---- */
 let SCREEN="home";
-const NAV_SCREENS=["home","board","groups","stats","learn"];
+const NAV_SCREENS=["home","groups","stats","learn"];
 function go(name){
   if(name==="groups")name="stats";
   if(!ME && name!=="onboard"){ name="onboard"; }
@@ -4866,7 +4866,7 @@ function renderInvBox(){const b=$("invBox4");if(!b)return;const L=(DUEL_INV||[])
   b.style.display="";b.innerHTML="<div class='ogh'>⚔️ Inbjudningar till duell</div>"+L.slice(0,5).map(x=>{const k=DKIND[x.kind||"live"]||DKIND.live;
     return "<button class='mrow invrow' data-inv='"+esc(x.code)+"'><span class='ic'>"+esc(pEmoji(x.challenger))+"</span><span><b style='color:var(--text)'>"+esc(pName(x.challenger))+" utmanar dig!</b><br><small class='mut'>"+k.ic+" "+esc(k.name)+((x.kind||"live")==="live"?" – först rätt vinner":" – spela när du vill")+"</small></span><span class='arr'>Spela ›</span></button>";}).join("");
   b.querySelectorAll("[data-inv]").forEach(r=>r.onclick=()=>acceptDuel(r.dataset.inv));}
-$("duelRow").onclick=openDuelMenu;$("lekRow").onclick=()=>{if(LEK)lekRender();else lekMenu();};
+$("duelRow").onclick=openDuelMenu;$("navLek").onclick=()=>{if(LEK)lekRender();else lekMenu();};$("lekRow").onclick=()=>{if(LEK)lekRender();else lekMenu();};
 setInterval(()=>{if(ME&&!duelBusy()&&!document.hidden)loadDuelInv();},8000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ME&&!duelBusy()){loadDuelInv();loadMyDuels();}});
 
@@ -6926,6 +6926,7 @@ function home4(){
 }
 $("duo4d").onclick=()=>$("duelRow").click();
 $("duo4l").onclick=()=>$("lekRow").click();
+$("duo4r").onclick=()=>{if(NEWSKISS)skHome();else drawNew();};
 $("kidsRow4").onclick=()=>{KIDS.view="menu";go("kids");};
 $("learnRow4").onclick=()=>go("learn");
 $("moreBtn4").onclick=()=>{HOME_MORE=!HOME_MORE;home4();if(HOME_MORE)setTimeout(()=>$("moreBtn4").scrollIntoView({behavior:"smooth",block:"start"}),30);};
@@ -6943,11 +6944,13 @@ function renderStats(){
     return "<button class='mrow' data-jgrp='"+g.id+"'><span class='ic'>"+esc(g.emoji||"👥")+"</span><span><b style='color:var(--text)'>"+esc(g.name)+"</b><br><small class='mut'>"+sub+"</small></span><span class='arr'>›</span></button>";}).join("");
   else html+="<p class='mut' style='margin:6px 0 0;font-size:14px'>Du är inte med i någon grupp än. Skapa en för ditt kompisgäng eller gå med med en kod.</p>";
   html+="<div class='jagTwo'><button class='mrow' id='jNew'>＋ Ny grupp</button><button class='mrow' id='jJoin'>🔗 Gå med</button></div>";
-  html+="<button class='mrow' data-go='mystats' style='margin-top:22px'><span class='ic'>📊</span><span><b style='color:var(--text)'>Statistik</b><br><small class='mut'>Märken, bibelresa, träffsäkerhet</small></span><span class='arr'>›</span></button>";
+  html+="<button class='mrow' id='jBoard' style='margin-top:22px'><span class='ic'>🏆</span><span><b style='color:var(--text)'>Topplista</b><br><small class='mut'>Hela Sverige, församlingar, maraton</small></span><span class='arr'>›</span></button>";
+  html+="<button class='mrow' data-go='mystats'><span class='ic'>📊</span><span><b style='color:var(--text)'>Statistik</b><br><small class='mut'>Märken, bibelresa, träffsäkerhet</small></span><span class='arr'>›</span></button>";
   html+="<button class='mrow' data-go='profile'><span class='ic'>🎨</span><span><b style='color:var(--text)'>Ändra profil och figur</b></span><span class='arr'>›</span></button>";
   html+="<div style='height:14px'></div>"+INVITE_BTN;
   $("statsBody").innerHTML=html;
   $("jNew").onclick=()=>{$("newGroupName").value="";GPICK=GEMOJIS[0];$("grpEmo").innerHTML=GEMOJIS.map(e=>"<button data-e='"+e+"' class='"+(e===GPICK?"on":"")+"'>"+e+"</button>").join("");$("createModal").classList.add("on");};
+  $("jBoard").onclick=()=>{BOARD.back="stats";go("board");};
   $("jJoin").onclick=()=>{$("joinCode").value="";$("joinModal").classList.add("on");setTimeout(()=>$("joinCode").focus(),50);};
 }
 $("statsBody").addEventListener("click",e=>{const b=e.target.closest("[data-jgrp]");if(!b)return;GRP_BACK="stats";openGroup(+b.dataset.jgrp,"verses");});
