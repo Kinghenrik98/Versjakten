@@ -668,6 +668,9 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .donebar .vnote2{font-size:12.5px;color:var(--muted);margin:0 0 6px;line-height:1.3}
 .lkslot small{font-weight:400;color:var(--muted)}
 .drsug{font:inherit;font-weight:800;font-size:14px;padding:6px 11px;margin:3px 2px;border-radius:10px;border:1px solid var(--accent);background:#2c2418;color:var(--accent)}.drsug.no{border-color:var(--line);color:var(--muted);background:none;font-weight:600}
+#drawScr.kb{bottom:auto;overflow:hidden;padding-top:6px;padding-bottom:6px;gap:6px}#drawScr.kb .dtask,#drawScr.kb .dfeed{display:none}
+#drawScr.kb .dplayers{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}#drawScr.kb .dplayers span{flex:none}
+#drawScr.kb #drHint{order:1}#drawScr.kb #drHint:not(.bad):not(:has(.drsug)){display:none}#drawScr.kb .drtype{order:2;margin:auto 0 0}
 .drtype{display:flex;gap:8px;margin:8px 0 4px}.drtype input{flex:1;min-width:0;font:inherit;font-size:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:2px solid var(--accent);background:var(--cell);color:var(--text)}.drtype .btn{width:auto;margin:0;padding:0 18px}
 
 /* nya duelltyper (dgScr) */
@@ -3148,7 +3151,7 @@ function drawOpen(code){
   DRAW={code,since:0,state:null,strokes:[],pend:[],cur:null,color:"#111",width:5,round:-1,feedSeen:0};
   $("drawScr").classList.add("on");document.body.classList.add("drawing");drawRender();drawPoll();clearInterval(DRAW_T);DRAW_T=setInterval(drawPoll,NEWRITA2?380:900);
 }
-function drawClose(){const r=store.get("vjb_rita");if(r&&DRAW&&r.code===DRAW.code){if(DRAW.state&&DRAW.state.status==="done")store.del("vjb_rita");else{r.closed=true;store.set("vjb_rita",r);setTimeout(ritaBar,50);}}clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");$("drawBooks").classList.remove("on");}
+function drawClose(){setTimeout(drKb,0);const r=store.get("vjb_rita");if(r&&DRAW&&r.code===DRAW.code){if(DRAW.state&&DRAW.state.status==="done")store.del("vjb_rita");else{r.closed=true;store.set("vjb_rita",r);setTimeout(ritaBar,50);}}clearInterval(DRAW_T);if(DRAW)clearInterval(DRAW.ft);DRAW=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");$("drawBooks").classList.remove("on");}
 async function drawPoll(){
   if(!DRAW||DRAW.polling)return;DRAW.polling=true;try{await drawPoll2();}finally{if(DRAW)DRAW.polling=false;}}
 async function drawPoll2(){
@@ -3164,7 +3167,7 @@ async function drawPoll2(){
 }
 function drawLeft(){const s=DRAW&&DRAW.state;if(!s||s.ms_left==null)return null;return Math.max(0,Math.ceil((s.ms_left-(Date.now()-DRAW.t0))/1000));}
 function drawRender(full){
-  if(!DRAW)return;const s=DRAW.state,el=$("drawScr");
+  if(!DRAW)return;setTimeout(drKb,0);const s=DRAW.state,el=$("drawScr");
   if(!s){el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span></span></div><div class='mut' style='text-align:center;margin-top:40px'>Laddar…</div>";$("drX").onclick=drawClose;return;}
   const plist=s.players.map(p=>"<span class='"+(p.id===s.drawer?"drw":p.guessed?"ok":"")+(p.online?"":" off")+"'>"+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(p.id===s.drawer?" ✏️":p.guessed?" ✓":"")+"</span>").join(""),players="<div class='dplayers' id='drPlayers'>"+plist+"</div>";
   if(s.status==="lobby"){
@@ -3211,7 +3214,7 @@ function drawRender(full){
   if($("drGuess")&&s.players.find(p=>p.id===ME.id)?.guessed)$("drGuess").textContent="✓ Du gissade rätt!";
   if($("drGuess"))$("drGuess").style.visibility=$("drawBooks").classList.contains("on")?"hidden":"";
   $("drTime").textContent=left==null?"":"⏱ "+left+" s";
-  $("drFeed").innerHTML=(s.feed||[]).slice(-6).map(f=>"<div class='"+(f.ok?"ok":"")+"'>"+esc((f.p===ME.id?"Du":pName(f.p))+(f.ok?" gissade rätt! +"+f.pts:NEWRITA2?" gissade fel":" gissade "+(f.b!=null&&f.b>=0?BOOKS[f.b]:"fel")))+"</div>").join("");
+  $("drFeed").innerHTML=(s.feed||[]).slice(-6).map(f=>"<div class='"+(f.ok?"ok":"")+"'>"+esc((f.p===ME.id?"Du":pName(f.p))+(f.ok?" gissade rätt! +"+f.pts:NEWRITA2?" gissade fel":" gissade "+(f.b!=null&&f.b>=0?BOOKS[f.b]:"fel")))+"</div>").join("");;drKb();
 }
 setInterval(()=>{if(DRAW&&$("drTime")){const l=drawLeft();$("drTime").textContent=l==null?"":"⏱ "+l+" s";}},500);
 // live-läge väljs av värden i lobbyn: 'bok' (gissa bok, genomskinlig boklista) eller 'ord' (stava ordet) – rita4.sql
@@ -3263,19 +3266,33 @@ function drawSuggest(raw){ // lösare: närmaste orden i hela ordlistan (ca häl
     if(sc<99){const k=wNorm(word);if(!best.has(k)||best.get(k)[2]>sc)best.set(k,[word,main,sc]);}};
   RSTORY.forEach(r=>[r[0]].concat(r[6]||[]).forEach(w=>add(w,r[0])));SKWORDS.forEach(r=>add(r[0],r[0]));
   const L=[...best.values()].sort((a,b)=>a[2]-b[2]),out=[],seen=new Set();for(const x of L){if(seen.has(x[1]))continue;seen.add(x[1]);out.push([x[0],x[1]]);if(out.length===3)break;}return out;}
+// Mobilens tangentbord uppe → rit-skärmen = synliga ytan, gissningen ligger precis ovanför tangentbordet och teckningen krymper så allt syns
+let DRKB_FULL=0,DRKB_RAF=0;
+function drKb(){const el=$("drawScr");if(!el)return;const vv=window.visualViewport,H=vv?vv.height:innerHeight,inp=$("drIn");
+  const foc=!!inp&&document.activeElement===inp&&el.classList.contains("on");
+  if(!foc)DRKB_FULL=H;const full=Math.max(DRKB_FULL,document.documentElement.clientHeight),kb=foc&&H<full-120;
+  const cvb=el.querySelector(".dcanvas");
+  if(!kb){if(el.classList.contains("kb")){el.classList.remove("kb");el.style.top=el.style.height="";if(cvb)cvb.style.width="";}return;}
+  el.classList.add("kb");el.style.top=Math.round(vv?vv.offsetTop:0)+"px";el.style.height=Math.round(H)+"px";el.scrollTop=0;
+  if(cvb){cvb.style.width="0px";const cs=getComputedStyle(el);let used=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),n=0;
+    for(const c of el.children){if(c===cvb||getComputedStyle(c).display==="none")continue;used+=c.offsetHeight;n++;}
+    cvb.style.width=Math.round(Math.max(120,Math.min(el.clientWidth-24,520,H-used-6*n-2)))+"px";}}
+function drKbSoon(){cancelAnimationFrame(DRKB_RAF);DRKB_RAF=requestAnimationFrame(drKb);}
+if(window.visualViewport){visualViewport.addEventListener("resize",drKbSoon);visualViewport.addEventListener("scroll",drKbSoon);}
+document.addEventListener("focusin",()=>{drKbSoon();setTimeout(drKb,350);});document.addEventListener("focusout",()=>setTimeout(drKb,60));
 function drawTypeWire(PW){const f=$("drType"),inp=$("drIn");let busy=false;setTimeout(()=>{try{inp.focus({preventScroll:true});}catch(e){}},50);
   const h=()=>$("drHint");
   const send=async(tries,lbl)=>{if(busy)return;busy=true;let r=null;for(const w of tries){try{r=await rpc("draw_guess_word",{p_code:ME.code,p_room:DRAW.code,p_word:w});}catch(er){toast(er.message);break;}if(r&&(r.ok||r.skip))break;}busy=false;
     if(r&&r.ok){if(!r.already){toast("🎉 Rätt! +"+r.points+" p"+(r.secs!=null?" · "+r.secs+" s":"")+(r.first?" · först! ⚡":""),2600);try{navigator.vibrate&&navigator.vibrate([40,40,80]);}catch(er){}}inp.blur();drawPoll();return;}
     if(r&&r.skip)return;
-    inp.value="";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");if(h()){h().textContent="❌ "+lbl+" – inte rätt, försök igen!";h().classList.add("bad");}try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(er){}};
+    inp.value="";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");if(h()){h().textContent="❌ "+lbl+" – inte rätt, försök igen!";h().classList.add("bad");}drKbSoon();try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(er){}};
   f.onsubmit=async e=>{e.preventDefault();if(busy)return;const g=wNorm(inp.value);if(g.length<2)return;
     if(PW&&PW[6]&&[PW[0]].concat(PW[6]).map(wNorm).includes(g)){send([PW[0]],g);return;} // flera godkända svar → skicka huvudordet
     const c=drawCands(inp.value);if(c.length){send(c.slice(0,4),g);return;} // gissaren vet inte svaret: prova berättelserna som passar
     const sug=drawSuggest(inp.value); // riktigt felstavat → "Menade du …?" (förslagen kommer ur alla ord, inte ur svaret)
     if(sug.length&&h()){h().classList.remove("bad");h().innerHTML="🤔 Menade du: "+sug.map(([d,m],k)=>"<button type='button' class='drsug' data-k='"+k+"'>"+esc(d)+"</button>").join(" ")+" <button type='button' class='drsug no'>Nej</button>";
       h().querySelectorAll(".drsug[data-k]").forEach(b=>b.onclick=()=>{const [d,m]=sug[+b.dataset.k];inp.value=d;send([m],d);});
-      h().querySelector(".drsug.no").onclick=()=>send([g],g);return;}
+      h().querySelector(".drsug.no").onclick=()=>send([g],g);drKbSoon();return;}
     send([g],g);};}
 function drawTools(){
   document.querySelectorAll(".dtools [data-c]").forEach(b=>b.onclick=()=>{DRAW.color=b.dataset.c;document.querySelectorAll(".dtools [data-c]").forEach(x=>x.classList.toggle("on",x===b));});
@@ -3355,7 +3372,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261210093627";
+const APP_VER="20261210101525";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3462,7 +3479,7 @@ function skRef(x){return x?BOOKS[x[1]]+" "+x[2]+":"+x[3]:""}
 function skVerse(x){const v=x&&VERSES.find(q=>q[0]===x[1]&&q[1]===x[2]&&q[2]===x[3]);return v?v[3]:null}
 function skVerseBox(x,big){if(!x)return "";const vt=skVerse(x),url="https://www.bible.com/bible/"+YV_VERSION+"/"+USFM[x[1]]+"."+x[2]+"."+x[3]+".SFB15";
   return "<div class='skv'><b class='skref'>📖 "+esc(skRef(x))+"</b>"+(x[4]?"<div class='skctx'>"+esc(x[4])+"</div>":"")+(vt?"<div class='sktxt'>”"+esc(vt)+"” <small>SFB15</small></div>":"")+"<a href='"+url+"' target='_blank' rel='noopener'>Läs versen i Bibeln →</a></div>";}
-function skShow(html){const el=$("drawScr");el.innerHTML=html;el.classList.add("on");document.body.classList.add("drawing");}
+function skShow(html){const el=$("drawScr");el.innerHTML=html;setTimeout(drKb,0);el.classList.add("on");document.body.classList.add("drawing");}
 function skStop(){if(SK){cancelAnimationFrame(SK.raf);clearInterval(SK.tm);SK.play=null;SK.dr=null;}}
 function skClose(){skStop();SK=null;$("drawScr").classList.remove("on");document.body.classList.remove("drawing");}
 function skHead(t,r){return "<div class='dhead'><button class='dx' id='skX'>✕</button><b>"+t+"</b><span class='dtime' id='skTime'>"+(r||"")+"</span></div>"}

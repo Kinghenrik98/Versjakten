@@ -470,7 +470,10 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   Betesda, vinstocken, törnekronan, Tomas, frukost på stranden, etiopiern, korgen genom muren, Petrus duk, Lydia, Eutychos, vapenrustningen,
   dörren i Upp 3:20, pärlportarna m.fl.). Alla referenser kontrollerade mot `counts` i data.json (engelsk versnumrering, t.ex. 1 Sam 24:4).
 - `rsPick`: 0–35 sist (+4), 36–71 (`RS_NEW`=72) lite efter (+0,5), 72+ först.
-- Idé (ej byggt, skärmbild visad 2026-12-10): eget litet bokstavstangentbord (QWERTY+ÅÄÖ, ⌫, Gissa) i skriv-läget så telefonens tangentbord inte täcker teckningen.
+- ⌨️ Skriv-läget med mobilens tangentbord (2026-12-10, Henrik valde mobilens tangentbord framför ett eget): när `#drIn` har fokus och `visualViewport`
+  är >120 px lägre än innan får `#drawScr` klassen `kb` (`drKb`, körs vid vv resize/scroll, focusin/out och varje `drawRender`): skärmen = synliga ytan
+  (top = `vv.offsetTop`, höjd = `vv.height`), gissningsrutan längst ner precis ovanför tangentbordet, teckningen krymper så den får plats, spelarraden blir en
+  rad (svep), "Vad ritar …", flödet och standardhinten döljs (fel-/"Menade du"-hinten visas mellan teckningen och rutan).
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
