@@ -5,7 +5,7 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 
 ## Länkar
 - Spelet: https://kinghenrik98.github.io/Versjakten/
-- Betan: https://kinghenrik98.github.io/Versjakten/beta/
+- Betan finns inte längre (sedan 2026-12-10): `beta/index.html` skickar vidare till vanliga (med ?-länken kvar).
 - Admin: https://kinghenrik98.github.io/Versjakten/admin/ (känner igen admin-profilen på telefonen, annars personlig kod)
 - Repo: github.com/Kinghenrik98/Versjakten (GitHub Pages från `main`)
 - Databas: Supabase-projekt `qccrlaxzfiddgfsxozim` (SQL körs i Supabase → SQL Editor; Henrik är inloggad i sin Chrome på datorn
@@ -13,12 +13,12 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 
 ## Filer i repot
 - `index.html` – vanliga versionen (byggd) + webbappfiler i roten: `manifest.json` (från `src/pwa/manifest_main.json`), `sw.js`, ikoner
-- `beta/index.html` – betan (byggd) + webbappfiler i `beta/`: `manifest.json`, `sw.js`, ikoner (kopior av `src/pwa/`)
+- `beta/index.html` – vidarebefordran till vanliga (gamla beta-appar landar rätt); `beta/manifest.json`, `sw.js`, ikoner ligger kvar
 - `admin/index.html` – adminsidan (byggd)
 - `src/` – källkod:
   - `beta_template.html` – EN mall för både vanlig och beta. Flaggan `IS_BETA` styr skillnader.
   - `admin_template.html` – adminsidan
-  - `build_beta.py` – bygger `beta_index.html`, `main_index.html` och `admin_index.html`
+  - `build_beta.py` – bygger `main_index.html` och `admin_index.html` (`IS_BETA` är alltid false)
   - `data.json` – 66 böcker, verser per kapitel (`counts`), 426 verser (Svenska Folkbibeln 2015, SFB15) + `notes` (kort rad per vers)
   - `pwa/` – manifest, service worker, ikoner (kopieras till `beta/` och roten; roten får `manifest_main.json` som `manifest.json`)
   - `notify_function.ts` – källkoden till Supabase Edge Function `notify` (deployad via dashboarden)
@@ -30,7 +30,6 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 cd src
 python3 build_beta.py https://qccrlaxzfiddgfsxozim.supabase.co <publishable-nyckel>
 cp main_index.html ../index.html        # bara när något ska ut i vanliga
-cp beta_index.html ../beta/index.html
 cp pwa/* ../beta/                        # om webbappfilerna ändrats (+ till roten, manifest_main.json → ../manifest.json)
 cp admin_index.html ../admin/index.html
 git commit -am "..." && git push
@@ -494,11 +493,30 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `duel_progress`, `duel_board`, `fem_sketch`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`), `namn_login.sql` (login_name – logga in med namn, 2026-12-10)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
-- Henrik (admin, Android), Valter och Johan Öhrvall (betatestare). Oskar Krantz spelar dueller.
+- Henrik (admin, Android), Valter och Johan Öhrvall (testare, `is_tester`). Oskar Krantz spelar dueller.
+
+## 2026-12-10 – logga in med namn, enklare startsida, Jag med grupper, installera-sidan, betan borttagen (direkt i vanliga, `namn_login.sql`)
+- 👋 Logga in med namn (`NAMELOGIN`): utloggad → `s-onboard` får klassen `nl` och visar bara `#obNL` ("Vad heter du?"). Gamla formuläret används bara för Ändra profil.
+  `nlMatch` letar i PROFILES (exakt namn + samma förnamn/början av namnet), `nlPick`: exakt träff → in; "Ulf J" med en enda träff som börjar så → in;
+  bara förnamn när det finns fler/andra med samma förnamn → "Skriv efternamnet också – eller tryck på dig"; ingen träff → ny profil direkt (`save_profile`, slumpad figur, ingen kod visas).
+  Tryck på en person i listan → `login_name(p_id)` (namn_login.sql) som ger profilen inkl. kod. **Admin-profiler kräver kod** (🔑 i listan, öppnar kod-rutan).
+  OBS: vem som helst kan logga in som vem som helst (utom admin) – medvetet val, få spelare som Henrik känner. "Logga in med kod" finns kvar som liten länk.
+  `afterLogin(msg)` = gemensamt efter inloggning (lek/rita/duell/spela-länkar). Inbjudnings-rutan `invGate` visas inte längre (namnet räcker). Utloggning frågar inte om kod (utom admin).
+- 🏠 Startsidan (`HOME4`, `home4()` sist i `renderHome`, flyttar om elementen): "Hej Ulf! 🔥 5 dagar i rad" → verskort (`#playCard`: grupp/dagens vers, versens text, 5 staplar för gruppen,
+  knapp "Spela vers 3 av 5 →" / "Se dagens resultat →") → duellinbjudan + pågående spel → ⚔️ Duell / 🎲 Lekar som två rutor (`#duo4`, klickar på gamla `duelRow`/`lekRow`)
+  → 🧸 Versjakten för barn (`#kidsRow4`) → 📲 Installera appen (streckad, dold i appen) → "Mer ▾" (`#homeMore4`: maraton, Sist kvar, 💛, Mer att göra, 📚 Utbildning, notiser, församling, tips, annonser, klistra in länk).
+  Streak-raden, veckoremsan och testraden är dolda.
+- 👤 Jag (`renderStats`): figur, namn, ort/församling, 🔥 + totalpoäng, MINA GRUPPER (tryck → gruppsidan, ← tillbaka till Jag via `GRP_BACK`), ＋ Ny grupp / 🔗 Gå med,
+  📊 Statistik (ny skärm `s-mystats`, `renderMyStats` = gamla statistiken), 🎨 Ändra profil och figur, Bjud in fler. Admin ser Admin-länken överst.
+- Menyn: bara Hem, Topplista, Jag (Grupper och Utbildning borta; `go("groups")` → Jag; röd prick för nytt i gruppchatt sitter på Jag).
+- 📲 Installera appen (`s-install`, `openInstall(os)`/`renderInstall`): Android/iPhone (förvald efter telefonen), steg (samma texter som hemskärmsnotisen) + "📋 Kopiera länken",
+  "📲 Installera nu" om Chrome erbjuder det, sist röd ruta "Viktigt när appen funkar: logga ut här" + knapp → loggar ut i webbläsaren och visar "Öppna Versjakten från hemskärmen och skriv ditt namn".
+  OBS Android: appen delar lagring med Chrome, så utloggningen loggar ut appen också – då skriver man bara namnet igen. Hemskärmsnotisen (`APPINTRO`) visas först efter 3 besök (`vjb_visits`) och knapparna går till installationssidan.
+- Betan borttagen: inget `beta_index.html`, `IS_BETA` = false (👥-knappen syns inte längre), versionsbytet visar bara Admin.
 
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.

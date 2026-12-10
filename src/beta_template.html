@@ -469,7 +469,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .dchoose button small{font-weight:400;color:var(--muted);font-size:13px}
 .mrow b{color:var(--accent)}.mrow .arr{margin-left:auto;color:var(--accent);font-size:20px}.mrow .ic{font-size:26px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;background:#181411;border-top:1px solid var(--line);padding:6px 0 max(10px,env(safe-area-inset-bottom))}
-#nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+#nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
 #nav.five .in{grid-template-columns:repeat(5,1fr)}
 /* gruppsida */
 .gstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
@@ -733,6 +733,49 @@ table.dgres td{background:var(--cell);padding:8px 6px;text-align:center;font-fam
 table.dgres td:first-child{text-align:left;font-family:var(--sans);font-size:13px;border-radius:9px 0 0 9px;max-width:150px}table.dgres td:last-child{border-radius:0 9px 9px 0}
 table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6332}table.dgres tr.tot td{background:#2c2418;font-weight:800}
 .dkinds{display:grid!important;grid-template-columns:repeat(3,1fr)}
+
+/* 2026-12-10: namninloggning, startsida 4, Jag, installera */
+#s-onboard.nl .scroll>*:not(#obNL){display:none!important}
+#s-onboard:not(.nl) #obNL{display:none}
+#s-onboard.nl header{visibility:hidden}
+.nlLogo{font-family:var(--serif);font-weight:800;font-size:38px;text-align:center;margin-top:14px;letter-spacing:-.5px}.nlLogo span{color:var(--accent)}
+.nlSub{text-align:center;margin:2px 0 30px;font-size:15px}
+.nlQ{display:block;font-family:var(--serif);font-weight:800;font-size:25px;margin-bottom:8px}
+.nlInp{height:56px;font-size:20px;border:2px solid var(--accent)}
+.nlNote{background:#2a2216;border:1px solid #6b5426;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;margin-top:10px}
+.nlNote.ok{background:#1d2a19;border-color:#3f6a33}.nlNote.new{background:var(--panel);border-color:var(--line)}
+.nlWho{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px;color:var(--text);font-size:15px}
+.nlWho b{display:block}.nlWho small{color:var(--muted);font-size:13px}.nlWho i{margin-left:auto;font-style:normal}
+.nlFoot{text-align:center;font-size:13px;line-height:1.45;margin-top:14px}
+#nlGo{margin-top:16px}
+.hello4{color:var(--muted);font-size:15px;margin:8px 0 12px}
+#s-home.home4 #playCard{display:block;background:linear-gradient(160deg,#2b2318,#1e1a17);border:1px solid #5a4528;color:var(--text);text-align:left;padding:16px;font-family:var(--sans);font-size:15px;font-weight:400;border-radius:18px}
+#s-home.home4 #playCard .vtag{display:block;font-size:11px;letter-spacing:1.5px;color:var(--accent);font-weight:700;text-transform:uppercase}
+#s-home.home4 #playCard .vq{display:block;font-family:var(--serif);font-size:19px;line-height:1.38;margin:10px 0 12px}
+#s-home.home4 #playCard .vdone{display:block;font-family:var(--serif);font-size:21px;margin:10px 0 12px}
+#s-home.home4 #playCard .vbars{display:flex;gap:5px;margin:0 0 12px}
+#s-home.home4 #playCard .vbars i{flex:1;height:7px;border-radius:4px;background:var(--cell)}#s-home.home4 #playCard .vbars i.g{background:var(--green)}
+#s-home.home4 #playCard .vgo{display:block;text-align:center;background:linear-gradient(160deg,#e0b066,#c48c3e);color:#1c160d;border-radius:14px;padding:13px;font-family:var(--serif);font-weight:800;font-size:19px}
+.duo4{display:flex;gap:10px;margin-top:10px}
+.duo4 button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;color:var(--text)}
+.duo4 .ic{display:block;font-size:30px}.duo4 b{display:block;margin-top:4px;font-size:17px}.duo4 small{color:var(--muted);font-size:12px}
+#installRow.inst4{border:2px dashed var(--accent);background:#211a12}#installRow.inst4 b{color:var(--accent);font-size:15px}
+.more4{display:block;width:100%;margin-top:12px;background:none;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--muted);font-size:14px}
+#homeMore4 #moreWrap{margin-top:14px}
+.jagTop{text-align:center;margin-top:6px}.jagTop .av{margin:0 auto}
+.jagTop>b{display:block;font-family:var(--serif);font-size:24px;margin-top:8px}.jagTop small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.jagLine{margin-top:10px;font-size:15px}
+.jagH{font-size:11px;letter-spacing:1.5px;color:var(--accent);font-weight:700;margin:22px 0 0}
+.jagTwo{display:flex;gap:10px}.jagTwo .mrow{justify-content:center;font-weight:700;font-size:15px}
+.instQ{font-weight:700;font-size:16px;margin-top:4px}
+.instOs{display:flex;gap:10px;margin-top:10px}
+.instOs button{flex:1;border-radius:16px;padding:16px 10px;text-align:center;border:2px solid var(--line);background:var(--panel);color:var(--text);font-weight:800;font-size:17px}
+.instOs button.on{border-color:var(--accent);background:#2b2318}.instOs span{font-size:32px;display:block;margin-bottom:4px}
+.instSteps{padding-left:22px;margin:14px 0 0;font-size:15px;line-height:1.5}.instSteps li{margin-bottom:10px}
+.instCopy{background:var(--cell);border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}
+.instWarn{background:#3a1d17;border:2px solid var(--red);border-radius:14px;padding:13px;margin-top:14px;font-size:14.5px;line-height:1.4}.instWarn b{font-size:16px;display:block;margin-bottom:3px}
+.instOut{background:var(--red);color:#fff;border:none;width:100%;height:50px;border-radius:12px;font-weight:800;font-size:16px;margin:10px 0 20px}
+.instDone{text-align:center;margin-top:40px;font-size:16px;line-height:1.5}.instDone h2{font-family:var(--serif)}
 </style>
 </head>
 <body>
@@ -746,6 +789,7 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
   </header>
   <div class="scroll">
     <div id="vSwitch"></div>
+    <div class="hello4" id="hello4" style="display:none"></div>
     <div class="streakbig" id="streakBig"></div>
     <div class="week" id="week"></div>
     <button class="bigbtn" id="playCard"></button>
@@ -762,6 +806,11 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
     <a class="mrow" id="tipRow" target="_blank" rel="noopener" style="display:none;text-decoration:none"><span class="ic">📱</span><span><small class="mut" style="font-size:11px;letter-spacing:1px">TIPS</small><br>Läs Bibeln i <b>Kärnbibeln</b>-appen – gratis och med förklaringar</span><span class="arr">›</span></a>
     <button class="mrow" id="churchRow" style="display:none;border-color:var(--accent)"><span class="ic">⛪</span><span>Nytt: välj din <b>församling</b> och <b>ort</b> i listan</span><span class="arr">›</span></button>
     <div id="homeAds"></div>
+    <div class="duo4" id="duo4" style="display:none"><button id="duo4d"><span class="ic">⚔️</span><b>Duell</b><small>Utmana någon</small></button><button id="duo4l"><span class="ic">🎲</span><b>Lekar</b><small>Sist kvar m.fl.</small></button></div>
+    <button class="mrow" id="kidsRow4" style="display:none"><span class="ic">🧸</span><span><b style="color:var(--text)">Versjakten för barn</b><br><small class="mut">Flanelltavlan, lär dig versen och lärospel</small></span><span class="arr">›</span></button>
+    <button class="mrow" id="learnRow4" style="display:none"><span class="ic">📚</span><span><b style="color:var(--text)">Utbildning</b><br><small class="mut">Böckernas ordning, fakta och filmer</small></span><span class="arr">›</span></button>
+    <button class="more4" id="moreBtn4" style="display:none">Mer ▾</button>
+    <div id="homeMore4" style="display:none"></div>
     <button class="btn ghost" id="pasteInv" style="display:none;width:auto;height:40px;margin:18px auto 0;padding:0 16px;font-size:14px;font-weight:600">📋 Klistra in inbjudningslänk</button>
     <p class="mut" id="testNote" style="text-align:center;font-size:11px;margin-top:22px">Testversion · här provar vi nya saker innan de kommer ut till alla</p>
   </div>
@@ -876,6 +925,16 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
     <button class="iconbtn ghost"></button>
   </header>
   <div class="scroll">
+    <div id="obNL">
+      <div class="nlLogo">Vers<span>jakten</span></div>
+      <p class="mut nlSub">Gissa var i Bibeln versen står</p>
+      <label class="nlQ" for="nlName">Vad heter du?</label>
+      <input class="inp nlInp" id="nlName" maxlength="20" placeholder="Förnamn och efternamn" autocomplete="name" enterkeyhint="go">
+      <div id="nlList"></div>
+      <button class="btn" id="nlGo">Fortsätt →</button>
+      <p class="mut nlFoot">Finns inte ditt namn? Då skapas en ny profil direkt.<br>Skriv samma namn varje gång.</p>
+      <button class="linkbtn" id="nlCode" style="display:block;margin:6px auto 0">Logga in med kod</button>
+    </div>
     <h2 class="t" id="obTitle">Vem är du?</h2>
     <p class="mut" id="obIntro">Skapa din profil. Den syns på topplistan och i dina grupper.</p>
     <div class="khave" id="obHave"><b>⚠️ Har du redan spelat?</b> Skapa inte en ny profil – logga in med din sparade kod, så behåller du dina poäng och grupper.<button class="btn" type="button" id="obHaveBtn">🔑 Logga in med din kod</button><small>Glömt koden? Hör av dig till Henrik Harknäs (Henke) som gör Versjakten, så får du den.</small></div>
@@ -899,11 +958,27 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
   </div>
 </section>
 
+<section class="screen" id="s-install">
+  <header>
+    <button class="iconbtn" id="instBack" aria-label="Tillbaka">←</button>
+    <h1 style="font-size:22px">Installera appen</h1>
+    <button class="iconbtn ghost" style="border-color:transparent"></button>
+  </header>
+  <div class="scroll" id="instBody"></div>
+</section>
+
+<section class="screen" id="s-mystats">
+  <header>
+    <button class="iconbtn" data-go="stats" aria-label="Tillbaka">←</button>
+    <h1>Statistik</h1>
+    <button class="iconbtn ghost" style="border-color:transparent"></button>
+  </header>
+  <div class="scroll" id="myStatsBody"></div>
+</section>
+
 <nav id="nav"><div class="in">
-  <button data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Spela</button>
+  <button data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Hem</button>
   <button data-nav="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Topplista</button>
-  <button data-nav="learn" id="navLearn" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg>Utbildning</button>
-  <button data-nav="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/></svg>Grupper</button>
   <button data-nav="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Jag</button>
 </div></nav>
 
@@ -1237,6 +1312,7 @@ function possibleBooks(){
 let SCREEN="home";
 const NAV_SCREENS=["home","board","groups","stats","learn"];
 function go(name){
+  if(name==="groups")name="stats";
   if(!ME && name!=="onboard"){ name="onboard"; }
   let mara=false; if(name==="mara"){name="play";mara=true;}
   SCREEN=name;if(name!=="play")document.body.classList.remove("focus");
@@ -1248,6 +1324,8 @@ function go(name){
   if(name==="play"){ if(mara) loadMara(); else loadRound(firstOpen()); }
   if(name==="profile") renderProfile();
   if(name==="stats") renderStats();
+  if(name==="mystats") renderMyStats();
+  if(name==="install") renderInstall();
   if(name==="groups") renderGroups();
   if(name==="board") renderBoard();
   if(name==="learn") renderLearn();
@@ -1283,7 +1361,8 @@ function bkHandle(){
     case "group":$("grpBack").click();return true;
     case "board":$("boardBack").click();return true;
     case "profile":go("stats");return true;
-    case "stats":case "groups":case "learn":go("home");return true;
+    case "stats":case "groups":case "learn":case "install":go("home");return true;
+    case "mystats":go("stats");return true;
   }
   return false;
 }
@@ -1377,6 +1456,7 @@ function renderHome(){renderHomeAds();
       pc.innerHTML="<span class='kick'>DIN GRUPP</span><span class='gname'>"+esc(g.name)+"</span><span class='brow'><small>"+(gdone?"Klart ✓ "+gTotal(hg)+" p":gn?"Fortsätt · "+gn+" av 5":"Dagens 5 verser")+"</small><span class='gochat' data-chat='1'>"+(gdone?(NEWHOME?"Se dagens resultat →":"Till chatten"+n2):"Spela →")+"</span></span><small style='margin-top:8px'>"+(cr&&cr.day===TODAY?esc(pName(cr.id))+" leder · ":"")+pl+" av "+mem.length+" har spelat"+(NEWHOME&&gdone&&unread(hg)?" · nytt i chatten":"")+"</small>";}
     else pc.innerHTML="<span class='kick'>SPELA MED DIN GRUPP</span><span class='gname'>"+esc(g.name)+"</span><small>"+sub+"</small><span class='pill'>"+(cr&&cr.day===TODAY?esc(pName(cr.id))+" leder · ":"")+pl+" av "+mem.length+" har spelat</span>";
     gr.style.display="none";}
+  home4();
 }
 function homeGroup(){ // betan: senast spelade grupp, annars första
   if(!GROUP_FIRST||!GROUPS_ON||!MYGROUPS.length)return null;
@@ -1848,19 +1928,17 @@ function journeyHTML(){
   h+="<p class='mut' style='text-align:center;font-size:12px;margin:0 0 12px'>Tryck på en bok för att läsa om den.</p>";
   return h;
 }
-function renderStats(){
+function renderMyStats(){
   const h=myHistory(),sk=streakInfo(),won=h.filter(x=>x.solved).length,tot=h.reduce((a,x)=>a+x.points,0);
-  let html="<button class='hello' data-go='profile' style='background:none;border:none;width:100%;text-align:left;color:var(--text);padding:0'>"+avatar(ME,54)+"<div><b>"+esc(ME.name)+"</b><small>"+esc(meLine())+" · Ändra profil ›</small></div></button>";
+  let html="";
   html+="<div class='card'><div class='streak'><span class='f'>🔥</span><div><b>"+sk.cur+" "+(sk.cur===1?"dag":"dagar")+" i rad</b><div class='mut'>Ditt rekord: "+sk.best+"</div></div></div>"+
     "<div class='streak' style='margin-top:10px;padding-top:10px;border-top:1px solid var(--line)'><span class='f'>🏃</span><div><b>"+maraBest()+" i rad</b><div class='mut'>Längsta maraton</div></div></div></div>";
-  html+=INVITE_BTN+"<div style='height:12px'></div>";
-  if(vSwitchHTML())html=vSwitchHTML()+"<div style='height:10px'></div>"+html;
   html+="<div class='card'><div class='stats'><div><b>"+h.length+"</b><span>Verser</span></div><div><b>"+(h.length?Math.round(100*won/h.length):0)+"%</b><span>Klarade</span></div><div><b>"+bookStatus().filter(x=>x===2).length+"</b><span>Böcker</span></div><div><b>"+tot+"</b><span>Poäng</span></div></div></div>";
   html+="<div class='card'><h2 class='t' style='margin:0 0 10px;font-size:19px'>🏅 Märken</h2><div class='badges'>"+BADGES.map(b=>{const s=badgeState(b,h);return "<div class='badge"+(s.done?" on":"")+"'><span class='e'>"+b.e+"</span>"+b.name+(s.txt&&!s.done?"<br>"+s.txt:"")+"</div>"}).join("")+"</div></div>";
   html+=journeyHTML();
-  $("statsBody").innerHTML=html;
+  $("myStatsBody").innerHTML=html;
 }
-$("statsBody").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(!b)return;const i=+b.dataset.b,info=BOOKINFO[i];
+$("myStatsBody").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(!b)return;const i=+b.dataset.b,info=BOOKINFO[i];
   $("ctxBody").innerHTML="<h2>"+esc(BOOKS[i])+"</h2><div class='fact'><b>Skriven av</b><span>"+esc(info[0])+"</span><b>Typ</b><span>"+esc(info[1])+"</span><b>Handlar om</b><span>"+esc(info[2])+"</span></div>"+
   "<a class='btn ghost' href='"+yvUrl(i,1)+"' target='_blank' rel='noopener'>📖 Börja läsa kapitel 1</a><button class='btn ghost' data-close>Stäng</button>";
   $("ctxModal").classList.add("on");});
@@ -1904,11 +1982,12 @@ function renderDup(){const d=dupName($("obName").value),el=$("obDup");if(!d){el.
   el.innerHTML="<b>Det finns redan en spelare som heter "+esc(d.name)+".</b> Är det du? Logga in med din kod i stället för att skapa en ny profil.<button class='btn' type='button' id='obDupBtn'>🔑 Logga in med din kod</button><small>Glömt koden? Hör av dig till Henrik Harknäs (Henke) så får du den. Är det inte du – välj gärna ett namn som skiljer er åt, t.ex. med efternamnets första bokstav.</small>";
   el.style.display="";$("obDupBtn").onclick=openLogin;}
 function openLogin(){$("loginModal").classList.add("on");setTimeout(()=>$("loginCode").focus(),50);}
-function confirmLogout(){return window.confirm("Logga ut? Skriv upp din kod först: "+ME.code)}
+function confirmLogout(){const p=PROFILES[ME.id];return window.confirm(p&&p.is_admin?"Logga ut? Skriv upp din kod först: "+ME.code:"Logga ut från den här telefonen?\n\nDu loggar in igen genom att skriva ditt namn: "+ME.name)}
 
 /* ===== VÄLKOMMEN / PROFIL ===== */
 let EDIT=false, PICK=EMOJIS[0];
 function renderOnboard(){
+  $("s-onboard").classList.toggle("nl",NAMELOGIN&&!EDIT);if(NAMELOGIN&&!EDIT){nlRender();}
   $("obTitle").textContent=EDIT?"Ändra profil":"Vem är du?";
   $("obIntro").textContent=EDIT?"Ändringarna syns direkt på topplistorna.":"Skapa din profil. Den syns på topplistan och i dina grupper.";
   $("obLogin").style.display=EDIT?"none":"";$("obCancel").style.display=EDIT?"":"none";$("obHave").style.display=EDIT?"none":"";
@@ -1971,7 +2050,7 @@ $("obLoginBtn").onclick=openLogin;
 $("loginGo").onclick=async()=>{
   const c=$("loginCode").value.trim().toUpperCase();if(c.length<5){toast("Skriv hela koden");return;}
   try{const r=await rpc("login_profile",{p_code:c});if(!r.length){toast("Hittade ingen profil med den koden");return;}
-    ME=r[0];store.set("vjb_profile",ME);store.set("vjb_code_saved",1);$("loginModal").classList.remove("on");await loadAll();await joinFromUrl();saveScores();toast("Inloggad som "+ME.name);go("home");if(NEWRITA&&DRAW_LINK){const c=DRAW_LINK;DRAW_LINK=null;history.replaceState(null,"",location.pathname);drawJoin(c);}else if(DUEL_LINK){const c=DUEL_LINK;DUEL_LINK=null;history.replaceState(null,"",location.pathname);acceptDuel(c);}else playFromLink();}
+    ME=r[0];store.set("vjb_profile",ME);store.set("vjb_code_saved",1);$("loginModal").classList.remove("on");await afterLogin("Inloggad som "+ME.name);}
   catch(e){toast(e.message);}
 };
 
@@ -1999,7 +2078,7 @@ $("grpEmo").onclick=e=>{const b=e.target.closest("button[data-e]");if(!b)return;
 $("createGo").onclick=async()=>{const n=$("newGroupName").value.trim();if(n.length<2){toast("Skriv ett namn på gruppen");return;}
   try{const r=await rpc("create_group",{p_code:ME.code,p_name:n,p_emoji:GPICK});$("createModal").classList.remove("on");await loadAll();renderGroups();openShare(r[0].id);}catch(e){toast(e.message);}};
 $("joinGo").onclick=async()=>{const c=$("joinCode").value.trim().toUpperCase();if(c.length<5){toast("Skriv hela koden");return;}
-  try{const r=await rpc("join_group",{p_code:ME.code,p_group_code:c});$("joinModal").classList.remove("on");await loadAll();toast("Du är med i "+r[0].name+"!");renderGroups();}catch(e){toast(e.message);}};
+  try{const r=await rpc("join_group",{p_code:ME.code,p_group_code:c});$("joinModal").classList.remove("on");await loadAll();toast("Du är med i "+r[0].name+"!");renderGroups();if(SCREEN==="stats")renderStats();}catch(e){toast(e.message);}};
 function inviteUrl(code){return location.origin+siteBase()+"?grupp="+encodeURIComponent(code)} // alltid vanliga versionen
 let SHARE=null;
 function openShare(gid){const g=MYGROUPS.find(x=>x.id===gid);if(!g)return;SHARE=g;$("shareLeave").style.display="block";$("shareText").textContent="Dela koden eller länken. Den som öppnar länken går med i gruppen direkt.";$("shareCode").style.cssText="";
@@ -2042,7 +2121,7 @@ function siteBase(){return location.pathname.replace(/(beta|admin)\/?(index\.htm
 function vSwitchHTML(){
   const p=ME&&PROFILES[ME.id];if(!p||!(p.is_admin||p.is_tester))return "";
   const b=siteBase();
-  return "<div class='vswitch'><a href='"+b+"' class='"+(IS_BETA?"":"on")+"'>Vanlig</a><a href='"+b+"beta/' class='"+(IS_BETA?"on":"")+"'>Beta</a>"+(p.is_admin?"<a href='"+b+"admin/'>Admin</a>":"")+"</div>";
+  return p.is_admin?"<div class='vswitch'><a href='"+b+"admin/'>Admin</a></div>":"";
 }
 
 /* ===== GRUPPSIDA: gruppverser + chatt (bara beta) ===== */
@@ -2069,7 +2148,7 @@ async function loadGroupData(){
   updateBadges();
 }
 function unread(gid){const a=GACT[gid];return a&&a.last_id&&a.last_id>(store.get("vjb_seen_"+gid)||0)}
-function updateBadges(){const n=MYGROUPS.filter(g=>unread(g.id)).length;const b=document.querySelector('#nav [data-nav="groups"]');if(b)b.classList.toggle("dot",GROUPS_ON&&n>0);}
+function updateBadges(){const n=MYGROUPS.filter(g=>unread(g.id)).length;const b=document.querySelector('#nav [data-nav="stats"]');if(b)b.classList.toggle("dot",GROUPS_ON&&n>0);}
 function gRows(gid,from,to,local){ // summerar gruppverser per person
   const set=new Set(grpMembers(gid)),agg={};
   const add=(pid,day,round,pts)=>{if(day<from||day>to||!set.has(pid))return;const a=agg[pid]||(agg[pid]={id:pid,pts:0,n:0,parts:Array(GROUND).fill(null)});a.pts+=pts;a.n++;if(day===to)a.parts[round-1]=pts;};
@@ -2217,7 +2296,7 @@ function openGroupResult(){
   $("gToGroup").onclick=()=>{$("resModal").classList.remove("on");openGroup(GID,"verses");};
 }
 
-$("grpBack").onclick=()=>go(ALLB?"home":"groups");
+$("grpBack").onclick=()=>{const t=GRP_BACK;GRP_BACK=null;go(t||(ALLB?"home":"groups"));};
 $("grpInvite").onclick=()=>openShare(GID);
 $("grpTabs").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;GRP.tab=b.dataset.t;$("grpBody").dataset.init="";renderGroupPage();};
 $("grpBody").addEventListener("click",async e=>{
@@ -2234,7 +2313,7 @@ $("chatPray").onclick=()=>{CHAT.prayer=!CHAT.prayer;$("chatPray").classList.togg
 setInterval(()=>{if(GROUPS_ON&&ME&&SCREEN!=="group")loadGroupData();},60000);
 
 /* ===== UTBILDNING (bara beta) ===== */
-$("navLearn").style.display="";$("nav").classList.add("five");
+
 const LSECT=[
   {k:"mos",name:"Moseböckerna",from:0,to:4},
   {k:"hist",name:"Historia GT",from:5,to:16},
@@ -3285,7 +3364,7 @@ setInterval(checkNewVer,180000);setTimeout(checkNewVer,20000);
 
 /* ===== Helskärmsnotis: lägg Versjakten på hemskärmen (visas en gång, bara i webbläsaren) ===== */
 const APPINTRO=true; // hemskärms-notisen – i båda sedan 2026-12-05
-function maybeAppIntro(){if(!APPINTRO||!ME||isApp()||(typeof INV_SHOWN!=="undefined"&&INV_SHOWN)||store.get("vjb_appintro"))return;if($("drawScr").classList.contains("on"))return;appIntro();}
+function maybeAppIntro(){if(!APPINTRO||!ME||isApp()||(store.get("vjb_visits")||0)<3||(typeof INV_SHOWN!=="undefined"&&INV_SHOWN)||store.get("vjb_appintro"))return;if($("drawScr").classList.contains("on"))return;appIntro();}
 function appIntro(page){
   let el=$("appIntro");if(!el){el=document.createElement("div");el.id="appIntro";document.body.appendChild(el);}
   const close=()=>{store.set("vjb_appintro",1);el.remove();};
@@ -3298,7 +3377,7 @@ function appIntro(page){
     "<button class='sklink' id='aiNo'>Inte nu</button></div>";
   else el.innerHTML="<div class='aiin'><div class='aibig'>"+(page==="ios"?"🍎":"🤖")+"</div><h2>Så gör du på "+(page==="ios"?"iPhone":"Android")+"</h2><ol class='aisteps'>"+(page==="ios"?ios:and).map(s=>"<li>"+s+"</li>").join("")+"</ol>"+
     "<button class='btn' id='aiOk'>Klar 👍</button><button class='btn ghost' id='aiBack'>← Tillbaka</button></div>";
-  el.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>appIntro(b.dataset.ai));
+  el.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>{store.set("vjb_appintro",1);el.remove();openInstall(b.dataset.ai);});
   if($("aiNo"))$("aiNo").onclick=close;if($("aiOk"))$("aiOk").onclick=close;if($("aiBack"))$("aiBack").onclick=()=>appIntro();
   if($("aiInst"))$("aiInst").onclick=async()=>{const e=INSTALL_EVT;INSTALL_EVT=null;if(!e)return;e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==="accepted")close();else appIntro();};
 }
@@ -6728,9 +6807,148 @@ function lekRender(){
   ({bluff:bluffWire,tid:tidWire,visk:viskWire,qz:qzWire})[s.game](s);lekTick();
 }
 
+/* ===== 2026-12-10: logga in med namn, enklare startsida, Jag med grupper, installera-sidan (direkt i vanliga) ===== */
+const NAMELOGIN=true, HOME4=true;
+let GRP_BACK=null, HOME_MORE=false;
+const nlz=t=>String(t||"").toLowerCase().replace(/\s+/g," ").trim();
+function nlFirst(n){return String(n||"").trim().split(/\s+/)[0]||""}
+function nlMatch(q){q=nlz(q);const r={q,exact:[],cand:[]};if(q.length<2)return r;
+  const f=q.split(" ")[0],all=Object.values(PROFILES).filter(p=>p&&p.name&&!hidden(p));
+  r.exact=all.filter(p=>nlz(p.name)===q);
+  r.cand=all.filter(p=>{const n=nlz(p.name);return n!==q&&(n.startsWith(q)||n.split(" ")[0]===f);}).sort((a,b)=>a.name.localeCompare(b.name,"sv"));
+  return r;}
+function nlPick(q){const m=nlMatch(q);
+  if(m.exact.length===1)return {p:m.exact[0]};
+  if(m.exact.length>1)return {err:"Det finns flera som heter så – tryck på dig i listan."};
+  const pre=m.cand.filter(p=>nlz(p.name).startsWith(m.q));
+  if(m.q.includes(" ")&&pre.length===1)return {p:pre[0]};       // "Ulf J" → Ulf Johansson
+  if(m.cand.length){if(!m.q.includes(" "))return {err:"Skriv efternamnet också – eller tryck på dig i listan."};
+    if(pre.length>1)return {err:"Det finns flera som börjar så – tryck på dig i listan."};}
+  return {fresh:true};}
+function nlRow(p){return "<button class='nlWho' data-nl='"+esc(p.id)+"'>"+avatar(p,38)+"<span><b>"+esc(p.name)+"</b>"+(profChurch(p)||p.city?"<small>"+esc([p.city,profChurch(p)].filter(Boolean).join(" · "))+"</small>":"")+"</span>"+(p.is_admin?"<i>🔑</i>":"")+"</button>"}
+function nlRender(){const m=nlMatch($("nlName").value),el=$("nlList");let h="";
+  const list=m.exact.concat(m.cand).slice(0,6);
+  if(m.q.length<2){el.innerHTML="";return;}
+  if(m.exact.length===1&&!m.cand.length)h="<div class='nlNote ok'>👋 Välkommen tillbaka! Tryck Fortsätt.</div>"+nlRow(m.exact[0]);
+  else if(list.length){const n=list.length,fn=nlFirst($("nlName").value);
+    h="<div class='nlNote'>👥 "+(m.exact.length>1||n>1?"Det finns <b>"+n+" som heter "+esc(fn.charAt(0).toUpperCase()+fn.slice(1))+"</b>"+(n>6?"+":"")+". Skriv efternamnet också – eller tryck på dig:":"Är det här du? Tryck på dig – annars skriver du efternamnet också:")+"</div>"+list.map(nlRow).join("");}
+  else h="<div class='nlNote new'>🆕 Nytt namn – vi skapar en profil åt dig.</div>";
+  el.innerHTML=h;}
+$("nlName").addEventListener("input",nlRender);
+$("nlName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("nlGo").click();}});
+$("nlList").onclick=e=>{const b=e.target.closest("[data-nl]");if(!b)return;const p=PROFILES[b.dataset.nl];if(p)nlLogin(p);};
+$("nlCode").onclick=openLogin;
+let NL_BUSY=false;
+$("nlGo").onclick=async()=>{if(NL_BUSY)return;const name=$("nlName").value.trim().replace(/\s+/g," ");
+  if(name.length<2){toast("Skriv ditt namn");$("nlName").focus();return;}
+  if(!DB_ON){toast("Ingen kontakt med servern");return;}
+  if(!Object.keys(PROFILES).length){try{await loadAll();}catch(e){}}
+  const r=nlPick(name);if(r.err){toast(r.err,3500);nlRender();return;}
+  if(r.p){nlLogin(r.p);return;}
+  NL_BUSY=true;$("nlGo").disabled=true;
+  try{const nm=name.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" "),emo=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    const x=await rpc("save_profile",{p_code:null,p_name:nm,p_emoji:emo,p_church_id:null,p_city:null,p_new_church:null,p_new_church_city:null});
+    ME={id:x[0].out_id,code:x[0].out_code,name:nm,emoji:emo,city:null,church_id:null,church:null};store.set("vjb_profile",ME);store.set("vjb_code_saved",1);
+    await afterLogin("Välkommen "+nlFirst(nm)+"!");}
+  catch(e){toast(e.message);}
+  NL_BUSY=false;$("nlGo").disabled=false;};
+async function nlLogin(p){if(NL_BUSY)return;
+  if(p.is_admin){toast("Den här profilen loggar in med kod",3500);openLogin();return;}
+  NL_BUSY=true;
+  try{const r=await rpc("login_name",{p_id:p.id});if(!r||!r.length){toast("Hittade inte profilen");}
+    else{ME=r[0];store.set("vjb_profile",ME);store.set("vjb_code_saved",1);await afterLogin("Hej "+nlFirst(ME.name)+"!");}}
+  catch(e){toast(/login_name|function|schema/i.test(e.message||"")?"Det gick inte just nu – logga in med kod":e.message,4000);}
+  NL_BUSY=false;}
+async function afterLogin(msg){$("loginModal").classList.remove("on");await loadAll();await joinFromUrl();saveScores();toast(msg);go("home");
+  if(LEKON&&LEK_LINK){const c=LEK_LINK;LEK_LINK=null;history.replaceState(null,"",location.pathname);lekJoin(c);}
+  else if(NEWRITA&&DRAW_LINK){const c=DRAW_LINK;DRAW_LINK=null;history.replaceState(null,"",location.pathname);drawJoin(c);}
+  else if(DUEL_LINK){const c=DUEL_LINK;DUEL_LINK=null;history.replaceState(null,"",location.pathname);acceptDuel(c);}
+  else playFromLink();
+  loadDuelInv();loadMyDuels();}
+
+/* --- startsidan --- */
+function home4(){
+  if(!HOME4||!ME)return;
+  const H=$("s-home"),S=H.querySelector(".scroll"),M=$("homeMore4");H.classList.add("home4");
+  const sk=streakInfo();
+  $("hello4").style.display="";$("hello4").innerHTML="Hej "+esc(nlFirst(ME.name))+"!"+(sk.cur?" 🔥 "+sk.cur+" "+(sk.cur===1?"dag":"dagar")+" i rad":"");
+  const pc=$("playCard"),hg=homeGroup(),cut=t=>{t=String(t||"");if(t.length<=150)return t;return t.slice(0,150).replace(/\s+\S*$/,"")+" …"};
+  let tag,txt,bars="",btn,sub="";
+  if(hg){const g=grpInfo(hg),dn=gDone(hg),r=gFirstOpen(hg),cr=crownInfo(hg);
+    tag=(g.emoji?g.emoji+" ":"")+g.name+" · gruppens verser";
+    txt=dn?"":VERSES[groupVerses(hg)[r]][3];
+    bars="<div class='vbars'>"+[0,1,2,3,4].map(i=>"<i class='"+(gLoad(hg,i).done?"g":"")+"'></i>").join("")+"</div>";
+    btn=dn?"Se dagens resultat →":"Spela vers "+(r+1)+" av 5 →";
+    sub=dn?"Klart ✓ "+gTotal(hg)+" p"+(cr&&cr.day===TODAY?" · 👑 "+esc(pName(cr.id))+" leder":"")+(unread(hg)?" · nytt i chatten":""):"";}
+  else{const dn=allDone();tag="Dagens vers";txt=dn?"":ansForDay(TODAY,0).t;btn=dn?"Se resultat & topplista →":"Spela dagens vers →";sub=dn?"Klart ✓ "+dayTotal()+" p":"";}
+  pc.innerHTML="<span class='vtag'>"+esc(tag)+"</span>"+(txt?"<span class='vq'>”"+esc(cut(txt))+"”</span>":"<span class='vdone'>"+sub+"</span>")+bars+"<span class='vgo'>"+btn+"</span>";
+  // ordning
+  const order=["vSwitch","hello4","playCard","duelInv","openGames","duo4","kidsRow4","installRow","moreBtn4","homeMore4"];
+  order.forEach(id=>{const e=$(id);if(e)S.appendChild(e);});
+  const more=["maraRow","qzHome","cheerRow","moreWrap","learnRow4","pushRow","churchRow","tipRow","homeAds","pasteInv"];
+  more.forEach(id=>{const e=$(id);if(e)M.appendChild(e);});
+  ["streakBig","week","duelRow","lekRow","groupRow","testNote"].forEach(id=>{const e=$(id);if(e)e.style.display="none";});
+  $("duo4").style.display=NEWDUEL&&DB_ON?"":"none";$("kidsRow4").style.display="";$("learnRow4").style.display="";
+  const kb=$("moreRow").querySelector("[data-more='kids']");if(kb)kb.remove();
+  const ir=$("installRow");ir.classList.add("inst4");ir.style.display=isApp()?"none":"";
+  ir.innerHTML="<span class='ic'>📲</span><span><b>Installera appen</b><br><small class='mut'>Egen ikon på hemskärmen – tar 30 sekunder</small></span><span class='arr'>›</span>";
+  $("moreBtn4").style.display="";$("moreBtn4").textContent=HOME_MORE?"Mindre ▴":"Mer: maraton, utbildning, 💛 … ▾";
+  M.style.display=HOME_MORE?"":"none";
+}
+$("duo4d").onclick=()=>$("duelRow").click();
+$("duo4l").onclick=()=>$("lekRow").click();
+$("kidsRow4").onclick=()=>{KIDS.view="menu";go("kids");};
+$("learnRow4").onclick=()=>go("learn");
+$("moreBtn4").onclick=()=>{HOME_MORE=!HOME_MORE;home4();if(HOME_MORE)setTimeout(()=>$("moreBtn4").scrollIntoView({behavior:"smooth",block:"start"}),30);};
+$("installRow").onclick=()=>openInstall();
+
+/* --- Jag --- */
+function renderStats(){
+  if(!ME)return;
+  const h=myHistory(),sk=streakInfo(),tot=h.reduce((a,x)=>a+x.points,0);
+  let html=vSwitchHTML()+"<div class='jagTop'>"+avatar(ME,72)+"<b>"+esc(ME.name)+"</b>"+(meLine()?"<small>"+esc(meLine())+"</small>":"")+
+    "<div class='jagLine'>🔥 "+sk.cur+" "+(sk.cur===1?"dag":"dagar")+" i rad · <b>"+tot.toLocaleString("sv-SE")+" p</b> totalt</div></div>";
+  html+="<div class='jagH'>MINA GRUPPER</div>";
+  if(MYGROUPS.length)html+=MYGROUPS.map(g=>{const dn=gDone(g.id),n=gCount(g.id),cr=crownInfo(g.id);
+    const sub=(dn?"Klart ✓ "+gTotal(g.id)+" p":n+" av 5 idag")+(cr&&cr.day===TODAY?" · 👑 "+(cr.id===ME.id?"du leder":esc(pName(cr.id))+" leder"):"")+(unread(g.id)?" · <span style='color:var(--red)'>● nytt</span>":"");
+    return "<button class='mrow' data-jgrp='"+g.id+"'><span class='ic'>"+esc(g.emoji||"👥")+"</span><span><b style='color:var(--text)'>"+esc(g.name)+"</b><br><small class='mut'>"+sub+"</small></span><span class='arr'>›</span></button>";}).join("");
+  else html+="<p class='mut' style='margin:6px 0 0;font-size:14px'>Du är inte med i någon grupp än. Skapa en för ditt kompisgäng eller gå med med en kod.</p>";
+  html+="<div class='jagTwo'><button class='mrow' id='jNew'>＋ Ny grupp</button><button class='mrow' id='jJoin'>🔗 Gå med</button></div>";
+  html+="<button class='mrow' data-go='mystats' style='margin-top:22px'><span class='ic'>📊</span><span><b style='color:var(--text)'>Statistik</b><br><small class='mut'>Märken, bibelresa, träffsäkerhet</small></span><span class='arr'>›</span></button>";
+  html+="<button class='mrow' data-go='profile'><span class='ic'>🎨</span><span><b style='color:var(--text)'>Ändra profil och figur</b></span><span class='arr'>›</span></button>";
+  html+="<div style='height:14px'></div>"+INVITE_BTN;
+  $("statsBody").innerHTML=html;
+  $("jNew").onclick=()=>{$("newGroupName").value="";GPICK=GEMOJIS[0];$("grpEmo").innerHTML=GEMOJIS.map(e=>"<button data-e='"+e+"' class='"+(e===GPICK?"on":"")+"'>"+e+"</button>").join("");$("createModal").classList.add("on");};
+  $("jJoin").onclick=()=>{$("joinCode").value="";$("joinModal").classList.add("on");setTimeout(()=>$("joinCode").focus(),50);};
+}
+$("statsBody").addEventListener("click",e=>{const b=e.target.closest("[data-jgrp]");if(!b)return;GRP_BACK="stats";openGroup(+b.dataset.jgrp,"verses");});
+
+/* --- installera appen --- */
+let INST={os:null,out:false,name:""};
+function instOs(){const u=navigator.userAgent;return /iphone|ipad|ipod/i.test(u)?"ios":/android/i.test(u)?"and":null}
+function openInstall(os){INST.os=os||INST.os||instOs()||"and";INST.out=false;go("install");}
+function renderInstall(){const b=$("instBody");
+  if(INST.out){b.innerHTML="<div class='instDone'><div style='font-size:56px'>✅</div><h2>Utloggad här</h2><p>Öppna <b>Versjakten</b> från hemskärmen och skriv ditt namn"+(INST.name?": <b>"+esc(INST.name)+"</b>":"")+".</p><p class='mut'>Den här fliken kan du stänga.</p></div>";return;}
+  if(isApp()){b.innerHTML="<div class='instDone'><div style='font-size:56px'>📲</div><h2>Du kör redan appen ✓</h2><p class='mut'>Bra jobbat! Nu kan du också slå på notiser.</p><button class='btn' id='instPush'>🔔 Notiser</button></div>";$("instPush").onclick=openPush;return;}
+  const nm=ME?esc(ME.name):"ditt namn",ios=INST.os==="ios",iab=inAppBrowser();
+  const and=[(iab?"Du är i Messenger (eller liknande). ":"")+"Öppna sidan i <b>Google Chrome</b>: <button class='instCopy' data-ic>📋 Kopiera länken</button> och klistra in den i Chrome.","Tryck på de tre prickarna <b>⋮</b> uppe till höger.","Välj <b>Installera app</b> och tryck <b>Installera</b>.","Öppna <b>Versjakten</b> från hemskärmen och skriv ditt namn: <b>"+nm+"</b>"];
+  const iph=[(iab?"Du är i Messenger (eller liknande). ":"")+"Öppna sidan i <b>Safari</b>: <button class='instCopy' data-ic>📋 Kopiera länken</button> och klistra in den i Safari.","Tryck på de tre prickarna <b>⋯</b> längst ner till höger.","Tryck på <b>Dela</b>.","Scrolla ner och välj <b>Lägg till på hemskärmen</b>, tryck sen <b>Lägg till</b>.","Öppna <b>Versjakten</b> från hemskärmen och skriv ditt namn: <b>"+nm+"</b>"];
+  b.innerHTML=(INSTALL_EVT&&!ios?"<button class='btn' id='instNow'>📲 Installera nu</button><p class='mut' style='text-align:center;font-size:13px;margin:6px 0 14px'>Funkar inte knappen? Följ stegen nedan.</p>":"")+
+    "<div class='instQ'>Vilken telefon har du?</div><div class='instOs'><button data-os='and' class='"+(ios?"":"on")+"'><span>🤖</span>Android</button><button data-os='ios' class='"+(ios?"on":"")+"'><span>🍎</span>iPhone</button></div>"+
+    "<ol class='instSteps'>"+(ios?iph:and).map(x=>"<li>"+x+"</li>").join("")+"</ol>"+
+    (ME?"<div class='instWarn'><b>⚠️ Viktigt när appen funkar</b>Logga ut här i webbläsaren, så spelar du bara i appen och inget blandas ihop.</div><button class='instOut' id='instOut'>Jag har installerat – logga ut här</button>":"");
+  b.querySelectorAll("[data-os]").forEach(x=>x.onclick=()=>{INST.os=x.dataset.os;renderInstall();});
+  b.querySelectorAll("[data-ic]").forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(appUrl());toast("Länken är kopierad – klistra in den i "+(ios?"Safari":"Chrome"));}catch(e){toast(appUrl(),6000);}});
+  if($("instNow"))$("instNow").onclick=async()=>{const e=INSTALL_EVT;INSTALL_EVT=null;if(!e)return;e.prompt();await e.userChoice.catch(()=>null);renderInstall();};
+  if($("instOut"))$("instOut").onclick=()=>{if(!window.confirm("Logga ut här i webbläsaren?\n\nÖppna sen Versjakten från hemskärmen och skriv ditt namn: "+ME.name))return;
+    INST.name=ME.name;INST.out=true;store.del("vjb_profile");ME=null;MYGROUPS=[];renderInstall();};
+}
+$("instBack").onclick=()=>go(ME?"home":"onboard");
+
 (async()=>{
+  store.set("vjb_visits",(store.get("vjb_visits")||0)+1);
   go(ME?"home":"onboard");
-  if(NEWINV&&INV&&!isApp())await invGate();
+  if(NEWINV&&INV&&!isApp()&&!NAMELOGIN)await invGate();
   await loadAll();
   if(ME){
     // kontrollera att profilen finns kvar
@@ -6751,6 +6969,7 @@ function lekRender(){
   if(LEKON&&!LEK)setTimeout(lekResume,700);
   loadDuelInv();loadMyDuels();
   if(!ME&&(new URLSearchParams(location.search).get("grupp")||new URLSearchParams(location.search).get("spela")))$("obIntro").textContent="Du har blivit inbjuden till en grupp! Skapa din profil så går du med direkt.";
+  if(!ME&&SCREEN==="onboard")renderOnboard();
   document.fonts&&document.fonts.ready.then(()=>{if(SCREEN==="play")fitVerse()});
 })();
 </script>
