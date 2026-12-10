@@ -731,6 +731,9 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .dgstand .kick{font-size:11.5px;letter-spacing:1.2px;font-weight:700;color:var(--accent)}
 .dgintro.fmintro{margin-top:2px}.dgintro.fmintro .dgic{font-size:44px}.dgintro.fmintro h2{font-size:26px;margin:2px 0}.dgintro.fmintro p{margin:4px 0}#dgScr .fmrow{padding:7px 10px}#dgScr .fmrow .t small{font-size:12px}
 .fmnew{font-size:10.5px;background:var(--accent);color:#1c160d;border-radius:5px;padding:1px 6px;vertical-align:middle;letter-spacing:.5px;font-family:var(--sans)}
+.skcard.qzfeat{padding:0;overflow:hidden;border:2px solid #e8b04a;background:linear-gradient(160deg,#4a3410,#2c2418 70%);box-shadow:0 0 18px rgba(232,176,74,.35)}.skcard.qzfeat b,.skcard.qzfeat small{padding:0 14px}.skcard.qzfeat b{padding-top:10px;font-size:19px}.skcard.qzfeat small{display:block;padding-bottom:12px;color:#e9dcc2}
+.qzshot{display:block;position:relative;aspect-ratio:800/356;background:#120d06}.qzshot img{width:100%;height:100%;object-fit:cover;display:block}.qzbest{position:absolute;left:10px;bottom:8px;background:#e8b04a;color:#1a1206;font-weight:800;font-size:12px;padding:3px 9px;border-radius:99px}
+.qztv{display:inline-block;vertical-align:middle;font-size:10px;font-weight:800;letter-spacing:.5px;background:#7a1f1f;color:#fff;padding:2px 7px;border-radius:6px;margin-left:4px}
 .skcard.fmcard{background:linear-gradient(135deg,#3a2c14,#2c2418);box-shadow:0 0 0 1px var(--accent) inset}
 div.femscroll{overflow-x:auto;margin:0 -4px}table.dgres.femt td{padding:8px 5px}table.dgres.femt th{white-space:nowrap;padding:0 4px}table.dgres{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:14px;margin:8px 0}table.dgres th{font-size:12px;color:var(--muted);font-weight:600}
 table.dgres td{background:var(--cell);padding:8px 6px;text-align:center;font-family:var(--serif);font-size:16px}table.dgres td small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted)}
@@ -1448,7 +1451,7 @@ function renderHome(){renderHomeAds();
   if(NEWAPP){const pr=$("pushRow");pr.style.display=pushOn()||!pushSupported()?"none":"";}
   if(NEWDUEL&&DB_ON){const dr=$("duelRow");dr.style.display="";renderDuelRowInfo();const m=$("maraRow");if(m.nextElementSibling!==dr)m.after(dr);renderDuelInv();}
   if(LEKON){const lr=$("lekRow"),dr=$("duelRow");lr.style.display=DB_ON?"":"none";
-    lr.querySelector("small").textContent="🏅 Femkampen · "+Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>LEKAR[k].name).join(" · ")+" · 🎯 öva på kartan";
+    lr.querySelector("small").textContent="🏅 Femkampen · "+(NEWRITA?"Rita & gissa · ":"")+lekMenuKeys().map(k=>LEKAR[k].name).join(" · ")+" · 🎯 öva på kartan";
     if(dr.nextElementSibling!==lr)dr.after(lr);}
   if(NEWAPP){const pr=$("pushRow"),dr=LEKON?$("lekRow"):$("duelRow"),ir=$("installRow");if(dr.nextElementSibling!==pr)dr.after(pr);if(pr.nextElementSibling!==ir)pr.after(ir);ir.style.display=isApp()?"none":"";}
   {const og=$("openGames");if(og.previousElementSibling!==$("playCard"))$("playCard").after(og);renderOpen();}
@@ -4918,12 +4921,17 @@ function lkShare(c,g){const G=LEKAR[g]||{},txt=(G.ic||"🎲")+" Kom och spela "+
 function lkShow(html){const el=$("lekScr");el.innerHTML=html;el.classList.add("on");document.body.classList.add("drawing");if($("q3dSlot")&&LEK&&LEK.s)q3dAttach(LEK.s);}
 function lekHide(){$("lekScr").classList.remove("on");if(!DRAW&&!$("drawScr").classList.contains("on"))document.body.classList.remove("drawing");}
 function lkHead(t){return "<div class='dhead'><button class='dx' id='lkX'>✕</button><b>"+t+"</b><span class='dtime' id='lkTime'></span></div>"}
+// 2026-12-10: menyn = Rita & gissa, Sist kvar (stort kort med bild), Bluffversen, Viskleken. Tidslinjen visas inte (gamla rum går att spela klart).
+const LEK_MENU=["qz","bluff","visk"];
+function lekMenuKeys(){return LEK_MENU.filter(k=>LEKAR[k]&&lekOk(k));}
+function lekQzCard(){return "<button class='skcard go qzfeat' data-g='qz'><span class='qzshot'><img src='"+siteBase()+"sistkvar.jpg' alt='' onerror=\"this.parentNode.style.display='none'\"><span class='qzbest'>⭐ Roligast tillsammans</span></span><b>👑 Sist kvar <span class='qztv'>📺 TV-STUDIO I 3D</span></b><small>Frågesport som på tv – ni står på varsin pall, Anton Fust leder och publiken jublar. Snabbast rätt får flest poäng.</small></button>";}
 function lekMenu(){if(!ME)return;
   lkShow(lkHead("🎲 Lekar")+"<button class='skcard go fmcard' id='lkFem'><b>🏅 Femkampen <span class='fmnew'>NYTT</span></b><small>Bygg ditt eget spel: 5 olika lekar i rad – vers, rita, karta, bokmärke, personer … Skicka länken, alla spelar när de vill.</small></button>"+
     "<div class='mut' style='text-align:center;font-size:14px'>Spela live med kompisar – skapa ett rum och skicka länken.</div>"+
-    Object.keys(LEKAR).filter(lekOk).sort((a,b)=>(b==="qz")-(a==="qz")).map(k=>"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join("")+
+    (NEWRITA?"<button class='skcard go' id='lkRita'><b>🎨 Rita & gissa</b><small>En ritar en bibelberättelse – de andra gissar så snabbt de kan</small></button>":"")+
+    lekMenuKeys().map(k=>k==="qz"?lekQzCard():"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join("")+
     "<h4 class='skh' style='margin:14px 0 2px'>Öva ensam</h4><button class='skcard' id='lkMap'><b>🎯 Öva på kartan <span class='ovtag'>ÖVNING</span></b><small>Bara för dig – ingen motståndare, ingen tid och poängen sparas inte. Israel och Bibelns värld.</small></button>");
-  $("lkX").onclick=lekHide;$("lkFem").onclick=femBuild;document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));$("lkMap").onclick=()=>{lekHide();mapPractice();};}
+  $("lkX").onclick=lekHide;$("lkFem").onclick=femBuild;if($("lkRita"))$("lkRita").onclick=()=>{lekHide();drawNew();};document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));$("lkMap").onclick=()=>{lekHide();mapPractice();};}
 async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
 async function lekJoin(c,quiet){try{c=await rpc("lek_join",{p_code:ME.code,p_room:c});lekOpen(c);}catch(e){if(/finns inte|gått ut|fullt/i.test(e.message))store.del("vjb_lek");if(!quiet)toast(e.message,3000);}}
 // komma tillbaka till rummet (sparas lokalt i 6 h, som Rita & gissa)

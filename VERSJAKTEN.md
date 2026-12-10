@@ -475,6 +475,12 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   (top = `vv.offsetTop`, höjd = `vv.height`), gissningsrutan längst ner precis ovanför tangentbordet, teckningen krymper så den får plats, spelarraden blir en
   rad (svep), "Vad ritar …", flödet och standardhinten döljs (fel-/"Menade du"-hinten visas mellan teckningen och rutan).
 
+## 2026-12-10 – 🎲 Lekar-menyn: Rita & gissa först, Sist kvar med bild, Tidslinjen borta (direkt i vanliga, ingen SQL)
+- Live-listan under Femkampen: 🎨 Rita & gissa (`#lkRita` → `drawNew()`, nytt rum + länk) → 👑 Sist kvar → 🎭 Bluffversen → 💬 Viskleken (`LEK_MENU`, `lekMenuKeys()`).
+- Sist kvar är ett stort kort (`lekQzCard`, `.qzfeat`): skärmbild ur 3D-studion överst (`sistkvar.jpg` i roten, 800×356, tagen i headless Chrome mot
+  låtsas-Supabase), gul etikett "⭐ Roligast tillsammans", röd etikett "📺 TV-STUDIO I 3D". Bilden döljs om den inte laddas.
+- 📜 Tidslinjen visas inte längre i menyn (koden/`LEKAR.tid` finns kvar så gamla rum går att spela klart). Startsidans Lekar-text följer samma lista.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
