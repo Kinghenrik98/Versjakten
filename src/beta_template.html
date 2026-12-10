@@ -792,6 +792,12 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .skcard.qzfeat{padding:0;overflow:hidden;border:2px solid #e8b04a;background:linear-gradient(160deg,#4a3410,#2c2418 70%);box-shadow:0 0 18px rgba(232,176,74,.35)}.skcard.qzfeat b,.skcard.qzfeat small{padding:0 14px}.skcard.qzfeat b{padding-top:10px;font-size:19px}.skcard.qzfeat small{display:block;padding-bottom:12px;color:#e9dcc2}
 .qzshot{display:block;position:relative;aspect-ratio:800/356;background:#120d06}.qzshot img{width:100%;height:100%;object-fit:cover;display:block}.qzbest{position:absolute;left:10px;bottom:8px;background:#e8b04a;color:#1a1206;font-weight:800;font-size:12px;padding:3px 9px;border-radius:99px}
 .qztv{display:inline-block;vertical-align:middle;font-size:10px;font-weight:800;letter-spacing:.5px;background:#7a1f1f;color:#fff;padding:2px 7px;border-radius:6px;margin-left:4px}
+#dgScr.fml{z-index:73}.fmlclk{font-size:13px;color:var(--accent);font-family:var(--sans);margin-left:4px}.fmlclk.low{color:#ff6b6b}
+.fmlsteps{display:flex;justify-content:center;gap:8px;margin:2px 0}.fmlsteps span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#2a2219;opacity:.45}
+.fmlsteps span.done{opacity:.9;box-shadow:0 0 0 2px #4caf50 inset}.fmlsteps span.on{opacity:1;box-shadow:0 0 0 2px var(--accent) inset;transform:scale(1.12)}
+.fmlnext{text-align:center;padding:8px 4px}.fmlnext .ic{font-size:52px;line-height:1.1}.fmlnext h2{margin:4px 0}.fmlnext p{font-size:14.5px;opacity:.85;margin:6px 0}.fmlnext .cnt{font-size:17px;margin-top:8px}.fmlnext .cnt b{color:var(--accent);font-size:24px}
+.fmlb{display:flex;flex-direction:column;gap:5px}.fmlr{display:flex;align-items:center;gap:8px;background:#2a2219;border-radius:10px;padding:7px 10px}.fmlr.me{box-shadow:0 0 0 1px var(--accent) inset}
+.fmlr .n{width:18px;opacity:.7;font-weight:700}.fmlr .nm{flex:1;min-width:0;display:flex;flex-direction:column}.fmlr .lg{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;opacity:.75}.fmlr .lg i{font-style:normal}.fmlr em{font-style:normal;font-weight:700;color:var(--accent)}
 .skcard.fmcard{background:linear-gradient(135deg,#3a2c14,#2c2418);box-shadow:0 0 0 1px var(--accent) inset}
 div.femscroll{overflow-x:auto;margin:0 -4px}table.dgres.femt td{padding:8px 5px}table.dgres.femt th{white-space:nowrap;padding:0 4px}table.dgres{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:14px;margin:8px 0}table.dgres th{font-size:12px;color:var(--muted);font-weight:600}
 table.dgres td{background:var(--cell);padding:8px 6px;text-align:center;font-family:var(--serif);font-size:16px}table.dgres td small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted)}
@@ -4486,9 +4492,9 @@ function dgPlan(k,seed){const N=dvN(seed)||DG_N[k];
 function dgKey(){return "vjb_dg_"+DUEL.code}
 function dgSave(){if(DG&&DUEL)store.set(dgKey(),{i:DG.i,rs:DG.rs,cur:DG.cur,rev:DG.rev||0})}
 function dgStop(){clearInterval(DG_TIM);DG_TIM=null;cancelAnimationFrame(FR_RAF);clearInterval(FR_CNT);BBX=null;}
-function dgClose(){dgStop();dgSave();$("dgScr").classList.remove("on");document.body.classList.remove("dgon");DG=null;DUEL=null;clearInterval(DUEL_T);go("home");}
+function dgClose(){if(DUEL&&DUEL.live){fmlLeave(1);return;}dgStop();dgSave();$("dgScr").classList.remove("on");document.body.classList.remove("dgon");DG=null;DUEL=null;clearInterval(DUEL_T);go("home");}
 function dgHead(r){const k=DUEL.kind;let x=DKIND[k];if(k==="fem"&&DG&&DG.cx>=0&&FEMT[DG.ft[DG.cx]])x=FEMT[DG.ft[DG.cx]];
-  return "<div class='dhead'><button class='dx' id='dgX'>✕</button><b>"+x.ic+" "+x.name+"</b><span class='dtime' id='dgTime'>"+(r||"")+"</span></div>"}
+  return "<div class='dhead'><button class='dx' id='dgX'>✕</button><b>"+x.ic+" "+x.name+(DUEL.live?" <span class='fmlclk' id='fmlClk'></span>":"")+"</b><span class='dtime' id='dgTime'>"+(r||"")+"</span></div>"}
 function dgShow(h){const el=$("dgScr");el.innerHTML=h;el.classList.add("on");document.body.classList.add("dgon");const x=$("dgX");if(x)x.onclick=dgClose;if($("dgStand"))dgStandRender();}
 // "3/5" i huvudet; i Femkampen "Lek 3/5". dgKick: "PLATS 1 AV 2" inom samma lek.
 function dgPos(){const i=Math.max(0,DG.cx);return DG.k==="fem"?"Lek "+(DG.fs[i]+1)+"/"+DG.ns:(i+1)+"/"+DG.plan.length}
@@ -4522,16 +4528,16 @@ function dgIntro(){const k=DG.k,x=DKIND[k];
       tusen:"<ul><li>Dra på guldlinjalen – eller finjustera med <b>−10 −1 +1 +10</b> (håll inne) eller ⌨️.</li><li>Ju närmare, desto fler poäng. <b>Exakt rätt = 125 p!</b></li><li>Läs noga – ibland frågas det i <b>HUNDRA</b> eller <b>TUSEN</b>.</li><li>25 sekunder per fråga – klockan startar direkt.</li></ul>"})[k]+
     "</div><div class='sp'></div>"+(duelSide(DUEL).opId?"":"<button class='btn ghost' id='dgShr'>📨 Skicka länken</button>")+"<button class='btn' id='dgGo'>Starta</button>");
   $("dgGo").onclick=dgRound;if($("dgShr"))$("dgShr").onclick=()=>duelShare(DUEL.code,DUEL.kind);}
-function dgRound(){dgStop();if(DG.i>=DG.plan.length){dgFinish();return;}DG.cx=DG.i;const t=DG.k==="fem"?DG.ft[DG.i]:DG.k;
+function dgRound(){dgStop();if(DUEL&&DUEL.live){const d=LEK&&LEK.s&&LEK.s.data;if(!d||d.phase!=="play"||DG.i>=DG.plan.length||DG.fs[DG.i]!==d.j){fmlLeave();return;}}if(DG.i>=DG.plan.length){dgFinish();return;}DG.cx=DG.i;const t=DG.k==="fem"?DG.ft[DG.i]:DG.k;
   ({ord:ordRound,karta:mapRound,vem:vemRound,tal:talRound,tusen:tuRound,vers:femVers,rita:femRita,bok:femBok})[t]();}
-function dgNext(r){if(DG.k==="fem"){r.t=DG.ft[DG.i];r.pts=femPts(r);}DG.rs[DG.i]=r;DG.i++;DG.cur=null;dgSave();
+function dgNext(r){if(DG.k==="fem"){r.t=DG.ft[DG.i];r.pts=femPts(r);}DG.rs[DG.i]=r;DG.i++;DG.cur=null;dgSave();if(DUEL&&DUEL.live){fmlSend();return;}
   if((DG.k==="fem"||DG.k==="vem")&&ME&&DUEL&&DB_ON){rpc("duel_progress",{p_code:ME.code,p_duel:DUEL.code,p_pts:DG.rs.map(x=>x?x.pts|0:0)}).catch(()=>{});dgBoardLoad();}}
-function dgBtnNext(){return (DG.k==="fem"||DG.k==="vem"?"<div class='dgstand' id='dgStand'></div>":"")+"<button class='btn' id='dgNext'>"+(DG.i>=DG.plan.length?"Se resultatet →":"Nästa →")+"</button>"}
+function dgBtnNext(){if(DUEL&&DUEL.live)return fmlMine()?"<div class='dgstand' id='dgStand'></div><button class='btn' id='dgNext'>🏆 Se ställningen</button>":"<button class='btn' id='dgNext'>Nästa →</button>";return (DG.k==="fem"||DG.k==="vem"?"<div class='dgstand' id='dgStand'></div>":"")+"<button class='btn' id='dgNext'>"+(DG.i>=DG.plan.length?"Se resultatet →":"Nästa →")+"</button>"}
 // ställningen mot alla som kört samma utmaning (duel_board i femkamp.sql – bara poäng, inga svar)
 function dgBoardLoad(){if(!DUEL||!ME||!DB_ON)return;const code=DUEL.code;
   rpc("duel_board",{p_code:ME.code,p_duel:code}).then(b=>{if(!DUEL||DUEL.code!==code)return;DUEL._board=Array.isArray(b)?b:[];dgStandRender();dgAllRender();}).catch(()=>{});}
 function dgSum(a){return (a||[]).reduce((s,x)=>s+(+x||0),0)}
-function dgStandRender(){const el=$("dgStand");if(!el||!DG||!DG.i)return;const n=DG.i,fem=DG.k==="fem",B=DUEL&&DUEL._board,last=DG.rs[n-1];
+function dgStandRender(){const el=$("dgStand");if(el&&DUEL&&DUEL.live){el.innerHTML=fmlStand();return;}if(!el||!DG||!DG.i)return;const n=DG.i,fem=DG.k==="fem",B=DUEL&&DUEL._board,last=DG.rs[n-1];
   const L=[{nm:"Du",p:dgSum(DG.rs.slice(0,n).map(r=>r&&r.pts)),k:n,me:1}];
   (B||[]).forEach(b=>{if(ME&&b.id===ME.id)return;const P=b.pts||[],k=Math.min(n,P.length);if(!k)return;L.push({nm:b.name||pName(b.id),p:dgSum(P.slice(0,k)),k});});
   L.sort((a,b)=>(b.p-a.p)||((b.me||0)-(a.me||0)));
@@ -5205,6 +5211,8 @@ const NEWBLUFF=true; // 🎭 Bluffversen – i båda versionerna
 const LEKON=NEWLEK||NEWQZ||NEWBLUFF;
 const lekOk=k=>NEWLEK||(k==="qz"&&NEWQZ)||(k==="bluff"&&NEWBLUFF)||(k==="tid"&&NEWTID2);
 const LEKAR={
+  fem:{ic:"⚡",name:"Femkampen live",min:2,sub:"5 lekar i rad – alla spelar samtidigt",
+    how:"Samma lekar som Femkampen – men alla kör <b>samtidigt</b>. Varje lek har en tidsgräns, sen visas ställningen och nästa lek börjar.<br>Upp till 100 p per lek. Flest poäng efter fem lekar vinner."},
   bluff:{ic:"🎭",name:"Bluffversen",min:2,sub:"Ett ord saknas i versen – hitta på ett som lurar de andra",
     how:"Ett ord saknas i en vers. Alla hittar på ett ord som <i>låter</i> rätt. Sen röstar alla på vilket som är det <b>riktiga</b>.<br>+2 p för rätt ord, +1 p för varje du lurar.",
     opt:{label:"Rundor",vals:[3,5,8],def:5}},
@@ -5239,11 +5247,12 @@ function lekMenuKeys(){return LEK_MENU.filter(k=>LEKAR[k]&&lekOk(k));}
 function lekQzCard(){return "<button class='skcard go qzfeat' data-g='qz'><span class='qzshot'><img src='"+siteBase()+"sistkvar.jpg' alt='' onerror=\"this.parentNode.style.display='none'\"><span class='qzbest'>⭐ Roligast tillsammans</span></span><b>👑 Sist kvar <span class='qztv'>📺 TV-STUDIO I 3D</span></b><small>Frågesport som på tv – ni står på varsin pall, Anton Fust leder och publiken jublar. Snabbast rätt får flest poäng.</small></button>";}
 function lekMenu(){if(!ME)return;
   lkShow(lkHead("🎲 Lekar")+"<button class='skcard go fmcard' id='lkFem'><b>🏅 Femkampen <span class='fmnew'>NYTT</span></b><small>Bygg ditt eget spel: 5 olika lekar i rad – vers, rita, karta, bokmärke, personer … Skicka länken, alla spelar när de vill.</small></button>"+
+    "<button class='skcard go fmcard' id='lkFemL'><b>⚡ Femkampen live <span class='fmnew'>NYTT</span></b><small>Samma fem lekar – men alla spelar samtidigt i ett rum. Ställningen efter varje lek, sen kör nästa.</small></button>"+
     "<div class='mut' style='text-align:center;font-size:14px'>Spela live med kompisar – skapa ett rum och skicka länken.</div>"+
     (NEWRITA?"<button class='skcard go' id='lkRita'><b>🎨 Rita & gissa</b><small>En ritar en bibelberättelse – de andra gissar så snabbt de kan</small></button>":"")+
     lekMenuKeys().map(k=>k==="qz"?lekQzCard():"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join("")+
     "<h4 class='skh' style='margin:14px 0 2px'>Spela ensam</h4>"+lekSoloHTML());
-  $("lkX").onclick=lekHide;lekSoloWire();$("lkFem").onclick=femBuild;if($("lkRita"))$("lkRita").onclick=()=>{lekHide();drawNew();};document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));}
+  $("lkX").onclick=lekHide;lekSoloWire();$("lkFem").onclick=femBuild;$("lkFemL").onclick=()=>lekNew("fem");if($("lkRita"))$("lkRita").onclick=()=>{lekHide();drawNew();};document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));}
 // 2026-12-10: allt från startsidans "Mer" ligger här (maraton, öva, utbildning, quiz …)
 function lekSoloHTML(){const run=store.get("vjb_mara"),best=maraBest(),qb=store.get("vjb_quiz_best"),c=(id,t,sm)=>"<button class='skcard' data-solo='"+id+"'><b>"+t+"</b><small>"+sm+"</small></button>";
   return c("mara","🏃 Maraton",run&&!run.over&&run.n>0?"Fortsätt · "+run.n+" i rad":best?"Ditt rekord: "+best+" i rad":"Hur många verser klarar du i rad?")+
@@ -5256,7 +5265,7 @@ function lekSoloHTML(){const run=store.get("vjb_mara"),best=maraBest(),qb=store.
 function lekSoloWire(){document.querySelectorAll("#lekScr [data-solo]").forEach(b=>b.onclick=()=>{const k=b.dataset.solo;lekHide();
   if(k==="mara")NEWHOME?openMaraLobby():go("mara");else if(k==="karta")mapPractice();else if(k==="cheer")openCheer();
   else if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());}else if(k==="learn")go("learn");else{LEARN.tab=k;go("learn");}});}
-async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
+async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än ("+(g==="fem"?"lek3.sql":"lek2.sql")+")":e.message,3500);}}
 async function lekJoin(c,quiet){try{c=await rpc("lek_join",{p_code:ME.code,p_room:c});lekOpen(c);}catch(e){if(/finns inte|gått ut|fullt/i.test(e.message))store.del("vjb_lek");if(!quiet)toast(e.message,3000);}}
 // komma tillbaka till rummet (sparas lokalt i 6 h, som Rita & gissa)
 function lekSaved(){const r=store.get("vjb_lek");if(!r||Date.now()-r.t>6*3600e3){store.del("vjb_lek");return null;}return r;}
@@ -5269,7 +5278,7 @@ function lekOpen(code){const o=lekSaved();store.set("vjb_lek",{code,t:o&&o.code=
   LEK={code,s:null,off:0,busy:false,polling:false,pk:"",mine:{},pick:{}};
   lkShow(lkHead("🎲 Lekar")+"<div class='mut' style='text-align:center;margin-top:40px'>Laddar…</div>");$("lkX").onclick=lekClose;
   lekPoll();clearInterval(LEK_T);LEK_T=setInterval(lekPoll,1000);}
-function lekClose(){const r=store.get("vjb_lek");if(r&&LEK&&r.code===LEK.code){if(LEK.s&&LEK.s.status==="done")store.del("vjb_lek");else{r.closed=true;store.set("vjb_lek",r);setTimeout(lekBar,50);}}
+function lekClose(){if(DUEL&&DUEL.live)fmlKill();const r=store.get("vjb_lek");if(r&&LEK&&r.code===LEK.code){if(LEK.s&&LEK.s.status==="done")store.del("vjb_lek");else{r.closed=true;store.set("vjb_lek",r);setTimeout(lekBar,50);}}
   clearInterval(LEK_T);LEK=null;lekHide();}
 async function lekPoll(){
   if(!LEK||LEK.polling)return;LEK.polling=true;const L=LEK;let s;
@@ -5282,7 +5291,7 @@ async function lekPoll(){
   if(full)lekRender();else lekTick();
   if(s.host===ME.id&&s.status==="play")lekHost();
 }
-function lekInput(s){const d=s.data||{};return s.status==="play"&&["write","vote","place","guess","ask","pick","smink"].includes(d.phase);}
+function lekInput(s){const d=s.data||{};if(s.game==="fem")return s.status==="play"&&d.phase==="play";return s.status==="play"&&["write","vote","place","guess","ask","pick","smink"].includes(d.phase);}
 function lekLeft(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||!d.ends||s.status!=="play")return null;if(d.go&&lkNow()<d.go)return Math.round((d.ends-d.go)/1000);return Math.max(0,Math.ceil((d.ends-lkNow())/1000));}
 function lekChips(){const s=LEK.s,inp=lekInput(s);const qa=s.game==="qz"&&s.status==="play"&&s.data&&s.data.alive;return s.players.map(p=>"<span class='"+(inp&&s.done.includes(p.id)?"ok":"")+(p.online&&!(qa&&!qa.includes(p.id))?"":" off")+"'>"+(qa&&!qa.includes(p.id)?"❌ ":"")+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(inp&&s.done.includes(p.id)?" ✓":"")+"</span>").join("")}
 function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",lekDone(LEK.s,id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();if($("qzWt")&&LEK.s.data&&LEK.s.data.phase==="smink")$("qzWt").textContent=qzWaitTxt(LEK.s);const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}
@@ -5296,20 +5305,101 @@ async function lekSet(status,data,secret,add,reset){const L=LEK;if(!L||L.busy)re
   catch(e){toast(e.message,3000);return false;}finally{L.busy=false;setTimeout(lekPoll,60);}}
 // värden: gå vidare när alla (som är online) svarat eller tiden är slut
 function lekExpected(s){const on=s.players.filter(p=>p.online).map(p=>p.id),o=s.data.order;return o?on.filter(id=>o.includes(id)):on;}
-function lekDone(s,id){return s.game==="qz"&&!(s.data&&s.data.phase==="smink")?(s.moves||[]).some(m=>m.p===id&&m.d&&m.d.o!=null&&m.d.o>=0):s.done.includes(id);}
+function lekDone(s,id){if(s.game==="fem")return (s.moves||[]).some(m=>m.p===id&&m.d&&m.d.fin);return s.game==="qz"&&!(s.data&&s.data.phase==="smink")?(s.moves||[]).some(m=>m.p===id&&m.d&&m.d.o!=null&&m.d.o>=0):s.done.includes(id);}
 function lekHost(force){const s=LEK.s,d=s.data;if(LEK.busy||!d||!d.phase||d.phase==="end")return;
   const late=d.ends&&lkNow()>=d.ends;
   if(s.game==="qz"&&d.phase==="smink"&&!late){const rt=d.rt||{},nw={};(s.moves||[]).forEach(m=>{if(m.d&&m.d.ready&&rt[m.p]==null)nw[m.p]=qzRtClamp(m.d.t);});
     const ex=lekExpected(s);if(Object.keys(nw).length&&!(ex.length&&ex.every(id=>lekDone(s,id)))){lekSet("play",{...d,rt:{...rt,...nw}},s.secret||{});return;}}
   if(!force){if(lekInput(s)){const ex=lekExpected(s);if(!late&&!(ex.length&&ex.every(id=>lekDone(s,id))))return;}else if(!late)return;}
-  ({bluff:bluffNext,tid:tidNext,visk:viskNext,qz:qzNext})[s.game](s);}
+  ({bluff:bluffNext,tid:tidNext,visk:viskNext,qz:qzNext,fem:fmlNext})[s.game](s);}
 async function lekStart(){const s=LEK.s,d=s.data||{},G=LEKAR[s.game];let r;
   if(s.game==="bluff")r=bluffRound({step:0,round:0,rounds:d.rounds||G.opt.def,mode:NEWBVAL&&d.mode==="val"?"val":"bluff",lvl:d.lvl||2},{used:[]});
   else if(s.game==="tid")r={data:tidStart(d.rounds||G.opt.def),secret:{}};
   else if(s.game==="qz")r=qzStart(s,d.rounds||G.opt.def);
+  else if(s.game==="fem"){r=await fmlStart(s);if(!r)return;}
   else r=viskStart(s,d.rounds||G.opt.def);
   await lekSet("play",r.data,r.secret,{},true);}
 
+/* ===== ⚡ Femkampen live (2026-12-10, `lek3.sql`, game `fem`): samma 5 lekar som Femkampen, men alla spelar samtidigt i ett Lekar-rum =====
+   Värden väljer lekarna i lobbyn (d.s). Starta → femMake → d.cfg (samma frågor för alla, d.seed = slumpfrö för Vem är jag?).
+   Per lek j: fas pre (ställningen + nästa lek, FML_PRE s) → fas play (alla spelar leken i duellmotorn #dgScr med DUEL.live, tidsgräns FML_SEC).
+   Drag per steg: {j, pts, fin} (skickas efter varje fråga, så halvklara lekar räknas när tiden tar slut). Värden summerar i d.tot / d.tab. */
+const FML_SEC={vers:120,rita:80,karta:120,bok:120,vem:120,ord:100,tal:32},FML_PRE=9;
+let FML=null; // {key, j, out}
+function fmlS(d){return (d&&Array.isArray(d.s)&&d.s.length===5?d.s:(store.get("vjb_fem_s")||FEM_DEF)).filter(t=>FEMT[t]).slice(0,5)}
+function fmlIdx(j){const a=[];DG.fs.forEach((s,i)=>{if(s===j)a.push(i);});return a;}
+function fmlLegPts(j){return fmlIdx(j).reduce((t,i)=>t+((DG.rs[i]&&DG.rs[i].pts)|0),0);}
+function fmlMine(){if(!DG||!FML)return false;const a=fmlIdx(FML.j);return a.length&&DG.i>a[a.length-1];}
+function fmlEnsure(s){const d=s.data,key=s.code+"_"+d.k;if(FML&&FML.key===key&&DUEL&&DUEL.live&&DG)return;
+  const F=femPlan(d.cfg);DUEL={code:"fml_"+key,kind:"fem",cfg:d.cfg,verse:d.seed|0,live:1,challenger:ME.id,opponent:null,status:"play",c_done:false,o_done:false};
+  const sv=store.get("vjb_dg_"+DUEL.code)||{};DG={k:"fem",plan:F.plan,ft:F.ft,fs:F.fs,ns:F.ns,i:sv.i||0,rs:sv.rs||[],cur:sv.cur||null,rev:0,cx:-1};FML={key,j:d.j,out:-1};}
+function fmlPlay(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||d.phase!=="play")return;fmlEnsure(s);FML.j=d.j;FML.out=-1;
+  const a=fmlIdx(d.j);if(DG.i<a[0]){DG.i=a[0];DG.cur=null;dgSave();}if(DG.i>a[a.length-1])return;
+  $("dgScr").classList.add("fml");dgRound();}
+function fmlLeave(out){dgStop();const el=$("dgScr");el.classList.remove("on","fml");document.body.classList.remove("dgon");if(out&&FML&&LEK&&LEK.s)FML.out=LEK.s.data.step;if(LEK)lekRender();}
+function fmlKill(){dgStop();$("dgScr").classList.remove("on","fml");document.body.classList.remove("dgon");if(DUEL&&DUEL.live){DUEL=null;DG=null;}FML=null;}
+function fmlSend(){const L=LEK,s=L&&L.s,d=s&&s.data;if(!d||!FML||d.phase!=="play"||d.j!==FML.j)return;const a=fmlIdx(FML.j),fin=DG.i>a[a.length-1]?1:0,pts=fmlLegPts(FML.j);
+  rpc("lek_move",{p_code:ME.code,p_room:L.code,p_step:d.step,p_data:{j:d.j,pts,fin}}).then(()=>{if(LEK===L&&L.s===s&&!s.done.includes(ME.id))s.done.push(ME.id);}).catch(()=>{});}
+// värden: pre → play när tiden gått; play → nästa när alla klara (+2,5 s så sista hinner se svaret) eller tiden är slut
+function fmlNext(s){const d=s.data,now=lkNow();
+  if(d.phase==="pre"){LEK.fmlAll=0;const t=d.s[d.j];lekSet("play",{...d,phase:"play",step:(d.step|0)+1,ends:now+(FML_SEC[t]||120)*1000},{});return;}
+  if(d.phase!=="play")return;
+  if(!(d.ends&&now>=d.ends)){if(!LEK.fmlAll)LEK.fmlAll=now;if(now-LEK.fmlAll<2500)return;}
+  LEK.fmlAll=0;const tot={...(d.tot||{})},tab={...(d.tab||{})},add={},by={};
+  (s.moves||[]).forEach(m=>{if(m.d&&m.d.j===d.j&&m.d.pts!=null)by[m.p]=Math.max(-300,Math.min(300,m.d.pts|0));});
+  s.players.forEach(p=>{const v=by[p.id]!=null?by[p.id]:null,row=(tab[p.id]||[]).slice();row[d.j]=v;tab[p.id]=row;tot[p.id]=(tot[p.id]||0)+(v||0);if(v)add[p.id]=v;});
+  if(d.j>=d.s.length-1)lekSet("done",{...d,phase:"end",tot,tab},{},add);
+  else lekSet("play",{...d,phase:"pre",j:d.j+1,step:(d.step|0)+1,ends:now+FML_PRE*1000,tot,tab},{},add);}
+async function fmlStart(s){const d=s.data||{},S=fmlS(d);let sk=[];
+  if(S.includes("rita")){try{sk=((await rpc("fem_sketch",{p_code:ME.code}))||[]).filter(x=>x!=null);}catch(e){}
+    if(!sk.length){toast("Det finns inga skisser att gissa än – byt ut 🎨 Rita & gissa",3500);lekRender();return null;}}
+  return {data:{s:S,cfg:{v:4,s:S,x:femMake(S,sk)},seed:dgSeedNew(),k:Date.now(),phase:"pre",j:0,step:0,ends:lkNow()+6000,tot:{},tab:{}},secret:{}};}
+function fmlBoard(s){const d=s.data||{},tot=d.tot||{},tab=d.tab||{},S=d.s||[],n=d.phase==="end"?S.length:(d.j|0);
+  const L=s.players.map(p=>({id:p.id,p:tot[p.id]||0})).sort((a,b)=>b.p-a.p);
+  return "<div class='fmlb'>"+L.map((x,i)=>"<div class='fmlr"+(x.id===ME.id?" me":"")+"'><span class='n'>"+(i&&L[i-1].p===x.p?"":(i+1))+"</span><span class='nm'><b>"+esc(pEmoji(x.id)+" "+(x.id===ME.id?"Du":pName(x.id)))+"</b><span class='lg'>"+
+    S.slice(0,n).map((t,j)=>{const v=(tab[x.id]||[])[j];return "<i>"+FEMT[t].ic+" "+(v==null?"–":v)+"</i>";}).join("")+"</span></span><em>"+x.p+" p</em></div>").join("")+"</div>";}
+function fmlSteps(d){return "<div class='fmlsteps'>"+(d.s||[]).map((t,j)=>"<span class='"+(d.phase==="end"||j<d.j?"done":j===d.j?"on":"")+"'>"+FEMT[t].ic+"</span>").join("")+"</div>";}
+function fmlWaitTxt(s){const w=s.players.filter(p=>p.online&&p.id!==ME.id&&!s.done.includes(p.id)).map(p=>pName(p.id));return w.length?"Väntar på "+w.slice(0,3).join(", ")+(w.length>3?" m.fl.":"")+"…":"Alla är klara!";}
+function fmlRender(s){const d=s.data||{},host=s.host===ME.id,G=LEKAR.fem;
+  if(s.status==="lobby"){if(DUEL&&DUEL.live)fmlKill();const S=fmlS(d),pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length,ok=n>=G.min||tester;
+    lkShow(lkHead(G.ic+" "+G.name)+lkLogo(G)+"<div class='lkhow'>"+G.how+"</div>"+lkStage(s.players.map(p=>p.id),id=>s.players.find(p=>p.id===id).online?"":"off")+
+      "<div class='fmlist'>"+S.map((t,j)=>(host?"<button class='fmrow' data-fs='"+j+"'>":"<div class='fmrow'>")+"<span class='n'>"+(j+1)+"</span><span class='i'>"+FEMT[t].ic+"</span><span class='t'><b>"+FEMT[t].name+"</b><small>"+FEMT[t].sub+" · "+Math.round((FML_SEC[t]||120)/6)/10+" min</small></span>"+(host?"<span class='fmch'>Byt ›</span></button>":"</div>")).join("")+"</div>"+
+      (host?"<div class='fmbtns'><button class='btn ghost' id='fmMix'>🎲 Slumpa</button><button class='btn ghost' id='fmDef'>↺ Standard</button></div>":"")+
+      "<button class='btn' id='lkInv'>📨 Bjud in (länk)</button>"+
+      (host?"<button class='btn' id='lkGo'"+(ok?"":" disabled")+">"+(n<G.min?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(!ok?"<div class='mut' style='text-align:center'>Ni behöver vara minst "+G.min+".</div>":""):
+        "<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>")+"<div id='fmPick'></div>");
+    $("lkX").onclick=lekClose;$("lkInv").onclick=()=>lkShare(s.code,s.game);
+    const setS=S2=>{store.set("vjb_fem_s",S2);lekSet("lobby",{...d,s:S2},{});};
+    document.querySelectorAll("#lekScr [data-fs]").forEach(b=>b.onclick=()=>{const j=+b.dataset.fs,el=$("fmPick");
+      el.innerHTML="<div class='bpk'><div class='bpkin'><div class='head'>Lek "+(j+1)+" – välj lek</div><div class='fmlist fmscroll'>"+Object.keys(FEMT).map(t=>"<button class='fmrow"+(S[j]===t?" on":"")+"' data-ft='"+t+"'><span class='i'>"+FEMT[t].ic+"</span><span class='t'><b>"+FEMT[t].name+"</b><small>"+FEMT[t].how+"</small></span></button>").join("")+"</div><button class='btn ghost' id='fmPX'>Avbryt</button></div></div>";
+      el.querySelectorAll("[data-ft]").forEach(x=>x.onclick=()=>{const S2=S.slice();S2[j]=x.dataset.ft;el.innerHTML="";setS(S2);});$("fmPX").onclick=()=>{el.innerHTML="";};});
+    if($("fmMix"))$("fmMix").onclick=()=>setS(lkShuf(Object.keys(FEMT)).slice(0,5));
+    if($("fmDef"))$("fmDef").onclick=()=>setS(FEM_DEF.slice());
+    if($("lkGo"))$("lkGo").onclick=()=>{$("lkGo").disabled=true;$("lkGo").textContent="Startar…";lekStart();};return;}
+  if(s.status==="done"){store.del("vjb_lek");if(DUEL&&DUEL.live)fmlKill();const tot=d.tot||{},L=s.players.map(p=>({id:p.id,p:tot[p.id]||0})).sort((a,b)=>b.p-a.p),tie=L.length>1&&L[0].p===L[1].p;
+    lkShow(lkHead(G.ic+" "+G.name)+"<div class='over' style='margin-top:6px'><div class='big'>🏆</div><h2>"+esc(tie?"Delad seger!":L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+fmlSteps(d)+fmlBoard(s)+
+      (host?"<button class='btn' id='lkAgain'>▶ Spela igen</button>":"<div class='mut' style='text-align:center;margin-top:8px'>"+esc(pName(s.host))+" kan starta en ny omgång…</div>")+"<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>");
+    $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{s:d.s},{},{},true);
+    $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
+  // spelar
+  if(!d.cfg)return;fmlEnsure(s);const t=d.s[d.j],T=FEMT[t],inDg=$("dgScr").classList.contains("fml")&&$("dgScr").classList.contains("on");
+  if(d.phase==="pre"&&inDg&&!fmlMine()){toast("⏱ Tiden är slut för den leken",2500);fmlLeave();return;}
+  if(d.phase==="play"){FML.j=d.j;if(!fmlMine()&&FML.out!==d.step&&(!inDg||DG.cx<0||DG.fs[DG.cx]!==d.j))fmlPlay();}
+  const mine=d.phase==="play"&&fmlMine(),my=mine?fmlLegPts(d.j):null;
+  lkShow(lkHead(G.ic+" Lek "+(d.j+1)+" av "+d.s.length)+fmlSteps(d)+
+    (d.phase==="pre"?"<div class='fmlnext'><div class='kick'>"+(d.j?"NÄSTA LEK":"FÖRSTA LEKEN")+"</div><div class='ic'>"+T.ic+"</div><h2>"+T.name+"</h2><p>"+T.how+"</p><div class='cnt'>Startar om <b id='fmlCnt'>"+(lekLeft()||0)+"</b> s</div></div>"
+      :"<div class='fmlnext'><div class='ic'>"+T.ic+"</div><h2>"+T.name+"</h2>"+(mine?"<div class='dgpts'>✓ Klar · "+(my>0?"+":"")+my+" p</div><div class='mut' id='fmlWait'>"+esc(fmlWaitTxt(s))+"</div>":"<button class='btn' id='fmlGo'>▶ Fortsätt leken</button>")+"</div>")+
+    (d.j?"<h4 class='skh'>🏆 Ställningen efter "+(d.j===1?"första leken":d.j+" lekar")+"</h4>"+fmlBoard(s):"<div class='dplayers' id='lkPl'>"+lekChips()+"</div>"));
+  $("lkX").onclick=lekClose;if($("fmlGo"))$("fmlGo").onclick=fmlPlay;}
+// klocka i duellrutan + nedräkning/vänta-text i rummet
+setInterval(()=>{const s=LEK&&LEK.s;if(!s||s.game!=="fem"||s.status!=="play")return;const l=lekLeft();
+  if($("fmlCnt"))$("fmlCnt").textContent=l==null?0:l;if($("fmlWait"))$("fmlWait").textContent=fmlWaitTxt(s);
+  const c=$("fmlClk");if(c){const on=s.data.phase==="play"&&l!=null;c.textContent=on?"⏱ "+(l>=60?Math.floor(l/60)+":"+String(l%60).padStart(2,"0"):l+" s"):"";c.classList.toggle("low",on&&l<=15);}
+  if($("dgStand")&&DUEL&&DUEL.live)dgStandRender();},500);
+
+function fmlStand(){const s=LEK&&LEK.s,d=s&&s.data;if(!d)return "";
+  if(d.phase==="pre"){const T=FEMT[d.s[d.j]];return "<div class='dsh'><span class='kick'>⏭ NÄSTA: "+T.ic+" "+esc(T.name.toUpperCase())+" OM "+(lekLeft()||0)+" S</span></div>"+fmlBoard(s);}
+  if(d.phase==="play")return "<div class='dsh'><span class='kick'>⏳ "+esc(fmlWaitTxt(s))+"</span></div>";return "";}
 /* --- 🎭 Bluffversen --- */
 const BLUFFX=DATA.bluff||[];
 function bvVerse(i){return i>=10000?BLUFFX[i-10000]:VERSES[i]}
@@ -7121,6 +7211,7 @@ function qzStage(s){if(q3dOk())return q3dSlot();const d=s.data||{},all=d.all||d.
   return lkStage(all,id=>d.alive.includes(id)?(d.phase==="ask"&&s.done.includes(id)?"ok":""):d.phase==="show"&&(d.outNow||[]).includes(id)?"fall":"gone");}
 function lekRender(){
   if(!LEK)return;const s=LEK.s,G=LEKAR[s.game]||{ic:"🎲",name:"Lek"},d=s.data||{},host=s.host===ME.id;
+  if(s.game==="fem"){$("lekScr").classList.remove("qzplay","qzintro");fmlRender(s);return;}
   {const ls=$("lekScr"),qp=s.game==="qz"&&s.status==="play";ls.classList.toggle("qzplay",qp);ls.classList.toggle("qzintro",qp&&(d.phase==="intro"||(d.phase==="smink"&&qzInStudio(s)))&&q3dOk());}
   const keep=$("lkIn")?{st:LEK.kst,v:$("lkIn").value}:null;LEK.kst=d.step;
   const chips="<div class='dplayers' id='lkPl'>"+lekChips()+"</div>";
