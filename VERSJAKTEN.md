@@ -409,7 +409,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   (`.hads`/`.hadc`) med alla tre `ADS`, Valters rabalder först. Valter har egen logga `KART_LOGO` (SVG: rutflaggsring, gul botten, röd gocart som
   guppar, snurrande hjul, fartstreck och rökpuff; stilla vid prefers-reduced-motion). Loggan används också i `adHtml()` (4:e fältet i `ADS`).
 
-## 2026-12-09 – 🎮 Pågående spel på startsidan (direkt i vanliga, `oppna.sql`, körd 2026-12-09)
+## 2026-12-09 – 🎮 Pågående spel på startsidan (direkt i vanliga, `oppna.sql`, körd 2026-12-09) – ersatt 2026-12-10 av ⚔️ Pågående dueller (se nedan)
 - `#openGames` direkt under Spela dagens vers: bara 🏅 Femkampen (sedan 11:30) från de senaste 3 dagarna, max 4 rader (`renderOpen`,
   `openGroups`). Varje rad: typ + "från X" om någon annan utmanat, "Din tur!" och ställningen ur `duel_board` (🥇 Du 165 p · Oskar 140 p ·
   ⏳ Valter spelar), hämtas var 30:e s (`OPEN_B`). Tryck → `acceptDuel`. `my_duels` (oppna.sql) skickar nu `verse` och tar 30 rader, så kopior
@@ -569,6 +569,18 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
   🔢 Ordningen, 📖 Veckans bok, 📚 Utbildning, 💛 Känner du dig nere?.
 - 🔔 Notiser ligger i Jag (`#jPush` → `openPush`, bara om telefonen klarar push). Församling ändras via "Ändra profil". Kärnbibeln-tipset och
   Sist kvar-kortet (finns i Lekar) visas inte längre på startsidan.
+
+## 2026-12-10 – ⚔️ Pågående dueller + Mina dueller (direkt i vanliga, ingen SQL)
+- Ersätter "🎮 Pågående spel" (som bara visade Femkampen). Gäller alla dueller utan tid (inte live). `duelGroups()` slår ihop kopior av samma
+  utmaning (challenger|kind|verse) till en rad: `st` = turn (jag har inte spelat) / wait / done (alla kopior status done), `old` = klar och > 7 dagar,
+  `ppl` = motståndare + om de spelat (ur `my_duels`), `nw` = nytt resultat.
+- Startsidan `#openGames`: rubrik "⚔️ Pågående dueller" + "Alla (N) ›", max 3 rader (Din tur först, sen väntar, klara bara < 2 dygn), ✕ döljer (`vjb_og_hide`).
+- Rutan Mina dueller (`openMyDuels`, modal `#dlsModal` skapas i JS): Din tur / Väntar på andra / Klara / 🗄️ Arkiv (ihopfällt, klara > 7 dagar) + ⚔️ Ny duell.
+  I duellmenyn ersätter knappen "📋 Mina dueller · 1 din tur · 2 väntar ›" gamla listan "Dina dueller utan tid".
+- Kort (`ogCard`): topplista ur `duel_board` (`openBoard`, var 30:e s). Innan man själv spelat ger duel_board [] för andra typer än vem/fem → bara
+  "✓ klar"/"inte spelat än", inga poäng. Poängtext `dScore`: ord → "N ord", fri → "N gissn.", steg → ingen siffra, övriga "N p".
+- `my_duels` ger bara 14 dagar (30 rader) → arkivet visar 7–14 dagar gamla. Längre arkiv kräver SQL.
+- Publicerat från Henriks Chrome (Claude i Chrome, GitHubs upload-sida) – direkt git-push från molnet nekas.
 
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
