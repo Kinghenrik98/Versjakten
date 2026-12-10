@@ -285,7 +285,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .chv{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:12px 0;text-align:center}.chv .t{font-size:19px;line-height:1.45}.chv .r{margin-top:10px;font-weight:700;color:var(--accent)}.chv .r small{font-weight:400;color:var(--muted)}
 .chhelp{font-size:12px;color:var(--muted);text-align:center;margin:10px 4px 0;line-height:1.4}
 .mrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:14px;margin-top:10px;width:100%;text-align:left;color:var(--text)}
-.ogh{margin:16px 2px 0;font-size:12px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}.mrow.ogrow{margin-top:8px;border-color:var(--accent)}.mrow.ogrow .t{display:block;font-family:var(--serif);font-size:18px;color:var(--text)}.mrow.ogrow small{display:block;margin-top:3px;color:var(--muted);font-size:13px;line-height:1.45}.ogp.me{color:var(--text);font-weight:700}.ogturn{color:var(--accent);font-weight:700}.ogb{flex:1;min-width:0}.mlb.ogl{margin-top:8px;padding:4px 10px}.mlb.ogl .row2{padding:5px 0}.mrow.ogrow{align-items:flex-start}.mrow.ogrow .ic,.mrow.ogrow .arr{margin-top:2px}
+.ogh{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 0;font-size:12px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}.mrow.ogrow{margin-top:8px;border-color:var(--accent)}.mrow.ogrow .t{display:block;font-family:var(--serif);font-size:18px;color:var(--text)}.mrow.ogrow small{display:block;margin-top:3px;color:var(--muted);font-size:13px;line-height:1.45}.ogp.me{color:var(--text);font-weight:700}.ogturn{color:var(--accent);font-weight:700}.ogb{flex:1;min-width:0}.mlb.ogl{margin-top:8px;padding:4px 10px}.mlb.ogl .row2{padding:5px 0}.mrow.ogrow{align-items:flex-start}.oga{background:none;border:0;color:var(--accent);font-weight:700;font-size:13px;padding:4px 0;text-transform:none;letter-spacing:0}.ogarc{margin-top:16px}.ogarc summary{color:var(--muted);font-size:14px;padding:8px 2px;cursor:pointer}.mrow.ogrow .ic,.mrow.ogrow .arr{margin-top:2px}
 .mrow.mbig{margin-top:12px;padding:16px;border-color:var(--accent);background:linear-gradient(135deg,#2c2418,var(--panel))}.mrow.mbig .ic{font-size:40px}.mrow.mbig .t{display:block;font-family:var(--serif);font-size:22px;color:var(--text);line-height:1.1}.mrow.mbig small{color:var(--muted);font-size:13.5px}.mrow.mbig .arr{font-size:26px}
 #duelInv{border-color:var(--accent);background:var(--accent);color:#1c160d;font-weight:700;animation:dpulse 1.6s infinite}#duelInv b{color:#1c160d}#duelInv .arr{color:#1c160d}
 @keyframes dpulse{50%{transform:scale(1.02)}}
@@ -3476,7 +3476,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261210104802";
+const APP_VER="20261210114031";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3764,47 +3764,79 @@ function openDuelMenu(){
   $("duelBody").querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>createDuel(b.dataset.dp));
   renderMyDuels();loadMyDuels().then(renderMyDuels);
 }
-async function loadMyDuels(){if(!DB_ON||!ME)return;MYD_T=Date.now();try{MYDUELS=await rpc("my_duels",{p_code:ME.code})||[];}catch(e){MYDUELS=[];}if(SCREEN==="home"){renderDuelRowInfo();renderOpen();}}
+async function loadMyDuels(){if(!DB_ON||!ME)return;MYD_T=Date.now();try{MYDUELS=await rpc("my_duels",{p_code:ME.code})||[];}catch(e){MYDUELS=[];}if(SCREEN==="home"){renderDuelRowInfo();renderOpen();}renderMyDuelsList();}
 function myDuelState(x){return !x.me_done?"turn":x.status==="done"?"done":"wait"}
 function renderMyDuels(){const el=$("dMine");if(!el)return;if(!MYDUELS.length){el.innerHTML="";return;}
-  const seen=store.get("vjb_duel_seen")||{};
-  el.innerHTML="<div class='mlb dlist'><h3>Dina dueller utan tid</h3>"+MYDUELS.map(x=>{const op=x.challenger===ME.id?x.opponent:x.challenger,s=myDuelState(x),k=DKIND[x.kind]||DKIND.fri;
-    const txt=s==="turn"?"Din tur!":s==="wait"?(op?"Väntar på "+pName(op):"Väntar på motståndare"):x.winner===ME.id?"🏆 Du vann":!x.winner?"🤝 Oavgjort":pName(x.winner)+" vann";
-    return "<div class='row2'>"+k.ic+" "+esc(op?pName(op):"Länk")+" <small class='mut'>· "+esc(txt)+(s==="done"&&!seen[x.code]?" 🆕":"")+"</small><button class='btn"+(s==="turn"?"":" ghost")+"' data-dc='"+esc(x.code)+"'>"+(s==="turn"?"Spela":"Visa")+"</button></div>";}).join("")+"</div>";
-  el.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>acceptDuel(b.dataset.dc));}
+  const G=duelGroups(),t=G.filter(g=>g.st==="turn").length,w=G.filter(g=>g.st==="wait").length;
+  el.innerHTML="<button class='btn ghost' id='dMineB' style='margin-top:12px'>📋 Mina dueller"+(t?" · "+t+" din tur":"")+(w?" · "+w+" väntar":"")+" ›</button>";
+  $("dMineB").onclick=openMyDuels;}
 function renderDuelRowInfo(){const r=$("duelRow");if(!r)return;const sm=r.querySelector("small");if(!sm)return;const seen=store.get("vjb_duel_seen")||{};
   const turn=MYDUELS.filter(x=>!x.me_done).length,nw=MYDUELS.filter(x=>x.status==="done"&&!seen[x.code]).length;
   sm.textContent=turn?turn+" duell"+(turn>1?"er":"")+" väntar på dig":nw?nw+" nytt resultat":"Live, Blint bokmärke, Färre ord, karta, Vem är jag? och siffror";}
-// 🏅 Pågående spel på startsidan: bara Femkampen (kind fem) från de senaste 3 dagarna med ställningen (duel_board).
-// Kopior av samma utmaning (samma utmanare/typ/frö – kräver oppna.sql som skickar verse) slås ihop till en rad.
+// ⚔️ Pågående dueller (2026-12-10): alla dueller utan tid, kopior av samma utmaning (samma utmanare/typ/frö) = en rad med topplista.
+// Startsidan: Din tur / väntar / klar senaste 2 dygnen (max 3) + "Alla ›". Rutan Mina dueller (`openMyDuels`): Din tur, Väntar, Klara, Arkiv (klara > 7 dagar).
 var MYD_T=0,OPEN_B={};
-function openGroups(){const now=Date.now(),G={},out=[];
-  for(const x of MYDUELS){if(x.kind!=="fem"||x.status==="cancelled"||now-new Date(x.created_at).getTime()>3*864e5)continue;
-    const k=x.verse!=null?x.challenger+"|"+x.kind+"|"+x.verse:x.code;if((store.get("vjb_og_hide")||[]).includes(k))continue;
-    if(!G[k]){G[k]={k,code:x.code,kind:x.kind,me_done:x.me_done,challenger:x.challenger,opp:x.opponent,n:0};out.push(G[k]);}
-    G[k].n++;if(x.opponent&&x.opponent!==ME.id)G[k].opp=G[k].opp||x.opponent;}
-  return out.slice(0,4);}
+function duelGroups(){const G={},out=[],seen=store.get("vjb_duel_seen")||{};
+  for(const x of MYDUELS){if(x.kind==="live"||x.status==="cancelled")continue;
+    const k=x.verse!=null?x.challenger+"|"+x.kind+"|"+x.verse:x.code,t=new Date(x.created_at).getTime();
+    let g=G[k];if(!g){g=G[k]={k,code:x.code,kind:x.kind,challenger:x.challenger,me_done:true,all:true,t,ppl:{},nw:false,codes:[]};out.push(g);}
+    g.codes.push(x.code);g.t=Math.max(g.t,t);
+    if(!x.me_done){g.me_done=false;g.code=x.code;}
+    if(x.status!=="done")g.all=false;
+    if(x.status==="done"&&!seen[x.code])g.nw=true;
+    const op=x.challenger===ME.id?x.opponent:x.challenger;if(op&&op!==ME.id)g.ppl[op]=g.ppl[op]||!!x.op_done;}
+  out.forEach(g=>{g.st=!g.me_done?"turn":g.all?"done":"wait";g.old=g.st==="done"&&Date.now()-g.t>7*864e5;});
+  return out;}
+function openGroups(){const hide=store.get("vjb_og_hide")||[],now=Date.now();
+  return duelGroups().filter(g=>!hide.includes(g.k)&&(g.st!=="done"||now-g.t<2*864e5)).sort((a,b)=>(a.st==="turn"?0:1)-(b.st==="turn"?0:1)||b.t-a.t);}
+function dScore(kind,v){if(v==null)return "";v=+v;if(kind==="ord")return (1000-v)+" ord";if(kind==="fri")return (1000-v)+" gissn.";if(kind==="steg")return "";return v+" p";}
+function dAgo(t){const m=Math.round((Date.now()-t)/6e4);return m<60?m+" min":m<1440?Math.round(m/60)+" tim":Math.round(m/1440)+" d";}
+function ogCard(g,home){const k=DKIND[g.kind]||DKIND.fri,b=OPEN_B[g.code];
+  if(g.st!=="done"||!g.old)if(!b||Date.now()-b.t>30000)openBoard(g.code);
+  const by=g.challenger===ME.id?"":" <span class='mut'>från "+esc(pName(g.challenger))+"</span>";
+  let B=(b&&b.L||[]).map(r=>({me:r.id===ME.id,nm:r.id===ME.id?"Du":r.name||pName(r.id),done:!!r.done,k:(r.pts||[]).length,
+    p:r.done&&r.score!=null?r.score:dgSum(r.pts),sc:r.done&&r.score!=null}));
+  const hid=!B.length;
+  if(hid)B=Object.entries(g.ppl).map(([id,d])=>({me:false,nm:pName(id),done:d,k:0,p:null}));
+  if(!B.some(r=>r.me))B.push({me:true,nm:"Du",done:g.me_done,k:0,p:null});
+  const pts=g.kind==="fem"||g.kind==="vem";
+  B.sort((x,y)=>(y.done-x.done)||((y.k>0)-(x.k>0))||((y.p||0)-(x.p||0)));
+  const nd=B.filter(z=>z.done).length;let rk=0;
+  const rows=B.map(r=>{const st=r.done?(hid?"✓":(++rk===1&&nd>1?"🥇":rk)):r.k?"⏳":"·";
+    const val=r.done?(hid?"klar":dScore(g.kind,r.p)):r.k&&pts?r.p+" p":"–";
+    return "<div class='row2"+(r.me?" me":"")+"'><span class='rk'>"+st+"</span>"+esc(r.nm)+
+      (r.done?"":" <small class='mut'>"+(r.k?"spelar":r.me?"din tur!":"inte spelat än")+"</small>")+"<b>"+esc(val)+"</b></div>";}).join("");
+  const sub=g.st==="turn"?"<small class='ogturn'>Din tur – tryck för att spela"+(hid&&nd?" · poängen syns när du spelat":"")+"</small>":
+    g.st==="done"?"<small>Klar · "+dAgo(g.t)+" sedan"+(g.nw?" · 🆕":"")+"</small>":"<small>Väntar på "+(B.length-nd)+" · "+dAgo(g.t)+" sedan</small>";
+  return "<button class='mrow ogrow' data-og='"+esc(g.code)+"'>"+(home?"<span class='ogx' data-ogx='"+esc(g.k)+"' aria-label='Dölj'>✕</span>":"")+
+    "<span class='ic'>"+k.ic+"</span><span class='ogb'><b class='t'>"+esc(k.name)+by+"</b>"+sub+
+    (B.length>1?"<div class='mlb ogl'>"+rows+"</div>":"<small>Ingen motståndare än – skicka länken</small>")+"</span><span class='arr'>›</span></button>";}
+function ogWire(el,home){el.querySelectorAll("[data-og]").forEach(b=>b.onclick=e=>{const x=e.target.closest("[data-ogx]");
+  if(x){const h=store.get("vjb_og_hide")||[];h.push(x.dataset.ogx);store.set("vjb_og_hide",h.slice(-60));toast("Dold från startsidan – finns kvar under Mina dueller",3500);renderOpen();return;}
+  const s=store.get("vjb_duel_seen")||{};s[b.dataset.og]=1;store.set("vjb_duel_seen",s);$("dlsModal").classList.remove("on");$("duelModal").classList.remove("on");acceptDuel(b.dataset.og);});}
 function renderOpen(){const el=$("openGames");if(!el)return;
   if(!DB_ON||!ME||!NEWDUEL){el.innerHTML="";return;}
   if(Date.now()-MYD_T>20000)loadMyDuels();
-  const L=openGroups();if(!L.length){el.innerHTML="";return;}
-  el.innerHTML="<div class='ogh'>🎮 Pågående spel</div>"+L.map(g=>{const k=DKIND[g.kind]||DKIND.fri,b=OPEN_B[g.code];
-    if(!b||Date.now()-b.t>30000)openBoard(g.code);
-    const by=g.challenger===ME.id?"":" <span class='mut'>från "+esc(pName(g.challenger))+"</span>";
-    const B=(b&&b.L||[]).map(r=>({id:r.id,me:r.id===ME.id,nm:r.id===ME.id?"Du":r.name||pName(r.id),done:!!r.done,k:(r.pts||[]).length,
-      p:r.done&&r.score!=null?r.score:dgSum(r.pts)}));
-    if(!B.some(r=>r.me))B.push({id:ME.id,me:true,nm:"Du",done:!!g.me_done,k:0,p:0});
-    B.sort((x,y)=>(y.done-x.done)||((y.k>0)-(x.k>0))||(y.p-x.p));
-    let rk=0;const rows=B.map(r=>{const st=r.done?(++rk===1&&B.filter(z=>z.done).length>1?"🥇":rk):r.k?"⏳":"·";
-      return "<div class='row2"+(r.me?" me":"")+"'><span class='rk'>"+st+"</span>"+esc(r.nm)+
-        (r.done?"":" <small class='mut'>"+(r.k?"spelar":r.me?"din tur!":"inte spelat än")+"</small>")+"<b>"+(r.done||r.k?r.p+" p":"–")+"</b></div>";}).join("");
-    return "<button class='mrow ogrow' data-og='"+esc(g.code)+"'><span class='ogx' data-ogx='"+esc(g.k)+"' aria-label='Dölj'>✕</span><span class='ic'>"+k.ic+"</span><span class='ogb'><b class='t'>"+esc(k.name)+by+"</b>"+
-      (!g.me_done?"<small class='ogturn'>Din tur – tryck för att spela</small>":"")+
-      (B.length>1||g.me_done?"<div class='mlb ogl'>"+rows+"</div>":"<small>Ingen har spelat än – skicka länken</small>")+"</span><span class='arr'>›</span></button>";}).join("");
-  el.querySelectorAll("[data-og]").forEach(b=>b.onclick=e=>{const x=e.target.closest("[data-ogx]");if(x){const h=store.get("vjb_og_hide")||[];h.push(x.dataset.ogx);store.set("vjb_og_hide",h.slice(-60));toast("Dold från startsidan – finns kvar under ⚔️ Duell → Dina dueller",3500);renderOpen();return;}const s=store.get("vjb_duel_seen")||{};s[b.dataset.og]=1;store.set("vjb_duel_seen",s);acceptDuel(b.dataset.og);});}
+  const L=openGroups(),all=duelGroups().length;if(!all){el.innerHTML="";return;}
+  el.innerHTML="<div class='ogh'><span>⚔️ Pågående dueller</span><button class='oga' id='ogAll'>Alla ("+all+") ›</button></div>"+
+    (L.length?L.slice(0,3).map(g=>ogCard(g,1)).join(""):"<small class='mut' style='display:block;margin:6px 2px'>Inga pågående just nu.</small>");
+  ogWire(el,1);$("ogAll").onclick=openMyDuels;}
+function openMyDuels(){if(!$("dlsModal")){const m=document.createElement("div");m.className="modal";m.id="dlsModal";m.innerHTML="<div class='sheet' id='dlsBody'></div>";document.body.appendChild(m);
+    m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-close]"))m.classList.remove("on");});}
+  $("duelModal").classList.remove("on");$("dlsModal").classList.add("on");renderMyDuelsList();
+  if(Date.now()-MYD_T>5000)loadMyDuels();}
+function renderMyDuelsList(){const el=$("dlsBody");if(!el||!$("dlsModal").classList.contains("on"))return;
+  const G=duelGroups().sort((a,b)=>b.t-a.t),sec=(t,L)=>L.length?"<div class='ogh'><span>"+t+" ("+L.length+")</span></div>"+L.map(g=>ogCard(g)).join(""):"";
+  const arc=G.filter(g=>g.old);
+  el.innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Mina dueller</h2></div>"+
+    (G.length?sec("Din tur",G.filter(g=>g.st==="turn"))+sec("Väntar på andra",G.filter(g=>g.st==="wait"))+sec("Klara",G.filter(g=>g.st==="done"&&!g.old))+
+      (arc.length?"<details class='ogarc'><summary>🗄️ Arkiv – klara för mer än en vecka sedan ("+arc.length+")</summary>"+arc.map(g=>ogCard(g)).join("")+"</details>":""):
+      "<p class='mut' style='text-align:center'>Inga dueller de senaste två veckorna.</p>")+
+    "<button class='btn' id='dlsNew' style='margin-top:14px'>⚔️ Ny duell</button><button class='btn ghost' data-close>Stäng</button>";
+  ogWire(el);$("dlsNew").onclick=()=>{$("dlsModal").classList.remove("on");openDuelMenu();};}
 function openBoard(code){const o=OPEN_B[code]||(OPEN_B[code]={t:0,L:null});if(o.busy)return;o.busy=1;o.t=Date.now();
   rpc("duel_board",{p_code:ME.code,p_duel:code}).then(b=>{o.L=Array.isArray(b)?b:[];}).catch(()=>{o.L=o.L||[];})
-    .finally(()=>{o.busy=0;o.t=Date.now();if(SCREEN==="home")renderOpen();});}
+    .finally(()=>{o.busy=0;o.t=Date.now();if(SCREEN==="home")renderOpen();renderMyDuelsList();});}
 async function createDuel(opp,kind,n){
   if(!DB_ON||!ME)return;kind=kind||DUEL_KIND;n=n||dnPick(kind);const def=DNS[kind]?DNS[kind].d:1;
   const verse=kind==="tusen"?dvSeed(16+n):n!==def&&DNS[kind]?dvSeed(n):DGK[kind]?dgSeedNew():Math.floor(Math.random()*vlen(TODAY)); // nya typer: slumpfrö; annat antal: negativt frö
