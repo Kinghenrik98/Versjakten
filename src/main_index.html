@@ -708,6 +708,48 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .clue.hid{opacity:.4;font-family:var(--sans);font-size:14px;color:var(--muted);border-style:dashed}.clue.dim{opacity:.55}
 .vinp{flex:none;border-color:var(--accent)!important}
 .vsug{display:flex;flex-wrap:wrap;gap:6px}.vsug button{border:1px solid var(--line);background:var(--cell);border-radius:999px;padding:8px 13px;font-size:15px}.vsug button:first-child{border-color:var(--accent);color:var(--accent)}
+/* 🎚️ 0 till 1000 */
+.tuq{font-family:var(--serif);font-size:24px;line-height:1.25;text-align:center;margin:4px 6px 0;text-wrap:balance}.tuq.sm{font-size:18px;color:var(--muted);margin-top:2px}
+.tunum{text-align:center;margin-top:6px;flex:none}.tunum b{display:block;font-family:var(--serif);font-size:clamp(54px,10dvh,78px);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-1px;text-shadow:0 0 28px rgba(217,165,91,.35)}
+.tunum b.tu0{color:var(--gray);text-shadow:none}.tunum small{display:block;color:var(--muted);font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+.turul{position:relative;flex:none;padding:30px 0 26px;touch-action:none;user-select:none;-webkit-user-select:none}
+.turul .tuin{position:relative;margin:0 18px;height:46px}
+.tutrk{position:absolute;inset:0;border-radius:12px;background:linear-gradient(180deg,#2e2721,#221d19);border:1px solid var(--line);overflow:hidden;box-shadow:inset 0 2px 8px #0008}
+.tutrk i{position:absolute;bottom:0;width:1px;height:9px;background:#5a4e43;transform:translateX(-.5px)}.tutrk i.m{height:15px;background:#77695a}.tutrk i.M{height:24px;width:2px;background:#9c8a73}
+.tufill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(217,165,91,.06),rgba(217,165,91,.38));border-right:2px solid var(--accent)}
+.tulb{position:absolute;top:52px;transform:translateX(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tuthumb{position:absolute;top:-14px;bottom:-14px;width:0;transform:translateX(0);pointer-events:none;z-index:3}
+.tuthumb::before{content:"";position:absolute;left:-1.5px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--text);box-shadow:0 0 10px #000a}
+.tuthumb b{position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7e8,#e9c88f 55%,#b8853f);border:2px solid #1c160d;box-shadow:0 4px 14px #000b;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#1c160d;transition:transform .15s}
+.turul.drag .tuthumb b{transform:translateX(-50%) scale(1.25)}
+.tuthumb.ghost{opacity:.35}.tuthumb.ghost b{animation:tuWig 1.6s ease-in-out infinite}
+@keyframes tuWig{0%,100%{margin-left:0}25%{margin-left:-14px}75%{margin-left:14px}}
+.tuans,.tugap{display:none}
+.tuctl{display:flex;gap:7px;flex:none}.tust{flex:1;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--cell);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.tust:active{background:#3a3129;border-color:var(--accent)}.tust.kp{flex:.8;font-size:20px}
+#tuCtl:has(.tupad){flex-direction:column}.tukv{display:flex;align-items:center;gap:8px}.tukv b{flex:1;text-align:center;font-family:var(--serif);font-size:26px;background:var(--panel);border:1.5px solid var(--accent);border-radius:10px;height:44px;display:grid;place-items:center}
+.tukv button{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--cell);font-weight:700}.tupad button{height:46px}
+.tulock{height:54px;font-size:18px;border-radius:14px;flex:none}.tulock:disabled{opacity:.4}
+/* reveal */
+.turev{text-align:center;flex:none}.tuah{font-size:12.5px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.tuabig b{font-family:var(--serif);font-size:clamp(58px,11dvh,84px);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 32px rgba(217,165,91,.45)}
+.turev .turul{padding-top:40px}.turev .tulb{opacity:.4}
+.turev .tuans{display:block;position:absolute;top:-30px;bottom:-6px;width:0;z-index:4;pointer-events:none}
+.turev .tuans::before{content:"";position:absolute;left:-1.5px;top:22px;bottom:0;width:3px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.turev .tuans b{position:absolute;left:50%;top:-2px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid var(--accent)}
+.turev .tuans span{position:absolute;left:50%;top:-24px;transform:translateX(-50%);background:var(--accent);color:#1c160d;font-weight:800;font-size:12.5px;padding:2px 7px;border-radius:7px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.turev .landed .tuans span{opacity:1}
+.turev .tugap{display:block;position:absolute;top:0;bottom:0;border-radius:6px;z-index:2;opacity:0;transition:opacity .5s}
+.turev.ex .tugap,.turev.gd .tugap{background:rgba(95,143,78,.55)}.turev.ok .tugap{background:rgba(201,164,58,.45)}.turev.bad .tugap{background:rgba(176,80,63,.5)}
+.turev .tuthumb{top:-6px}.turev .tuthumb b{width:26px;height:26px;top:auto;bottom:-14px}
+.tuverd{margin-top:2px;opacity:0;transform:translateY(8px);transition:.4s}.tuverd b{display:block;font-family:var(--serif);font-size:24px}.tuverd span{color:var(--muted);font-size:14.5px}
+.tupts{display:inline-block;margin-top:10px;font-size:22px;font-weight:800;padding:6px 18px;border-radius:999px;background:var(--cell);border:1px solid var(--line);opacity:0;transform:scale(.6);transition:.35s cubic-bezier(.3,1.6,.5,1) .15s}
+.turev.ex .tupts{background:var(--accent);color:#1c160d;border-color:var(--accent);box-shadow:0 0 26px rgba(217,165,91,.6)}.turev.gd .tupts{color:#9fd08a;border-color:var(--green)}.turev.bad .tupts{color:#d98a7a}
+.turev.in .tuverd{opacity:1;transform:none}.turev.in .tupts{opacity:1;transform:none}
+.tuinfo{margin:12px auto 0;max-width:340px;font-size:14px;color:var(--muted);line-height:1.45;opacity:0;transition:opacity .5s .35s}.tuinfo b{color:var(--text);margin-right:6px}.turev.in .tuinfo{opacity:1}
+.turev.ex .tuabig b{animation:tuPop .6s ease 1.1s}@keyframes tuPop{50%{transform:scale(1.15)}}
+.dknew{font-style:normal;font-size:9.5px;font-weight:800;background:var(--accent);color:#1c160d;border-radius:5px;padding:1px 4px;margin-left:4px;vertical-align:2px}
+
 .talq{font-family:var(--serif);font-size:26px;line-height:1.25;text-align:center;margin:6px 4px 0}
 .talnum{display:flex;align-items:center;justify-content:center;background:var(--panel);border:1.5px solid var(--accent);border-radius:14px;height:80px;flex:none}.talnum b{font-family:var(--serif);font-size:46px}
 .talpad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none}.talpad button{height:54px;border:none;border-radius:9px;background:var(--cell);font-size:22px;font-weight:600}.talpad .ok{background:var(--green)}
@@ -1258,10 +1300,11 @@ function prettyDate(s){return new Intl.DateTimeFormat("sv-SE",{weekday:"long",da
 /* ---- Supabase ---- */
 function hdr(x){const h={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};if(SUPABASE_KEY.startsWith("eyJ"))h.Authorization="Bearer "+SUPABASE_KEY;return Object.assign(h,x||{})}
 async function rpc(fn,body){
+  if(body&&body.p_kind==="tusen")body=Object.assign({},body,{p_kind:"tal"}); // 🎚️ 0 till 1000 sparas som tal (se tuSeed)
   const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:hdr(),body:JSON.stringify(body)});
   const j=await r.json().catch(()=>null);
   if(!r.ok) throw new Error((j&&j.message)||("Fel "+r.status));
-  return j;
+  return tuFix(j);
 }
 async function get(path){const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{headers:hdr()});if(!r.ok)throw new Error(r.status);return r.json()}
 
@@ -3380,7 +3423,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261210102845";
+const APP_VER="20261210103308";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3628,10 +3671,10 @@ function duelKind(){return DUEL&&DUEL.kind||"live"}
 function isFree(){return MODE==="duel"&&duelKind()==="fri"}
 /* Antal omgångar (2026-12-09). Standardantal = samma frö/vers som förut (gamla appar klarar dem).
    Annat antal → negativt frö -(q·32 + n): n = antal, q = slump. Live/Blint bokmärke: verserna = dgPick(n, 461, frö). */
-const DNS={live:{l:"Bäst av",v:[1,3,5],d:1},steg:{l:"Verser",v:[1,3,5],d:1},ord:{l:"Verser",v:[3,5,7,10],d:5},karta:{l:"Platser",v:[3,5,7,10],d:5},vem:{l:"Personer",v:[3,5,7],d:5},tal:{l:"Frågor",v:[5,7,10],d:7}};
+const DNS={live:{l:"Bäst av",v:[1,3,5],d:1},steg:{l:"Verser",v:[1,3,5],d:1},ord:{l:"Verser",v:[3,5,7,10],d:5},karta:{l:"Platser",v:[3,5,7,10],d:5},vem:{l:"Personer",v:[3,5,7],d:5},tal:{l:"Frågor",v:[5,7,10],d:7},tusen:{l:"Frågor",v:[5,10,15],d:10}};
 const DV_POOL=461; // ändras aldrig (index i data.json)
 function dvSeed(n){return -((1+Math.floor(Math.random()*67108862))*32+n)}
-function dvN(v){v=v|0;return v<0?(-v)%32:0} // 0 = standardantal
+function dvN(v){v=v|0;return v<0?((-v)%32)%16:0} // 0 = standardantal
 function duelN(d){const k=(d&&d.kind)||"live";return dvN(d&&d.verse)||(DNS[k]?DNS[k].d:1)}
 function dnPick(k){const o=store.get("vjb_duel_n")||{},n=o[k];return DNS[k]?(DNS[k].v.includes(n)?n:DNS[k].d):1}
 function dkDesc(k,n){const x=DKIND[k]||DKIND.live;n=n||(DNS[k]?DNS[k].d:1);let t=x.desc.replace("{n}",n);
@@ -3654,7 +3697,7 @@ if(!n&&DUEL&&DUEL.code===code)n=duelN(DUEL);const txt="⚔️ Jag utmanar dig ti
 function openDuelMenu(){
   const L=duelPeople(),k=DKIND[DUEL_KIND],o=DNS[DUEL_KIND],nn=dnPick(DUEL_KIND);
   $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2></div>"+
-    "<div class='dkinds'>"+Object.entries(DKIND).filter(([key])=>key!=="fri"&&key!=="fem").map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+"</b></button>").join("")+"</div>"+
+    "<div class='dkinds'>"+Object.entries(DKIND).filter(([key])=>key!=="fri"&&key!=="fem").map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+(key==="tusen"?"<i class='dknew'>NY</i>":"")+"</b></button>").join("")+"</div>"+
     (o?"<div class='dlaps dnsel' style='margin-top:10px'><span>"+o.l+"</span>"+o.v.map(v=>"<button data-dn='"+v+"' class='"+(v===nn?"on":"")+"'>"+v+"</button>").join("")+"</div>":"")+
     "<div class='died' style='text-align:center;margin:6px 0 2px'>"+esc(dkDesc(DUEL_KIND,nn))+(DUEL_KIND==="live"?"<br>Missar båda vinner den med flest poäng.":"<br>Länken skickas direkt – ni spelar var och en när ni vill. Efteråt kan du utmana fler.")+"</div>"+
     "<button class='btn' id='dLink' style='margin-top:10px'>📨 Skicka en utmaning (länk)</button>"+(DUEL_KIND==="karta"?"<button class='btn ghost' id='dMapP'>🎯 Öva ensam på kartan först</button>":"")+
@@ -3711,7 +3754,7 @@ function openBoard(code){const o=OPEN_B[code]||(OPEN_B[code]={t:0,L:null});if(o.
     .finally(()=>{o.busy=0;o.t=Date.now();if(SCREEN==="home")renderOpen();});}
 async function createDuel(opp,kind,n){
   if(!DB_ON||!ME)return;kind=kind||DUEL_KIND;n=n||dnPick(kind);const def=DNS[kind]?DNS[kind].d:1;
-  const verse=n!==def&&DNS[kind]?dvSeed(n):DGK[kind]?dgSeedNew():Math.floor(Math.random()*vlen(TODAY)); // nya typer: slumpfrö; annat antal: negativt frö
+  const verse=kind==="tusen"?dvSeed(16+n):n!==def&&DNS[kind]?dvSeed(n):DGK[kind]?dgSeedNew():Math.floor(Math.random()*vlen(TODAY)); // nya typer: slumpfrö; annat antal: negativt frö
   try{let code,cfg=null;
     if(kind==="vem"){cfg={v:4}; // nya regler: −20 p per fel namn (femkamp.sql). Saknas SQL:en → som förut.
       try{code=await rpc("create_duel",{p_code:ME.code,p_opponent:opp,p_verse:verse,p_kind:kind,p_cfg:cfg});}
@@ -3884,15 +3927,16 @@ function duelAsyncResult(){
 /* ===== Nya duelltyper (2026-12-08): 🌫️ Färre ord · 🗺️ Var hände det? · 🕵️ Vem är jag? · 🔢 Närmast vinner =====
    Alla är dueller utan tid (duel_submit, högst score vinner). DUEL.verse = slumpfrö → samma frågor för båda.
    Listorna DG_PLACES, DG_PERS och DG_TAL får bara FYLLAS PÅ SIST (index används av pågående dueller). */
-const DGK={ord:1,karta:1,vem:1,tal:1,fem:1};
+const DGK={ord:1,karta:1,vem:1,tal:1,tusen:1,fem:1};
 Object.assign(DKIND,{
   fem:{ic:"🏅",name:"Femkampen",desc:"5 olika lekar i rad – alla får samma frågor och spelar när de vill. Flest poäng vinner."},
   ord:{ic:"🌫️",name:"Färre ord",desc:"Versen kommer ett ord i taget – gissa boken med så få ord som möjligt. {n} verser, minst antal ord vinner. Spela när du vill."},
   karta:{ic:"🗺️",name:"Var hände det?",desc:"Tryck på kartan där det hände. {n} platser, poäng efter hur många km fel. Spela när du vill."},
   vem:{ic:"🕵️",name:"Vem är jag?",desc:"Ledtrådar om en bibelperson kommer en i taget – de första är riktigt svåra. Ju tidigare du gissar rätt, desto mer poäng. {n} personer. Spela när du vill."},
-  tal:{ic:"🔢",name:"Närmast vinner",desc:"Gissa en siffra – ju närmare rätt svar, desto mer poäng. {n} frågor, 20 sekunder per fråga."}});
+  tal:{ic:"🔢",name:"Närmast vinner",desc:"Gissa en siffra – ju närmare rätt svar, desto mer poäng. {n} frågor, 20 sekunder per fråga."},
+  tusen:{ic:"🎚️",name:"0 till 1000",desc:"Hur gammal blev Adam? Dra på linjalen – alla svar ligger mellan 0 och 1000. {n} frågor, 25 sekunder per fråga. Närmast vinner."}});
 if(DUEL_KIND==="fri"||DUEL_KIND==="fem"||!DKIND[DUEL_KIND])DUEL_KIND="live";
-const DG_N={ord:5,karta:5,vem:5,tal:7},DG_VPOOL=426; // Färre ord väljer bland de 426 första verserna (ändras aldrig)
+const DG_N={ord:5,karta:5,vem:5,tal:7,tusen:10},DG_VPOOL=426; // Färre ord väljer bland de 426 första verserna (ändras aldrig)
 
 // [fråga, lat, lon, plats, referens, kort rad]
 const DG_PLACES=[
@@ -4217,6 +4261,120 @@ const DG_TAL=[
  ["Hur många kapitel har Apostlagärningarna?",28,"",""],
  ["Hur många kapitel har Hesekiel?",48,"",""]
 ];
+// [fråga, svar, referens, kort rad] – alla svar 0–1000. FYLL BARA PÅ SIST (index används av pågående dueller).
+const DG_TU=[
+ ["Hur gammal blev Adam?",930,"1 Mos 5:5","Han fick sonen Set när han var 130."],
+ ["Hur gammal blev Metusalem?",969,"1 Mos 5:27","Den äldsta människan i Bibeln."],
+ ["Hur gammal blev Noa?",950,"1 Mos 9:29",""],
+ ["Hur gammal var Noa när floden kom?",600,"1 Mos 7:6",""],
+ ["Hur gammal var Noa när han fick Sem, Ham och Jafet?",500,"1 Mos 5:32",""],
+ ["Hur många år levde Noa efter floden?",350,"1 Mos 9:28",""],
+ ["Hur gammal blev Set, Adams son?",912,"1 Mos 5:8",""],
+ ["Hur gammal blev Jered – Bibelns näst äldsta?",962,"1 Mos 5:20",""],
+ ["Hur gammal blev Lamek, Noas pappa?",777,"1 Mos 5:31","Sju-sju-sju!"],
+ ["Hur gammal var Adam när Set föddes?",130,"1 Mos 5:3",""],
+ ["Hur gammal var Metusalem när han fick sonen Lamek?",187,"1 Mos 5:25",""],
+ ["Hur många år levde Enok innan Gud tog honom?",365,"1 Mos 5:23","Lika många som dagarna på ett år."],
+ ["Hur många år skulle människans dagar vara enligt 1 Mos 6?",120,"1 Mos 6:3",""],
+ ["Hur många alnar lång var Noas ark?",300,"1 Mos 6:15","En aln är knappt en halv meter – arken var ca 140 m."],
+ ["Hur många alnar bred var arken?",50,"1 Mos 6:15",""],
+ ["Hur många alnar hög var arken?",30,"1 Mos 6:15",""],
+ ["Hur många dagar hade vattnet övertaget på jorden?",150,"1 Mos 7:24",""],
+ ["Hur många människor räddades i arken?",8,"1 Pet 3:20","Noa, hans fru, tre söner och deras fruar."],
+ ["Hur många män tog Abram med sig för att rädda Lot?",318,"1 Mos 14:14",""],
+ ["Hur många rättfärdiga i Sodom började Abraham förhandla om?",50,"1 Mos 18:24","Han förhandlade ända ner till tio."],
+ ["Hur gammal var Abram när Ismael föddes?",86,"1 Mos 16:16",""],
+ ["Hur gammal var Abraham när han omskars?",99,"1 Mos 17:24",""],
+ ["Hur gammal var Abraham när Isak föddes?",100,"1 Mos 21:5",""],
+ ["Hur gammal var Sara när Isak föddes?",90,"1 Mos 17:17",""],
+ ["Hur gammal blev Sara?",127,"1 Mos 23:1",""],
+ ["Hur många sekel silver betalade Abraham för grottan i Makpela?",400,"1 Mos 23:16",""],
+ ["Hur gammal blev Abraham?",175,"1 Mos 25:7",""],
+ ["Hur gammal blev Isak?",180,"1 Mos 35:28",""],
+ ["Hur många män hade Esau med sig när han mötte Jakob?",400,"1 Mos 33:1",""],
+ ["Hur många år tjänade Jakob sammanlagt hos Laban?",20,"1 Mos 31:41","14 år för Lea och Rakel och 6 för boskapen."],
+ ["Hur många silverstycken sålde bröderna Josef för?",20,"1 Mos 37:28",""],
+ ["Hur gammal var Josef när han kom inför farao?",30,"1 Mos 41:46",""],
+ ["Hur många i Jakobs familj kom till Egypten?",70,"1 Mos 46:27",""],
+ ["Hur gammal var Jakob när han stod inför farao?",130,"1 Mos 47:9",""],
+ ["Hur gammal blev Jakob?",147,"1 Mos 47:28",""],
+ ["Hur gammal blev Josef?",110,"1 Mos 50:26",""],
+ ["Hur många år bodde Israels folk i Egypten?",430,"2 Mos 12:40",""],
+ ["Hur många TUSEN män drog ut ur Egypten?",600,"2 Mos 12:37","Ca 600 000 män – utöver kvinnor och barn."],
+ ["Hur gammal var Mose när han talade med farao?",80,"2 Mos 7:7","Aron var 83."],
+ ["Hur många palmer fanns vid oasen Elim?",70,"2 Mos 15:27","Där fanns också tolv källor."],
+ ["Hur många av Israels äldste fick gå upp på berget med Mose?",70,"2 Mos 24:9",""],
+ ["Hur många alnar lång var tabernaklets förgård?",100,"2 Mos 27:18",""],
+ ["Hur många dagar var spejarna i Kanaan?",40,"4 Mos 13:25",""],
+ ["Hur gammal blev Aron?",123,"4 Mos 33:39",""],
+ ["Hur gammal blev Mose?",120,"5 Mos 34:7",""],
+ ["Hur gammal var Kaleb när han bad om berget Hebron?",85,"Jos 14:10",""],
+ ["Hur gammal blev Josua?",110,"Jos 24:29",""],
+ ["Hur många TUSEN gick hem när Gideon lät de rädda gå?",22,"Dom 7:3","10 000 blev kvar – och till slut bara 300."],
+ ["Hur många män hade Gideon med sig i anfallet mot Midjan?",300,"Dom 7:7",""],
+ ["Hur många rävar fångade Simson?",300,"Dom 15:4",""],
+ ["Hur många män slog Simson med en åsnekäke?",1000,"Dom 15:15",""],
+ ["Hur gammal var prästen Eli när han dog?",98,"1 Sam 4:15",""],
+ ["Hur många sekel vägde spetsen på Goliats spjut?",600,"1 Sam 17:7","Ungefär 7 kilo järn."],
+ ["Hur många män samlades kring David i grottan Adullam?",400,"1 Sam 22:2",""],
+ ["Hur många sekel vägde Absaloms hår när han klippte sig?",200,"2 Sam 14:26","Ungefär 2 kilo hår!"],
+ ["Hur många hjältar räknas upp bland Davids hjältar?",37,"2 Sam 23:39",""],
+ ["Hur gammal var David när han blev kung?",30,"2 Sam 5:4",""],
+ ["Hur många år efter uttåget ur Egypten började Salomo bygga templet?",480,"1 Kung 6:1",""],
+ ["Hur många alnar långt var Salomos tempel?",60,"1 Kung 6:2",""],
+ ["Hur många år byggde Salomo på sitt eget palats?",13,"1 Kung 7:1","Templet tog sju år."],
+ ["Hur många talenter guld gav drottningen av Saba till Salomo?",120,"1 Kung 10:10",""],
+ ["Hur många lejon stod på trappan till Salomos tron?",12,"1 Kung 10:20",""],
+ ["Hur många hustrur hade Salomo?",700,"1 Kung 11:3","Dessutom 300 bihustrur."],
+ ["Hur många profeter gömde Obadja i grottor?",100,"1 Kung 18:4",""],
+ ["Hur många Baalsprofeter mötte Elia på Karmel?",450,"1 Kung 18:22",""],
+ ["Hur många krukor vatten hälldes över offret på Karmel?",12,"1 Kung 18:33–34","Fyra krukor, tre gånger."],
+ ["Hur många män åt sig mätta på Elisas tjugo kornbröd?",100,"2 Kung 4:43",""],
+ ["Hur många år lade Gud till Hiskias liv?",15,"2 Kung 20:6",""],
+ ["Hur många TUSEN i assyriernas läger slog Herrens ängel?",185,"2 Kung 19:35",""],
+ ["Hur många år regerade kung Manasse?",55,"2 Kung 21:1","Längst av alla Judas kungar."],
+ ["Hur många dagar tog det att bygga Jerusalems mur under Nehemja?",52,"Neh 6:15",""],
+ ["Hur många provinser styrde kung Ahasveros?",127,"Est 1:1","Från Indien till Kush."],
+ ["Hur många dagar visade Ahasveros upp sin rikedom?",180,"Est 1:4",""],
+ ["Hur många alnar hög var galgen som Haman byggde?",50,"Est 5:14",""],
+ ["Hur många år levde Job efter sina prövningar?",140,"Job 42:16",""],
+ ["Hur många verser har Psalm 119 – Bibelns längsta kapitel?",176,"Ps 119",""],
+ ["Hur många år är våra levnadsår enligt Psalm 90?",70,"Ps 90:10","Eller åttio, om krafterna räcker."],
+ ["Hur många psalmer finns i Psaltaren?",150,"",""],
+ ["Hur många år skulle fångenskapen i Babylon vara?",70,"Jer 25:11",""],
+ ["Hur många alnar hög var Nebukadnessars guldstaty?",60,"Dan 3:1",""],
+ ["Hur många stormän bjöd kung Belsassar på fest?",1000,"Dan 5:1","Samma kväll skrev en hand på väggen."],
+ ["Hur många satraper satte Darius över riket?",120,"Dan 6",""],
+ ["Hur många TUSEN i Nineve kunde inte skilja höger från vänster?",120,"Jona 4:11","Och dessutom mycket boskap."],
+ ["Hur många släktled räknar Matteus från Abraham till Jesus?",42,"Matt 1:17","Tre gånger fjorton."],
+ ["Jesus mättade folket med 5 bröd och 2 fiskar. Hur många HUNDRA män åt?",50,"Matt 14:21","5 000 män – utom kvinnor och barn."],
+ ["Hur många HUNDRA män åt när Jesus mättade folket med sju bröd?",40,"Matt 15:38","4 000 män."],
+ ["Hur många stora fiskar fick lärjungarna i nätet?",153,"Joh 21:11",""],
+ ["Hur många år hade mannen vid Betesda varit sjuk?",38,"Joh 5:5",""],
+ ["Hur många stadier från Jerusalem låg Emmaus?",60,"Luk 24:13","Ungefär 11 km."],
+ ["Ungefär hur många km är det mellan Betlehem och Jerusalem?",9,"","Ca 9 km fågelvägen."],
+ ["Ungefär hur många km är det fågelvägen från Nasaret till Betlehem?",110,"Luk 2:4","Vägen Josef och Maria gick var längre."],
+ ["Ungefär hur många km är det fågelvägen från Jerusalem till Jeriko?",22,"Luk 10:30","Vägen i liknelsen om den barmhärtige samariern."],
+ ["Ungefär hur många meter under havsytan ligger Döda havet?",430,"","Jordens lägsta plats på land – och den sjunker."],
+ ["Ungefär hur många km fågelvägen är det från Jerusalem till Damaskus?",215,"Apg 9","Saulus var på väg dit när han mötte Jesus."],
+ ["Hur många dagar visade sig Jesus innan han for upp till himlen?",40,"Apg 1:3",""],
+ ["Hur många var samlade när Mattias valdes till apostel?",120,"Apg 1:15",""],
+ ["Hur många HUNDRA döptes på pingstdagen?",30,"Apg 2:41","Ungefär 3 000."],
+ ["Hur många soldater, ryttare och spjutbärare skyddade Paulus på vägen till Caesarea?",470,"Apg 23:23","200 soldater, 70 ryttare och 200 spjutbärare."],
+ ["Hur många personer var ombord när Paulus led skeppsbrott?",276,"Apg 27:37",""],
+ ["Hur många slag fick Paulus varje gång judarna piskade honom?",39,"2 Kor 11:24","Fyrtio minus ett – fem gånger."],
+ ["Hur många bröder såg Jesus på en gång efter uppståndelsen?",500,"1 Kor 15:6","Mer än femhundra."],
+ ["Hur många år är som en dag för Herren?",1000,"2 Pet 3:8",""],
+ ["Hur många TUSEN beseglades enligt Uppenbarelseboken 7?",144,"Upp 7:4",""],
+ ["Hur många alnar mätte muren kring det nya Jerusalem?",144,"Upp 21:17",""],
+ ["Vilket är vilddjurets tal?",666,"Upp 13:18",""],
+ ["Hur många äldste sitter runt tronen i Uppenbarelseboken?",24,"Upp 4:4",""],
+ ["Hur många kapitel har Nya testamentet?",260,"",""],
+ ["Hur många kapitel har Gamla testamentet?",929,"","Hela Bibeln har 1 189."],
+ ["Hur många böcker finns i Bibeln?",66,"","39 i Gamla och 27 i Nya testamentet."],
+ ["Hur många kapitel har Ordspråksboken?",31,"","Ett för varje dag i månaden."],
+ ["Hur många kapitel har 1 Mosebok?",50,"",""]
+];
 const DG_TSEC=20;
 let DG=null,DG_TIM=null,FR_RAF=0,FR_CNT=null,BBX=null;
 function dgRng(seed){let a=(seed>>>0)||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
@@ -4234,6 +4392,7 @@ function dgPlan(k,seed){const N=dvN(seed)||DG_N[k];
   if(k==="karta"){const v2=dgV2(seed),n=v2?DG_PLACES.length:38,L=[],seen=new Set(),wM=Math.round(N*2/5);let w=0,il=0;
     for(const i of dgPick(n,n,seed)){const P=DG_PLACES[i],nm=P[3],isw=P[6]==="w";if(seen.has(nm))continue;if(v2&&(isw?w>=wM:il>=N-wM))continue;seen.add(nm);L.push(i);isw?w++:il++;if(L.length===N)break;}return L;}
   if(k==="vem")return dgPick(N,dgV2(seed)?DG_PERS.length:43,seed);
+  if(k==="tusen")return dgPick(N,DG_TU.length,seed);
   return dgPick(N,DG_TAL.length,seed);
 }
 function dgKey(){return "vjb_dg_"+DUEL.code}
@@ -4271,11 +4430,12 @@ function dgIntro(){const k=DG.k,x=DKIND[k];
       karta:"<ul><li>Tryck på kartan där du tror att det hände. Nyp eller använd + och − för att zooma.</li><li>100 poäng minus antal km fel.</li>"+(dgV2(DUEL.verse)?"<li>"+Math.round(DG.plan.length*2/5)+" av "+DG.plan.length+" platser är på stora kartan (🌍 Bibelns värld) – där räknas 1 p avdrag per 10 km.</li>":"")+"</ul>",
       vem:(dgV4()?"<ul><li>8 ledtrådar per person – de första är riktigt svåra.</li><li>80 p på första ledtråden, sen 10 p mindre för varje ny.</li><li class='vwarnli'>⚠️ <b>Obs! Du förlorar mycket på att gissa fel: −20 p per fel namn</b> – du kan hamna under 0. Gissa bara när du är ganska säker.</li><li>Efter varje person ser du ställningen mot de andra som kör.</li></ul>"
         :dgV3(DUEL.verse)?"<ul><li>8 ledtrådar per person – de första är riktigt svåra.</li><li>80 p på första ledtråden, sen 10 p mindre för varje ny.</li><li>Fel namn = −5 p.</li></ul>":"<ul><li>50 p på första ledtråden, sen 40, 30, 20, 10.</li><li>Fel namn = −5 p.</li></ul>"),
-      tal:"<ul><li>Exakt rätt = 100 p. Ju längre ifrån, desto färre poäng.</li><li>20 sekunder per fråga – klockan startar direkt.</li></ul>"})[k]+
+      tal:"<ul><li>Exakt rätt = 100 p. Ju längre ifrån, desto färre poäng.</li><li>20 sekunder per fråga – klockan startar direkt.</li></ul>",
+      tusen:"<ul><li>Dra på guldlinjalen – eller finjustera med <b>−10 −1 +1 +10</b> (håll inne) eller ⌨️.</li><li>Ju närmare, desto fler poäng. <b>Exakt rätt = 125 p!</b></li><li>Läs noga – ibland frågas det i <b>HUNDRA</b> eller <b>TUSEN</b>.</li><li>25 sekunder per fråga – klockan startar direkt.</li></ul>"})[k]+
     "</div><div class='sp'></div>"+(duelSide(DUEL).opId?"":"<button class='btn ghost' id='dgShr'>📨 Skicka länken</button>")+"<button class='btn' id='dgGo'>Starta</button>");
   $("dgGo").onclick=dgRound;if($("dgShr"))$("dgShr").onclick=()=>duelShare(DUEL.code,DUEL.kind);}
 function dgRound(){dgStop();if(DG.i>=DG.plan.length){dgFinish();return;}DG.cx=DG.i;const t=DG.k==="fem"?DG.ft[DG.i]:DG.k;
-  ({ord:ordRound,karta:mapRound,vem:vemRound,tal:talRound,vers:femVers,rita:femRita,bok:femBok})[t]();}
+  ({ord:ordRound,karta:mapRound,vem:vemRound,tal:talRound,tusen:tuRound,vers:femVers,rita:femRita,bok:femBok})[t]();}
 function dgNext(r){if(DG.k==="fem"){r.t=DG.ft[DG.i];r.pts=femPts(r);}DG.rs[DG.i]=r;DG.i++;DG.cur=null;dgSave();
   if((DG.k==="fem"||DG.k==="vem")&&ME&&DUEL&&DB_ON){rpc("duel_progress",{p_code:ME.code,p_duel:DUEL.code,p_pts:DG.rs.map(x=>x?x.pts|0:0)}).catch(()=>{});dgBoardLoad();}}
 function dgBtnNext(){return (DG.k==="fem"||DG.k==="vem"?"<div class='dgstand' id='dgStand'></div>":"")+"<button class='btn' id='dgNext'>"+(DG.i>=DG.plan.length?"Se resultatet →":"Nästa →")+"</button>"}
@@ -4719,12 +4879,76 @@ function talReveal(qi,r){const Q=DG_TAL[qi];
     "<div class='dgrev'><div class='dgpts'>"+(r.g==null?"⏱ Tiden tog slut · 0 p":(r.g===Q[1]?"🎯 Exakt rätt!":"Du gissade "+r.g.toLocaleString("sv-SE")+" · "+Math.abs(r.g-Q[1]).toLocaleString("sv-SE")+" ifrån")+" · "+r.pts+" p")+"</div></div><div class='sp'></div>"+dgBtnNext());
   $("dgNext").onclick=dgRound;}
 
+/* --- 🎚️ 0 till 1000 (2026-12-10, ingen SQL) ---
+   Sparas i databasen som kind "tal" med ett negativt frö där (−frö)%32 ≥ 16 (= -(q·32 + 16 + n), n = antal frågor).
+   rpc() gör om kind "tal" + sådant frö till "tusen" när data kommer in, och "tusen" till "tal" när en duell skapas.
+   Frågorna = dgPick(n, DG_TU.length, frö). Poäng: exakt = 125, annars 100 × (1 − avstånd / max(40, 0,6·svaret)). */
+const TU_SEC=25;
+function tuSeed(v){v=v|0;return v<0&&(-v)%32>=16}
+function tuFix(x){if(Array.isArray(x))x.forEach(tuFix);else if(x&&typeof x==="object"&&x.kind==="tal"&&tuSeed(x.verse))x.kind="tusen";return x}
+function tuPts(g,a){if(g==null)return 0;if(g===a)return 125;return Math.round(100*Math.max(0,1-Math.abs(g-a)/Math.max(40,a*0.6)));}
+function tuRuler(id,live){let t="";for(let v=0;v<=1000;v+=50)t+="<i class='"+(v%250===0?"M":v%100===0?"m":"")+"' style='left:"+(v/10)+"%'></i>";
+  return "<div class='turul"+(live?" live":"")+"' id='"+id+"'><div class='tuin'><div class='tutrk'><div class='tufill'></div>"+t+"</div>"+
+    [0,250,500,750,1000].map(v=>"<span class='tulb' style='left:"+(v/10)+"%'>"+(v?v.toLocaleString("sv-SE"):"0")+"</span>").join("")+
+    "<div class='tuthumb'><b></b></div><div class='tuans'><b></b><span></span></div><div class='tugap'></div></div></div>";}
+function tuRound(){
+  const qi=DG.plan[DG.i],Q=DG_TU[qi];if(!DG.cur)DG.cur={v:null,t0:Date.now(),kp:0};const c=DG.cur;let kb="";
+  dgShow(dgHead("")+"<div style='text-align:center'><div class='kick'>"+dgKick("FRÅGA")+"</div></div><div class='tuq'>"+esc(Q[0])+"</div><div class='sp' style='flex:.45'></div>"+
+    "<div class='tunum'><b id='tuV'></b><small id='tuS'>dra på linjalen</small></div>"+tuRuler("tuR",1)+
+    "<div class='tuctl' id='tuCtl'></div><div class='sp'></div><button class='btn tulock' id='tuOk'>✓ Lås svaret</button>");
+  const R=$("tuR"),inn=R.querySelector(".tuin"),th=R.querySelector(".tuthumb"),fill=R.querySelector(".tufill");
+  const draw=()=>{const has=c.v!=null;$("tuV").textContent=has?c.v.toLocaleString("sv-SE"):"?";$("tuV").classList.toggle("tu0",!has);
+    $("tuS").textContent=has?"din gissning":"dra på linjalen";th.style.left=(has?c.v/10:50)+"%";th.classList.toggle("ghost",!has);fill.style.width=(has?c.v/10:0)+"%";
+    $("tuOk").disabled=!has;const k=$("tuKV");if(k)k.textContent=kb||"–";};
+  const set=v=>{v=Math.max(0,Math.min(1000,Math.round(v)));if(v===c.v)return;c.v=v;draw();dgSave();if(navigator.vibrate&&v%100===0)try{navigator.vibrate(4)}catch(e){}};
+  const fromX=x=>{const r=inn.getBoundingClientRect();set((x-r.left)/r.width*1000);};
+  R.onpointerdown=e=>{e.preventDefault();R.setPointerCapture(e.pointerId);R.classList.add("drag");fromX(e.clientX);};
+  R.onpointermove=e=>{if(R.classList.contains("drag"))fromX(e.clientX);};
+  R.onpointerup=R.onpointercancel=()=>R.classList.remove("drag");
+  const ctl=()=>{const el=$("tuCtl");
+    if(c.kp){el.innerHTML="<div class='tukv'><b id='tuKV'></b><button data-kc='1'>Klar</button></div><div class='talpad tupad'>"+"123456789".split("").map(d=>"<button data-d='"+d+"'>"+d+"</button>").join("")+"<button data-d='x'>⌫</button><button data-d='0'>0</button><button data-d='ok' class='ok'>✓</button></div>";
+      el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const d=b.dataset.d;if(d==="ok"){if(kb!=="")set(+kb);c.kp=0;kb="";ctl();return;}
+        if(d==="x")kb=kb.slice(0,-1);else if(kb.length<4)kb=(kb+d).replace(/^0+(?=\d)/,"");if(kb!==""&&+kb>1000)kb="1000";if(kb!=="")set(+kb);else draw();});
+      el.querySelector("[data-kc]").onclick=()=>{c.kp=0;kb="";ctl();};}
+    else{el.innerHTML=[-10,-1,1,10].map(s=>"<button class='tust' data-s='"+s+"'>"+(s>0?"+":"−")+Math.abs(s)+"</button>").join("")+"<button class='tust kp' data-kp='1' aria-label='Skriv siffran'>⌨️</button>";
+      el.querySelectorAll("[data-s]").forEach(b=>{let to=0,iv=0;const s=+b.dataset.s,stop=()=>{clearTimeout(to);clearInterval(iv);};
+        b.onpointerdown=e=>{e.preventDefault();stop();set((c.v==null?500:c.v)+s);to=setTimeout(()=>{let n=0;iv=setInterval(()=>{n++;set((c.v==null?500:c.v)+s*(n>25?5:1));},60);},380);};
+        b.onpointerup=b.onpointerleave=b.onpointercancel=stop;});
+      el.querySelector("[data-kp]").onclick=()=>{c.kp=1;kb="";ctl();};}
+    draw();};
+  ctl();
+  const done=why=>{dgStop();const g=c.v,r={q:qi,g,pts:tuPts(g,Q[1])};if(why)r.to=1;dgNext(r);tuReveal(qi,r);};
+  $("tuOk").onclick=()=>{if(c.v!=null)done();};
+  const tick=()=>{const left=Math.max(0,TU_SEC-Math.floor((Date.now()-c.t0)/1000));const t=$("dgTime");if(t){t.textContent="⏱ "+left;t.classList.toggle("low",left<=5);}if(left<=0)done(1);};
+  tick();DG_TIM=setInterval(tick,250);
+}
+function tuReveal(qi,r){const Q=DG_TU[qi],a=Q[1],g=r.g,d=g==null?null:Math.abs(g-a);
+  const cls=r.pts>=100?"ex":r.pts>=75?"gd":r.pts>=40?"ok":"bad";
+  const head=g==null?"⏱ Tiden tog slut":d===0?"🎯 EXAKT RÄTT!":r.pts>=90?"🔥 Supernära!":r.pts>=75?"👏 Nära!":r.pts>=40?"Inte illa":r.pts>0?"Lite långt bort":"Oj, långt ifrån!";
+  dgShow(dgHead(dgPos())+"<div class='tuq sm'>"+esc(Q[0])+"</div>"+
+    "<div class='turev "+cls+"'><div class='tuah'>Rätt svar</div><div class='tuabig'><b id='tuA'>0</b></div>"+tuRuler("tuR2",0)+
+    "<div class='tuverd'><b>"+head+"</b><span>"+(g==null?"Du hann inte gissa · 0 p":"Du: "+g.toLocaleString("sv-SE")+(d?" · "+d.toLocaleString("sv-SE")+" ifrån":"")+(r.to?" · tiden tog slut":""))+"</span></div>"+
+    "<div class='tupts' id='tuP'>+"+r.pts+" p</div>"+(Q[2]||Q[3]?"<div class='tuinfo'>"+(Q[2]?"<b>"+esc(Q[2])+"</b>":"")+(Q[3]?"<span>"+esc(Q[3])+"</span>":"")+"</div>":"")+"</div>"+
+    "<div class='sp'></div>"+dgBtnNext());
+  $("dgNext").onclick=dgRound;
+  const R=$("tuR2"),th=R.querySelector(".tuthumb"),an=R.querySelector(".tuans"),gap=R.querySelector(".tugap"),fill=R.querySelector(".tufill");
+  fill.style.width="0";an.querySelector("span").textContent=a.toLocaleString("sv-SE");
+  if(g==null)th.style.display="none";else{th.style.left=g/10+"%";th.querySelector("b").textContent="Du";}
+  an.style.left="0%";gap.style.opacity=0;
+  const t0=performance.now(),D=1100,ease=x=>1-Math.pow(1-x,3);
+  const step=now=>{const p=Math.min(1,(now-t0)/D),e=ease(p),v=Math.round(a*e);$("tuA")&&($("tuA").textContent=v.toLocaleString("sv-SE"));an.style.left=(v/10)+"%";
+    if(p<1){FR_RAF=requestAnimationFrame(step);return;}
+    R.classList.add("landed");$("dgScr").querySelector(".turev").classList.add("in");
+    if(g!=null){const lo=Math.min(g,a),hi=Math.max(g,a);gap.style.left=lo/10+"%";gap.style.width=Math.max(.4,(hi-lo)/10)+"%";gap.style.opacity=1;}
+    if(navigator.vibrate&&r.pts>=100)try{navigator.vibrate([30,40,60])}catch(e){}};
+  FR_RAF=requestAnimationFrame(step);}
+
 /* --- resultat --- */
 function dgResult(){const rs=DG?DG.rs:(store.get("vjb_dg_"+DUEL.code)||{}).rs||[],k=DUEL.kind;
   if(k==="ord"){const n=rs.reduce((s,r)=>s+(r?r.n:0),0);return {res:{dg:1,rs,tot:n},score:Math.max(1,1000-n)};}
   const p=rs.reduce((s,r)=>s+(r?r.pts:0),0);return {res:{dg:1,rs,tot:p},score:p};}
 function dgDesc(k,r){if(!r)return "har inte spelat än";return k==="ord"?r.tot+" ord totalt":r.tot+" poäng"}
-function dgRowLbl(k,r){if(k==="fem")return femRowLbl(r);if(k==="ord"){const [b,c,v]=VERSES[r.v];return BOOKS[b].replace("Mosebok","Mos")+" "+c+":"+v}if(k==="karta")return DG_PLACES[r.p][3].replace(/ \(.*\)/,"");if(k==="vem")return DG_PERS[r.p][0];const Q=DG_TAL[r.q];return Q[0]+" Svar: "+Q[1].toLocaleString("sv-SE")}
+function dgRowLbl(k,r){if(k==="fem")return femRowLbl(r);if(k==="ord"){const [b,c,v]=VERSES[r.v];return BOOKS[b].replace("Mosebok","Mos")+" "+c+":"+v}if(k==="karta")return DG_PLACES[r.p][3].replace(/ \(.*\)/,"");if(k==="vem")return DG_PERS[r.p][0];const Q=(k==="tusen"?DG_TU:DG_TAL)[r.q];return Q[0]+" Svar: "+Q[1].toLocaleString("sv-SE")}
 function dgCell(k,r){if(!r)return "–";if(k==="fem")return femCell(r);if(k==="ord")return r.ok?r.n:"✗ "+r.n;if(k==="karta")return Math.round(r.km)+" km<small>"+r.pts+" p</small>";if(k==="vem")return r.ok?r.pts+"<small>ledtr. "+r.c+(r.w?" · "+r.w+" fel":"")+"</small>":r.pts<0?"✗ "+r.pts+"<small>"+r.w+" fel</small>":"✗";
   return (r.g==null?"–":r.g.toLocaleString("sv-SE"))+"<small>"+r.pts+" p</small>"}
 function dgBetter(k,a,b){if(!a||!b)return 0;const va=k==="ord"?-a.n:a.pts,vb=k==="ord"?-b.n:b.pts;return va>vb?1:va<vb?-1:0}

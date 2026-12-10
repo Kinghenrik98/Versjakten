@@ -542,6 +542,18 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
   ligger synligt längst ner (inte i Mer). Mer luft under menyn: `.screen` padding-bottom 76 px + safe-area, startsidan +60 px.
 - Betan borttagen: inget `beta_index.html`, `IS_BETA` = false (👥-knappen syns inte längre), versionsbytet visar bara Admin.
 
+## 2026-12-10 – 🎚️ 0 till 1000 (ny duelltyp, direkt i vanliga, ingen SQL)
+- Duellmenyn har ny typ `tusen` "0 till 1000" (märkt NY): sifferfrågor där alla svar ligger 0–1000. `DG_TU` = 111 frågor [fråga, svar, ref, rad] –
+  FYLL BARA PÅ SIST. Antal 5/10/15 (standard 10), 25 s per fråga (`TU_SEC`).
+- Spelas med guldlinjal (`tuRuler`, `tuRound`): dra/tryck på linjalen, −10 −1 +1 +10 (håll inne = upprepa, snabbare efter en stund), ⌨️ knappsats. Utan gissning
+  syns "?" och "Lås svaret" är grå. Tiden slut: har man flyttat linjalen låses det värdet, annars 0 p. Svaret (`tuReveal`): guldflaggan glider till rätt svar,
+  siffran räknas upp, stapel mellan gissning och svar (grön/gul/röd), "+88 p", ref + kort rad.
+- Poäng `tuPts`: exakt = 125, annars round(100 × (1 − avstånd / max(40, 0,6·svaret))), min 0.
+- **Ingen SQL:** sparas i databasen som kind `tal` med frö −(q·32 + 16 + n). `tuSeed(v)` känner igen det ((−v)%32 ≥ 16), `dvN` tar %16.
+  `rpc()` byter `p_kind:"tusen"` → `"tal"` på väg ut och `tuFix` gör om `tal`+sådant frö → `tusen` i allt som kommer tillbaka (get_duel, my_duels, …).
+  Därför: notisen säger "🔢 Närmast vinner – gissa siffran" och inbjudningslistan (my_duel_invites skickar inte verse) visar 🔢 Närmast vinner tills man öppnar.
+  Vill man ha en riktig egen kind: lägg till 'tusen' i `create_duel` och i `notify_function.ts` och ta bort mappningen i `rpc()`.
+
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
 - Bolla idéer och visa skisser/skärmbilder innan större ändringar.
