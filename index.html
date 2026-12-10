@@ -3423,7 +3423,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261210103308";
+const APP_VER="20261210104627";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -5154,8 +5154,20 @@ function lekMenu(){if(!ME)return;
     "<div class='mut' style='text-align:center;font-size:14px'>Spela live med kompisar – skapa ett rum och skicka länken.</div>"+
     (NEWRITA?"<button class='skcard go' id='lkRita'><b>🎨 Rita & gissa</b><small>En ritar en bibelberättelse – de andra gissar så snabbt de kan</small></button>":"")+
     lekMenuKeys().map(k=>k==="qz"?lekQzCard():"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join("")+
-    "<h4 class='skh' style='margin:14px 0 2px'>Öva ensam</h4><button class='skcard' id='lkMap'><b>🎯 Öva på kartan <span class='ovtag'>ÖVNING</span></b><small>Bara för dig – ingen motståndare, ingen tid och poängen sparas inte. Israel och Bibelns värld.</small></button>");
-  $("lkX").onclick=lekHide;$("lkFem").onclick=femBuild;if($("lkRita"))$("lkRita").onclick=()=>{lekHide();drawNew();};document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));$("lkMap").onclick=()=>{lekHide();mapPractice();};}
+    "<h4 class='skh' style='margin:14px 0 2px'>Spela ensam</h4>"+lekSoloHTML());
+  $("lkX").onclick=lekHide;lekSoloWire();$("lkFem").onclick=femBuild;if($("lkRita"))$("lkRita").onclick=()=>{lekHide();drawNew();};document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));}
+// 2026-12-10: allt från startsidans "Mer" ligger här (maraton, öva, utbildning, quiz …)
+function lekSoloHTML(){const run=store.get("vjb_mara"),best=maraBest(),qb=store.get("vjb_quiz_best"),c=(id,t,sm)=>"<button class='skcard' data-solo='"+id+"'><b>"+t+"</b><small>"+sm+"</small></button>";
+  return c("mara","🏃 Maraton",run&&!run.over&&run.n>0?"Fortsätt · "+run.n+" i rad":best?"Ditt rekord: "+best+" i rad":"Hur många verser klarar du i rad?")+
+    c("karta","🎯 Öva på kartan <span class='ovtag'>ÖVNING</span>","Ingen tid, poängen sparas inte. Israel och Bibelns värld.")+
+    c("quiz","❓ Snabbquiz","5 frågor"+(qb?" · rekord "+qb+"/5":""))+
+    c("order","🔢 Ordningen","Sätt Bibelns böcker i rätt ordning")+
+    c("week","📖 Veckans bok",esc(BOOKS[weekBook()]))+
+    c("learn","📚 Utbildning","Böckernas ordning, fakta och filmer")+
+    (NEWCHEER?c("cheer","💛 Känner du dig nere?","Tryck för ett uppmuntrande bibelord"):"");}
+function lekSoloWire(){document.querySelectorAll("#lekScr [data-solo]").forEach(b=>b.onclick=()=>{const k=b.dataset.solo;lekHide();
+  if(k==="mara")NEWHOME?openMaraLobby():go("mara");else if(k==="karta")mapPractice();else if(k==="cheer")openCheer();
+  else if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());}else if(k==="learn")go("learn");else{LEARN.tab=k;go("learn");}});}
 async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än (lek2.sql)":e.message,3500);}}
 async function lekJoin(c,quiet){try{c=await rpc("lek_join",{p_code:ME.code,p_room:c});lekOpen(c);}catch(e){if(/finns inte|gått ut|fullt/i.test(e.message))store.del("vjb_lek");if(!quiet)toast(e.message,3000);}}
 // komma tillbaka till rummet (sparas lokalt i 6 h, som Rita & gissa)
@@ -7153,8 +7165,8 @@ function home4(){
   const kb=$("moreRow").querySelector("[data-more='kids']");if(kb)kb.remove();
   const ir=$("installRow");ir.classList.add("inst4");ir.style.display=isApp()?"none":"";
   ir.innerHTML="<span class='ic'>📲</span><span><b>Installera appen</b><br><small class='mut'>Egen ikon på hemskärmen – tar 30 sekunder</small></span><span class='arr'>›</span>";
-  $("moreBtn4").style.display="";$("moreBtn4").textContent=HOME_MORE?"Mindre ▴":"Mer: maraton, utbildning, 💛 … ▾";
-  M.style.display=HOME_MORE?"":"none";
+  // 2026-12-10: inget "Mer" på startsidan – maraton, utbildning m.m. ligger i 🎲 Lekar, notiser/församling i Jag
+  $("moreBtn4").style.display="none";M.style.display="none";
 }
 $("duo4d").onclick=()=>$("duelRow").click();
 $("duo4l").onclick=()=>$("lekRow").click();
@@ -7179,10 +7191,11 @@ function renderStats(){
   html+="<button class='mrow' id='jBoard' style='margin-top:22px'><span class='ic'>🏆</span><span><b style='color:var(--text)'>Topplista</b><br><small class='mut'>Hela Sverige, församlingar, maraton</small></span><span class='arr'>›</span></button>";
   html+="<button class='mrow' data-go='mystats'><span class='ic'>📊</span><span><b style='color:var(--text)'>Statistik</b><br><small class='mut'>Märken, bibelresa, träffsäkerhet</small></span><span class='arr'>›</span></button>";
   html+="<button class='mrow' data-go='profile'><span class='ic'>🎨</span><span><b style='color:var(--text)'>Ändra profil och figur</b></span><span class='arr'>›</span></button>";
+  if(NEWAPP&&pushSupported())html+="<button class='mrow' id='jPush'><span class='ic'>🔔</span><span><b style='color:var(--text)'>Notiser</b><br><small class='mut'>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span><span class='arr'>›</span></button>";
   html+="<div style='height:14px'></div>"+INVITE_BTN;
   $("statsBody").innerHTML=html;
   $("jNew").onclick=()=>{$("newGroupName").value="";GPICK=GEMOJIS[0];$("grpEmo").innerHTML=GEMOJIS.map(e=>"<button data-e='"+e+"' class='"+(e===GPICK?"on":"")+"'>"+e+"</button>").join("");$("createModal").classList.add("on");};
-  $("jBoard").onclick=()=>{BOARD.back="stats";go("board");};
+  $("jBoard").onclick=()=>{BOARD.back="stats";go("board");};if($("jPush"))$("jPush").onclick=openPush;
   $("jJoin").onclick=()=>{$("joinCode").value="";$("joinModal").classList.add("on");setTimeout(()=>$("joinCode").focus(),50);};
 }
 $("statsBody").addEventListener("click",e=>{const b=e.target.closest("[data-jgrp]");if(!b)return;GRP_BACK="stats";openGroup(+b.dataset.jgrp,"verses");});
