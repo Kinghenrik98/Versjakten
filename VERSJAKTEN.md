@@ -579,6 +579,7 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
   I duellmenyn ersätter knappen "📋 Mina dueller · 1 din tur · 2 väntar ›" gamla listan "Dina dueller utan tid".
 - Kort (`ogCard`): topplista ur `duel_board` (`openBoard`, var 30:e s). Innan man själv spelat ger duel_board [] för andra typer än vem/fem → bara
   "✓ klar"/"inte spelat än", inga poäng. Poängtext `dScore`: ord → "N ord", fri → "N gissn.", steg → ingen siffra, övriga "N p".
+- Egna utmaningar utan motståndare (länken aldrig skickad/öppnad, `lone` i `duelGroups`): bara den senaste visas (startsidan, Mina dueller och "Alla (N)"). Dueller med motståndare visas alltid för båda.
 - `my_duels` ger bara 14 dagar (30 rader) → arkivet visar 7–14 dagar gamla. Längre arkiv kräver SQL.
 - Publicerat från Henriks Chrome (Claude i Chrome, GitHubs upload-sida) – direkt git-push från molnet nekas.
 
