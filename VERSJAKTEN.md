@@ -402,7 +402,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - `femkamp.sql` (innehåller också `duel_submit` från duell5.sql): kolumner `duels.cfg`, `c_prog`, `o_prog`; `create_duel(..., p_cfg)` (kind `fem`),
   `get_duel` (= duell7 + `cfg`), `duel_clone` (tar med cfg/c_prog), `duel_progress`, `duel_board`, `fem_sketch`, `sketch_get`. Utan SQL:en:
   Femkampen säger "inte igång än", Vem är jag? blir som förut och ställningen visar bara dig.
-- Live-version av Femkampen (alla samtidigt i ett Lekar-rum, samma lekskärmar) – planerad till kvällen 2026-12-09.
+- Live-version av Femkampen: byggd 2026-12-10, se ⚡ Femkampen live nedan.
 
 ## 2026-12-09 – Reklam på startsidan (direkt i vanliga, ingen flagga)
 - Längst ner på startsidan (`#homeAds`, `renderHomeAds`, ovanför "Klistra in inbjudningslänk"): rubrik "ANNONSER · EXEMPEL" + en liten svep-rad
@@ -489,6 +489,16 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   Klar vers → remsan blinkar och visar "↑ 2:a · +80 p" i 4,5 s (`STRIP.last`). Tryck på remsan → hela listan (`openStand`).
   Andras poäng hämtas (`standFetch`) när en vers laddas/klaras (högst var 20:e s), var 45:e s och när appen kommer tillbaka.
 
+## 2026-12-10 – ⚡ Femkampen live (direkt i vanliga, `lek3.sql`)
+- Lekar-menyn: kortet "⚡ Femkampen live" (`#lkFemL` → `lekNew("fem")`) direkt under 🏅 Femkampen. Lekar-rum med game `fem` (`LEKAR.fem`), länk `?lek=KOD`.
+- Lobby (`fmlRender`): värden väljer 5 lekar (Byt › / 🎲 Slumpa / ↺ Standard, `d.s`, sparas i `vjb_fem_s`), minst 2 spelare (admin/testare ensam).
+- Start (`fmlStart`): `fem_sketch` + `femMake` → `d.cfg` (samma frågor för alla), `d.seed` = frö för Vem är jag?. Per lek j: fas `pre` (nästa lek + ställningen, 6 s första / `FML_PRE`=9 s)
+  → fas `play` (tidsgräns `FML_SEC`: vers/karta/bok/vem 120 s, ord 100, rita 80, tal 32). Spelas i `#dgScr` (klass `fml`, z-index 73) med duellmotorn via ett låtsas-`DUEL` med `live:1`
+  (`fmlEnsure`/`fmlPlay`); `dgNext` → `fmlSend` (lek_move `{j,pts,fin}` efter varje fråga, så halvklara lekar räknas), `dgRound` lämnar när leken är slut (`fmlLeave`), ✕ = tillbaka till rummet
+  ("▶ Fortsätt leken"), klockan i duellhuvudet (`#fmlClk`). Klar → "🏆 Se ställningen" / "✓ Klar · +X p – väntar på …".
+- Värden (`fmlNext`): går vidare när alla online har `fin` (+2,5 s) eller tiden är slut; summerar i `d.tot` / `d.tab` (poäng per lek) + `p_add` (servern klipper ±100). Resultat: tabell per spelare med poäng per lek, "Spela igen" behåller lekarna.
+- Utan `lek3.sql`: "Leken är inte igång än (lek3.sql)". Testat i headless Chrome med låtsasrum (lobby → pre → play → ställning → nästa lek → resultat).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -520,7 +530,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `duel_progress`, `duel_board`, `fem_sketch`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`), `namn_login.sql` (login_name – logga in med namn, körd 2026-12-10), `tusen.sql` (my_duel_invites + verse, körd 2026-12-10)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`), `namn_login.sql` (login_name – logga in med namn, körd 2026-12-10), `tusen.sql` (my_duel_invites + verse, körd 2026-12-10), `lek3.sql` (leken 'fem' = Femkampen live, 2026-12-10)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
