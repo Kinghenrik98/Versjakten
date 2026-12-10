@@ -383,6 +383,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 #lekScr.qzplay .qzopts button.on{background:linear-gradient(180deg,#ffc061,#e07a00);border-color:#ffe0a8;color:#2a1500;box-shadow:0 0 0 2px rgba(255,192,97,.35),0 3px 12px rgba(224,122,0,.45)}
 #lekScr.qzplay .qzopts button.on b{color:#2a1500}
 #lekScr.qzplay .qzopts button:disabled{opacity:.3}
+#lekScr.qzplay .qzopts.qzrd button:disabled{opacity:.6}
 #lekScr.qzplay .qzopts button:active{transform:scale(.97)}
 #lekScr.qzplay .qzopts .lkres{min-height:60px}
 #lekScr.qzplay .qzopts .lkres.ok{background:linear-gradient(180deg,#3ccf6a,#1b7a36);border-color:#a6f5bb}
@@ -5413,9 +5414,9 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
   const card="<div class='lkcard'>"+esc(Q[0])+"</div>";
   if(d.phase==="ask"){const inGame=d.alive.includes(me),pk=LEK.pick[d.step],ff=LEK.ff&&LEK.ff[d.step],canFF=inGame&&!ff&&!d.used.includes(me),rd=d.go&&lkNow()<d.go,td=q3dOk();if(rd)LEK.readUntil=d.go;
     const pop=!rd&&LEK.qzPop!==d.step;if(!rd)LEK.qzPop=d.step;
-    const opts=rd?"<div class='qzwait'><b>🎙️ Anton läser frågan…</b><small>Alternativen kommer när klockan startar</small></div>":
+    const opts=rd?"<div class='lkopts qzopts qzrd'>"+[0,1,2,3].map(k=>"<button disabled><b>"+QZ_L[k]+"</b><span></span></button>").join("")+"</div>":
       "<div class='lkopts qzopts"+(pop?" pop":"")+"'>"+d.opts.map((o,k)=>"<button data-o='"+k+"' style='--i:"+k+"' class='"+(pk===k?"on":"")+"'"+(!inGame||(ff&&d.half.includes(k))?" disabled":"")+"><b>"+QZ_L[k]+"</b><span>"+esc(o)+"</span></button>").join("")+"</div>";
-    const hint=!inGame?"👀 Du är ute – titta på hur det går!":td?"":rd?"":pk!=null?"✓ Låst – du kan byta tills tiden är slut.":"Svara snabbt – ju snabbare, desto fler poäng!";
+    const hint=!inGame?"👀 Du är ute – titta på hur det går!":rd?"🎙️ Anton läser frågan – svaren kommer när klockan startar":td?"":pk!=null?"✓ Låst – du kan byta tills tiden är slut.":"Svara snabbt – ju snabbare, desto fler poäng!";
     return (td?"":qzLad(d)+card)+opts+(rd||!inGame?"":canFF?"<button class='btn ghost' id='qzFF'>✂️ 50/50 <small style='font-weight:400;opacity:.7'>· en gång per spel</small></button>":"<button class='btn ghost' disabled style='opacity:.45'>✂️ 50/50 <small style='font-weight:400'>· använd</small></button>")+
       (hint?"<div class='skhint'>"+hint+"</div>":"");}
   if(d.phase==="show"){const inGame=d.alive.includes(me),wasIn=inGame||(d.outNow||[]).includes(me),mine=d.picks[me];
@@ -6709,12 +6710,11 @@ function q3dScreen(s){const Z=Q3D,d=s.data||{},g=Z.qt.g,w=1280,h=560;if(s.status
   g.font="800 28px "+Q3F;const pw=g.measureText(LV[0]).width+44,px=w-52-pw;g.fillStyle=LV[1];q3dRR(g,px,42,pw,46,23);g.fill();g.fillStyle="#fff";g.textAlign="center";g.fillText(LV[0],px+pw/2,66);
   
   /* frågan */
-  const qy=rd?104:94,qh=rd?352:162,qx=40,qw=w-80;const pg=g.createLinearGradient(0,qy,0,qy+qh);pg.addColorStop(0,"#16358c");pg.addColorStop(1,"#081a55");
+  const qy=94,qh=162,qx=40,qw=w-80;const pg=g.createLinearGradient(0,qy,0,qy+qh);pg.addColorStop(0,"#16358c");pg.addColorStop(1,"#081a55");
   g.fillStyle=pg;q3dRR(g,qx,qy,qw,qh,26);g.fill();g.save();q3dRR(g,qx,qy,qw,qh,26);g.clip();g.fillStyle="rgba(255,255,255,.07)";g.fillRect(qx,qy,qw,qh*.45);g.restore();
   g.lineWidth=5;g.strokeStyle="#7fb2ff";q3dRR(g,qx,qy,qw,qh,26);g.stroke();
-  let f=rd?78:60,ls;const maxL=rd?4:3;for(;f>=30;f-=2){g.font="700 "+f+"px "+Q3F;ls=q3dWrap(g,Q[0],qw-90);if(ls.length<=maxL&&ls.length*f*1.2<=qh-36)break;}
+  let f=60,ls;const maxL=3;for(;f>=30;f-=2){g.font="700 "+f+"px "+Q3F;ls=q3dWrap(g,Q[0],qw-90);if(ls.length<=maxL&&ls.length*f*1.2<=qh-36)break;}
   g.textAlign="center";g.fillStyle="#fff";const lh=f*1.2,y0=qy+qh/2-(ls.length-1)*lh/2;ls.forEach((l,i)=>g.fillText(l,w/2,y0+i*lh));
-  if(rd){g.font="600 30px "+Q3F;g.fillStyle="#9fb6ff";g.fillText("Svarsalternativen kommer när klockan startar",w/2,qy+qh+50);Z.qt.t.needsUpdate=true;return;}
   /* alternativen (2×2, sexkanter med linje genom raden som i tv) */
   const AW=560,AH=104,ax=[60,660],ay=[284,404];g.lineWidth=4;g.strokeStyle="rgba(127,178,255,.7)";ay.forEach(y=>{g.beginPath();g.moveTo(24,y+AH/2);g.lineTo(w-24,y+AH/2);g.stroke();});
   d.opts.forEach((o,i)=>{const x=ax[i%2],y=ay[Math.floor(i/2)],gone=!show&&ff&&d.half.includes(i),mineP=show&&d.picks&&d.picks[ME.id]===i;
@@ -6725,7 +6725,7 @@ function q3dScreen(s){const Z=Q3D,d=s.data||{},g=Z.qt.g,w=1280,h=560;if(s.status
     g.save();hex();g.clip();g.fillStyle="rgba(255,255,255,"+(st==="gone"?0:.1)+")";g.fillRect(x,y,AW,AH*.46);g.restore();hex();g.lineWidth=5;g.strokeStyle=SC[2];g.stroke();
     if(st==="ok"||st==="pick"){g.save();g.shadowColor=SC[2];g.shadowBlur=26;hex();g.stroke();g.restore();}
     const dk=st==="pick";g.textAlign="left";g.font="46px "+Q3A;g.fillStyle=st==="gone"?"#3a4570":dk?"#2a1500":"#ffd23f";g.fillText(QZ_L[i]+":",x+54,y+AH/2+2);
-    if(!gone){const tx=String(o);q3dFitFont(g,tx,AW-170,46,24,"700",Q3F);g.fillStyle=dk?"#2a1500":"#fff";g.fillText(tx,x+118,y+AH/2+2);}});
+    if(!gone&&!rd){const tx=String(o);q3dFitFont(g,tx,AW-170,46,24,"700",Q3F);g.fillStyle=dk?"#2a1500":"#fff";g.fillText(tx,x+118,y+AH/2+2);}});
   Z.qt.t.needsUpdate=true;}
 function q3dAim(p,t){const Z=Q3D;Z.tPos.copy(p);const d=t.clone().sub(p);Z.tYaw=Math.atan2(d.x,d.z);Z.tPitch=Math.asin(d.y/d.length());}
 function q3dZoom(id){const T=THREE,Z=Q3D,P=Z.pods[id];if(!P)return;const h=new T.Vector3();P.p.userData.head.getWorldPosition(h);
