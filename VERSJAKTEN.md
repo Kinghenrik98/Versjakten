@@ -462,6 +462,16 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   Båda kräver två tryck (`drawSkip`) → `draw_skip` (rita10.sql): raderar rundans drag och går till nästa tecknare utan visning.
   Utan SQL:en: i ritfasen `draw_finish` (visar svaret), i välj-fasen en toast.
 
+## 2026-12-10 – Rita & gissa: 72 nya berättelser (direkt i vanliga, ingen SQL)
+- `RSTORY`/`RSTORY_BOOK` index 72–143 (regnbågen, Lots hustru, Jakob brottas, manna, vatten ur klippan, jättedruvorna, Arons stav, Gideons fäll,
+  Simsons rävar, Jonatans pilar, David dansar, änkans olja, Mordokai på hästen, Nehemjas mur, myran, glödande kolet, örnar, krukmakaren, torra ben,
+  plogbillar, Gabriel, herdarna, gräshoppor, frestelsen, bergspredikan, liljorna, bjälken, tullhuset, såningsmannen, tio jungfrur, Judas kyss,
+  Pilatus, Jairus dotter, Bartimaios, änkans skärv, Marta & Maria, fåret, myntet, tio spetälska, Getsemane, Emmaus, piskan i templet, Nikodemus,
+  Betesda, vinstocken, törnekronan, Tomas, frukost på stranden, etiopiern, korgen genom muren, Petrus duk, Lydia, Eutychos, vapenrustningen,
+  dörren i Upp 3:20, pärlportarna m.fl.). Alla referenser kontrollerade mot `counts` i data.json (engelsk versnumrering, t.ex. 1 Sam 24:4).
+- `rsPick`: 0–35 sist (+4), 36–71 (`RS_NEW`=72) lite efter (+0,5), 72+ först.
+- Idé (ej byggt, skärmbild visad 2026-12-10): eget litet bokstavstangentbord (QWERTY+ÅÄÖ, ⌫, Gissa) i skriv-läget så telefonens tangentbord inte täcker teckningen.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
