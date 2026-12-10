@@ -3476,7 +3476,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261210114031";
+const APP_VER="20261210132419";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3786,7 +3786,10 @@ function duelGroups(){const G={},out=[],seen=store.get("vjb_duel_seen")||{};
     if(x.status==="done"&&!seen[x.code])g.nw=true;
     const op=x.challenger===ME.id?x.opponent:x.challenger;if(op&&op!==ME.id)g.ppl[op]=g.ppl[op]||!!x.op_done;}
   out.forEach(g=>{g.st=!g.me_done?"turn":g.all?"done":"wait";g.old=g.st==="done"&&Date.now()-g.t>7*864e5;});
-  return out;}
+  // Egna utmaningar som ingen gått med i (länken aldrig skickad/öppnad): visa bara den senaste (2026-12-10).
+  const lone=g=>g.challenger===ME.id&&!Object.keys(g.ppl).length;let nl=null;
+  out.forEach(g=>{if(lone(g)&&(!nl||g.t>nl.t))nl=g;});
+  return out.filter(g=>!lone(g)||g===nl);}
 function openGroups(){const hide=store.get("vjb_og_hide")||[],now=Date.now();
   return duelGroups().filter(g=>!hide.includes(g.k)&&(g.st!=="done"||now-g.t<2*864e5)).sort((a,b)=>(a.st==="turn"?0:1)-(b.st==="turn"?0:1)||b.t-a.t);}
 function dScore(kind,v){if(v==null)return "";v=+v;if(kind==="ord")return (1000-v)+" ord";if(kind==="fri")return (1000-v)+" gissn.";if(kind==="steg")return "";return v+" p";}
