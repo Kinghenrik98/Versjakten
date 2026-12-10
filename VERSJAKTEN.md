@@ -481,6 +481,14 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   låtsas-Supabase), gul etikett "⭐ Roligast tillsammans", röd etikett "📺 TV-STUDIO I 3D". Bilden döljs om den inte laddas.
 - 📜 Tidslinjen visas inte längre i menyn (koden/`LEKAR.tid` finns kvar så gamla rum går att spela klart). Startsidans Lekar-text följer samma lista.
 
+## 2026-12-10 – 🏆 Ställningsremsa i spelvyn (direkt i vanliga, ingen SQL)
+- `#standStrip` under `#rounds` i dagens/gruppens verser (`stripOn()`: MODE day|group; 🏆-knappen döljs där, finns kvar i maraton).
+  Namnbubblor (förnamn + poäng idag) för alla i gruppen (även de som inte spelat, 0 p), sorterade; utan grupp Hela Sverige idag.
+  Tunt streck i 5 delar under varje bubbla: grön = klar vers, guld = din pågående, grå = ej spelad; ✓ när alla klara (`stripRows`/`stripRender`).
+  Din bubbla "Du" ligger fast till höger (sticky) – fler personer → svep. Raden under: `standGap` ("Du är 4:a · 90 p efter Valter").
+  Klar vers → remsan blinkar och visar "↑ 2:a · +80 p" i 4,5 s (`STRIP.last`). Tryck på remsan → hela listan (`openStand`).
+  Andras poäng hämtas (`standFetch`) när en vers laddas/klaras (högst var 20:e s), var 45:e s och när appen kommer tillbaka.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
