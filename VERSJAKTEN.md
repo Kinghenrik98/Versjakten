@@ -529,6 +529,9 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 - 📲 Installera appen (`s-install`, `openInstall(os)`/`renderInstall`): Android/iPhone (förvald efter telefonen), steg (samma texter som hemskärmsnotisen) + "📋 Kopiera länken",
   "📲 Installera nu" om Chrome erbjuder det, sist röd ruta "Viktigt när appen funkar: logga ut här" + knapp → loggar ut i webbläsaren och visar "Öppna Versjakten från hemskärmen och skriv ditt namn".
   OBS Android: appen delar lagring med Chrome, så utloggningen loggar ut appen också – då skriver man bara namnet igen. Hemskärmsnotisen (`APPINTRO`) visas först efter 3 besök (`vjb_visits`) och knapparna går till installationssidan.
+- Startsidan, efterjustering samma dag: ⚔️ INBJUDNINGAR TILL DUELL (`#invBox4`, `renderInvBox`, alla i `DUEL_INV`, max 5, visas bara när det finns några) direkt under verskortet;
+  gamla `#duelInv`-raden dold. Pågående spel har ✕ (`.ogx`) som döljer raden på startsidan (`vjb_og_hide`, nyckel challenger|kind|verse). Annonserna (`#homeAds`)
+  ligger synligt längst ner (inte i Mer). Mer luft under menyn: `.screen` padding-bottom 76 px + safe-area, startsidan +60 px.
 - Betan borttagen: inget `beta_index.html`, `IS_BETA` = false (👥-knappen syns inte längre), versionsbytet visar bara Admin.
 
 ## Önskemål om arbetssätt
