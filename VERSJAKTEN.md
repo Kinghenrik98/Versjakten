@@ -527,7 +527,7 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
   `afterLogin(msg)` = gemensamt efter inloggning (lek/rita/duell/spela-länkar). Inbjudnings-rutan `invGate` visas inte längre (namnet räcker). Utloggning frågar inte om kod (utom admin).
 - 🏠 Startsidan (`HOME4`, `home4()` sist i `renderHome`, flyttar om elementen): "Hej Ulf! 🔥 5 dagar i rad" → verskort (`#playCard`: grupp/dagens vers, versens text, 5 staplar för gruppen,
   knapp "Spela vers 3 av 5 →" / "Se dagens resultat →") → duellinbjudan + pågående spel → ⚔️ Duell / 🎲 Lekar som två rutor (`#duo4`, klickar på gamla `duelRow`/`lekRow`)
-  → 🧸 Versjakten för barn (`#kidsRow4`) → 📲 Installera appen (streckad, dold i appen) → "Mer ▾" (`#homeMore4`: maraton, Sist kvar, 💛, Mer att göra, 📚 Utbildning, notiser, församling, tips, annonser, klistra in länk).
+  → 🧸 Versjakten för barn (`#kidsRow4`) → 📲 Installera appen (streckad, dold i appen) → ("Mer ▾" borttaget 2026-12-10, se nedan).
   Streak-raden, veckoremsan och testraden är dolda.
 - 👤 Jag (`renderStats`): figur, namn, ort/församling, 🔥 + totalpoäng, MINA GRUPPER (tryck → gruppsidan, ← tillbaka till Jag via `GRP_BACK`), ＋ Ny grupp / 🔗 Gå med,
   📊 Statistik (ny skärm `s-mystats`, `renderMyStats` = gamla statistiken), 🎨 Ändra profil och figur, Bjud in fler. Admin ser Admin-länken överst.
@@ -554,6 +554,13 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
   Därför: notisen säger "🔢 Närmast vinner – gissa siffran" och inbjudningslistan (my_duel_invites skickar inte verse) visar 🔢 Närmast vinner tills man öppnar.
   `tusen.sql` (my_duel_invites skickar också verse) rättar inbjudningslistan – körs av Henrik via länk 2026-12-10.
   Vill man ha en riktig egen kind: lägg till 'tusen' i `create_duel` och i `notify_function.ts` och ta bort mappningen i `rpc()`.
+
+## 2026-12-10 – "Mer" borta från startsidan (direkt i vanliga, ingen SQL)
+- Startsidan har inte längre "Mer ▾" (`#moreBtn4`/`#homeMore4` döljs i `home4()`). Annonserna ligger kvar längst ner.
+- 🎲 Lekar-menyn har rubriken "Spela ensam" (`lekSoloHTML`/`lekSoloWire`, `data-solo`): 🏃 Maraton (`openMaraLobby`), 🎯 Öva på kartan, ❓ Snabbquiz,
+  🔢 Ordningen, 📖 Veckans bok, 📚 Utbildning, 💛 Känner du dig nere?.
+- 🔔 Notiser ligger i Jag (`#jPush` → `openPush`, bara om telefonen klarar push). Församling ändras via "Ändra profil". Kärnbibeln-tipset och
+  Sist kvar-kortet (finns i Lekar) visas inte längre på startsidan.
 
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
