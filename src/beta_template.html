@@ -850,6 +850,44 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
 .instWarn{background:#3a1d17;border:2px solid var(--red);border-radius:14px;padding:13px;margin-top:14px;font-size:14.5px;line-height:1.4}.instWarn b{font-size:16px;display:block;margin-bottom:3px}
 .instOut{background:var(--red);color:#fff;border:none;width:100%;height:50px;border-radius:12px;font-weight:800;font-size:16px;margin:10px 0 20px}
 .instDone{text-align:center;margin-top:40px;font-size:16px;line-height:1.5}.instDone h2{font-family:var(--serif)}
+/* 📺 TV-läge (2026-12-11) */
+.tvj4{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px;flex:none}
+.tvj4 .ic{font-size:24px}.tvj4 .t{flex:1;min-width:0;line-height:1.2}.tvj4 .t b{display:block;font-size:14.5px}.tvj4 .t small{color:var(--muted);font-size:12px}
+.tvj4 input{width:86px;flex:none;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font:700 17px var(--sans);letter-spacing:.12em;text-align:center;text-transform:uppercase}
+.tvj4 .go{flex:none;padding:10px 12px;border-radius:10px;border:0;background:var(--green,#3a8f4a);color:#fff;font-weight:700}
+body.tvmode #lekScr{padding:2.2vh 3vw}
+body.tvmode #lekScr.tvz>*:not(.tvcodeS):not(.tvsb):not(.tvbar){width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+body.tvmode .fmlr .lg i{white-space:nowrap}
+body.tvmode #lekScr.tvz>*:not(.q3dslot):not(.tvsb):not(.tvbar):not(.tvcodeS){zoom:1.35}
+body.tvmode #lekScr.tvz .q3dslot{height:52vh;max-width:1200px}
+.tvlob{display:flex;gap:3.5vw;align-items:flex-start;width:100%;max-width:1600px;margin:0 auto}
+.tvjoin{flex:0 0 36%;position:sticky;top:0;text-align:center;background:linear-gradient(180deg,#1d3f9e,#0a1a4e);border:3px solid #ffd23f;border-radius:26px;padding:3vh 2vw;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.tvjoin .tvk{font-weight:800;letter-spacing:.08em;font-size:clamp(16px,1.6vw,26px);color:#ffd23f}
+.tvqr{margin:2vh auto 1.2vh;width:min(24vw,38vh);aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;box-sizing:border-box}
+.tvqr img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.tvor{opacity:.8;font-size:clamp(14px,1.3vw,22px)}
+.tvurl{font-weight:800;font-size:clamp(16px,1.7vw,30px);margin:.3vh 0}
+.tvcode{font:400 clamp(56px,8vw,140px)/1.05 Anton,Impact,"Arial Black",sans-serif;letter-spacing:.14em;color:#ffd23f;margin:1vh 0 .6vh;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.tvn{font-size:clamp(15px,1.4vw,24px);opacity:.9}
+.tvmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;zoom:1.08}.tvmain #lkInv{display:none}
+.tvhome{width:100%;max-width:620px;margin:4vh auto 0;display:flex;flex-direction:column;gap:12px;zoom:1.35}
+.tvhome .tvlogo{font:400 46px/1.1 Anton,Impact,"Arial Black",sans-serif;text-align:center;color:#ffd23f}
+.tvhome p{text-align:center;margin:0 0 6px}
+.tvhelp{color:var(--muted);text-align:center;font-size:14px;margin-top:8px}.tvhelp kbd{border:1px solid var(--line);border-radius:5px;padding:0 6px;background:var(--cell)}
+.tvbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:22px 3vw 18px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(3,6,22,.88) 38%);color:#fff;text-align:center}
+.tvtip{font-size:clamp(20px,2.2vw,36px);font-weight:800;text-shadow:0 2px 8px #000}
+.tvwho{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.tvwho span{padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-size:clamp(14px,1.3vw,22px);font-weight:600}
+.tvwho span.ok{background:#2a9d52}.tvwho .tvcnt{background:none!important;font-weight:800;color:#ffd23f}
+.tvans{font-size:clamp(18px,2vw,32px);font-weight:600}.tvans small{display:block;opacity:.8;font-size:.6em;margin-top:3px}
+.tvbar .skhint{color:#fff;font-size:clamp(14px,1.4vw,22px);background:none}
+.tvsb{position:fixed;right:2vw;top:13vh;z-index:7;background:rgba(5,12,40,.85);border:2px solid #ffd23f;border-radius:18px;padding:10px 18px;min-width:min(22vw,300px);color:#fff;font-size:clamp(14px,1.4vw,22px)}
+.tvsb .h{font-weight:800;color:#ffd23f;margin-bottom:4px}.tvsb div:not(.h){display:flex;gap:10px;padding:3px 0}.tvsb i{width:28px;font-style:normal;opacity:.75}.tvsb span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvcodeS{position:fixed;right:12px;bottom:8px;z-index:8;background:rgba(0,0,0,.55);color:#fff;padding:4px 12px;border-radius:99px;font-size:15px}.tvcodeS b{color:#ffd23f;letter-spacing:.1em}
+.tvclk{font:400 clamp(60px,7vw,120px)/1.1 Anton,Impact,"Arial Black",sans-serif;color:#ffd23f;margin:6px 0}
+body.tvmode #lekScr.qzintro .q3dcap{bottom:150px;font-size:clamp(18px,1.8vw,30px);max-width:70%}
+body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
+.tvmain .qzlogo{zoom:.62;margin:-6px auto}.tvmain .lkhow{font-size:14px}
 </style>
 </head>
 <body>
@@ -881,7 +919,7 @@ table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6
     <button class="mrow" id="churchRow" style="display:none;border-color:var(--accent)"><span class="ic">⛪</span><span>Nytt: välj din <b>församling</b> och <b>ort</b> i listan</span><span class="arr">›</span></button>
     <div id="homeAds"></div>
     <div id="invBox4" style="display:none"></div>
-    <div class="duo4" id="duo4" style="display:none"><button id="duo4d"><span class="ic">⚔️</span><b>Duell</b><small>Utmana någon</small></button><button id="duo4l"><span class="ic">🎲</span><b>Lekar</b><small>Sist kvar m.fl.</small></button><button id="duo4r"><span class="ic">🎨</span><b>Rita & gissa</b><small>Gissa teckningar</small></button></div>
+    <div id="tvJoin4" style="display:none"></div><div class="duo4" id="duo4" style="display:none"><button id="duo4d"><span class="ic">⚔️</span><b>Duell</b><small>Utmana någon</small></button><button id="duo4l"><span class="ic">🎲</span><b>Lekar</b><small>Sist kvar m.fl.</small></button><button id="duo4r"><span class="ic">🎨</span><b>Rita & gissa</b><small>Gissa teckningar</small></button></div>
     <button class="mrow" id="kidsRow4" style="display:none"><span class="ic">🧸</span><span><b style="color:var(--text)">Versjakten för barn</b><br><small class="mut">Flanelltavlan, lär dig versen och lärospel</small></span><span class="arr">›</span></button>
     <button class="mrow" id="learnRow4" style="display:none"><span class="ic">📚</span><span><b style="color:var(--text)">Utbildning</b><br><small class="mut">Böckernas ordning, fakta och filmer</small></span><span class="arr">›</span></button>
     <button class="more4" id="moreBtn4" style="display:none">Mer ▾</button>
@@ -1302,7 +1340,10 @@ const EMOJIS=["🦁","🐑","🕊️","🐟","⛵","🔥","🌿","⭐","🍞","�
 const GEMOJIS=["☕","🎸","⛪","🙏","📖","🔥","⚽","🎉","🌟","🏠","🎓","❤️","🌍","🍕","🚀","🐑"];
 const PTS_WIN=[80,50,40,30,20], PTS_WIN_G=[80,50,40,30,20], FLIP=260, PTS_BOOKCH=8, PTS_BOOK=5, MAX=5, ROUNDS=3, DAYN=1, DAYN_FROM="2026-12-01", /* ROUNDS styr versindex; DAYN = antal dagsverser (resten blir gruppens) */ STAGGER=230, DROP_MS=550;
 const $=id=>document.getElementById(id);
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// 📺 TV-läge (?tv): egen lagring med prefixet tv_ så TV:ns dolda profil inte rör datorns vanliga inloggning
+const TVMODE=new URLSearchParams(location.search).has("tv"),stk=k=>TVMODE?"tv_"+k:k;
+const store={get(k){if(k==="vjb_mute"&&!TVMODE&&tvPhoneMute())return 1;try{return JSON.parse(localStorage.getItem(stk(k)))}catch(e){return null}},set(k,v){try{localStorage.setItem(stk(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(stk(k))}catch(e){}}};
+function tvPhoneMute(){try{return typeof lkTvPhone==="function"&&lkTvPhone();}catch(e){return false}}
 const DB_ON=SUPABASE_URL.startsWith("http")&&SUPABASE_KEY.length>20;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(m,ms){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms||2400);}
@@ -2279,7 +2320,7 @@ function gStreak(gid){ // dagar i rad där minst 2 i gruppen spelade gruppverser
 }
 function crownInfo(gid){for(let i=0;i<14;i++){const d=addDays(TODAY,-i);const r=gRows(gid,d,d,i===0);if(r.length&&r[0].pts>0)return {id:r[0].id,day:d,pts:r[0].pts};}return null}
 function weekKing(gid){const c=crownInfo(gid);return c?c.id:null}
-function pName(id){const p=PROFILES[id]||(ME&&id===ME.id?ME:null);return p?p.name:"?"}
+function pName(id){const p=PROFILES[id]||(ME&&id===ME.id?ME:null);return p?(p.name==="__TV"?"TV:n":p.name):"?"}
 function pEmoji(id){const p=PROFILES[id]||(ME&&id===ME.id?ME:null);return (p&&p.emoji)||"🙂"}
 function rowsTable(rows,parts,crown){
   if(!rows.length)return "<div class='empty'>Ingen har spelat än – bli först!</div>";
@@ -5238,21 +5279,21 @@ const LK_W="A-Za-zÅÄÖåäöÉéÜü";
 function lkUrl(c){return location.origin+siteBase()+(IS_BETA?"beta/":"")+"?lek="+encodeURIComponent(c)}
 function lkShare(c,g){const G=LEKAR[g]||{},txt=(G.ic||"🎲")+" Kom och spela "+(G.name||"en lek")+" i Versjakten! "+lkUrl(c);
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}}
-function lkShow(html){const el=$("lekScr");el.innerHTML=html;el.classList.add("on");document.body.classList.add("drawing");if($("q3dSlot")&&LEK&&LEK.s)q3dAttach(LEK.s);}
+function lkShow(html){const el=$("lekScr");if(TVMODE)html=tvWrap(html,el);el.innerHTML=html;if(TVMODE)tvAfter();el.classList.add("on");document.body.classList.add("drawing");if($("q3dSlot")&&LEK&&LEK.s)q3dAttach(LEK.s);}
 function lekHide(){$("lekScr").classList.remove("on");if(!DRAW&&!$("drawScr").classList.contains("on"))document.body.classList.remove("drawing");}
 function lkHead(t){return "<div class='dhead'><button class='dx' id='lkX'>✕</button><b>"+t+"</b><span class='dtime' id='lkTime'></span></div>"}
 // 2026-12-10: menyn = Rita & gissa, Sist kvar (stort kort med bild), Bluffversen, Viskleken. Tidslinjen visas inte (gamla rum går att spela klart).
 const LEK_MENU=["qz","bluff","visk"];
 function lekMenuKeys(){return LEK_MENU.filter(k=>LEKAR[k]&&lekOk(k));}
 function lekQzCard(){return "<button class='skcard go qzfeat' data-g='qz'><span class='qzshot'><img src='"+siteBase()+"sistkvar.jpg' alt='' onerror=\"this.parentNode.style.display='none'\"><span class='qzbest'>⭐ Roligast tillsammans</span></span><b>👑 Sist kvar <span class='qztv'>📺 TV-STUDIO I 3D</span></b><small>Frågesport som på tv – ni står på varsin pall, Anton Fust leder och publiken jublar. Snabbast rätt får flest poäng.</small></button>";}
-function lekMenu(){if(!ME)return;
-  lkShow(lkHead("🎲 Lekar")+"<button class='skcard go fmcard' id='lkFem'><b>🏅 Femkampen <span class='fmnew'>NYTT</span></b><small>Bygg ditt eget spel: 5 olika lekar i rad – vers, rita, karta, bokmärke, personer … Skicka länken, alla spelar när de vill.</small></button>"+
+function lekMenu(){if(!ME)return;if(TVMODE){tvHome();return;}
+  lkShow(lkHead("🎲 Lekar")+tvJoinHTML("tvjLek")+"<button class='skcard go fmcard' id='lkFem'><b>🏅 Femkampen <span class='fmnew'>NYTT</span></b><small>Bygg ditt eget spel: 5 olika lekar i rad – vers, rita, karta, bokmärke, personer … Skicka länken, alla spelar när de vill.</small></button>"+
     "<button class='skcard go fmcard' id='lkFemL'><b>⚡ Femkampen live <span class='fmnew'>NYTT</span></b><small>Samma fem lekar – men alla spelar samtidigt i ett rum. Ställningen efter varje lek, sen kör nästa.</small></button>"+
     "<div class='mut' style='text-align:center;font-size:14px'>Spela live med kompisar – skapa ett rum och skicka länken.</div>"+
     (NEWRITA?"<button class='skcard go' id='lkRita'><b>🎨 Rita & gissa</b><small>En ritar en bibelberättelse – de andra gissar så snabbt de kan</small></button>":"")+
     lekMenuKeys().map(k=>k==="qz"?lekQzCard():"<button class='skcard go' data-g='"+k+"'><b>"+LEKAR[k].ic+" "+LEKAR[k].name+"</b><small>"+LEKAR[k].sub+"</small></button>").join("")+
     "<h4 class='skh' style='margin:14px 0 2px'>Spela ensam</h4>"+lekSoloHTML());
-  $("lkX").onclick=lekHide;lekSoloWire();$("lkFem").onclick=femBuild;$("lkFemL").onclick=()=>lekNew("fem");if($("lkRita"))$("lkRita").onclick=()=>{lekHide();drawNew();};document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));}
+  $("lkX").onclick=lekHide;lekSoloWire();tvJoinWire($("lekScr"));$("lkFem").onclick=femBuild;$("lkFemL").onclick=()=>lekNew("fem");if($("lkRita"))$("lkRita").onclick=()=>{lekHide();drawNew();};document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>lekNew(b.dataset.g));}
 // 2026-12-10: allt från startsidans "Mer" ligger här (maraton, öva, utbildning, quiz …)
 function lekSoloHTML(){const run=store.get("vjb_mara"),best=maraBest(),qb=store.get("vjb_quiz_best"),c=(id,t,sm)=>"<button class='skcard' data-solo='"+id+"'><b>"+t+"</b><small>"+sm+"</small></button>";
   return c("mara","🏃 Maraton",run&&!run.over&&run.n>0?"Fortsätt · "+run.n+" i rad":best?"Ditt rekord: "+best+" i rad":"Hur många verser klarar du i rad?")+
@@ -5279,14 +5320,14 @@ function lekOpen(code){const o=lekSaved();store.set("vjb_lek",{code,t:o&&o.code=
   lkShow(lkHead("🎲 Lekar")+"<div class='mut' style='text-align:center;margin-top:40px'>Laddar…</div>");$("lkX").onclick=lekClose;
   lekPoll();clearInterval(LEK_T);LEK_T=setInterval(lekPoll,1000);}
 function lekClose(){if(DUEL&&DUEL.live)fmlKill();const r=store.get("vjb_lek");if(r&&LEK&&r.code===LEK.code){if(LEK.s&&LEK.s.status==="done")store.del("vjb_lek");else{r.closed=true;store.set("vjb_lek",r);setTimeout(lekBar,50);}}
-  clearInterval(LEK_T);LEK=null;lekHide();}
+  clearInterval(LEK_T);LEK=null;lekHide();if(TVMODE)setTimeout(()=>{if(!LEK)tvHome();},30);}
 async function lekPoll(){
   if(!LEK||LEK.polling)return;LEK.polling=true;const L=LEK;let s;
   try{s=await rpc("lek_state",{p_code:ME.code,p_room:L.code});}catch(e){L.polling=false;if(LEK!==L)return;toast(e.message,3000);if(/finns inte|inte med|gått ut/i.test(e.message))store.del("vjb_lek");return lekClose();}
   L.polling=false;if(LEK!==L)return;
-  L.off=s.now-Date.now();const prev=L.s;L.s=s;
+  L.off=s.now-Date.now();lkTvStrip(s);const prev=L.s;L.s=s;if(TVMODE&&s.host===ME.id&&s.status==="lobby"&&!s.tv&&!L.tvSet){L.tvSet=1;lekSet(s.status,{...(s.data||{}),tv:ME.id},s.secret||{});}
   const pk=JSON.stringify(s.players.map(p=>[p.id,p.online]))+s.host;
-  const full=!prev||prev.rev!==s.rev||prev.status!==s.status||prev.host!==s.host||(s.status!=="play"&&pk!==L.pk);L.pk=pk;
+  const full=!prev||prev.rev!==s.rev||prev.status!==s.status||prev.host!==s.host||(s.status!=="play"&&pk!==L.pk)||(s.game==="qz"&&s.data&&s.data.phase==="smink"&&(prev.done||[]).includes(ME.id)!==(s.done||[]).includes(ME.id));L.pk=pk;
   if(prev&&prev.rev!==s.rev&&s.status==="play")try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}
   if(full)lekRender();else lekTick();
   if(s.host===ME.id&&s.status==="play")lekHost();
@@ -5294,13 +5335,13 @@ async function lekPoll(){
 function lekInput(s){const d=s.data||{};if(s.game==="fem")return s.status==="play"&&d.phase==="play";return s.status==="play"&&["write","vote","place","guess","ask","pick","smink"].includes(d.phase);}
 function lekLeft(){const s=LEK&&LEK.s,d=s&&s.data;if(!d||!d.ends||s.status!=="play")return null;if(d.go&&lkNow()<d.go)return Math.round((d.ends-d.go)/1000);return Math.max(0,Math.ceil((d.ends-lkNow())/1000));}
 function lekChips(){const s=LEK.s,inp=lekInput(s);const qa=s.game==="qz"&&s.status==="play"&&s.data&&s.data.alive;return s.players.map(p=>"<span class='"+(inp&&s.done.includes(p.id)?"ok":"")+(p.online&&!(qa&&!qa.includes(p.id))?"":" off")+"'>"+(qa&&!qa.includes(p.id)?"❌ ":"")+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+" <b>"+p.score+"</b>"+(inp&&s.done.includes(p.id)?" ✓":"")+"</span>").join("")}
-function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",lekDone(LEK.s,id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();if($("qzWt")&&LEK.s.data&&LEK.s.data.phase==="smink")$("qzWt").textContent=qzWaitTxt(LEK.s);const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}
+function lekTick(){if(!LEK||!LEK.s)return;if($("q3dSlot")&&Q3D.el&&Q3D.el.isConnected)try{q3dSync(LEK.s);}catch(e){}if($("qzStage")&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")document.querySelectorAll("#qzStage .pod").forEach(el=>{const id=el.dataset.id;if(LEK.s.data.alive.includes(id))el.classList.toggle("ok",lekDone(LEK.s,id));});if($("lkPl"))$("lkPl").innerHTML=lekChips();if($("tvWho"))$("tvWho").innerHTML=tvWho(LEK.s);if($("qzWt")&&LEK.s.data&&LEK.s.data.phase==="smink")$("qzWt").textContent=qzWaitTxt(LEK.s);const l=lekLeft();if($("lkTime"))$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}
 setInterval(()=>{if(LEK&&LEK.s&&$("lkTime")){const l=lekLeft();$("lkTime").textContent=l==null||(LEK.s.game==="qz"&&LEK.s.status==="play"&&LEK.s.data.phase==="ask")?"":"⏱ "+l+" s";}},500);
 setInterval(()=>{if(LEK&&LEK.readUntil&&lkNow()>=LEK.readUntil){LEK.readUntil=0;lekRender();}const s=LEK&&LEK.s,on=!!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="ask"&&s.data.ends&&$("lekScr")&&$("lekScr").classList.contains("on"));let qt=$("qzT");
   if(!qt){if(!on)return;qt=document.createElement("div");qt.id="qzT";qt.innerHTML="<svg viewBox='0 0 70 70'><circle class='bg' cx='35' cy='35' r='30'/><circle class='fg' cx='35' cy='35' r='30' stroke-dasharray='188.5'/></svg><b></b>";document.body.appendChild(qt);}
   qt.classList.toggle("on",on);if(!on)return;const rd=s.data.go&&lkNow()<s.data.go,ms=rd?s.data.ends-s.data.go:Math.max(0,s.data.ends-lkNow()),l=Math.ceil(ms/1000);qt.classList.toggle("rd",!!rd);qt.querySelector("b").textContent=l;qt.querySelector(".fg").style.strokeDashoffset=188.5*(1-Math.min(1,ms/25e3));qt.classList.toggle("low",l<=5);},250);
 async function lekMove(dd){const L=LEK,s=L.s;try{await rpc("lek_move",{p_code:ME.code,p_room:L.code,p_step:s.data.step,p_data:dd});if(LEK===L&&L.s===s&&!s.done.includes(ME.id))s.done.push(ME.id);lekTick();return true;}catch(e){toast(e.message);return false;}}
-async function lekSet(status,data,secret,add,reset){const L=LEK;if(!L||L.busy)return false;L.busy=true;
+async function lekSet(status,data,secret,add,reset){const L=LEK;if(!L||L.busy)return false;L.busy=true;if(L.s&&L.s.tv&&data&&!data.tv)data={...data,tv:L.s.tv};
   try{return await rpc("lek_set",{p_code:ME.code,p_room:L.code,p_rev:L.s.rev,p_status:status,p_data:data,p_secret:secret||{},p_add:add||{},p_reset:!!reset});}
   catch(e){toast(e.message,3000);return false;}finally{L.busy=false;setTimeout(lekPoll,60);}}
 // värden: gå vidare när alla (som är online) svarat eller tiden är slut
@@ -5382,7 +5423,7 @@ function fmlRender(s){const d=s.data||{},host=s.host===ME.id,G=LEKAR.fem;
     $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{s:d.s},{},{},true);
     $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
   // spelar
-  if(!d.cfg)return;fmlEnsure(s);const t=d.s[d.j],T=FEMT[t],inDg=$("dgScr").classList.contains("fml")&&$("dgScr").classList.contains("on");
+  if(!d.cfg)return;if(TVMODE){tvFemPlay(s);return;}fmlEnsure(s);const t=d.s[d.j],T=FEMT[t],inDg=$("dgScr").classList.contains("fml")&&$("dgScr").classList.contains("on");
   if(d.phase==="pre"&&inDg&&!fmlMine()){toast("⏱ Tiden är slut för den leken",2500);fmlLeave();return;}
   if(d.phase==="play"){FML.j=d.j;if(!fmlMine()&&FML.out!==d.step&&(!inDg||DG.cx<0||DG.fs[DG.cx]!==d.j))fmlPlay();}
   const mine=d.phase==="play"&&fmlMine(),my=mine?fmlLegPts(d.j):null;
@@ -5735,7 +5776,7 @@ function qzWaitTxt(s){const d=s.data||{},wait=(d.all||[]).filter(id=>!s.done.inc
   return "⏳ Väntar på "+(nm.length>3?nm.slice(0,3).join(", ")+" m.fl.":nm.length>1?nm.slice(0,-1).join(", ")+" och "+nm[nm.length-1]:nm[0])+"…"+(l!=null?" ("+l+" s)":"");}
 async function qzReady(){const s=LEK&&LEK.s;if(!s||s.game!=="qz"||s.status!=="play"||!s.data||s.data.phase!=="smink"||s.done.includes(ME.id)||LEK.rdyBusy)return;
   LEK.rdyBusy=1;const rt=lkNow();LEK.myRt={st:s.data.step,t:rt};
-  if(q3dOk()&&window.THREE&&SMK.R)try{smkExitStart(rt,rt);}catch(e){}
+  if(!lkTvPhone()&&q3dOk()&&window.THREE&&SMK.R)try{smkExitStart(rt,rt);}catch(e){}
   const ok=await lekMove({ready:1,t:rt});LEK.rdyBusy=0;if(!ok){LEK.myRt=null;const o=$("smkExit");if(o)o.remove();SMK.ex=null;}lekRender();}
 /* 🎤 Antons roliga kommentar om en spelare i pausen mellan frågorna (värden väljer: d.cm = {p,k,g,t}, visas vid d.cmAt) */
 const QZ_Q={
@@ -5831,8 +5872,8 @@ function qzNext(s){const d=s.data,sec=s.secret||{};
     const r=qzAsk(d,sec);lekSet("play",r.data,r.secret);}}
 function qzLad(d){let h="";for(let i=1;i<=d.rounds;i++)h+="<span class='"+(i<d.round?"ok":i===d.round?"on":"")+"'></span>";
   const lv=SQ[d.q][3];return "<div class='qzlad'>"+h+"</div><div class='skhint'>"+["","🟢 Lätt","🟡 Medel","🔴 Svår","🟣 Mycket svår"][lv]+"</div>";}
-function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=SQ[d.q];
-  if(d.phase==="intro")return "<div class='lkcard'>🎬 Spelarna går in i studion…</div><div class='skhint'>Första frågan kommer strax – tiden syns uppe till höger.</div>";
+function qzBody(s){if(TVMODE)return tvQzBody(s);const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=SQ[d.q];
+  if(d.phase==="intro")return lkTvPhone()?"<div class='lkcard'>📺 Titta på TV:n – spelarna går in i studion!</div><div class='skhint'>Svarsknapparna kommer här när första frågan börjar.</div>":"<div class='lkcard'>🎬 Spelarna går in i studion…</div><div class='skhint'>Första frågan kommer strax – tiden syns uppe till höger.</div>";
   const card="<div class='lkcard'>"+esc(Q[0])+"</div>";
   if(d.phase==="ask"){const inGame=d.alive.includes(me),pk=LEK.pick[d.step],ff=LEK.ff&&LEK.ff[d.step],canFF=inGame&&!ff&&!d.used.includes(me),rd=d.go&&lkNow()<d.go,td=q3dOk();if(rd)LEK.readUntil=d.go;
     const pop=!rd&&LEK.qzPop!==d.step;if(!rd)LEK.qzPop=d.step;
@@ -5846,9 +5887,9 @@ function qzBody(s){const d=s.data,me=ME.id,nm=id=>esc(id===me?"Du":pName(id)),Q=
     const gp=d.gain&&d.gain[me];
     const msg=!wasIn?"👀 Du tittar på":mine===d.ans?"✅ Rätt!"+(gp?" +"+gp+" p":""):mine==null?"⏱ Du hann inte svara – 0 p":"❌ Fel"+(gp<0?" · −"+(-gp)+" p":"");
     return (q3dOk()?"":qzLad(d)+card)+"<div class='dtask'>"+msg+"</div><div class='lkopts qzopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":mine===k?"bad":"")+"'><b>"+QZ_L[k]+"</b><span>"+esc(o)+(k===d.ans?" ✅":"")+(who(k)?"<small>"+who(k)+"</small>":"")+"</span></div>").join("")+"</div>"+
-      lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+(d.leonAt&&!q3dOk()?"<div class='skhint'>🎅 Oj! Leon, 5 år, "+LEON_2D[(d.lk|0)%4]+"</div>":"")+
-      (d.hjulAt&&!q3dOk()?"<div class='skhint'>🤸 Leon och lilla Nova sprang in och hjulade över hela scenen!</div>":"")+(d.pelleAt&&!q3dOk()?"<div class='skhint'>👴 Pelle kom in: ”FFS betyder Fria Församlingar i Samverkan – inget annat! Och på våra möten säger vi inte amen – vi säger AAAAMEN! När pingstdagen kom var de alla samlade på samma plats (Apg 2:1).”</div>":"")+(d.lukAt&&(d.lukP||d.spot)&&!q3dOk()?"<div class='skhint'>📖 Lukas Gniste kom in: ”Läs din bibel mer, "+esc((d.lukP||d.spot)===me?"du":pName(d.lukP||d.spot))+"!”</div>":"")+(d.novaAt&&!q3dOk()?"<div class='skhint'>🧸 Lilla Nova tultade in och lade en nalle vid Antons fötter – sen sprang hon ut igen och Antonia kom och fångade henne.</div>":"")+
-      (d.cm&&!q3dOk()?"<div class='skhint'>🎤 Anton: "+esc(d.cm.t)+"</div>":"")+
+      lekGain(d.gain,"⚡ Poäng")+"<div class='skhint'>📖 "+esc(Q[2])+"</div>"+(d.leonAt&&q2dTxt()?"<div class='skhint'>🎅 Oj! Leon, 5 år, "+LEON_2D[(d.lk|0)%4]+"</div>":"")+
+      (d.hjulAt&&q2dTxt()?"<div class='skhint'>🤸 Leon och lilla Nova sprang in och hjulade över hela scenen!</div>":"")+(d.pelleAt&&q2dTxt()?"<div class='skhint'>👴 Pelle kom in: ”FFS betyder Fria Församlingar i Samverkan – inget annat! Och på våra möten säger vi inte amen – vi säger AAAAMEN! När pingstdagen kom var de alla samlade på samma plats (Apg 2:1).”</div>":"")+(d.lukAt&&(d.lukP||d.spot)&&q2dTxt()?"<div class='skhint'>📖 Lukas Gniste kom in: ”Läs din bibel mer, "+esc((d.lukP||d.spot)===me?"du":pName(d.lukP||d.spot))+"!”</div>":"")+(d.novaAt&&q2dTxt()?"<div class='skhint'>🧸 Lilla Nova tultade in och lade en nalle vid Antons fötter – sen sprang hon ut igen och Antonia kom och fångade henne.</div>":"")+
+      (d.cm&&q2dTxt()?"<div class='skhint'>🎤 Anton: "+esc(d.cm.t)+"</div>":"")+
       ((d.outNow||[]).length?"<div class='skhint'>🕳️ Ramlar ner: "+d.outNow.map(nm).join(", ")+"</div>":"")+
       (d.final?"<div class='skhint'>🏁 Det var sista frågan!</div>":"");}
   return "";}
@@ -5862,7 +5903,7 @@ function qzWire(s){const d=s.data;qzFit();if(d.phase==="show"&&(d.outNow||[]).in
 
 /* --- 📺 Sist kvar i 3D-studio (NEW3D, bara betan) --- */
 const Q3D={el:null,on:false,fail:false,loading:false};
-function q3dOk(){if(!NEW3D||Q3D.fail||store.get("vjb_no3d"))return false;
+function q3dOk(){if(!NEW3D||Q3D.fail||store.get("vjb_no3d"))return false;if(lkTvPhone()&&!lkTvSmink())return false;
   if(Q3D.gl==null){try{const c=document.createElement("canvas");Q3D.gl=!!(window.WebGLRenderingContext&&(c.getContext("webgl")||c.getContext("experimental-webgl")));}catch(e){Q3D.gl=false;}}
   return Q3D.gl;}
 function q3dSlot(){return "<div class='q3dslot' id='q3dSlot'><div class='q3dmsg'>Laddar studion…</div></div>";}
@@ -7212,7 +7253,7 @@ function qzStage(s){if(q3dOk())return q3dSlot();const d=s.data||{},all=d.all||d.
 function lekRender(){
   if(!LEK)return;const s=LEK.s,G=LEKAR[s.game]||{ic:"🎲",name:"Lek"},d=s.data||{},host=s.host===ME.id;
   if(s.game==="fem"){$("lekScr").classList.remove("qzplay","qzintro");fmlRender(s);return;}
-  {const ls=$("lekScr"),qp=s.game==="qz"&&s.status==="play";ls.classList.toggle("qzplay",qp);ls.classList.toggle("qzintro",qp&&(d.phase==="intro"||(d.phase==="smink"&&qzInStudio(s)))&&q3dOk());}
+  {const ls=$("lekScr"),qp=s.game==="qz"&&s.status==="play";ls.classList.toggle("qzplay",qp);ls.classList.toggle("qzintro",qp&&(TVMODE||d.phase==="intro"||(d.phase==="smink"&&qzInStudio(s)))&&q3dOk());}
   const keep=$("lkIn")?{st:LEK.kst,v:$("lkIn").value}:null;LEK.kst=d.step;
   const chips="<div class='dplayers' id='lkPl'>"+lekChips()+"</div>";
   if(s.status==="lobby"){const pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length,bv=s.game==="bluff"&&NEWBVAL,val=bv&&d.mode==="val",ok=n>=(val?1:G.min)||tester,o=G.opt;
@@ -7222,7 +7263,7 @@ function lekRender(){
         (val?"<div class='dlaps'>"+[1,2,3].map(l=>"<button data-bl='"+l+"' class='"+((d.lvl||2)===l?"on":"")+"'>"+BV_LVL[l].name+"</button>").join("")+"</div><div class='skhint'>"+BV_LVL[d.lvl||2].sub+"</div>":""):
         "<div class='mut' style='text-align:center'>"+(val?"🔤 Välj ordet · "+BV_LVL[d.lvl||2].name:"✍️ Hitta på bluff")+"</div>"):"")+lkStage(s.players.map(p=>p.id),id=>s.players.find(p=>p.id===id).online?"":"off")+
       (o?(host?"<div class='dlaps'><span>"+o.label+"</span>"+o.vals.map(v=>"<button data-r='"+v+"' class='"+((d.rounds||o.def)===v?"on":"")+"'>"+v+"</button>").join("")+"</div>":"<div class='mut' style='text-align:center'>"+o.label+": "+(d.rounds||o.def)+"</div>"):"")+
-      (NEW3D&&s.game==="qz"?"<button class='btn ghost' id='lk3d'>📺 Studion i 3D: "+(store.get("vjb_no3d")?"Av":"På")+"</button>":"")+""+"<button class='btn' id='lkInv'>📨 Bjud in (länk)</button>"+
+      (NEW3D&&s.game==="qz"&&!s.tv?"<button class='btn ghost' id='lk3d'>📺 Studion i 3D: "+(store.get("vjb_no3d")?"Av":"På")+"</button>":"")+""+"<button class='btn' id='lkInv'>📨 Bjud in (länk)</button>"+
       (host?"<button class='btn' id='lkGo'"+(ok?"":" disabled")+">"+(n<(val?1:G.min)?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(!ok?"<div class='mut' style='text-align:center'>Ni behöver vara minst "+G.min+".</div>":""):
         "<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>"));
     $("lkX").onclick=lekClose;$("lkInv").onclick=()=>lkShare(s.code,s.game);if(smk){$("smkEdit").onclick=avOpen;if(!$("avScr"))q3dLoad(ok=>{if(ok&&$("smkSlot")&&!$("avScr"))smkMount($("smkSlot"));});}if($("lk3d"))$("lk3d").onclick=()=>{if(store.get("vjb_no3d"))store.del("vjb_no3d");else store.set("vjb_no3d",1);lekRender();};
@@ -7257,6 +7298,81 @@ function lekRender(){
   if(keep&&keep.st===d.step&&$("lkIn"))$("lkIn").value=keep.v;
   ({bluff:bluffWire,tid:tidWire,visk:viskWire,qz:qzWire})[s.game](s);lekTick();
 }
+
+/* ===== 📺 TV-läge (2026-12-11, direkt i vanliga, ingen SQL) =====
+   ?tv = TV-skärmen (dator med HDMI/Chromecast). TV:n har en egen dold profil "__TV" (lagring med prefixet tv_, rör inte datorns vanliga inloggning),
+   skapar ett Lekar-rum (👑 Sist kvar eller ⚡ Femkampen live) och är värd men INTE spelare: rummets data.tv = TV:ns id → lkTvStrip tar bort TV:n ur
+   players/done/moves hos alla, och lekSet skickar alltid med data.tv. Lobbyn på TV:n visar stor kod + QR (länk ?lek=KOD).
+   Mobilen går med via QR, länk eller kodrutan (startsidan + Lekar). I ett TV-rum är mobilen en kontroll: ingen 3D (utom sminkrummet), inget ljud. */
+const TVQR={code:null,img:""};let TV_WL=null;
+function lkTvStrip(s){const tv=s&&s.data&&s.data.tv;s.tv=tv||null;lkProfMiss(s);if(!tv)return;
+  s.players=(s.players||[]).filter(p=>p.id!==tv);s.done=(s.done||[]).filter(id=>id!==tv);if(s.moves)s.moves=s.moves.filter(m=>m.p!==tv);}
+function lkTvPhone(){return !TVMODE&&!!(LEK&&LEK.s&&LEK.s.tv);}
+function lkTvSmink(){const s=LEK&&LEK.s;return !!(s&&s.game==="qz"&&s.status==="play"&&s.data&&s.data.phase==="smink"&&(s.data.all||[]).includes(ME.id)&&!(s.done||[]).includes(ME.id));}
+function q2dTxt(){return !q3dOk()&&!lkTvPhone();}
+// nya spelare (t.ex. profil skapad ikväll) saknas i PROFILES → hämta namn/emoji
+const LK_PF={};
+function lkProfMiss(s){if(!DB_ON||!s||!s.players)return;const need=s.players.map(p=>p.id).filter(id=>!PROFILES[id]&&!(ME&&id===ME.id)&&!LK_PF[id]);if(!need.length)return;need.forEach(id=>LK_PF[id]=1);
+  get("profiles?select=id,name,church,emoji,church_id,city,is_admin,is_tester&id=in.("+need.join(",")+")").then(r=>{(r||[]).forEach(p=>PROFILES[p.id]=p);if(LEK&&LEK.s)lekRender();}).catch(()=>{need.forEach(id=>delete LK_PF[id]);});}
+function tvDone(s,id){return s.host===ME.id&&s.moves?lekDone(s,id):(s.done||[]).includes(id);}
+function tvWho(s){const d=s.data||{},all=s.game==="qz"&&d.all?d.all.filter(id=>s.players.some(p=>p.id===id)):s.players.map(p=>p.id),n=all.filter(id=>tvDone(s,id)).length;
+  const pts=id=>{if(s.game!=="fem"||s.host!==ME.id)return "";const m=(s.moves||[]).find(m=>m.p===id&&m.d&&m.d.j===d.j);return m&&m.d.pts!=null?" · "+m.d.pts+" p":"";};
+  return "<span class='tvcnt'>"+n+" av "+all.length+" "+(s.game==="fem"?"klara":"har svarat")+"</span>"+all.map(id=>{const ok=tvDone(s,id);return "<span class='"+(ok?"ok":"")+"'>"+esc(pEmoji(id)+" "+q3dFirst(id))+pts(id)+(ok?" ✓":"")+"</span>";}).join("");}
+function tvBoard(s){const L=[...s.players].sort((a,b)=>b.score-a.score).slice(0,10);if(!L.length)return "";
+  return "<div class='tvsb'><div class='h'>🏆 Ställning</div>"+L.map((p,i)=>"<div><i>"+(i&&L[i-1].score===p.score?"":(i+1)+".")+"</i><span>"+esc(pEmoji(p.id)+" "+q3dFirst(p.id))+"</span><b>"+p.score+"</b></div>").join("")+"</div>";}
+function tvQzBody(s){const d=s.data,Q=SQ[d.q],td=q3dOk();
+  if(d.phase==="intro")return td?"":"<div class='lkcard'>🎬 Spelarna går in i studion…</div>";
+  if(!Q)return "";
+  if(d.phase==="ask"){const rd=d.go&&lkNow()<d.go;if(rd)LEK.readUntil=d.go;
+    return (td?"":qzLad(d)+"<div class='lkcard'>"+esc(Q[0])+"</div>"+(rd?"":"<div class='lkopts qzopts'>"+d.opts.map((o,k)=>"<div class='lkres'><b>"+QZ_L[k]+"</b><span>"+esc(o)+"</span></div>").join("")+"</div>"))+
+      "<div class='tvbar'><div class='tvtip'>"+(rd?"🎙️ Anton läser frågan…":"📱 Svara på mobilen!")+"</div><div class='tvwho' id='tvWho'>"+tvWho(s)+"</div></div>";}
+  if(d.phase==="show"){const who=k=>Object.keys(d.picks||{}).filter(p=>d.picks[p]===k).map(id=>esc(q3dFirst(id))).join(", ");
+    return (td?"":qzLad(d)+"<div class='lkcard'>"+esc(Q[0])+"</div><div class='lkopts qzopts'>"+d.opts.map((o,k)=>"<div class='lkres "+(k===d.ans?"ok":"")+"'><b>"+QZ_L[k]+"</b><span>"+esc(o)+(who(k)?"<small>"+who(k)+"</small>":"")+"</span></div>").join("")+"</div>")+
+      "<div class='tvbar'><div class='tvans'>✅ Rätt svar: <b>"+QZ_L[d.ans]+" · "+esc(d.opts[d.ans])+"</b> <small>📖 "+esc(Q[2])+"</small></div>"+lekGain(d.gain,"⚡ Poäng")+"</div>"+tvBoard(s);}
+  return "";}
+function tvFemPlay(s){const d=s.data,G=LEKAR.fem,T=FEMT[d.s[d.j]],l=lekLeft()||0;
+  lkShow(lkHead(G.ic+" Femkampen live · lek "+(d.j+1)+" av "+d.s.length)+fmlSteps(d)+
+    (d.phase==="pre"?"<div class='fmlnext'><div class='kick'>"+(d.j?"NÄSTA LEK":"FÖRSTA LEKEN")+"</div><div class='ic'>"+T.ic+"</div><h2>"+T.name+"</h2><p>"+T.how+"</p><div class='cnt'>Startar om <b id='fmlCnt'>"+l+"</b> s</div></div>"
+      :"<div class='fmlnext'><div class='ic'>"+T.ic+"</div><h2>"+T.name+"</h2><div class='tvclk'>⏱ <b id='fmlCnt'>"+l+"</b> s</div><div class='tvtip'>📱 Spela på mobilen!</div><div class='tvwho' id='tvWho'>"+tvWho(s)+"</div></div>")+
+    (d.j?"<h4 class='skh'>🏆 Ställningen efter "+(d.j===1?"första leken":d.j+" lekar")+"</h4>"+fmlBoard(s):""));
+  $("lkX").onclick=lekClose;}
+function tvWrap(html,el){const s=LEK&&LEK.s,lob=!!(s&&s.status==="lobby"),full=!!(s&&s.status==="play"&&s.game==="qz"&&q3dOk());
+  el.classList.add("tv");el.classList.toggle("tvlobby",lob);el.classList.toggle("tvz",!lob&&!full);
+  if(!lob)return html+(s&&s.status==="play"?"<div class='tvcodeS'>Kod <b>"+esc(s.code)+"</b></div>":"");
+  const n=s.players.filter(p=>p.online).length;
+  return "<div class='tvlob'><div class='tvjoin'><div class='tvk'>📱 GÅ MED MED MOBILEN</div><div class='tvqr' id='tvQr'>"+(TVQR.code===s.code&&TVQR.img?"<img src='"+TVQR.img+"' alt=''>":"")+"</div>"+
+    "<div class='tvor'>Skanna QR-koden – eller öppna</div><div class='tvurl'>"+esc(location.host+siteBase())+"</div><div class='tvor'>och skriv koden</div><div class='tvcode'>"+esc(s.code)+"</div>"+
+    "<div class='tvn'>"+(n?n+" "+(n===1?"spelare":"spelare")+" med":"Väntar på spelare…")+"</div></div><div class='tvmain'>"+html+"</div></div>";}
+function tvQrLib(cb){if(window.qrcode)return cb(true);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+  sc.onload=()=>cb(!!window.qrcode);sc.onerror=()=>cb(false);document.head.appendChild(sc);}
+function tvAfter(){const s=LEK&&LEK.s;if(!s||s.status!=="lobby"||(TVQR.code===s.code&&TVQR.img))return;const code=s.code;
+  tvQrLib(ok=>{if(!ok)return;try{const q=qrcode(0,"M");q.addData(lkUrl(code));q.make();TVQR.code=code;TVQR.img=q.createDataURL(10,2);const el=$("tvQr");if(el&&LEK&&LEK.code===code)el.innerHTML="<img src='"+TVQR.img+"' alt=''>";}catch(e){console.log("qr",e);}});}
+function tvFs(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
+async function tvWake(){try{if(navigator.wakeLock&&!TV_WL&&document.visibilityState==="visible"){TV_WL=await navigator.wakeLock.request("screen");TV_WL.addEventListener("release",()=>{TV_WL=null;});}}catch(e){}}
+function tvHome(){if(LEK)return;const sv=lekSaved();
+  lkShow("<div class='tvhome'><div class='tvlogo'>📺 Versjakten på TV</div><p class='mut'>Välj en lek. Sen går alla med från sin mobil med en kod – ingen app behövs.</p>"+
+    (sv?"<button class='btn' id='tvRes'>▶ Fortsätt i rummet "+esc(sv.code)+"</button>":"")+lekQzCard()+
+    "<button class='skcard go fmcard' data-g='fem'><b>⚡ Femkampen live</b><small>Fem olika lekar i rad. Alla spelar på mobilen samtidigt – TV:n visar klockan, vilka som är klara och ställningen efter varje lek.</small></button>"+
+    "<div class='tvhelp'>⛶ Tryck <kbd>F</kbd> för helskärm · 🔊 Ljudet (Anton och musiken) kommer bara från TV:n · Låt datorn vara på hela kvällen</div></div>");
+  document.querySelectorAll("#lekScr [data-g]").forEach(b=>b.onclick=()=>{tvFs();tvWake();lekNew(b.dataset.g);});
+  if($("tvRes"))$("tvRes").onclick=()=>{tvFs();tvWake();lekJoin(sv.code);};}
+async function tvBoot(){document.body.classList.add("tvmode");document.title="Versjakten · TV";
+  lkShow("<div class='mut' style='text-align:center;margin-top:30vh;font-size:22px'>📺 Startar TV-läget…</div>");
+  if(!DB_ON){lkShow("<div class='mut' style='text-align:center;margin-top:30vh'>Ingen kontakt med servern.</div>");return;}
+  await loadAll();
+  if(ME&&!PROFILES[ME.id]){try{const r=await rpc("login_profile",{p_code:ME.code});if(!r||!r.length){store.del("vjb_profile");ME=null;}}catch(e){}}
+  if(!ME){try{const x=await rpc("save_profile",{p_code:null,p_name:"__TV",p_emoji:"📺",p_church_id:null,p_city:null,p_new_church:null,p_new_church_city:null});
+      ME={id:x[0].out_id,code:x[0].out_code,name:"__TV",emoji:"📺"};store.set("vjb_profile",ME);}
+    catch(e){lkShow("<div class='mut' style='text-align:center;margin-top:30vh'>Kunde inte starta TV-läget: "+esc(e.message)+"</div>");return;}}
+  tvWake();const sv=lekSaved();if(sv&&!sv.closed)lekJoin(sv.code,true);setTimeout(()=>{if(!LEK)tvHome();},sv&&!sv.closed?2500:0);}
+document.addEventListener("keydown",e=>{if(!TVMODE||/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||""))return;
+  if(e.key==="f"||e.key==="F"){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else tvFs();}});
+document.addEventListener("visibilitychange",()=>{if(TVMODE&&document.visibilityState==="visible")tvWake();});
+// 📱 gå med med kod (startsidan + Lekar)
+function tvJoinHTML(id){return "<div class='tvj4'><span class='ic'>📺</span><span class='t'><b>Spelar ni på TV?</b><small>Skriv koden som står på TV:n</small></span><input id='"+id+"' maxlength='8' placeholder='KOD' autocapitalize='characters' autocomplete='off' spellcheck='false'><button class='go' data-tvj='"+id+"'>Gå med</button></div>";}
+function tvJoinWire(root){(root||document).querySelectorAll("[data-tvj]").forEach(b=>{const inp=$(b.dataset.tvj);if(!inp)return;
+  const go=()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length<4){toast("Skriv koden som står på TV:n");inp.focus();return;}inp.blur();lekHide();lekJoin(c);};
+  b.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go();}};inp.oninput=()=>{const v=inp.value.toUpperCase();if(v!==inp.value)inp.value=v;};});}
 
 /* ===== 2026-12-10: logga in med namn, enklare startsida, Jag med grupper, installera-sidan (direkt i vanliga) ===== */
 const NAMELOGIN=true, HOME4=true;
@@ -7334,13 +7450,13 @@ function home4(){
   else{const dn=allDone();tag="Dagens vers";txt=dn?"":ansForDay(TODAY,0).t;btn=dn?"Se resultat & topplista →":"Spela dagens vers →";sub=dn?"Klart ✓ "+dayTotal()+" p":"";}
   pc.innerHTML="<span class='vtag'>"+esc(tag)+"</span>"+(txt?"<span class='vq'>”"+esc(cut(txt))+"”</span>":"<span class='vdone'>"+sub+"</span>")+bars+"<span class='vgo'>"+btn+"</span>";
   // ordning
-  const order=["vSwitch","hello4","playCard","invBox4","openGames","duo4","kidsRow4","installRow","moreBtn4","homeMore4","homeAds","pasteInv"];
+  const order=["vSwitch","hello4","playCard","invBox4","openGames","duo4","tvJoin4","kidsRow4","installRow","moreBtn4","homeMore4","homeAds","pasteInv"];
   order.forEach(id=>{const e=$(id);if(e)S.appendChild(e);});
   const more=["maraRow","qzHome","cheerRow","moreWrap","learnRow4","pushRow","churchRow","tipRow"];
   $("duelInv").style.display="none";renderInvBox();
   more.forEach(id=>{const e=$(id);if(e)M.appendChild(e);});
   ["streakBig","week","duelRow","lekRow","groupRow","testNote"].forEach(id=>{const e=$(id);if(e)e.style.display="none";});
-  $("duo4").style.display=NEWDUEL&&DB_ON?"":"none";$("kidsRow4").style.display="";$("learnRow4").style.display="";
+  $("duo4").style.display=NEWDUEL&&DB_ON?"":"none";{const tj=$("tvJoin4");tj.style.display=LEKON&&DB_ON?"":"none";if(!$("tvjHome")){tj.innerHTML=tvJoinHTML("tvjHome");tvJoinWire(tj);}}$("kidsRow4").style.display="";$("learnRow4").style.display="";
   const kb=$("moreRow").querySelector("[data-more='kids']");if(kb)kb.remove();
   const ir=$("installRow");ir.classList.add("inst4");ir.style.display=isApp()?"none":"";
   ir.innerHTML="<span class='ic'>📲</span><span><b>Installera appen</b><br><small class='mut'>Egen ikon på hemskärmen – tar 30 sekunder</small></span><span class='arr'>›</span>";
@@ -7402,6 +7518,7 @@ function renderInstall(){const b=$("instBody");
 $("instBack").onclick=()=>go(ME?"home":"onboard");
 
 (async()=>{
+  if(TVMODE){await tvBoot();return;}
   store.set("vjb_visits",(store.get("vjb_visits")||0)+1);
   go(ME?"home":"onboard");
   if(NEWINV&&INV&&!isApp()&&!NAMELOGIN)await invGate();

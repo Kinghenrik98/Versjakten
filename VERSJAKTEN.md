@@ -499,6 +499,23 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - Värden (`fmlNext`): går vidare när alla online har `fin` (+2,5 s) eller tiden är slut; summerar i `d.tot` / `d.tab` (poäng per lek) + `p_add` (servern klipper ±100). Resultat: tabell per spelare med poäng per lek, "Spela igen" behåller lekarna.
 - Utan `lek3.sql`: "Leken är inte igång än (lek3.sql)". Testat i headless Chrome med låtsasrum (lobby → pre → play → ställning → nästa lek → resultat).
 
+## 2026-12-11 – 📺 TV-läge (direkt i vanliga, ingen SQL)
+- Länk: `https://kinghenrik98.github.io/Versjakten/?tv` – öppnas på datorn som sitter i TV:n (HDMI/Chromecast). `TVMODE` = `?tv` i adressen.
+- TV:n får en egen dold profil `__TV` (📺, skapas med `save_profile` första gången). All lagring på TV:n har prefixet `tv_` (`stk()` i `store`), så datorns vanliga
+  inloggning rörs inte. Profiler som börjar med `__` är dolda överallt (`hidden`), `pName` visar `__TV` som "TV:n".
+- TV-hem (`tvHome`): 👑 Sist kvar / ⚡ Femkampen live (+ "Fortsätt i rummet"). Val → helskärm (`tvFs`, även tangenten F) + skärmen hålls vaken (`tvWake`, Wake Lock) → `lekNew`.
+- TV:n är värd men INTE spelare: när rummet skapats skriver TV:n `data.tv` = sitt id. `lkTvStrip` (i `lekPoll`) tar bort TV:n ur `players`/`done`/`moves` hos alla,
+  och `lekSet` skickar alltid med `data.tv` (även om en mobil tar över som värd). Allt annat (lekHost, qzNext, fmlNext) fungerar som förut.
+- TV-lobbyn (`tvWrap` i `lkShow`): vänster stor kod + QR (qrcode-generator 1.4.4 från cdnjs, länk `?lek=KOD`) + adressen; höger vanliga lobbyn (värden väljer antal/lekar och trycker Starta med musen).
+- 👑 Sist kvar på TV:n: 3D-studion i helskärm hela spelet (`qzintro`-klassen även i ask/show), `tvQzBody`: "📱 Svara på mobilen!" + vilka som svarat (`tvWho`, uppdateras i `lekTick`),
+  i visningen rätt svar + poäng + ställningen (`tvBoard`). Ljudet (Anton, musik, jingel) kommer från TV:n. Liten kodbricka nere till höger (`tvcodeS`).
+- ⚡ Femkampen live på TV:n (`tvFemPlay`): TV:n spelar inte – visar leken, stor klocka, vilka som är klara + poäng (TV:n är värd och ser allas drag) och ställningen mellan lekarna.
+- Mobilen i ett TV-rum (`lkTvPhone()`): inget ljud (`store.get("vjb_mute")` ger 1), ingen 3D (`q3dOk`) utom i sminkrummet tills man tryckt Klar (`lkTvSmink`); svarsknappar i 2D.
+  Gästernas 2D-texter (Leon, Pelle …) visas inte på mobilen (`q2dTxt`). Intro: "📺 Titta på TV:n".
+- Gå med med kod: ruta "📺 Spelar ni på TV?" på startsidan (`#tvJoin4` under Duell/Lekar/Rita) och överst i 🎲 Lekar (`tvJoinHTML`/`tvJoinWire`) → `lekJoin`. QR/länk går via namninloggningen.
+- Nya spelare som saknas i `PROFILES` hämtas när de dyker upp i ett rum (`lkProfMiss`), så namnen syns direkt även för profiler skapade samma kväll.
+- Testat i headless Chrome mot låtsas-Supabase (TV 1920×1080 + 2 mobiler): lobby med QR, gå med med kod och länk, sminkrum → studio → fråga → visning → resultat; Femkampen live lobby → pre → play → ställning → slut.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
