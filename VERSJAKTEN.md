@@ -515,6 +515,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - Gå med med kod: ruta "📺 Spelar ni på TV?" på startsidan (`#tvJoin4` under Duell/Lekar/Rita) och överst i 🎲 Lekar (`tvJoinHTML`/`tvJoinWire`) → `lekJoin`. QR/länk går via namninloggningen.
 - Nya spelare som saknas i `PROFILES` hämtas när de dyker upp i ett rum (`lkProfMiss`), så namnen syns direkt även för profiler skapade samma kväll.
 - Testat i headless Chrome mot låtsas-Supabase (TV 1920×1080 + 2 mobiler): lobby med QR, gå med med kod och länk, sminkrum → studio → fråga → visning → resultat; Femkampen live lobby → pre → play → ställning → slut.
+- Publicerat med vanlig `git push` från molnet (fungerade 2026-12-11 när repot lagts till med skrivrätt).
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
