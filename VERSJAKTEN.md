@@ -517,6 +517,16 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - Testat i headless Chrome mot låtsas-Supabase (TV 1920×1080 + 2 mobiler): lobby med QR, gå med med kod och länk, sminkrum → studio → fråga → visning → resultat; Femkampen live lobby → pre → play → ställning → slut.
 - Publicerat med vanlig `git push` från molnet (fungerade 2026-12-11 när repot lagts till med skrivrätt).
 
+## 2026-12-14 – Rita & gissa live: böjningar, inga upprepade förslag, svårighet (`rita11.sql`)
+- Skriv-läget godtar böjningar: `wStem` tar bort ändelser (`W_SUF`: -en, -et, -na, -erna, -arna, -iska, -isk …, Ä→A/Ö→O så händer = hand, fötter = fot) och `wCloseS`
+  jämför stammar i `drawCands`. "Etiopiska hovmannen" → ETIOPIER, "fötterna" → FÖTTER, "tullhuset" → TULLHUS.
+- Förslagen upprepas inte i rummet: tecknaren hämtar rummets redan visade förslag (`draw_offer(p_ids:[])`, bara tecknaren får svar) och skickar upp sina 3
+  (`draw_rooms.shown`, 300 senaste, följer med "Spela igen"). `rsPick(n,ex,room)` lägger rummets visade sist.
+- Svårighet: `RS_LVL` (en siffra per `RSTORY`-index, 1 lätt / 2 medel / 3 svår – FYLL PÅ SIST). Förslagen = en lätt, en medel, en svår (`lvlTag`).
+  Poäng: medel 1,5×, svår 2× för gissaren; tecknaren 25 → 37/50 per rätt. Servern: `draw_rooms.lvl`/`lvl_round`, `draw_pick`/`draw_pick_word` med `p_lvl`
+  (anropar de gamla och sätter lvl), `draw_pts` multiplicerar och ger tecknaren tillägget. Etiketten visas bara om rita11.sql finns (`DRAW.lvlOn`).
+  Gissarna ser svårigheten först vid visningen. Utan SQL: som förut (`drawPickRpc` faller tillbaka).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -548,7 +558,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `duel_progress`, `duel_board`, `fem_sketch`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`), `namn_login.sql` (login_name – logga in med namn, körd 2026-12-10), `tusen.sql` (my_duel_invites + verse, körd 2026-12-10), `lek3.sql` (leken 'fem' = Femkampen live, körd 2026-12-10)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`), `namn_login.sql` (login_name – logga in med namn, körd 2026-12-10), `tusen.sql` (my_duel_invites + verse, körd 2026-12-10), `lek3.sql` (leken 'fem' = Femkampen live, körd 2026-12-10), `rita11.sql` (svårighet + draw_offer, 2026-12-14)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
