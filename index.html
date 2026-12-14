@@ -285,6 +285,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .chv{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:12px 0;text-align:center}.chv .t{font-size:19px;line-height:1.45}.chv .r{margin-top:10px;font-weight:700;color:var(--accent)}.chv .r small{font-weight:400;color:var(--muted)}
 .chhelp{font-size:12px;color:var(--muted);text-align:center;margin:10px 4px 0;line-height:1.4}
 .mrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:14px;margin-top:10px;width:100%;text-align:left;color:var(--text)}
+.ogallb{margin-top:14px}.invmore{display:block;margin:6px auto 0;background:none;border:0;color:var(--accent);font-size:14px}
 .ogh{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 0;font-size:12px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}.mrow.ogrow{margin-top:8px;border-color:var(--accent)}.mrow.ogrow .t{display:block;font-family:var(--serif);font-size:18px;color:var(--text)}.mrow.ogrow small{display:block;margin-top:3px;color:var(--muted);font-size:13px;line-height:1.45}.ogp.me{color:var(--text);font-weight:700}.ogturn{color:var(--accent);font-weight:700}.ogb{flex:1;min-width:0}.mlb.ogl{margin-top:8px;padding:4px 10px}.mlb.ogl .row2{padding:5px 0}.mrow.ogrow{align-items:flex-start}.oga{background:none;border:0;color:var(--accent);font-weight:700;font-size:13px;padding:4px 0;text-transform:none;letter-spacing:0}.ogarc{margin-top:16px}.ogarc summary{color:var(--muted);font-size:14px;padding:8px 2px;cursor:pointer}.mrow.ogrow .ic,.mrow.ogrow .arr{margin-top:2px}
 .mrow.mbig{margin-top:12px;padding:16px;border-color:var(--accent);background:linear-gradient(135deg,#2c2418,var(--panel))}.mrow.mbig .ic{font-size:40px}.mrow.mbig .t{display:block;font-family:var(--serif);font-size:22px;color:var(--text);line-height:1.1}.mrow.mbig small{color:var(--muted);font-size:13.5px}.mrow.mbig .arr{font-size:26px}
 #duelInv{border-color:var(--accent);background:var(--accent);color:#1c160d;font-weight:700;animation:dpulse 1.6s infinite}#duelInv b{color:#1c160d}#duelInv .arr{color:#1c160d}
@@ -3540,7 +3541,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261214163101";
+const APP_VER="20261214173508";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -3885,8 +3886,8 @@ function renderOpen(){const el=$("openGames");if(!el)return;
   if(!DB_ON||!ME||!NEWDUEL){el.innerHTML="";return;}
   if(Date.now()-MYD_T>20000)loadMyDuels();
   const L=openGroups(),all=duelGroups().length;if(!all){el.innerHTML="";return;}
-  el.innerHTML="<div class='ogh'><span>⚔️ Pågående dueller</span><button class='oga' id='ogAll'>Alla ("+all+") ›</button></div>"+
-    (L.length?L.slice(0,3).map(g=>ogCard(g,1)).join(""):"<small class='mut' style='display:block;margin:6px 2px'>Inga pågående just nu.</small>");
+  const last=L.slice().sort((a,b)=>b.t-a.t)[0]; // startsidan: bara en knapp + den senaste duellen (resten under Mina dueller)
+  el.innerHTML="<button class='btn ghost ogallb' id='ogAll'>⚔️ Visa alla dueller ("+all+") ›</button>"+(last?"<div class='ogh'><span>Senaste duellen</span></div>"+ogCard(last,1):"");
   ogWire(el,1);$("ogAll").onclick=openMyDuels;}
 function openMyDuels(){if(!$("dlsModal")){const m=document.createElement("div");m.className="modal";m.id="dlsModal";m.innerHTML="<div class='sheet' id='dlsBody'></div>";document.body.appendChild(m);
     m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-close]"))m.classList.remove("on");});}
@@ -5240,10 +5241,13 @@ function renderDuelInv(){const el=$("duelInv"),bn=$("duelBan");if(!el)return;con
   el.style.display="";el.innerHTML="<span class='ic'>⚔️</span><span>"+esc(pEmoji(x.challenger)+" "+pName(x.challenger))+" utmanar dig!<br><small style='font-weight:600'>"+esc(sub)+"</small></span><span class='arr'>›</span>";
   el.onclick=()=>acceptDuel(x.code);const pc=$("playCard");if(el.nextElementSibling!==pc)pc.before(el);
   if(HOME4){el.style.display="none";renderInvBox();}}
+let INV_ALL=false;
 function renderInvBox(){const b=$("invBox4");if(!b)return;const L=(DUEL_INV||[]).filter(x=>!(DUEL&&DUEL.code===x.code&&MODE==="duel"));
   if(!HOME4||!ME||!L.length){b.style.display="none";b.innerHTML="";return;}
-  b.style.display="";b.innerHTML="<div class='ogh'>⚔️ Inbjudningar till duell</div>"+L.slice(0,5).map(x=>{const k=DKIND[x.kind||"live"]||DKIND.live;
-    return "<button class='mrow invrow' data-inv='"+esc(x.code)+"'><span class='ic'>"+esc(pEmoji(x.challenger))+"</span><span><b style='color:var(--text)'>"+esc(pName(x.challenger))+" utmanar dig!</b><br><small class='mut'>"+k.ic+" "+esc(k.name)+((x.kind||"live")==="live"?" – först rätt vinner":" – spela när du vill")+"</small></span><span class='arr'>Spela ›</span></button>";}).join("");
+  b.style.display="";b.innerHTML="<div class='ogh'>⚔️ Inbjudningar till duell</div>"+L.slice(0,INV_ALL?8:1).map(x=>{const k=DKIND[x.kind||"live"]||DKIND.live;
+    return "<button class='mrow invrow' data-inv='"+esc(x.code)+"'><span class='ic'>"+esc(pEmoji(x.challenger))+"</span><span><b style='color:var(--text)'>"+esc(pName(x.challenger))+" utmanar dig!</b><br><small class='mut'>"+k.ic+" "+esc(k.name)+((x.kind||"live")==="live"?" – först rätt vinner":" – spela när du vill")+"</small></span><span class='arr'>Spela ›</span></button>";}).join("")+
+    (L.length>1?"<button class='oga invmore' id='invMore'>"+(INV_ALL?"Visa färre":"+ "+(L.length-1)+" inbjudning"+(L.length>2?"ar":"")+" till ›")+"</button>":"");
+  if($("invMore"))$("invMore").onclick=()=>{INV_ALL=!INV_ALL;renderInvBox();};
   b.querySelectorAll("[data-inv]").forEach(r=>r.onclick=()=>acceptDuel(r.dataset.inv));}
 $("duelRow").onclick=openDuelMenu;$("navLek").onclick=()=>{if(LEK)lekRender();else lekMenu();};$("lekRow").onclick=()=>{if(LEK)lekRender();else lekMenu();};
 setInterval(()=>{if(ME&&!duelBusy()&&!document.hidden)loadDuelInv();},8000);
@@ -7467,7 +7471,7 @@ function home4(){
   else{const dn=allDone();tag="Dagens vers";txt=dn?"":ansForDay(TODAY,0).t;btn=dn?"Se resultat & topplista →":"Spela dagens vers →";sub=dn?"Klart ✓ "+dayTotal()+" p":"";}
   pc.innerHTML="<span class='vtag'>"+esc(tag)+"</span>"+(txt?"<span class='vq'>”"+esc(cut(txt))+"”</span>":"<span class='vdone'>"+sub+"</span>")+bars+"<span class='vgo'>"+btn+"</span>";
   // ordning
-  const order=["vSwitch","hello4","playCard","invBox4","openGames","duo4","tvJoin4","kidsRow4","installRow","moreBtn4","homeMore4","homeAds","pasteInv"];
+  const order=["vSwitch","hello4","playCard","invBox4","openGames","duo4","kidsRow4","installRow","moreBtn4","homeMore4","homeAds","pasteInv","tvJoin4"];
   order.forEach(id=>{const e=$(id);if(e)S.appendChild(e);});
   const more=["maraRow","qzHome","cheerRow","moreWrap","learnRow4","pushRow","churchRow","tipRow"];
   $("duelInv").style.display="none";renderInvBox();

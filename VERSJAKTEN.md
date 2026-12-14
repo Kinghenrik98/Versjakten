@@ -527,6 +527,11 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
   (anropar de gamla och sätter lvl), `draw_pts` multiplicerar och ger tecknaren tillägget. Etiketten visas bara om rita11.sql finns (`DRAW.lvlOn`).
   Gissarna ser svårigheten först vid visningen. Utan SQL: som förut (`drawPickRpc` faller tillbaka).
 
+## 2026-12-14 – Startsidan: dueller som en knapp, TV-koden längst ner (direkt i vanliga, ingen SQL)
+- `#openGames`: bara knappen "⚔️ Visa alla dueller (N) ›" (`.ogallb` → `openMyDuels`) + "Senaste duellen" = den med senaste `t` ur `openGroups()` (✕ döljer som förut).
+- `#invBox4`: bara den nyaste inbjudan (`DUEL_INV[0]`) + "+ N inbjudningar till ›" som fäller ut resten (`INV_ALL`, max 8).
+- "📺 Spelar ni på TV?" (`#tvJoin4`) ligger sist på startsidan (efter annonserna och Klistra in inbjudningslänk).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
