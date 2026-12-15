@@ -3815,7 +3815,7 @@ if(!n&&DUEL&&DUEL.code===code)n=duelN(DUEL);const txt="⚔️ Jag utmanar dig ti
 function openDuelMenu(){
   const L=duelPeople(),k=DKIND[DUEL_KIND],o=DNS[DUEL_KIND],nn=dnPick(DUEL_KIND);
   $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2></div>"+
-    "<div class='dkinds'>"+Object.entries(DKIND).filter(([key])=>key!=="fri"&&key!=="fem").map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+(key==="tusen"?"<i class='dknew'>NY</i>":"")+"</b></button>").join("")+"</div>"+
+    "<div class='dkinds'>"+Object.entries(DKIND).filter(([key])=>key!=="fri"&&key!=="fem"&&key!=="tal").map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+(key==="tusen"?"<i class='dknew'>NY</i>":"")+"</b></button>").join("")+"</div>"+
     (o?"<div class='dlaps dnsel' style='margin-top:10px'><span>"+o.l+"</span>"+o.v.map(v=>"<button data-dn='"+v+"' class='"+(v===nn?"on":"")+"'>"+v+"</button>").join("")+"</div>":"")+
     "<div class='died' style='text-align:center;margin:6px 0 2px'>"+esc(dkDesc(DUEL_KIND,nn))+(DUEL_KIND==="live"?"<br>Missar båda vinner den med flest poäng.":"<br>Länken skickas direkt – ni spelar var och en när ni vill. Efteråt kan du utmana fler.")+"</div>"+
     "<button class='btn' id='dLink' style='margin-top:10px'>📨 Skicka en utmaning (länk)</button>"+(DUEL_KIND==="karta"?"<button class='btn ghost' id='dMapP'>🎯 Öva ensam på kartan först</button>":"")+
@@ -4088,7 +4088,7 @@ Object.assign(DKIND,{
   vem:{ic:"🕵️",name:"Vem är jag?",desc:"Ledtrådar om en bibelperson kommer en i taget – de första är riktigt svåra. Ju tidigare du gissar rätt, desto mer poäng. {n} personer. Spela när du vill."},
   tal:{ic:"🔢",name:"Närmast vinner",desc:"Gissa en siffra – ju närmare rätt svar, desto mer poäng. {n} frågor, 20 sekunder per fråga."},
   tusen:{ic:"🎚️",name:"0 till 1000",desc:"Hur gammal blev Adam? Dra på linjalen – alla svar ligger mellan 0 och 1000. {n} frågor, 25 sekunder per fråga. Närmast vinner."}});
-if(DUEL_KIND==="fri"||DUEL_KIND==="fem"||!DKIND[DUEL_KIND])DUEL_KIND="live";
+if(DUEL_KIND==="fri"||DUEL_KIND==="fem"||DUEL_KIND==="tal"||!DKIND[DUEL_KIND])DUEL_KIND="live"; // 🔢 Närmast vinner togs bort ur menyn 2026-12-15 (gamla går att spela klart)
 const DG_N={ord:5,karta:5,vem:5,tal:7,tusen:10},DG_VPOOL=426; // Färre ord väljer bland de 426 första verserna (ändras aldrig)
 
 // [fråga, lat, lon, plats, referens, kort rad]
@@ -4877,6 +4877,7 @@ const FEMT={
   ord:{ic:"🌫️",name:"Färre ord",sub:"Gissa boken med så få ord som möjligt",how:"Versen kommer ett ord i taget – gissa boken. 100 p på första ordet, 5 p mindre per ord. Fel bok = +3 ord."},
   tal:{ic:"🔢",name:"Närmast vinner",sub:"Gissa siffran",how:"En sifferfråga, 20 sekunder. Exakt = 100 p, färre ju längre ifrån."}};
 const FEM_DEF=["vers","rita","karta","bok","vem"],FV_PTS=[100,80,60,40,20];
+const FEM_PICK=Object.keys(FEMT).filter(t=>t!=="tal"); // 🔢 Närmast vinner går inte att välja sedan 2026-12-15 (FEMT.tal finns kvar för gamla)
 function femPlan(cf){const P=[],T=[],S=[];(cf.s||[]).forEach((t,j)=>{const x=cf.x[j];if(t==="karta")(x||[]).forEach(p=>{P.push(p);T.push(t);S.push(j);});else{P.push(x);T.push(t);S.push(j);}});return {plan:P,ft:T,fs:S,ns:(cf.s||[]).length};}
 function femMake(S,sk){const R=n=>Math.floor(Math.random()*n),uv=new Set(),up=new Set(),uk=new Set(),ut=new Set();
   const verse=ok=>{for(let k=0;k<500;k++){const i=R(VERSES.length);if(!uv.has(i)&&(!ok||ok(i))){uv.add(i);return i;}}return R(VERSES.length);};
@@ -4992,18 +4993,18 @@ function femRita(){
 /* --- bygg och skapa (Lekar → 🏅 Femkampen) --- */
 let FEM_S=null;
 function femBuild(){if(!ME){toast("Skapa en profil först");return;}
-  FEM_S=(FEM_S||store.get("vjb_fem_s")||FEM_DEF).filter(t=>FEMT[t]).slice(0,5);while(FEM_S.length<5)FEM_S.push(FEM_DEF[FEM_S.length]);
+  FEM_S=(FEM_S||store.get("vjb_fem_s")||FEM_DEF).filter(t=>FEM_PICK.includes(t)).slice(0,5);while(FEM_S.length<5)FEM_S.push(FEM_DEF[FEM_S.length]);
   lkShow(lkHead("🏅 Femkampen")+"<div class='fmhero'><div class='fmlogo'>🏅</div><b>Bygg ditt eget spel</b><small>5 lekar i rad. Alla får samma frågor och spelar när de vill – flest poäng vinner.</small></div>"+
     "<div class='fmlist'>"+FEM_S.map((t,j)=>"<button class='fmrow' data-fs='"+j+"'><span class='n'>"+(j+1)+"</span><span class='i'>"+FEMT[t].ic+"</span><span class='t'><b>"+FEMT[t].name+"</b><small>"+FEMT[t].sub+"</small></span><span class='fmch'>Byt ›</span></button>").join("")+"</div>"+
     "<div class='fmbtns'><button class='btn ghost' id='fmMix'>🎲 Slumpa</button><button class='btn ghost' id='fmDef'>↺ Standard</button></div>"+
     "<button class='btn' id='fmGo'>📨 Skapa och skicka länken</button><div class='mut' style='text-align:center;font-size:12.5px'>Länken kan öppnas av hur många som helst. Efter varje lek ser alla ställningen.</div><div id='fmPick'></div>");
   $("lkX").onclick=lekMenu;
   document.querySelectorAll("#lekScr [data-fs]").forEach(b=>b.onclick=()=>femSlotPick(+b.dataset.fs));
-  $("fmMix").onclick=()=>{FEM_S=lkShuf(Object.keys(FEMT)).slice(0,5);store.set("vjb_fem_s",FEM_S);femBuild();};
+  $("fmMix").onclick=()=>{FEM_S=lkShuf(FEM_PICK.slice()).slice(0,5);store.set("vjb_fem_s",FEM_S);femBuild();};
   $("fmDef").onclick=()=>{FEM_S=FEM_DEF.slice();store.set("vjb_fem_s",FEM_S);femBuild();};
   $("fmGo").onclick=femCreate;}
 function femSlotPick(j){const el=$("fmPick");
-  el.innerHTML="<div class='bpk'><div class='bpkin'><div class='head'>Lek "+(j+1)+" – välj lek</div><div class='fmlist fmscroll'>"+Object.keys(FEMT).map(t=>"<button class='fmrow"+(FEM_S[j]===t?" on":"")+"' data-ft='"+t+"'><span class='i'>"+FEMT[t].ic+"</span><span class='t'><b>"+FEMT[t].name+"</b><small>"+FEMT[t].how+"</small></span></button>").join("")+"</div><button class='btn ghost' id='fmPX'>Avbryt</button></div></div>";
+  el.innerHTML="<div class='bpk'><div class='bpkin'><div class='head'>Lek "+(j+1)+" – välj lek</div><div class='fmlist fmscroll'>"+FEM_PICK.map(t=>"<button class='fmrow"+(FEM_S[j]===t?" on":"")+"' data-ft='"+t+"'><span class='i'>"+FEMT[t].ic+"</span><span class='t'><b>"+FEMT[t].name+"</b><small>"+FEMT[t].how+"</small></span></button>").join("")+"</div><button class='btn ghost' id='fmPX'>Avbryt</button></div></div>";
   el.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{FEM_S[j]=b.dataset.ft;store.set("vjb_fem_s",FEM_S);el.innerHTML="";femBuild();});
   $("fmPX").onclick=()=>{el.innerHTML="";};}
 async function femCreate(){if(!DB_ON||!ME)return;const S=FEM_S.slice(),btn=$("fmGo");btn.disabled=true;btn.textContent="Skapar…";
@@ -5304,7 +5305,7 @@ function lkShow(html){const el=$("lekScr");if(TVMODE)html=tvWrap(html,el);el.inn
 function lekHide(){$("lekScr").classList.remove("on");if(!DRAW&&!$("drawScr").classList.contains("on"))document.body.classList.remove("drawing");}
 function lkHead(t){return "<div class='dhead'><button class='dx' id='lkX'>✕</button><b>"+t+"</b><span class='dtime' id='lkTime'></span></div>"}
 // 2026-12-10: menyn = Rita & gissa, Sist kvar (stort kort med bild), Bluffversen, Viskleken. Tidslinjen visas inte (gamla rum går att spela klart).
-const LEK_MENU=["qz","bluff","visk"];
+const LEK_MENU=["qz","visk"]; // 🎭 Bluffversen togs bort ur menyn 2026-12-15 (gamla rum går att spela klart)
 function lekMenuKeys(){return LEK_MENU.filter(k=>LEKAR[k]&&lekOk(k));}
 function lekQzCard(){return "<button class='skcard go qzfeat' data-g='qz'><span class='qzshot'><img src='"+siteBase()+"sistkvar.jpg' alt='' onerror=\"this.parentNode.style.display='none'\"><span class='qzbest'>⭐ Roligast tillsammans</span></span><b>👑 Sist kvar <span class='qztv'>📺 TV-STUDIO I 3D</span></b><small>Frågesport som på tv – ni står på varsin pall, Anton Fust leder och publiken jublar. Snabbast rätt får flest poäng.</small></button>";}
 function lekMenu(){if(!ME)return;if(TVMODE){tvHome();return;}
@@ -5388,7 +5389,7 @@ async function lekStart(){const s=LEK.s,d=s.data||{},G=LEKAR[s.game];let r;
    Drag per steg: {j, pts, fin} (skickas efter varje fråga, så halvklara lekar räknas när tiden tar slut). Värden summerar i d.tot / d.tab. */
 const FML_SEC={vers:120,rita:80,karta:120,bok:120,vem:120,ord:100,tal:32},FML_PRE=9;
 let FML=null; // {key, j, out}
-function fmlS(d){return (d&&Array.isArray(d.s)&&d.s.length===5?d.s:(store.get("vjb_fem_s")||FEM_DEF)).filter(t=>FEMT[t]).slice(0,5)}
+function fmlS(d){const S=(d&&Array.isArray(d.s)&&d.s.length===5?d.s:(store.get("vjb_fem_s")||FEM_DEF)).filter(t=>FEM_PICK.includes(t)).slice(0,5);FEM_DEF.forEach(t=>{if(S.length<5&&!S.includes(t))S.push(t)});return S}
 function fmlIdx(j){const a=[];DG.fs.forEach((s,i)=>{if(s===j)a.push(i);});return a;}
 function fmlLegPts(j){return fmlIdx(j).reduce((t,i)=>t+((DG.rs[i]&&DG.rs[i].pts)|0),0);}
 function fmlMine(){if(!DG||!FML)return false;const a=fmlIdx(FML.j);return a.length&&DG.i>a[a.length-1];}
@@ -5433,9 +5434,9 @@ function fmlRender(s){const d=s.data||{},host=s.host===ME.id,G=LEKAR.fem;
     $("lkX").onclick=lekClose;$("lkInv").onclick=()=>lkShare(s.code,s.game);
     const setS=S2=>{store.set("vjb_fem_s",S2);lekSet("lobby",{...d,s:S2},{});};
     document.querySelectorAll("#lekScr [data-fs]").forEach(b=>b.onclick=()=>{const j=+b.dataset.fs,el=$("fmPick");
-      el.innerHTML="<div class='bpk'><div class='bpkin'><div class='head'>Lek "+(j+1)+" – välj lek</div><div class='fmlist fmscroll'>"+Object.keys(FEMT).map(t=>"<button class='fmrow"+(S[j]===t?" on":"")+"' data-ft='"+t+"'><span class='i'>"+FEMT[t].ic+"</span><span class='t'><b>"+FEMT[t].name+"</b><small>"+FEMT[t].how+"</small></span></button>").join("")+"</div><button class='btn ghost' id='fmPX'>Avbryt</button></div></div>";
+      el.innerHTML="<div class='bpk'><div class='bpkin'><div class='head'>Lek "+(j+1)+" – välj lek</div><div class='fmlist fmscroll'>"+FEM_PICK.map(t=>"<button class='fmrow"+(S[j]===t?" on":"")+"' data-ft='"+t+"'><span class='i'>"+FEMT[t].ic+"</span><span class='t'><b>"+FEMT[t].name+"</b><small>"+FEMT[t].how+"</small></span></button>").join("")+"</div><button class='btn ghost' id='fmPX'>Avbryt</button></div></div>";
       el.querySelectorAll("[data-ft]").forEach(x=>x.onclick=()=>{const S2=S.slice();S2[j]=x.dataset.ft;el.innerHTML="";setS(S2);});$("fmPX").onclick=()=>{el.innerHTML="";};});
-    if($("fmMix"))$("fmMix").onclick=()=>setS(lkShuf(Object.keys(FEMT)).slice(0,5));
+    if($("fmMix"))$("fmMix").onclick=()=>setS(lkShuf(FEM_PICK.slice()).slice(0,5));
     if($("fmDef"))$("fmDef").onclick=()=>setS(FEM_DEF.slice());
     if($("lkGo"))$("lkGo").onclick=()=>{$("lkGo").disabled=true;$("lkGo").textContent="Startar…";lekStart();};return;}
   if(s.status==="done"){store.del("vjb_lek");if(DUEL&&DUEL.live)fmlKill();const tot=d.tot||{},L=s.players.map(p=>({id:p.id,p:tot[p.id]||0})).sort((a,b)=>b.p-a.p),tie=L.length>1&&L[0].p===L[1].p;
