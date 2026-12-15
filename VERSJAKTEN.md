@@ -5,7 +5,7 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 
 ## Länkar
 - Spelet: https://kinghenrik98.github.io/Versjakten/
-- Betan finns inte längre (sedan 2026-12-10): `beta/index.html` skickar vidare till vanliga (med ?-länken kvar).
+- Betan (tillbaka sedan 2026-12-15): https://kinghenrik98.github.io/Versjakten/beta/ – nytt byggs och testas där först. Sparar inga poäng (se 2026-12-15).
 - Admin: https://kinghenrik98.github.io/Versjakten/admin/ (känner igen admin-profilen på telefonen, annars personlig kod)
 - Repo: github.com/Kinghenrik98/Versjakten (GitHub Pages från `main`)
 - Databas: Supabase-projekt `qccrlaxzfiddgfsxozim` (SQL körs i Supabase → SQL Editor; Henrik är inloggad i sin Chrome på datorn
@@ -13,12 +13,12 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 
 ## Filer i repot
 - `index.html` – vanliga versionen (byggd) + webbappfiler i roten: `manifest.json` (från `src/pwa/manifest_main.json`), `sw.js`, ikoner
-- `beta/index.html` – vidarebefordran till vanliga (gamla beta-appar landar rätt); `beta/manifest.json`, `sw.js`, ikoner ligger kvar
+- `beta/index.html` – betan (byggd, `IS_BETA` = true) + `beta/manifest.json`, `sw.js`, ikoner
 - `admin/index.html` – adminsidan (byggd)
 - `src/` – källkod:
   - `beta_template.html` – EN mall för både vanlig och beta. Flaggan `IS_BETA` styr skillnader.
   - `admin_template.html` – adminsidan
-  - `build_beta.py` – bygger `main_index.html` och `admin_index.html` (`IS_BETA` är alltid false)
+  - `build_beta.py` – bygger `main_index.html` (`IS_BETA` false), `beta_index.html` (`IS_BETA` true, sedan 2026-12-15) och `admin_index.html`
   - `data.json` – 66 böcker, verser per kapitel (`counts`), 426 verser (Svenska Folkbibeln 2015, SFB15) + `notes` (kort rad per vers)
   - `pwa/` – manifest, service worker, ikoner (kopieras till `beta/` och roten; roten får `manifest_main.json` som `manifest.json`)
   - `notify_function.ts` – källkoden till Supabase Edge Function `notify` (deployad via dashboarden)
@@ -29,13 +29,14 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 ```
 cd src
 python3 build_beta.py https://qccrlaxzfiddgfsxozim.supabase.co <publishable-nyckel>
-cp main_index.html ../index.html        # bara när något ska ut i vanliga
+cp beta_index.html ../beta/index.html    # betan (sedan 2026-12-15) – nytt går hit först
+cp main_index.html ../index.html        # bara när Henrik sagt att något ska ut i vanliga
 cp pwa/* ../beta/                        # om webbappfilerna ändrats (+ till roten, manifest_main.json → ../manifest.json)
 cp admin_index.html ../admin/index.html
 git commit -am "..." && git push
 ```
 Publishable-nyckeln finns i de byggda html-filerna (den är publik, inte hemlig).
-Pages tar ~1 minut att uppdatera. **Sedan 2026-12-08: inget beta-steg – allt går direkt ut i vanliga** (nya flaggor = `true`, kopiera alltid `main_index.html`).
+Pages tar ~1 minut att uppdatera. **Sedan 2026-12-15: betan är tillbaka – bygg nytt bakom `IS_BETA`, kopiera bara `beta_index.html` och rör inte `../index.html` förrän Henrik säger till.** (2026-12-08–14 gick allt direkt ut i vanliga.)
 OBS: `data.json` byggs in i båda versionerna – vanliga får nya texter först när `main_index.html` kopieras ut.
 Arbetssätt för nya saker: bygg bakom `IS_BETA`; när Henrik säger "lansera på riktiga" byts villkoret mot en egen flagga
 (t.ex. `NEWCMP`, `NEWHOME`, `NEWDUEL`, `NEWAPP`, `PUSHTIME`) som är `true` i båda.
@@ -532,6 +533,39 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - `#invBox4`: bara den nyaste inbjudan (`DUEL_INV[0]`) + "+ N inbjudningar till ›" som fäller ut resten (`INV_ALL`, max 8).
 - "📺 Spelar ni på TV?" (`#tvJoin4`) ligger sist på startsidan (efter annonserna och Klistra in inbjudningslänk).
 
+## 2026-12-15 – Betan tillbaka: lättare för nya + meny Hem · Ensam · Tillsammans · Jag (BARA betan, ingen SQL)
+Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker + bara tidigare/senare → 5 gissningar räcker inte utan bibelkunskap), och Duell/Lekar är förvirrande.
+- Betan: `build_beta.py` bygger `beta_index.html` → `beta/index.html`. **Sparar inga poäng**: `saveScores`/`saveGroupScores`/`postResult` hoppar över när `IS_BETA`.
+  Egen lokal versstatus (`SKP` = `vjbB_` i `skey`/`gkey`) så vanliga versionens dag inte påverkas (samma inloggning, `vjb_profile` delas). Dueller, lekar och maraton sparas som vanligt.
+  Rad överst på Hem/Jag (`vSwitchHTML`, `.b5bar`): Vanliga versionen · Admin · 🧪 Testa som ny (`vjbB_asnew`: ingen grupp, räknas som ny) · ↺ Nollställ dagens vers (`b5Reset`).
+  Vanliga mallen visar länken Beta för admin/testare (kommer ut först när vanliga publiceras nästa gång).
+- Dagens vers (blocket "BETA 2026-12-15" sist i mallen + små krokar märkta `IS_BETA`):
+  - Spärr: kapitel/vers som inte finns godtas inte (`submit`, toast "Psaltaren har 150 kapitel"). Raden under rutnätet (`#tipBox`, `tipRender`) visar
+    "Jeremia har 52 kapitel" / "Jeremia 32 har 44 verser". Gäller alla lägen med rutnätet.
+  - 💡 Ledtrådar (`tipsOn()`: MODE day och inte med i någon grupp – Henriks val): efter 1:a missen testamente + bokgrupp (`BGROUPS`; `possibleBooks` spärrar
+    böcker utanför gruppen), efter 2:a kontextraden (`notes`).
+  - Poäng vid miss (dag/grupp): rätt bok + kapitel 15, rätt bok 10, rätt kapitel eller vers i fel bok 8 (förut 8/5/8). Värdena finns i `submit_score`-listan (poang_80.sql).
+  - Ställningsremsan dold tills man klarat sin första vers (`isNewP`).
+  - 🟢 Lätt läge (`ezOpen`, `#ezScr`): dagens vers som Blint bokmärke ensam via `BBX` (`tries: EZ_TRIES` = 5 per steg, `bbTries()`). Poäng `ezPts`: exakt vers
+    40/35/30/25/20 efter antal missar (≤1/≤3/≤5/≤8/fler), rätt kapitel 20 (högst 2 verser ifrån) eller 15, rätt bok 10, annars 0.
+    Sparas som `{guesses:[],done,won,points,ez:{stage,miss,dist,marks}}` i `skey(0)`. Knapp i spelvyn före första gissningen (vers 1, även i grupp).
+    Vid lansering får `submit_score` `p_attempts` 0 och tom `p_guesses` (SQL:en i repot har ingen spärr mot det – inte provat mot databasen).
+  - 👋 Ny spelare (`isNewP()`: inga poäng sedan förut och ingen klar vers): verskortet överst = "Ny här? Börja i lätt läge … Testa en vers →" + länken
+    "Hoppa över – vanliga läget". Efter versen: "⚔️ Utmana en vän!" (`ezChallenge` → `createDuel(null,"steg",1)`, länken skickas direkt) i resultatet och som
+    kort på startsidan (`#chal5`, tills man använt det eller har en duellmotståndare).
+- Meny: Hem · Ensam (`s-solo`, `renderSolo`) · Tillsammans (`s-multi`, `renderMulti`) · Jag.
+  Ensam: Maraton, Gissa teckningar (skisser), Öva på kartan, Snabbquiz, Ordningen, Veckans bok, Utbildning, Versjakten för barn.
+  Tillsammans = Duell + Lekar: "📨 Utmana en vän" (Blint bokmärke, Färre ord, Var hände det?, Vem är jag?, 0 till 1000, Femkampen – duellrutan öppnas med
+  bara den typen, `DM_ONE`) och "⚡ Spela samtidigt" (Versduell live, Rita & gissa, Sist kvar, Viskleken, Femkampen live) + Mina dueller + TV-koden.
+  `lekMenu()` går till Tillsammans i betan. Startsidan har inte längre rutorna Duell/Lekar/Rita, barn eller TV-kod (`home5`). 💛 Känner du dig nere? ligger i Jag.
+- I mallen för båda (ute i vanliga först vid nästa publicering): `vq()` – inga dubbla citattecken runt verser som börjar/slutar med ” (76 verser);
+  resultatrutan säger "av 80 möjliga" (stod 150).
+- Lansera i vanliga: byt `IS_BETA` i de nya krokarna mot egna flaggor (t.ex. `NEWEASY`, `NEWMENU`) – men INTE i `SKP`, `saveScores`, `saveGroupScores`,
+  `postResult`, `vSwitchHTML` och `beta/`-länkarna.
+- Testat i headless Chrome mot låtsas-Supabase: ny spelare → Testa en vers → resultat → Utmana en vän (create_duel steg), ledtrådar/spärr/poäng utan grupp,
+  gruppmedlem utan ledtrådar, lätt läge i grupp → vers 2, Ensam/Tillsammans, och att vanliga bygget är oförändrat (3 flikar, sparar poäng, inga ledtrådar).
+  Inte provat: riktig databas, riktig telefon, dra med fingret på staplarna i lätt läge (bara knapparna/funktionen).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -629,9 +663,10 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
 - Bolla idéer och visa skisser/skärmbilder innan större ändringar.
-- Sedan 2026-12-08: skicka allt direkt till vanliga versionen (ca 40 spelare som Henrik känner). Ingen betatestning först.
+- Sedan 2026-12-15: testa i betan först och rör inte vanliga versionen utan att Henrik säger till (2026-12-08–14 gick allt direkt ut; ca 40 spelare som Henrik känner).
 
 ## Idéer som inte är gjorda än
+- **Prio 2 (Henrik 2026-12-15):** personlig duellsida "Valter vs Henke" – ställning mot en person och vem som vann vad (efter en duell är det svårt att se poäng och vinnare), två figurer i 3D, bjud in till lekar därifrån.
 - Skisser: topplista (snabbast idag), direktlänk `?skiss` från notisen till "Dina teckningar", fler ord.
 - Rita & gissa live: bjud in gruppmedlemmar direkt med notis, fler omgångar.
 - Lätt läge i Blint bokmärke (boknamn synliga) – kräver ny duelltyp i `create_duel`.
