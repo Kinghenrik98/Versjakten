@@ -2923,7 +2923,9 @@ const FX={
   thunk(c,t){const o=fO(c,"sine",200,t,.16,fG(c,t,.003,.02,.13,.45));o.frequency.exponentialRampToValueAtTime(70,t+.14);fNz(c,t,.05,"highpass",2000,1,.002,.005,.04,.15)},
   plink(c,t){const o=fO(c,"sine",950,t,.12,fG(c,t,.003,.02,.1,.25));o.frequency.exponentialRampToValueAtTime(700,t+.1)},
   rumble(c,t){const g=fG(c,t,.1,.9,.4,1.6),lp=fF(c,"lowpass",170,1,g),s=fN(c,1.5);s.connect(lp);s.start(t);s.stop(t+1.5)},
-  zap(c,t){FX.chime(c,t)}
+  zap(c,t){FX.chime(c,t)},
+  laugh(c,t){[[0,130],[.07,175],[.15,150]].forEach((v,j)=>{for(let i=0;i<5;i++){const d=v[0]+i*.17,f=v[1]*(1.12-i*.05),g=fG(c,t+d,.01,.05,.06,.5*(j?.7:1));
+    fNz(c,t+d,.05,"bandpass",1800,1,.004,.02,.02,.12);[[750,5],[1150,8]].forEach(F=>{const b=fF(c,"bandpass",F[0]*(f>160?1.1:1),F[1],g);fO(c,"sawtooth",f,t+d,.13,b)})}})}
 };
 function fPlay(name,delay){const c=fAudio();if(!c||!FX[name])return;try{FX[name](c,c.currentTime+.03+(delay||0))}catch(e){}}
 /* spela en gång per sida när villkoret blir sant; nyckel "namn" eller "namn:extra" */
@@ -3015,9 +3017,11 @@ function fJul(svg){fDefs(svg);
   const ANG=[[26,80],[124,104],[180,74],[232,100]].map((p,j)=>{const a=fP2(angG,"angel","",j+1);fPut(a,p[0],p[1],.7);return a});
   const don=fAnimal(front,"donkey"),maria=fP2(don.g,"woman","#3b6ea5",0,{veil:"#e8dcc4"}),josef=fP2(front,"man","#8b5a2b",2,{beard:"#5a3a22"}),inn=fP2(front,"man","#a8483a",1,{belt:"#e8dcc4"});
   const SH=[fP2(front,"shep","#7d6a4a",1,{hc:"#c9a26a"}),fP2(front,"shep","#6a5aa0",3,{hc:"#e8dcc4"})],SP=[0,1,2].map(()=>fAnimal(front,"sheep"));
-  [don,josef,inn,...SH,...SP].forEach(f=>f.g._f=f);
+  const MAGI=[["#7a2f5a","#e9c75e"],["#2f5a8a","#c0c4c8"],["#8a5a1e","#b5652a"]].map((c,i)=>{const m=fP2(front,"king",c[0],[3,0,1][i],{beard:i===1?"#f4efe2":"#3a2e26"});
+    fEl("rect",{x:6,y:-22,width:8,height:7,rx:1.5,fill:c[1],stroke:"#5a3a22","stroke-width":.8},m.g);return m});
+  [don,josef,inn,...SH,...SP,...MAGI].forEach(f=>f.g._f=f);
   const tag=fTag(over),full=fBubble(over,"Det är fullt här!",188,112,0,"man"),ua=fBubble(over,"Ua! Ua!",300,128,0,"baby"),
-    b1=fBubble(over,"Var inte rädda!",168,46,0,"angel"),b2=fBubble(over,"Jesus är född!",168,46,0,"angel"),b3=fBubble(over,"Ära åt Gud!",156,22,0,"none");
+    b1=fBubble(over,"Var inte rädda!",168,46,0,"angel"),b2=fBubble(over,"Jesus är född!",168,46,0,"angel"),b3=fBubble(over,"Ära åt Gud!",156,22,0,"none"),b4=fBubble(over,"Vi har följt stjärnan!",150,104,0,"king");
   const SH0=[[40,158,.7],[70,162,.7]],SH1=[[206,208,1],[250,210,1]],SP0=[[18,162,.6],[96,164,.6],[112,160,.55]],SP1=[[182,212,.8],[228,214,.8],[160,206,.7]];
   const pages=[
    {tag:"Resan",cap:"<b>Maria</b> och <b>Josef</b> ska resa till staden <b>Betlehem</b>. Maria väntar barn – snart ska det födas!"},
@@ -3025,7 +3029,8 @@ function fJul(svg){fDefs(svg);
    {tag:"Stallet",cap:"De får sova i ett <b>stall</b>. Där föds <b>Jesus</b>! Maria lindar honom och lägger honom i en <b>krubba</b>."},
    {tag:"Herdarna",cap:"Ute på fälten vaktar <b>herdar</b> sina får. Plötsligt står en <b>ängel</b> framför dem – och det lyser runt omkring!"},
    {tag:"Änglarna",cap:"Med ens är där <b>massor av änglar</b> som sjunger: Ära åt Gud i höjden, och frid på jorden!"},
-   {tag:"Jesus",cap:"Herdarna skyndar till Betlehem och <b>hittar Jesus</b> i krubban – precis som ängeln sa."}];
+   {tag:"Jesus",cap:"Herdarna skyndar till Betlehem och <b>hittar Jesus</b> i krubban – precis som ängeln sa."},
+   {tag:"Vise män",cap:"Lite senare kommer <b>vise män</b> långt bortifrån. De har följt <b>stjärnan</b> och ger Jesus <b>guld, rökelse och myrra</b>."}];
   function draw(p,k,now){
     let dx,dy=206,jx,jy=208;
     if(p===0){dx=fLerp(-30,100,k);jx=dx-30;}else if(p===1){dx=fLerp(100,160,fSeg(k,0,.45));jx=dx-30;}
@@ -3039,10 +3044,13 @@ function fJul(svg){fDefs(svg);
     TW.forEach((c,j)=>c.setAttribute("opacity",(.55+.45*Math.sin(now/520+j*1.7)).toFixed(2)));
     // herdarna och fåren
     const w=p===5?fSeg(k,.12,.9):p>5?1:0;
+    const gone=p===6?1-fSeg(k,0,.25):1;[...SH,...SP].forEach(s=>s.g.setAttribute("opacity",gone.toFixed(2)));
+    MAGI.forEach((m,j)=>{const t=p===6?fSeg(k,.12+j*.08,.7+j*.08):0;fShow(m.g,p===6);fPut(m,fLerp(-40-j*30,188+j*24,t),fLerp(206,208+(j%2)*4,t),1,front);});
+    fShow(b4,p===6&&k>.72);fFx("chime:m",p===6&&k>.75);
     SH.forEach((s,j)=>{const a=SH0[j],b=SH1[j];fPut(s,fLerp(a[0],b[0],w),fLerp(a[1],b[1],w),fLerp(a[2],b[2],w),front);fWave(s,p===3&&k>.4||p===4);});
     SP.forEach((s,j)=>{const a=SP0[j],b=SP1[j],v=fClamp(w*1.15-j*.08);fPut(s,fLerp(a[0],b[0],v),fLerp(a[1],b[1],v),fLerp(a[2],b[2],v),front);});
     // ängeln + änglakören
-    const ay=p===3?fLerp(-50,96,fSeg(k,0,.45)):p===4?96:p===5?96:-80,ao=p===5?1-fSeg(k,0,.3):p>=3?1:0;
+    const ay=p===3?fLerp(-50,96,fSeg(k,0,.45)):p===4||p===5?96:-80,ao=p===5?1-fSeg(k,0,.3):p===3||p===4?1:0;
     ang.g.setAttribute("opacity",ao);fPut(ang,74,ay+Math.sin(now/600)*2,.95,angG);aglow.setAttribute("cx",74);aglow.setAttribute("cy",ay-22);aglow.setAttribute("opacity",(ao*.28).toFixed(2));
     ANG.forEach((a,j)=>{const o=p===4?fSeg(k,j*.1,j*.1+.25):p===5?1-fSeg(k,0,.3):0;a.g.setAttribute("opacity",o.toFixed(2));fShow(a.g,o>0);});
     fShow(b1,p===3&&k>.45&&k<.78);fShow(b2,p===3&&k>=.78);fShow(b3,p===4&&k>.25);
@@ -3071,16 +3079,24 @@ function fNoa(svg){fDefs(svg);
   const PAIRS=[["elephant",.8],["elephant",.7],["giraffe",.78],["giraffe",.7],["lion",.8],["lion",.7],["sheep",.85],["sheep",.8]];
   const AN=PAIRS.map(x=>{const f=fAnimal(front,x[0]);f.s=x[1];f.g._f=f;return f});
   const OUT=[[34,216],[64,218],[300,214],[330,216],[96,222],[124,224],[234,224],[262,226]];
-  const tag=fTag(over),god=fBubble(over,"Bygg en ark, Noa!",180,28,0,"god"),lov=fBubble(over,"Jag lovar!",180,24,0,"god");
+  const MOCK=[fP2(front,"man","#a8483a",2,{beard:"#3a2e26"}),fP2(front,"woman","#6a5aa0",1,{veil:"#e9c75e"}),fP2(front,"man","#2f7a76",3)];MOCK.forEach(m=>m.g._f=m);
+  const pile=fEl("g",{filter:"url(#kcut)"},front);[0,1,2,3].forEach(i=>fEl("rect",{x:96,y:206-i*4,width:44,height:4,rx:1,fill:i%2?"#8b5a2b":"#a0703c"},pile));pile._f={_y:205};
+  const tag=fTag(over),god=fBubble(over,"Bygg en ark, Noa!",180,28,0,"god"),lov=fBubble(over,"Jag lovar!",180,24,0,"god"),
+    m1=fBubble(over,"Haha! En båt här?!",244,74,0,"none"),m2=fBubble(over,"Han är ju galen!",244,74,0,"none"),nb=fBubble(over,"Gud har sagt det!",96,104,0,"man");
   const pages=[
    {tag:"Noa",cap:"Gud säger till <b>Noa</b>: Bygg en stor båt – en <b>ark</b>! Det ska komma en jättestor översvämning."},
+   {tag:"Bygget",cap:"Noa bygger och bygger. Folk skrattar: <b>Är han galen?</b> En båt mitt på torra land! Men Noa <b>litar på Gud</b>."},
    {tag:"Djuren",cap:"Djuren kommer <b>två och två</b> – elefanter, giraffer, lejon och får. Alla går in i arken."},
    {tag:"Regnet",cap:"Noa går in, och <b>Gud stänger dörren</b>. Sen regnar det i <b>40 dagar och 40 nätter</b>!"},
    {tag:"Floden",cap:"Vattnet täcker allt, till och med bergen. Men i arken är Noa och djuren <b>trygga</b>."},
    {tag:"Duvan",cap:"Vattnet sjunker och arken stannar på ett berg. Noa skickar ut en <b>duva</b> – den kommer tillbaka med ett <b>olivblad</b>!"},
    {tag:"Regnbågen",cap:"Alla går ut ur arken. Gud sätter en <b>regnbåge</b> på himlen och lovar: Aldrig mer en sådan översvämning!"}];
   function wPath(lv,amp,now){let d="M0 "+lv;for(let x=0;x<=360;x+=12)d+="L"+x+" "+(lv+Math.sin(x/20+now/(amp>3?300:800))*amp).toFixed(1);return d+"L360 240L0 240Z"}
-  function draw(p,k,now){
+  function draw(p0,k0,now){
+    const p=p0===0?0:p0-1,k=p0===0?0:k0,bld=p0===1;
+    MOCK.forEach((m,i)=>{const t=bld?fSeg(k0,i*.06,.3+i*.06):0;fShow(m.g,bld);fPut(m,fLerp(400+i*28,246+i*28,t),212+(i%2)*6,1,front);fWave(m,bld&&k0>.3&&Math.sin(now/140+i*2)>0);});
+    fShow(pile,p0===0);fShow(m1,bld&&k0>.25&&k0<.6);fShow(m2,bld&&k0>=.6);fShow(nb,bld&&k0>.8);
+    fFx("laugh",bld&&k0>.25);fFx("laugh:2",bld&&k0>.6);
     const storm=p===2?fSeg(k,.3,.6):p===3?1-fSeg(k,.45,.9):0;
     sky.setAttribute("fill",fMix("5b8fb8","3a4a63",storm));cloud.setAttribute("opacity",storm.toFixed(2));sun.setAttribute("opacity",(1-storm).toFixed(2));
     rain.setAttribute("opacity",(storm*.9).toFixed(2));rain.setAttribute("transform","translate(0 "+((now/10)%22)+")");
@@ -3094,7 +3110,7 @@ function fNoa(svg){fDefs(svg);
     let nx=70,ny=216,nv=true;
     if(p===1)nx=fLerp(70,110,fSeg(k,0,.2));else if(p===2){const t=fSeg(k,0,.32);nx=fLerp(110,148,t);ny=fLerp(216,190,t);nv=t<1;}
     else if(p===3||p===4)nv=false;else if(p===5){const t=fSeg(k,.05,.4);nx=fLerp(144,180,t);ny=fLerp(130,224,t)-Math.sin(t*Math.PI)*24;}
-    fShow(noa.g,nv);fPut(noa,nx,ny,1,front);fWave(noa,p===0&&k<.5||p===5&&k>.45);
+    fShow(noa.g,nv);fPut(noa,nx,ny,1,front);fWave(noa,p0===0||bld&&k0<.92&&Math.sin(now/85)>0||p===5&&k>.45);
     // djuren
     AN.forEach((a,i)=>{const s=Math.floor(i/2)*.17+(i%2)*.05;let v=false,x=-40,y=200;
       if(p===1){const t=fSeg(k,s,s+.33);v=t>0&&t<1;x=fLerp(-40,148,t);y=x<100?200:fLerp(200,190,(x-100)/48);}
@@ -3106,10 +3122,10 @@ function fNoa(svg){fDefs(svg);
     if(p===5){bv=true;lf=true;bx=180+Math.cos(now/900)*60;by=70+Math.sin(now/900)*14;}
     fShow(dove.g,bv);dove.nohop=true;if(p===5)dove.flip=Math.sin(now/900)>0;else dove.flip=p===4&&fSeg(k,.55,.9)>0;fPut(dove,bx,by,1.1);dove.wing.setAttribute("transform","rotate("+(Math.sin(now/70)*22).toFixed(0)+" 0 -7)");fShow(dove.leaf,lf);
     bow.setAttribute("opacity",p===5?fSeg(k,.45,.9).toFixed(2):0);
-    fShow(god,p===0&&k<.5);fShow(lov,p===5&&k>.62);
+    fShow(god,p0===0);fShow(lov,p===5&&k>.62);
     fFx("trumpet",p===1&&k>.02);fFx("roar",p===1&&k>.36);fFx("baa",p===1&&k>.53);fFx("thunder",p===2&&k>.4);fFx("rain",p===2&&k>.36);fFx("rain:2",p===3&&k>.02);
     fFx("tweet",p===4&&k>.26);fFx("tweet:2",p===4&&k>.86);fFx("chime",p===5&&k>.5);fFx("trumpet:2",p===5&&k>.2);
-    tag.textContent=pages[p].tag;fSort(front);}
+    tag.textContent=pages[p0].tag;fSort(front);}
   return {pages,draw};}
 
 /* --- David och Goliat (1 Samuelsboken 17) --- */
