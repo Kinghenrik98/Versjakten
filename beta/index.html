@@ -2867,11 +2867,11 @@ function fJona(svg){fDefs(svg);
     tag.textContent=pages[p].tag;}
   return {pages,draw};}
 
-/* ===== FLANELLTAVLAN v2 (2026-12-16, bara betan: FLAN2 = IS_BETA) =====
+/* ===== FLANELLTAVLAN v2 (2026-12-16, i båda: FLAN2 = true) =====
    Figurerna skuttar och vickar när de flyttas (fHop i fPut), pratbubblor poppar upp och "babblar" (fBabble: låtsasprat med
    formantfilter – inga ord, alla språk förstår), ljudeffekter syntas med Web Audio (FX, fFx(nyckel, villkor) en gång per sida),
    🔊/🔇 på tavlan (vjb_kids_mute). Nya berättelser: fJul, fNoa, fDavid, fDaniel (figurer fP2, djur fAnimal). */
-const FLAN2=IS_BETA;
+const FLAN2=true; // lanserad i båda 2026-12-16
 function fMuted(){return !!store.get("vjb_kids_mute")}
 function fAudio(){if(!FLAN2||fMuted())return null;try{return sndCtx()}catch(e){return null}}
 const FV={god:{p:74,f:.78,r:.85},man:{p:122,f:.95},man2:{p:150,f:1},woman:{p:215,f:1.12},boy:{p:235,f:1.16},kid:{p:300,f:1.25},
@@ -3956,7 +3956,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261216120626";
+const APP_VER="20261216120654";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";

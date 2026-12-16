@@ -672,7 +672,8 @@ body.vb .cday:before,body.vb .cday:after{content:"";flex:1;height:1px;background
 .mtiles{display:flex;flex-wrap:wrap;gap:8px}.mtiles button{min-height:48px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:18px;font-weight:700;color:var(--text)}
 .mtiles button.used{opacity:.15}.mtiles button.no{border-color:var(--red);animation:sh .35s}
 .kd-flc{border-color:var(--line)!important;background:var(--panel)!important}
-.fl-board{border-radius:16px;box-shadow:0 0 0 6px #6b4a2e,0 0 0 8px #3a2818;overflow:hidden;margin:10px 8px 0}.fl-board svg{display:block;width:100%;height:auto}
+.fl-board{position:relative;border-radius:16px;box-shadow:0 0 0 6px #6b4a2e,0 0 0 8px #3a2818;overflow:hidden;margin:10px 8px 0}.fl-board svg{display:block;width:100%;height:auto}
+.fl-snd{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.38);color:#fff;font-size:18px;line-height:38px;padding:0}
 .fl-cap{min-height:68px;font-size:17px;line-height:1.42;margin:18px 4px 0}.fl-cap b{color:var(--accent)}
 .pdots{display:flex;gap:6px;justify-content:center;margin-top:10px}.pdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.pdots i.on{background:var(--accent)}
 .fl-ctrl{display:flex;gap:8px}.fl-ctrl .btn{flex:1}.fl-ctrl .btn:disabled{opacity:.35}
@@ -2758,10 +2759,12 @@ function fPerson(par,kind,color,i){const g=fEl("g",{},par);let arms,waves=null;
     waves=fEl("path",{d:"M26 -50q7-4 4-12M30 -46q11-6 6-18",stroke:"#fff8e8","stroke-width":2,fill:"none","stroke-linecap":"round",opacity:0},g);}
   arms=fEl("path",{d:"M-6 -24 l-7 -11 M6 -24 l7 -11",stroke:FSKIN[i%4],"stroke-width":3.2,"stroke-linecap":"round",display:"none"},g);
   return {g,arms,waves,kind};}
-function fPut(f,x,y,s,par,rot){f.g.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+") scale("+(s||1).toFixed(3)+")"+(rot?" rotate("+rot.toFixed(1)+")":""));if(par&&f.g.parentNode!==par)par.appendChild(f.g);f._y=y;}
-function fShow(g,on){g.setAttribute("display",on?"":"none")}
-function fBubble(par,text,x,y,w){const g=fEl("g",{filter:"url(#kcut)",display:"none"},par);fEl("path",{d:"M"+(x-w/2)+" "+(y-16)+"h"+w+"a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-"+(w/2-6)+"l-10 10l-2-10h-"+(w/2-16)+"a8 8 0 0 1-8-8v-18a8 8 0 0 1 8-8z",fill:"#fff8e8"},g);
-  const t=fEl("text",{x:x+4,y:y+7,"text-anchor":"middle","font-family":"Georgia,serif","font-weight":700,"font-size":14,fill:"#6b4a2e"},g);t.textContent=text;return g}
+function fPut(f,x,y,s,par,rot){if(FLAN2){s=s||1;let yy=y,r=rot||0;if(f.kind&&!f.nohop){const H=fHop(f,x,y);yy-=H.h*s;r+=H.w;s*=1+.05*H.l;}
+    f.g.setAttribute("transform","translate("+x.toFixed(1)+" "+yy.toFixed(1)+") scale("+(f.flip?-s:s).toFixed(3)+" "+s.toFixed(3)+")"+(r?" rotate("+((f.flip?-1:1)*r).toFixed(1)+")":""));if(par&&f.g.parentNode!==par)par.appendChild(f.g);f._y=y;return;}
+  f.g.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+") scale("+(s||1).toFixed(3)+")"+(rot?" rotate("+rot.toFixed(1)+")":""));if(par&&f.g.parentNode!==par)par.appendChild(f.g);f._y=y;}
+function fShow(g,on){g.setAttribute("display",on?"":"none");if(FLAN2&&g._say){if(on&&!g._on){g._t0=performance.now();if(g._say.v!=="none")fBabble(g._say.t,g._say.v);}g._on=!!on;}}
+function fBubble(par,text,x,y,w,voice){if(!w)w=Math.round(String(text).length*7.6+12);const g=fEl("g",{filter:"url(#kcut)",display:"none"},par);fEl("path",{d:"M"+(x-w/2)+" "+(y-16)+"h"+w+"a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-"+(w/2-6)+"l-10 10l-2-10h-"+(w/2-16)+"a8 8 0 0 1-8-8v-18a8 8 0 0 1 8-8z",fill:"#fff8e8"},g);
+  const t=fEl("text",{x:x+4,y:y+7,"text-anchor":"middle","font-family":"Georgia,serif","font-weight":700,"font-size":14,fill:"#6b4a2e"},g);t.textContent=text;if(FLAN2){g._say={t:text,v:voice||"man"};g._ax=x;g._ay=y+26;FL.bubs.push(g);}return g}
 function fTag(par){const g=fEl("g",{filter:"url(#kcut)"},par);fEl("rect",{x:10,y:10,width:92,height:28,rx:8,fill:"#6b4a2e"},g);const t=fEl("text",{x:56,y:29,"text-anchor":"middle","font-family":"Georgia,serif","font-weight":700,"font-size":15,fill:"#fff8e8"},g);return t}
 function fSort(g){[...g.children].sort((a,b)=>(a._f?a._f._y:0)-(b._f?b._f._y:0)).forEach(n=>g.appendChild(n))}
 const fLerp=(a,b,k)=>a+(b-a)*k, fClamp=k=>Math.max(0,Math.min(1,k)), fSeg=(k,a,b)=>fClamp((k-a)/(b-a));
@@ -2779,7 +2782,7 @@ function fJericho(svg){fDefs(svg);
   const F=LINE.map((x,i)=>{const f=fPerson(front,x[0],x[1],i);f.g._f=f;return f});
   const OFF=[];{let a=0;F.forEach((f,i)=>{OFF.push(a);a+=(i<F.length-1&&(F[i+1].kind==="ark"||f.kind==="ark"))?.24:.17;})}
   const RAH=["#c0392b","#8e5a9a","#d98e3a","#2f7a76"].map((c,i)=>{const f=fPerson(front,"man",c,i+2);f.g._f=f;return f});
-  const tag=fTag(over),hurra=fBubble(over,"HURRA!",176,26,90),jos=fBubble(over,"Gå runt staden!",120,46,124);
+  const tag=fTag(over),hurra=fBubble(over,"HURRA!",176,26,90,"none"),jos=fBubble(over,"Gå runt staden!",120,46,124,"man");
   const lapB=fEl("g",{filter:"url(#kcut)",display:"none"},over);fEl("circle",{cx:316,cy:84,r:24,fill:"#fff8e8"},lapB);const lapT=fEl("text",{x:316,y:91,"text-anchor":"middle","font-family":"Georgia,serif","font-weight":700,"font-size":18,fill:"#6b4a2e"},lapB);lapT.textContent="7×";
   const puffs=Array.from({length:9},(_,i)=>fEl("circle",{cx:104+i*19,cy:120+(i%3)*10,r:0,opacity:0},dust));
   const CX=180,CY=152,RX=152,RY=50,A0=Math.PI*.55;
@@ -2797,6 +2800,7 @@ function fJericho(svg){fDefs(svg);
   function draw(p,k,now){const a=p===0?A0:fLerp(A[p-1],A[p],k),shout=p>=4,jump=i=>shout&&F[i].kind!=="ark"?Math.abs(Math.sin(now/260+i))*4:0;
     F.forEach((f,i)=>ring(f,a-OFF[i],jump(i)));F.forEach(f=>{if(f.arms)f.arms.setAttribute("display",shout?"":"none");if(f.waves)f.waves.setAttribute("opacity",p===3?(.5+.5*Math.sin(now/220)).toFixed(2):0)});
     fShow(jos,p===0);fShow(lapB,p===3);fShow(hurra,p===4);walls(p===4?fSeg(k,.25,1):p===5?1:0);
+    fFx("horn",p===3&&k>.08);fFx("horn:2",p===3&&k>.7);fFx("crash",p===4&&k>.26);fSayOnce("hurra",p===4&&k>.3,"Hurra! Hurra!","crowd");fFx("chime",p===5&&k>.4);
     RAH.forEach((r,i)=>{fShow(r.g,p===5);r.arms.setAttribute("display","");const e=p===5?k:0;fPut(r,214-e*150+i*16,150+e*18,.85,front)});
     tag.textContent=pages[p].tag;fSort(front);fSort(back);}
   return {pages,draw};}
@@ -2822,7 +2826,7 @@ function fJona(svg){fDefs(svg);
   const sail=[fPerson(ship.g,"man","#7d8a5a",1),fPerson(ship.g,"man","#a8483a",2)];fPut(sail[0],-28,-10,.7);fPut(sail[1],26,-10,.7);
   const top=fEl("g",{filter:"url(#kcut)"},svg),jona=fPerson(top,"man","#3b6ea5",0);
   const people=fEl("g",{filter:"url(#kcut)",opacity:0},svg);const NP=["#a8483a","#6a5aa0","#d98e3a"].map((c,i)=>{const f=fPerson(people,"man",c,i+1);f.arms.setAttribute("display","");fPut(f,300+i*16,170+i*6,.8);return f});
-  const over=fEl("g",{},svg),tag=fTag(over),god=fBubble(over,"Gå till Nineve!",150,62,124),throwB=fBubble(over,"Kasta mig i havet!",206,70,140),pray=fBubble(over,"🙏",190,106,26);
+  const over=fEl("g",{},svg),tag=fTag(over),god=fBubble(over,"Gå till Nineve!",150,62,124,"god"),throwB=fBubble(over,"Kasta mig i havet!",206,70,140),pray=fBubble(over,"🙏",190,106,34,"none");
   const BOAT0=118,BOAT1=196;
   function seaPath(amp,now){let d="M70 "+(132)+"";for(let x=70;x<=300;x+=10)d+="L"+x+" "+(132+Math.sin(x/18+now/(amp>3?260:700))*amp).toFixed(1);return d+"L300 240L70 240Z"}
   const pages=[
@@ -2858,21 +2862,388 @@ function fJona(svg){fDefs(svg);
     else if(p===5){left=false;fx=fLerp(236,252,fSeg(k,0,.5));fy=fLerp(190,172,fSeg(k,0,.5));open=k>.45&&k<.75?1:0;}
     fPut(fish,fx,fy+Math.sin(now/500)*2,1.1);if(left)fish.g.setAttribute("transform",fish.g.getAttribute("transform")+" scale(-1 1)");
     mouth.setAttribute("d",open?"M50 0L28 -10M50 0L28 10":"M50 0L30 4");fShow(fishG,p===4||p===5);
-    fShow(god,p===0);fShow(throwB,p===3&&k<.12);fShow(pray,p===4&&k>.6);people.setAttribute("opacity",p===6?fSeg(k,.3,1).toFixed(2):0);
+    fShow(god,p===0);fShow(throwB,p===3&&k<.12);fFx("thunder",p===2&&k>.3);fFx("rain",p===2&&k>.25);fFx("splash",p===3&&k>.5);fFx("gulp",p===4&&k>.32);fFx("spit",p===5&&k>.48);fSayOnce("ninive",p===6&&k>.4,"Förlåt oss, Gud!","crowd");
+    jona.nohop=p>=3;fShow(pray,p===4&&k>.6);people.setAttribute("opacity",p===6?fSeg(k,.3,1).toFixed(2):0);
     tag.textContent=pages[p].tag;}
+  return {pages,draw};}
+
+/* ===== FLANELLTAVLAN v2 (2026-12-16, i båda: FLAN2 = true) =====
+   Figurerna skuttar och vickar när de flyttas (fHop i fPut), pratbubblor poppar upp och "babblar" (fBabble: låtsasprat med
+   formantfilter – inga ord, alla språk förstår), ljudeffekter syntas med Web Audio (FX, fFx(nyckel, villkor) en gång per sida),
+   🔊/🔇 på tavlan (vjb_kids_mute). Nya berättelser: fJul, fNoa, fDavid, fDaniel (figurer fP2, djur fAnimal). */
+const FLAN2=true; // lanserad i båda 2026-12-16
+function fMuted(){return !!store.get("vjb_kids_mute")}
+function fAudio(){if(!FLAN2||fMuted())return null;try{return sndCtx()}catch(e){return null}}
+const FV={god:{p:74,f:.78,r:.85},man:{p:122,f:.95},man2:{p:150,f:1},woman:{p:215,f:1.12},boy:{p:235,f:1.16},kid:{p:300,f:1.25},
+  angel:{p:290,f:1.22,t:"triangle",g:.5},giant:{p:58,f:.7,r:.75},king:{p:105,f:.9,r:.9},baby:{p:430,f:1.4,r:1.2,g:.75}};
+const FVOW=[[730,1090],[530,1840],[300,2200],[570,840],[340,900],[660,1700]];
+function fBabble(text,vk,delay,gain){const c=fAudio();if(!c)return;const V=FV[vk]||FV.man;
+  const L=(String(text).match(/[\p{L}\d]/gu)||[]).length;if(!L)return;
+  const n=Math.max(2,Math.min(14,Math.round(L/2.4))),ask=/\?\s*$/.test(text),ex=/!\s*$/.test(text);
+  const out=c.createGain();out.gain.value=(gain||1)*.42*(V.g||1);out.connect(c.destination);
+  let t=c.currentTime+.03+(delay||0);
+  for(let i=0;i<n;i++){const d=(.07+Math.random()*.05)/(V.r||1),vw=FVOW[(Math.random()*FVOW.length)|0],q=i/(n-1||1);
+    const cont=ask?q*.4-.05:ex?.2-q*.3:.05-q*.2,f0=V.p*(1+cont+(Math.random()-.5)*.2);
+    const o=c.createOscillator();o.type=V.t||"sawtooth";o.frequency.setValueAtTime(f0*1.08,t);o.frequency.linearRampToValueAtTime(f0,t+d*.7);
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.012);g.gain.setValueAtTime(1,t+d*.55);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);
+    vw.forEach((F,j)=>{const b=c.createBiquadFilter();b.type="bandpass";b.frequency.value=F*(V.f||1);b.Q.value=j?8:5;const gg=c.createGain();gg.gain.value=j?2.2:3.2;g.connect(b);b.connect(gg);gg.connect(out);});
+    o.start(t);o.stop(t+d+.03);t+=d+.02+(i%4===3?.07:0);}}
+function fCrowd(text,vs){(vs||["man","woman","man2","boy"]).forEach((v,i)=>fBabble(text,v,i*.06,.55))}
+/* ljudeffekter */
+function fN(c,dur){const n=Math.max(1,Math.floor(c.sampleRate*dur)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s}
+function fG(c,t,a,h,r,v,dest){const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+h);g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r);g.connect(dest||c.destination);return g}
+function fO(c,type,f,t,dur,dest){const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(dest);o.start(t);o.stop(t+dur+.05);return o}
+function fF(c,type,f,q,dest){const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;b.connect(dest);return b}
+function fNz(c,t,dur,type,f,q,a,h,r,v){const s=fN(c,dur),b=fF(c,type,f,q,fG(c,t,a,h,r,v));s.connect(b);s.start(t);s.stop(t+dur);return b}
+function fVib(c,o,t,dur,rate,depth){const l=c.createOscillator(),g=c.createGain();l.frequency.value=rate;g.gain.value=depth;l.connect(g);g.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
+const FX={
+  horn(c,t){const g=fG(c,t,.15,1,.45,.2),lp=fF(c,"lowpass",1900,1,g);[233,349.2].forEach(f=>{const o=fO(c,"sawtooth",f*.92,t,1.7,lp);o.frequency.linearRampToValueAtTime(f,t+.2);fVib(c,o,t,1.7,5.5,f*.012)})},
+  thud(c,t,v){const o=fO(c,"sine",120,t,.4,fG(c,t,.005,.03,.35,v||.7));o.frequency.exponentialRampToValueAtTime(38,t+.3);fNz(c,t,.2,"lowpass",420,1,.005,.01,.15,(v||.7)*.5)},
+  steps(c,t){[0,.5,1].forEach(d=>FX.thud(c,t+d,.6))},
+  crash(c,t){fNz(c,t,2.2,"lowpass",800,.7,.01,.1,1.8,.8);fNz(c,t+.05,1.4,"bandpass",2400,1,.01,.05,.9,.25);[0,.22,.5,.8].forEach(d=>FX.thud(c,t+d,.6))},
+  boom(c,t){FX.thud(c,t,.65);fNz(c,t,1.6,"lowpass",320,.8,.01,.05,1.3,.8)},
+  thunder(c,t){const b=fNz(c,t,2.8,"lowpass",260,.9,.04,.25,2.2,.9);b.frequency.setValueAtTime(500,t);b.frequency.exponentialRampToValueAtTime(140,t+2.4);FX.thud(c,t+.05,.5)},
+  rain(c,t){fNz(c,t,3.4,"bandpass",3800,.6,.4,2.2,.8,.12)},
+  splash(c,t){const b=fNz(c,t,.9,"bandpass",2600,1.2,.008,.05,.75,.6);b.frequency.setValueAtTime(2600,t);b.frequency.exponentialRampToValueAtTime(500,t+.7);
+    [.15,.25,.33,.45].forEach((d,i)=>{const o=fO(c,"sine",700+i*180,t+d,.07,fG(c,t+d,.004,.01,.06,.12));o.frequency.exponentialRampToValueAtTime(1400+i*200,t+d+.06)})},
+  gulp(c,t){[0,.28].forEach((d,i)=>{const o=fO(c,"sine",340-i*60,t+d,.25,fG(c,t+d,.01,.04,.2,.6));o.frequency.exponentialRampToValueAtTime(80,t+d+.22)})},
+  spit(c,t){fNz(c,t,.12,"bandpass",1800,1.5,.004,.02,.08,.5);const o=fO(c,"sine",180,t+.02,.18,fG(c,t+.02,.005,.05,.12,.4));o.frequency.exponentialRampToValueAtTime(520,t+.18)},
+  chime(c,t){[1047,1319,1568,2093].forEach((f,i)=>{const d=i*.1;fO(c,"sine",f,t+d,1.6,fG(c,t+d,.005,.03,1.4,.13));fO(c,"triangle",f*2,t+d,.8,fG(c,t+d,.005,.02,.6,.03))})},
+  choir(c,t){const g=fG(c,t,.35,1.4,.9,.5);[262,330,392,523].forEach((f,i)=>{const s=c.createGain();s.gain.value=.25;s.connect(g);
+    [[730,5,3],[1090,8,2]].forEach(F=>{const b=fF(c,"bandpass",F[0]*(i>2?1.15:1),F[1],s);const o=fO(c,"sawtooth",f,t,2.7,b);fVib(c,o,t,2.7,5+i*.4,f*.01)})});FX.chime(c,t+.2)},
+  hammer(c,t){[0,.18].forEach(d=>{fNz(c,t+d,.06,"bandpass",1700,3,.002,.01,.05,.7);const o=fO(c,"sine",430,t+d,.08,fG(c,t+d,.002,.01,.07,.35));o.frequency.exponentialRampToValueAtTime(260,t+d+.07)})},
+  trumpet(c,t){const g=fG(c,t,.06,.45,.3,.6),b=fF(c,"bandpass",1300,1.6,g),o=fO(c,"sawtooth",480,t,.85,b);o.frequency.linearRampToValueAtTime(640,t+.2);o.frequency.linearRampToValueAtTime(520,t+.8);fVib(c,o,t,.85,11,22)},
+  roar(c,t){const g=fG(c,t,.08,.55,.6,.6),lp=fF(c,"lowpass",700,1.2,g),o=fO(c,"sawtooth",95,t,1.3,lp);o.frequency.linearRampToValueAtTime(70,t+1.2);fVib(c,o,t,1.3,17,9);
+    const s=fN(c,1.3),b=fF(c,"bandpass",500,1,fG(c,t,.08,.5,.6,.35));s.connect(b);s.start(t);s.stop(t+1.3)},
+  snore(c,t){[0,1.2].forEach(d=>{const b=fNz(c,t+d,.9,"lowpass",380,2,.35,.1,.4,.8);b.frequency.setValueAtTime(260,t+d);b.frequency.linearRampToValueAtTime(520,t+d+.6)})},
+  baa(c,t){const g=fG(c,t,.04,.4,.25,.8);[[700,6],[1150,9]].forEach(F=>{const b=fF(c,"bandpass",F[0],F[1],g),o=fO(c,"sawtooth",360,t,.7,b);o.frequency.linearRampToValueAtTime(300,t+.65);fVib(c,o,t,.7,8,28)})},
+  bray(c,t){[[0,620,[300,2300]],[.32,300,[740,1100]],[.7,600,[300,2300]],[1.0,290,[740,1100]]].forEach(n=>{const g=fG(c,t+n[0],.03,.16,.1,.85);n[2].forEach((F,j)=>{const b=fF(c,"bandpass",F,j?8:5,g);fO(c,"sawtooth",n[1],t+n[0],.3,b)})})},
+  tweet(c,t){[0,.14,.3].forEach(d=>{const o=fO(c,"sine",2600,t+d,.09,fG(c,t+d,.005,.02,.06,.25));o.frequency.exponentialRampToValueAtTime(3900,t+d+.08)})},
+  whoosh(c,t){[0,.32].forEach(d=>{const b=fNz(c,t+d,.4,"bandpass",500,2,.12,.05,.2,1.1);b.frequency.setValueAtTime(400,t+d);b.frequency.exponentialRampToValueAtTime(2200,t+d+.2);b.frequency.exponentialRampToValueAtTime(600,t+d+.38)})},
+  thunk(c,t){const o=fO(c,"sine",200,t,.16,fG(c,t,.003,.02,.13,.45));o.frequency.exponentialRampToValueAtTime(70,t+.14);fNz(c,t,.05,"highpass",2000,1,.002,.005,.04,.15)},
+  plink(c,t){const o=fO(c,"sine",950,t,.12,fG(c,t,.003,.02,.1,.25));o.frequency.exponentialRampToValueAtTime(700,t+.1)},
+  rumble(c,t){const g=fG(c,t,.1,.9,.4,1.6),lp=fF(c,"lowpass",170,1,g),s=fN(c,1.5);s.connect(lp);s.start(t);s.stop(t+1.5)},
+  zap(c,t){FX.chime(c,t)},
+  laugh(c,t){[[0,130],[.07,175],[.15,150]].forEach((v,j)=>{for(let i=0;i<5;i++){const d=v[0]+i*.17,f=v[1]*(1.12-i*.05),g=fG(c,t+d,.01,.05,.06,.5*(j?.7:1));
+    fNz(c,t+d,.05,"bandpass",1800,1,.004,.02,.02,.12);[[750,5],[1150,8]].forEach(F=>{const b=fF(c,"bandpass",F[0]*(f>160?1.1:1),F[1],g);fO(c,"sawtooth",f,t+d,.13,b)})}})}
+};
+function fPlay(name,delay){const c=fAudio();if(!c||!FX[name])return;try{FX[name](c,c.currentTime+.03+(delay||0))}catch(e){}}
+/* spela en gång per sida när villkoret blir sant; nyckel "namn" eller "namn:extra" */
+function fFx(key,cond,delay){if(!FLAN2||!cond||!FL.fired||FL.fired[key])return;FL.fired[key]=1;fPlay(key.split(":")[0],delay)}
+function fSayOnce(key,cond,text,v){if(!FLAN2||!cond||!FL.fired||FL.fired[key])return;FL.fired[key]=1;v==="crowd"?fCrowd(text):fBabble(text,v)}
+/* skutt + vick: figuren lyfts, lutar och hoppar fram i små skutt (≈3 per sekund) så länge den flyttas */
+function fHop(f,x,y){if(f._fn!==FL.fn){f._fn=FL.fn;const px=f._px;let dx=px===undefined?0:x-px,d=px===undefined?0:Math.abs(dx)+Math.abs(y-f._py)*.3;if(d>40){d=0;dx=0}f._px=x;f._py=y;
+    if(f.af){if(dx<-.3)f.flip=true;else if(dx>.3)f.flip=false;}
+    f._m=(f._m||0)+((d>.3?1:0)-(f._m||0))*.25;const fr=(f._ph||0)%1;
+    if(f._m>.12||fr>.04)f._ph=(f._ph||0)+(FL.dt||0)*3.2;else f._ph=Math.round(f._ph||0);
+    const q=f._ph%1,a=Math.sin(q*Math.PI);f._hop={h:a*(f.hh||6.5),w:Math.sin(f._ph*Math.PI)*(f.hw||7),l:a};}
+  return f._hop||{h:0,w:0,l:0};}
+const fMix=(a,b,t)=>{const A=a.match(/\w\w/g).map(x=>parseInt(x,16)),B=b.match(/\w\w/g).map(x=>parseInt(x,16));return "rgb("+A.map((v,i)=>Math.round(v+(B[i]-v)*fClamp(t))).join(",")+")"};
+function fStarD(cx,cy,R,r,n){let d="";for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,q=i%2?r:R;d+=(i?"L":"M")+(cx+q*Math.cos(a)).toFixed(1)+" "+(cy+q*Math.sin(a)).toFixed(1)}return d+"Z"}
+/* fler figurtyper: man, woman, boy, shep (herde), angel, king, giant, old (Noa) – fötterna i (0,0) som fPerson */
+function fP2(par,kind,color,i,o){o=o||{};const g=fEl("g",{},par),sk=FSKIN[i%4],f={g,kind};
+  if(kind==="angel")[-1,1].forEach(s=>fEl("path",{d:"M"+(2*s)+" -25Q"+(30*s)+" -48 "+(25*s)+" -8Q"+(15*s)+" -15 "+(4*s)+" -12Z",fill:"#f4efe2"},g));
+  if(kind==="giant"){fEl("path",{d:"M13 3V-60",stroke:"#8b6a3c","stroke-width":3},g);fEl("path",{d:"M10 -60l3 -10l3 10z",fill:"#bfc4c8"},g);}
+  if(kind==="shep")fEl("path",{d:"M12 0V-40q0-7 5-7t4 6",stroke:"#8b6a3c","stroke-width":2.4,fill:"none","stroke-linecap":"round"},g);
+  fEl("path",{d:kind==="angel"||kind==="king"?"M-11 0L-7 -27Q0 -32 7 -27L11 0Z":"M-9 0L-7 -26Q0 -31 7 -26L9 0Z",fill:kind==="angel"?"#fffaf0":color},g);
+  if(kind==="giant"){fEl("path",{d:"M-7 -26Q0 -30 7 -26L8 -12H-8Z",fill:"#c9a24a"},g);fEl("path",{d:"M-8 -12h16M-6 -12v10M-2 -12v10M2 -12v10M6 -12v10",stroke:"#8b6a3c","stroke-width":1.6},g);}
+  if(kind==="king")fEl("path",{d:"M-9 -9h18",stroke:"#e9c75e","stroke-width":2.5},g);
+  if(kind==="shep"||kind==="man"&&o.belt)fEl("path",{d:"M-8 -14h16",stroke:o.belt||"#c9a26a","stroke-width":2},g);
+  if(kind==="angel")fEl("path",{d:"M-9 -14h18",stroke:"#e9c75e","stroke-width":1.6},g);
+  fEl("circle",{cy:-34,r:7,fill:sk},g);
+  if(o.beard||kind==="old")fEl("path",{d:kind==="old"?"M-6 -33Q-7 -16 0 -14Q7 -16 6 -33Q0 -28 -6 -33Z":"M-6 -33Q-6 -24 0 -23Q6 -24 6 -33Q0 -29 -6 -33Z",fill:kind==="old"?"#f4efe2":o.beard},g);
+  if(kind==="man"||kind==="king")fEl("path",{d:"M-8 -36Q0 -46 8 -36L8 -33Q0 -39 -8 -33Z",fill:o.hair||"#6b4a2e"},g);
+  if(kind==="old")fEl("path",{d:"M-8 -33Q-8 -42 0 -42Q8 -42 8 -33L7 -36Q0 -39 -7 -36Z",fill:"#f4efe2"},g);
+  if(kind==="boy")fEl("path",{d:"M-8 -34Q-8 -45 0 -43Q8 -45 8 -34Q5 -40 2 -38Q-1 -41 -4 -38Q-6 -40 -8 -34Z",fill:o.hair||"#b5652a"},g);
+  if(kind==="angel"){fEl("path",{d:"M-8 -35Q0 -46 8 -35Q4 -39 0 -38Q-4 -39 -8 -35Z",fill:"#e9c75e"},g);fEl("ellipse",{cx:0,cy:-46,rx:7,ry:2.2,fill:"none",stroke:"#f2c84b","stroke-width":2},g);}
+  if(kind==="woman")fEl("path",{d:"M-9 -25Q-11 -44 0 -44Q11 -44 9 -25L6 -24Q7 -38 0 -39Q-7 -38 -6 -24Z",fill:o.veil||"#e8dcc4"},g);
+  if(kind==="shep"){fEl("path",{d:"M-9 -32Q-8 -45 0 -45Q8 -45 9 -32L10 -24L7 -25L6 -34Q0 -38 -6 -34L-7 -25L-10 -24Z",fill:o.hc||"#e8dcc4"},g);fEl("path",{d:"M-8 -38Q0 -42 8 -38",stroke:"#8b5a2b","stroke-width":1.6,fill:"none"},g);}
+  if(kind==="king")fEl("path",{d:"M-7 -39l1 -9l3 4l3 -6l3 6l3 -4l1 9z",fill:"#e9c75e"},g);
+  if(kind==="giant"){fEl("path",{d:"M-6 -31Q0 -23 6 -31Q0 -28 -6 -31Z",fill:"#3a2e26"},g);fEl("path",{d:"M-8 -34Q0 -48 8 -34Z",fill:"#c9a24a"},g);fEl("path",{d:"M-1 -46q5 -6 10 -2",stroke:"#a8483a","stroke-width":3,fill:"none"},g);}
+  f.arms=fEl("path",{d:"M-6 -24 l-7 -11 M6 -24 l7 -11",stroke:sk,"stroke-width":3.2,"stroke-linecap":"round",display:kind==="angel"?"":"none"},g);
+  return f;}
+/* djur (tittar åt höger, vänds automatiskt åt det håll de skuttar) */
+function fAnimal(par,type){const g=fEl("g",{},par),f={g,kind:"a_"+type,af:1};const E=(t,a)=>fEl(t,a,g);
+  if(type==="sheep"){[-6,6].forEach(x=>E("rect",{x:x-1.5,y:-9,width:3,height:9,fill:"#3a2e26"}));
+    [[-8,-14,7],[0,-16,8],[8,-14,7],[-4,-10,6],[5,-10,6]].forEach(c=>E("circle",{cx:c[0],cy:c[1],r:c[2],fill:"#f4efe2"}));
+    E("ellipse",{cx:15,cy:-17,rx:4.5,ry:5.5,fill:"#3a2e26"});E("circle",{cx:16.5,cy:-18,r:1,fill:"#fff"});f.hh=5;}
+  else if(type==="donkey"){[-10,-5,7,12].forEach(x=>E("rect",{x:x-1.6,y:-14,width:3.2,height:14,fill:"#6d6a66"}));
+    E("ellipse",{cx:0,cy:-18,rx:17,ry:8,fill:"#8c8781"});E("path",{d:"M12 -22L20 -36L27 -32L18 -16Z",fill:"#8c8781"});
+    E("ellipse",{cx:25,cy:-33,rx:7,ry:4.5,fill:"#8c8781"});E("ellipse",{cx:30,cy:-32,rx:3,ry:3,fill:"#c9c1b6"});
+    E("path",{d:"M19 -36l-3 -10l4 1zM22 -36l0 -10l3 2z",fill:"#6d6a66"});E("circle",{cx:24,cy:-35,r:1,fill:"#1c160d"});E("path",{d:"M-17 -19q-5 4 -4 11",stroke:"#6d6a66","stroke-width":2,fill:"none"});}
+  else if(type==="lion"){E("path",{d:"M-18 -14q-10 -2 -10 -12",stroke:"#c98f4a","stroke-width":2.2,fill:"none"});E("circle",{cx:-28,cy:-26,r:2.6,fill:"#8b4a1e"});
+    [-11,-5,7,12].forEach(x=>E("rect",{x:x-2,y:-12,width:4,height:12,rx:1.5,fill:"#d9a35a"}));E("ellipse",{cx:0,cy:-15,rx:18,ry:8,fill:"#e0ad62"});
+    E("circle",{cx:17,cy:-22,r:11,fill:"#b5652a"});E("circle",{cx:19,cy:-21,r:7,fill:"#e8b86c"});
+    f.eyes=E("path",{d:"M16 -24h1.2M21 -24h1.2",stroke:"#1c160d","stroke-width":2.2,"stroke-linecap":"round"});
+    f.shut=E("path",{d:"M15 -23.5q1.5 1.5 3 0M20 -23.5q1.5 1.5 3 0",stroke:"#1c160d","stroke-width":1.2,fill:"none",display:"none"});
+    f.mouth=E("path",{d:"M18 -18q2 1.5 4 0",stroke:"#5a3a22","stroke-width":1.3,fill:"none"});
+    f.open=E("path",{d:"M16 -19q3 -1 6 0q0 6 -3 6q-3 0 -3 -6z",fill:"#7a2020",display:"none"});f.hh=4;}
+  else if(type==="elephant"){[-13,-5,6,13].forEach(x=>E("rect",{x:x-3.5,y:-14,width:7,height:14,rx:2,fill:"#7f8a94"}));
+    E("ellipse",{cx:0,cy:-21,rx:21,ry:13,fill:"#94a0aa"});E("path",{d:"M24 -24q8 8 4 22q-1 3 -4 1q3 -10 -4 -16z",fill:"#94a0aa"});
+    E("circle",{cx:20,cy:-27,r:10,fill:"#94a0aa"});E("ellipse",{cx:14,cy:-26,rx:6,ry:9,fill:"#7f8a94"});E("circle",{cx:23,cy:-30,r:1.3,fill:"#1c160d"});
+    E("path",{d:"M-21 -22q-5 3 -4 9",stroke:"#7f8a94","stroke-width":2,fill:"none"});f.hh=5;}
+  else if(type==="giraffe"){[-9,-4,6,10].forEach(x=>E("rect",{x:x-1.6,y:-26,width:3.2,height:26,fill:"#d9a84a"}));
+    E("ellipse",{cx:0,cy:-29,rx:14,ry:8,fill:"#f0c35a"});E("path",{d:"M7 -33L17 -64L24 -62L14 -28Z",fill:"#f0c35a"});
+    E("ellipse",{cx:23,cy:-65,rx:7,ry:4.5,fill:"#f0c35a"});E("path",{d:"M18 -69v-5M22 -69v-5",stroke:"#8b5a2b","stroke-width":1.8,"stroke-linecap":"round"});E("circle",{cx:22,cy:-66,r:1.1,fill:"#1c160d"});
+    [[-6,-30],[3,-26],[-1,-33],[8,-31],[14,-46],[17,-56]].forEach(c=>E("circle",{cx:c[0],cy:c[1],r:2.4,fill:"#b5652a"}));}
+  else if(type==="dove"){E("ellipse",{cx:0,cy:-6,rx:9,ry:5,fill:"#fffaf0"});E("circle",{cx:8,cy:-9,r:3.8,fill:"#fffaf0"});E("path",{d:"M11 -9l4 1l-4 1z",fill:"#e9a13b"});
+    E("path",{d:"M-8 -6l-7 -3l1 6z",fill:"#e8dcc4"});E("circle",{cx:9,cy:-10,r:.9,fill:"#1c160d"});
+    f.wing=E("path",{d:"M-2 -7Q-4 -20 6 -18Q4 -10 2 -6Z",fill:"#e8dcc4"});f.leaf=E("ellipse",{cx:17,cy:-8,rx:4,ry:2,fill:"#6aa84f",display:"none"});}
+  return f;}
+function fLion(L,mood){const r=mood==="roar",s=mood==="sleep";L.open.setAttribute("display",r?"":"none");L.mouth.setAttribute("display",r?"none":"");
+  L.eyes.setAttribute("display",s?"none":"");L.shut.setAttribute("display",s?"":"none");}
+function fWave(f,on){if(f.arms)f.arms.setAttribute("display",on?"":"none")}
+function fZz(par){const g=fEl("g",{display:"none"},par),t=fEl("text",{"font-family":"Georgia,serif","font-weight":700,"font-size":11,fill:"#fff8e8"},g);t.textContent="z z Z";return g}
+
+/* --- Jesus föds (Lukas 2) --- */
+function fJul(svg){fDefs(svg);
+  fEl("rect",{width:360,height:240,fill:"#22325c",filter:"url(#kfelt)"},svg);
+  const TW=[[18,22],[58,44],[98,16],[136,54],[196,24],[228,62],[338,22],[250,26],[168,80],[30,96],[112,98],[80,68]].map((s,j)=>fEl("circle",{cx:s[0],cy:s[1],r:j%3?1.1:1.7,fill:"#fff8e8"},svg));
+  fEl("path",{d:"M0 152Q50 130 110 148Q170 134 230 152Q300 136 360 150V240H0Z",fill:"#2f5a3e",filter:"url(#kfelt)"},svg);
+  fEl("path",{d:"M0 184Q90 174 180 182Q270 172 360 180V240H0Z",fill:"#3f6d4a",filter:"url(#kfelt)"},svg);
+  const starG=fEl("g",{opacity:0},svg),glow=fEl("circle",{cx:302,cy:42,r:24,fill:"#f2c84b",opacity:.22},starG);fEl("path",{d:fStarD(302,42,13,5,5),fill:"#f2c84b",filter:"url(#kcut)"},starG);
+  const beam=fEl("path",{d:"M298 52L272 182H332L306 52Z",fill:"#f2c84b",opacity:0},svg);
+  const town=fEl("g",{filter:"url(#kcut)"},svg);
+  fEl("path",{d:"M120 182v-38h36v38z",fill:"#c98f5a"},town);fEl("path",{d:"M156 182v-54h44v54z",fill:"#b97f4c"},town);
+  fEl("rect",{x:166,y:138,width:9,height:9,fill:"#f2c84b"},town);fEl("rect",{x:130,y:152,width:8,height:8,fill:"#f2c84b"},town);fEl("rect",{x:181,y:160,width:13,height:22,fill:"#5a3a22"},town);
+  const stab=fEl("g",{filter:"url(#kcut)"},svg);
+  fEl("path",{d:"M252 188V136L302 114L352 136V188Z",fill:"#7a5232"},stab);fEl("path",{d:"M262 188V144L302 126L342 144V188Z",fill:"#3e2a1a"},stab);
+  fEl("path",{d:"M246 138L302 110L358 138",stroke:"#5a3a22","stroke-width":7,fill:"none","stroke-linecap":"round"},stab);fEl("path",{d:"M262 188q20-7 40 0t40 0v2H262z",fill:"#d9b14a"},stab);
+  const mg=fEl("g",{filter:"url(#kcut)"},svg);
+  const baby=fEl("g",{opacity:0},mg);fEl("ellipse",{cx:303,cy:171,rx:11,ry:5,fill:"#fff8e8"},baby);fEl("circle",{cx:293,cy:169,r:4.2,fill:FSKIN[0]},baby);
+  fEl("path",{d:"M289 188l-4-14h36l-4 14z",fill:"#8b6a3c"},mg);fEl("path",{d:"M284 175q19-6 38 0",stroke:"#e9c75e","stroke-width":4,fill:"none"},mg);
+  const angG=fEl("g",{filter:"url(#kcut)"},svg),front=fEl("g",{filter:"url(#kcut)"},svg),over=fEl("g",{},svg);
+  const aglow=fEl("circle",{r:36,fill:"#fff8e8",opacity:0},angG),ang=fP2(angG,"angel","",0);
+  const ANG=[[26,80],[124,104],[180,74],[232,100]].map((p,j)=>{const a=fP2(angG,"angel","",j+1);fPut(a,p[0],p[1],.7);return a});
+  const don=fAnimal(front,"donkey"),maria=fP2(don.g,"woman","#3b6ea5",0,{veil:"#e8dcc4"}),josef=fP2(front,"man","#8b5a2b",2,{beard:"#5a3a22"}),inn=fP2(front,"man","#a8483a",1,{belt:"#e8dcc4"});
+  const SH=[fP2(front,"shep","#7d6a4a",1,{hc:"#c9a26a"}),fP2(front,"shep","#6a5aa0",3,{hc:"#e8dcc4"})],SP=[0,1,2].map(()=>fAnimal(front,"sheep"));
+  const MAGI=[["#7a2f5a","#e9c75e"],["#2f5a8a","#c0c4c8"],["#8a5a1e","#b5652a"]].map((c,i)=>{const m=fP2(front,"king",c[0],[3,0,1][i],{beard:i===1?"#f4efe2":"#3a2e26"});
+    fEl("rect",{x:6,y:-22,width:8,height:7,rx:1.5,fill:c[1],stroke:"#5a3a22","stroke-width":.8},m.g);return m});
+  [don,josef,inn,...SH,...SP,...MAGI].forEach(f=>f.g._f=f);
+  const tag=fTag(over),full=fBubble(over,"Det är fullt här!",188,112,0,"man"),ua=fBubble(over,"Ua! Ua!",300,128,0,"baby"),
+    b1=fBubble(over,"Var inte rädda!",168,46,0,"angel"),b2=fBubble(over,"Jesus är född!",168,46,0,"angel"),b3=fBubble(over,"Ära åt Gud!",156,22,0,"none"),b4=fBubble(over,"Vi har följt stjärnan!",150,104,0,"king");
+  const SH0=[[40,158,.7],[70,162,.7]],SH1=[[206,208,1],[250,210,1]],SP0=[[18,162,.6],[96,164,.6],[112,160,.55]],SP1=[[182,212,.8],[228,214,.8],[160,206,.7]];
+  const pages=[
+   {tag:"Resan",cap:"<b>Maria</b> och <b>Josef</b> ska resa till staden <b>Betlehem</b>. Maria väntar barn – snart ska det födas!"},
+   {tag:"Betlehem",cap:"I Betlehem är det fullt med folk. <b>Det finns inget rum</b> för dem att sova i."},
+   {tag:"Stallet",cap:"De får sova i ett <b>stall</b>. Där föds <b>Jesus</b>! Maria lindar honom och lägger honom i en <b>krubba</b>."},
+   {tag:"Herdarna",cap:"Ute på fälten vaktar <b>herdar</b> sina får. Plötsligt står en <b>ängel</b> framför dem – och det lyser runt omkring!"},
+   {tag:"Änglarna",cap:"Med ens är där <b>massor av änglar</b> som sjunger: Ära åt Gud i höjden, och frid på jorden!"},
+   {tag:"Jesus",cap:"Herdarna skyndar till Betlehem och <b>hittar Jesus</b> i krubban – precis som ängeln sa."},
+   {tag:"Vise män",cap:"Lite senare kommer <b>vise män</b> långt bortifrån. De har följt <b>stjärnan</b> och ger Jesus <b>guld, rökelse och myrra</b>."}];
+  function draw(p,k,now){
+    let dx,dy=206,jx,jy=208;
+    if(p===0){dx=fLerp(-30,100,k);jx=dx-30;}else if(p===1){dx=fLerp(100,160,fSeg(k,0,.45));jx=dx-30;}
+    else if(p===2){const t=fSeg(k,0,.5),u=fSeg(k,0,.6);dx=fLerp(160,236,t);dy=fLerp(206,194,t);jx=fLerp(130,332,u);jy=fLerp(208,198,u);}else{dx=236;dy=194;jx=332;jy=198;}
+    fPut(don,dx,dy,.95,front);fPut(josef,jx,jy,1,front);
+    const off=p>2?1:p===2?fSeg(k,.5,.7):0;
+    if(off<=0)fPut(maria,-2,-20,.78,don.g);else{maria.nohop=off<1;fPut(maria,fLerp(dx,278,off),fLerp(dy-20,196,off)-Math.sin(off*Math.PI)*16,fLerp(.74,1,off),front);}
+    maria.g._f=maria;fShow(inn.g,p===1&&k>.3);fPut(inn,187,184,.85,front);fShow(full,p===1&&k>.45);
+    const st=p>2?1:p===2?fSeg(k,.6,1):0;starG.setAttribute("opacity",st);glow.setAttribute("r",(24+Math.sin(now/300)*3).toFixed(1));beam.setAttribute("opacity",(st*.16).toFixed(2));
+    baby.setAttribute("opacity",p>2?1:p===2?fSeg(k,.7,.85):0);fShow(ua,p===2&&k>.86);
+    TW.forEach((c,j)=>c.setAttribute("opacity",(.55+.45*Math.sin(now/520+j*1.7)).toFixed(2)));
+    // herdarna och fåren
+    const w=p===5?fSeg(k,.12,.9):p>5?1:0;
+    const gone=p===6?1-fSeg(k,0,.25):1;[...SH,...SP].forEach(s=>s.g.setAttribute("opacity",gone.toFixed(2)));
+    MAGI.forEach((m,j)=>{const t=p===6?fSeg(k,.12+j*.08,.7+j*.08):0;fShow(m.g,p===6);fPut(m,fLerp(-40-j*30,188+j*24,t),fLerp(206,208+(j%2)*4,t),1,front);});
+    fShow(b4,p===6&&k>.72);fFx("chime:m",p===6&&k>.75);
+    SH.forEach((s,j)=>{const a=SH0[j],b=SH1[j];fPut(s,fLerp(a[0],b[0],w),fLerp(a[1],b[1],w),fLerp(a[2],b[2],w),front);fWave(s,p===3&&k>.4||p===4);});
+    SP.forEach((s,j)=>{const a=SP0[j],b=SP1[j],v=fClamp(w*1.15-j*.08);fPut(s,fLerp(a[0],b[0],v),fLerp(a[1],b[1],v),fLerp(a[2],b[2],v),front);});
+    // ängeln + änglakören
+    const ay=p===3?fLerp(-50,96,fSeg(k,0,.45)):p===4||p===5?96:-80,ao=p===5?1-fSeg(k,0,.3):p===3||p===4?1:0;
+    ang.g.setAttribute("opacity",ao);fPut(ang,74,ay+Math.sin(now/600)*2,.95,angG);aglow.setAttribute("cx",74);aglow.setAttribute("cy",ay-22);aglow.setAttribute("opacity",(ao*.28).toFixed(2));
+    ANG.forEach((a,j)=>{const o=p===4?fSeg(k,j*.1,j*.1+.25):p===5?1-fSeg(k,0,.3):0;a.g.setAttribute("opacity",o.toFixed(2));fShow(a.g,o>0);});
+    fShow(b1,p===3&&k>.45&&k<.78);fShow(b2,p===3&&k>=.78);fShow(b3,p===4&&k>.25);
+    fFx("bray",p===0&&k>.55);fFx("chime",p===2&&k>.7);fFx("chime:a",p===3&&k>.05);fFx("choir",p===4&&k>.05);fSayOnce("sing",p===4&&k>.3,"Ära åt Gud i höjden!","crowd");fFx("baa",p===5&&k>.3);
+    tag.textContent=pages[p].tag;fSort(front);}
+  return {pages,draw};}
+
+/* --- Noa och arken (1 Mosebok 6–9) --- */
+function fNoa(svg){fDefs(svg);
+  const sky=fEl("rect",{width:360,height:240,fill:"#5b8fb8",filter:"url(#kfelt)"},svg),sun=fEl("circle",{cx:318,cy:38,r:18,fill:"#f2c84b",filter:"url(#kcut)"},svg);
+  const bow=fEl("g",{opacity:0,fill:"none","stroke-width":7},svg);["#e0453a","#f08a2c","#f2c84b","#4caf50","#3b6ea5","#6a5aa0"].forEach((c,j)=>fEl("path",{d:"M"+(36+j*7)+" 196A"+(144-j*7)+" "+(132-j*7)+" 0 0 1 "+(324-j*7)+" 196",stroke:c},bow));
+  const cloud=fEl("g",{filter:"url(#kcut)",opacity:0},svg);[[50,34,26],[88,26,30],[126,36,24],[200,32,28],[240,24,30],[280,34,24],[322,28,26]].forEach(c=>fEl("circle",{cx:c[0],cy:c[1],r:c[2],fill:"#5d6470"},cloud));
+  fEl("path",{d:"M30 200Q100 152 156 138H244Q300 152 352 200Z",fill:"#7d8a6a",filter:"url(#kfelt)"},svg);
+  fEl("rect",{y:194,width:360,height:46,fill:"#3f6d4a",filter:"url(#kfelt)"},svg);
+  const arkG=fEl("g",{filter:"url(#kcut)"},svg),ark={g:fEl("g",{},arkG)};
+  const AP=[0,1,2,3,4].map(()=>fEl("g",{},ark.g));
+  fEl("path",{d:"M-66 -14H66L56 0H-56Z",fill:"#7a4e25"},AP[0]);fEl("path",{d:"M-80 -30H80L66 -14H-66Z",fill:"#8b5a2b"},AP[1]);fEl("path",{d:"M-74 -22H74",stroke:"#6b4220","stroke-width":1.4},AP[1]);
+  fEl("path",{d:"M-46 -30v-26h92v26z",fill:"#b97f4c"},AP[2]);const win=fEl("rect",{x:-10,y:-51,width:20,height:14,rx:2,fill:"#3e2a1a"},AP[2]);
+  const gh=fEl("g",{display:"none"});fEl("path",{d:"M-2 -38L2 -54L7 -52L5 -38Z",fill:"#f0c35a"},gh);fEl("ellipse",{cx:7,cy:-55,rx:6,ry:4,fill:"#f0c35a"},gh);fEl("circle",{cx:7,cy:-56,r:1,fill:"#1c160d"},gh);fEl("path",{d:"M3 -59v-4M7 -59v-4",stroke:"#8b5a2b","stroke-width":1.6},gh);
+  fEl("path",{d:"M-56 -54L0 -74L56 -54Z",fill:"#7a5232"},AP[3]);
+  fEl("rect",{x:-60,y:-28,width:17,height:22,fill:"#3e2a1a"},AP[4]);fEl("path",{d:"M-60 -6L-98 0H-60Z",fill:"#a0703c"},AP[4]);const door=fEl("rect",{x:-60,y:-28,width:17,height:22,fill:"#6b4220",display:"none"},AP[4]);ark.g.appendChild(gh);
+  const front=fEl("g",{filter:"url(#kcut)"},svg),water=fEl("path",{d:"",fill:"#2f6b8f",filter:"url(#kfelt)",opacity:.94},svg);
+  const rain=fEl("g",{stroke:"#cfe3f1","stroke-width":1.6,opacity:0},svg);for(let i=0;i<34;i++)fEl("path",{d:"M"+(10+i*10.5)+" "+(14+(i*37)%110)+"l-5 14"},rain);
+  const birdG=fEl("g",{filter:"url(#kcut)"},svg),dove=fAnimal(birdG,"dove"),over=fEl("g",{},svg);
+  const noa=fP2(front,"old","#7d6a4a",1);noa.g._f=noa;
+  const PAIRS=[["elephant",.8],["elephant",.7],["giraffe",.78],["giraffe",.7],["lion",.8],["lion",.7],["sheep",.85],["sheep",.8]];
+  const AN=PAIRS.map(x=>{const f=fAnimal(front,x[0]);f.s=x[1];f.g._f=f;return f});
+  const OUT=[[34,216],[64,218],[300,214],[330,216],[96,222],[124,224],[234,224],[262,226]];
+  const MOCK=[fP2(front,"man","#a8483a",2,{beard:"#3a2e26"}),fP2(front,"woman","#6a5aa0",1,{veil:"#e9c75e"}),fP2(front,"man","#2f7a76",3)];MOCK.forEach(m=>m.g._f=m);
+  const pile=fEl("g",{filter:"url(#kcut)"},front);[0,1,2,3].forEach(i=>fEl("rect",{x:96,y:206-i*4,width:44,height:4,rx:1,fill:i%2?"#8b5a2b":"#a0703c"},pile));pile._f={_y:205};
+  const tag=fTag(over),god=fBubble(over,"Bygg en ark, Noa!",180,28,0,"god"),lov=fBubble(over,"Jag lovar!",180,24,0,"god"),
+    m1=fBubble(over,"Haha! En båt här?!",244,74,0,"none"),m2=fBubble(over,"Han är ju galen!",244,74,0,"none"),nb=fBubble(over,"Gud har sagt det!",96,104,0,"man");
+  const pages=[
+   {tag:"Noa",cap:"Gud säger till <b>Noa</b>: Bygg en stor båt – en <b>ark</b>! Det ska komma en jättestor översvämning."},
+   {tag:"Bygget",cap:"Noa bygger och bygger. Folk skrattar: <b>Är han galen?</b> En båt mitt på torra land! Men Noa <b>litar på Gud</b>."},
+   {tag:"Djuren",cap:"Djuren kommer <b>två och två</b> – elefanter, giraffer, lejon och får. Alla går in i arken."},
+   {tag:"Regnet",cap:"Noa går in, och <b>Gud stänger dörren</b>. Sen regnar det i <b>40 dagar och 40 nätter</b>!"},
+   {tag:"Floden",cap:"Vattnet täcker allt, till och med bergen. Men i arken är Noa och djuren <b>trygga</b>."},
+   {tag:"Duvan",cap:"Vattnet sjunker och arken stannar på ett berg. Noa skickar ut en <b>duva</b> – den kommer tillbaka med ett <b>olivblad</b>!"},
+   {tag:"Regnbågen",cap:"Alla går ut ur arken. Gud sätter en <b>regnbåge</b> på himlen och lovar: Aldrig mer en sådan översvämning!"}];
+  function wPath(lv,amp,now){let d="M0 "+lv;for(let x=0;x<=360;x+=12)d+="L"+x+" "+(lv+Math.sin(x/20+now/(amp>3?300:800))*amp).toFixed(1);return d+"L360 240L0 240Z"}
+  function draw(p0,k0,now){
+    const p=p0===0?0:p0-1,k=p0===0?0:k0,bld=p0===1;
+    MOCK.forEach((m,i)=>{const t=bld?fSeg(k0,i*.06,.3+i*.06):0;fShow(m.g,bld);fPut(m,fLerp(400+i*28,246+i*28,t),212+(i%2)*6,1,front);fWave(m,bld&&k0>.3&&Math.sin(now/140+i*2)>0);});
+    fShow(pile,p0===0);fShow(m1,bld&&k0>.25&&k0<.6);fShow(m2,bld&&k0>=.6);fShow(nb,bld&&k0>.8);
+    fFx("laugh",bld&&k0>.25);fFx("laugh:2",bld&&k0>.6);
+    const storm=p===2?fSeg(k,.3,.6):p===3?1-fSeg(k,.45,.9):0;
+    sky.setAttribute("fill",fMix("5b8fb8","3a4a63",storm));cloud.setAttribute("opacity",storm.toFixed(2));sun.setAttribute("opacity",(1-storm).toFixed(2));
+    rain.setAttribute("opacity",(storm*.9).toFixed(2));rain.setAttribute("transform","translate(0 "+((now/10)%22)+")");
+    const lv=p<2?260:p===2?fLerp(260,150,fSeg(k,.35,1)):p===3?116:p===4?fLerp(116,152,fSeg(k,0,.45)):fLerp(152,260,fSeg(k,0,.35)),amp=2+storm*5;
+    water.setAttribute("d",lv>=250?"":wPath(lv,amp,now));
+    const fl=lv<200?1:0,ay=p>=4?Math.min(lv+14,138):Math.min(196,lv+14),rock=fl&&ay<190?Math.sin(now/700)*(1.5+storm*3):0;
+    fPut(ark,200,ay+(fl&&p<4?Math.sin(now/600)*2:0),1,null,rock);
+    AP.forEach((g,j)=>{const o=p>0?1:fSeg(k,.06+j*.16,.14+j*.16);g.setAttribute("opacity",o.toFixed(2));fFx("hammer:"+j,p===0&&o>0);});
+    fShow(door,p>=3||p===2&&k>.38);fShow(gh,p===3);
+    // Noa
+    let nx=70,ny=216,nv=true;
+    if(p===1)nx=fLerp(70,110,fSeg(k,0,.2));else if(p===2){const t=fSeg(k,0,.32);nx=fLerp(110,148,t);ny=fLerp(216,190,t);nv=t<1;}
+    else if(p===3||p===4)nv=false;else if(p===5){const t=fSeg(k,.05,.4);nx=fLerp(144,180,t);ny=fLerp(130,224,t)-Math.sin(t*Math.PI)*24;}
+    fShow(noa.g,nv);fPut(noa,nx,ny,1,front);fWave(noa,p0===0||bld&&k0<.92&&Math.sin(now/85)>0||p===5&&k>.45);
+    // djuren
+    AN.forEach((a,i)=>{const s=Math.floor(i/2)*.17+(i%2)*.05;let v=false,x=-40,y=200;
+      if(p===1){const t=fSeg(k,s,s+.33);v=t>0&&t<1;x=fLerp(-40,148,t);y=x<100?200:fLerp(200,190,(x-100)/48);}
+      if(p===5){const t=fSeg(k,.12+i*.05,.42+i*.05);v=t>0;x=fLerp(146,OUT[i][0],t);y=fLerp(132,OUT[i][1],t)-Math.sin(t*Math.PI)*22;}
+      fShow(a.g,v);fPut(a,x,y,a.s,front);});
+    // duvan
+    let bv=false,bx=200,by=92,lf=false;
+    if(p===4){const t1=fSeg(k,.25,.55),t2=fSeg(k,.55,.9);bv=k>.25&&t2<1;if(t2<=0){bx=fLerp(200,330,t1);by=fLerp(ay-44,46,t1)-Math.sin(t1*Math.PI)*14;}else{bx=fLerp(330,206,t2);by=fLerp(46,ay-46,t2)-Math.sin(t2*Math.PI)*10;lf=true;}}
+    if(p===5){bv=true;lf=true;bx=180+Math.cos(now/900)*60;by=70+Math.sin(now/900)*14;}
+    fShow(dove.g,bv);dove.nohop=true;if(p===5)dove.flip=Math.sin(now/900)>0;else dove.flip=p===4&&fSeg(k,.55,.9)>0;fPut(dove,bx,by,1.1);dove.wing.setAttribute("transform","rotate("+(Math.sin(now/70)*22).toFixed(0)+" 0 -7)");fShow(dove.leaf,lf);
+    bow.setAttribute("opacity",p===5?fSeg(k,.45,.9).toFixed(2):0);
+    fShow(god,p0===0);fShow(lov,p===5&&k>.62);
+    fFx("trumpet",p===1&&k>.02);fFx("roar",p===1&&k>.36);fFx("baa",p===1&&k>.53);fFx("thunder",p===2&&k>.4);fFx("rain",p===2&&k>.36);fFx("rain:2",p===3&&k>.02);
+    fFx("tweet",p===4&&k>.26);fFx("tweet:2",p===4&&k>.86);fFx("chime",p===5&&k>.5);fFx("trumpet:2",p===5&&k>.2);
+    tag.textContent=pages[p0].tag;fSort(front);}
+  return {pages,draw};}
+
+/* --- David och Goliat (1 Samuelsboken 17) --- */
+function fDavid(svg){fDefs(svg);
+  fEl("rect",{width:360,height:240,fill:"#6aa0c8",filter:"url(#kfelt)"},svg);fEl("circle",{cx:318,cy:32,r:17,fill:"#f2c84b",filter:"url(#kcut)"},svg);
+  fEl("path",{d:"M0 124Q60 98 136 136V240H0Z",fill:"#5c8a4e",filter:"url(#kfelt)"},svg);fEl("path",{d:"M224 136Q300 98 360 120V240H224Z",fill:"#5c8a4e",filter:"url(#kfelt)"},svg);
+  fEl("path",{d:"M0 172Q180 152 360 172V240H0Z",fill:"#c9a86a",filter:"url(#kfelt)"},svg);
+  fEl("path",{d:"M166 240Q178 206 172 170Q182 166 194 170Q188 206 204 240Z",fill:"#5b8fb8",filter:"url(#kfelt)"},svg);
+  const stoneG=fEl("g",{filter:"url(#kcut)"},svg),ST=[[150,210],[156,220],[208,206],[214,218],[203,228]].map(s=>fEl("ellipse",{cx:s[0],cy:s[1],rx:4.5,ry:3.2,fill:"#9aa0a6"},stoneG));
+  const front=fEl("g",{filter:"url(#kcut)"},svg),over=fEl("g",{},svg),fx=fEl("g",{},svg);
+  const ISR=[["#3b6ea5",18,178],["#2f7a76",42,184],["#3b6ea5",66,176],["#2f7a76",88,186]].map((x,i)=>{const f=fPerson(front,"soldier",x[0],i);f.g._f=f;f.x0=x[1];f.y0=x[2];return f});
+  const PHI=[["#a8483a",304,178],["#8e3a2e",326,186],["#a8483a",348,176]].map((x,i)=>{const f=fPerson(front,"soldier",x[0],i+1);f.g._f=f;f.x0=x[1];f.y0=x[2];return f});
+  const gol=fP2(front,"giant","#8a7b5a",2);gol.g._f=gol;gol.hh=4;gol.hw=3;
+  const dav=fP2(front,"boy","#d98e3a",1,{hair:"#b5652a"});dav.g._f=dav;
+  const sling=fEl("path",{d:"",stroke:"#6b4a2e","stroke-width":1.6,fill:"none"},fx),rock=fEl("circle",{r:3.4,fill:"#9aa0a6",stroke:"#5d6470","stroke-width":1},fx),bang=fEl("path",{d:fStarD(0,0,14,6,8),fill:"#fff8e8",display:"none"},fx);
+  const dust=fEl("g",{fill:"#e8d6b8"},svg),puffs=Array.from({length:8},(_,i)=>fEl("circle",{cx:176+i*11,cy:188-(i%3)*6,r:0,opacity:0},dust));
+  const cntB=fEl("g",{filter:"url(#kcut)",display:"none"},over);fEl("circle",{cx:318,cy:84,r:22,fill:"#fff8e8"},cntB);const cntT=fEl("text",{x:318,y:91,"text-anchor":"middle","font-family":"Georgia,serif","font-weight":700,"font-size":18,fill:"#6b4a2e"},cntB);
+  const tag=fTag(over),gB=fBubble(over,"Vem vågar slåss mot mig?!",240,40,0,"giant"),dB=fBubble(over,"Jag vågar! Gud är med mig.",118,96,0,"boy"),hB=fBubble(over,"HURRA!",64,104,0,"none");
+  const pages=[
+   {tag:"Goliat",cap:"Filistéernas jätte <b>Goliat</b> är nästan tre meter lång! Han ropar och hånar – och alla Israels soldater är rädda."},
+   {tag:"David",cap:"Den unga herden <b>David</b> kommer med mat till sina bröder. Han säger: Jag är inte rädd – <b>Gud är med mig!</b>"},
+   {tag:"Bäcken",cap:"David tar ingen rustning. Han går till bäcken och väljer <b>fem släta stenar</b>."},
+   {tag:"Slungan",cap:"David springer mot Goliat, snurrar sin <b>slunga</b> – och släpper!"},
+   {tag:"BOM!",cap:"Stenen träffar Goliat i pannan, och den store jätten <b>faller</b> – BOM! Filistéerna springer sin väg."},
+   {tag:"Slut",cap:"David var liten, men han <b>litade på Gud</b> – och Gud hjälpte honom!"}];
+  function draw(p,k,now){
+    // Goliat
+    const gx=p===0?fLerp(300,256,fSeg(k,0,.6)):256,fall=p===4?Math.pow(fSeg(k,.08,.48),2):p>4?1:0;
+    gol.nohop=fall>0;fPut(gol,gx,186,2,front,-fall*84);
+    // David
+    let dx=-24,dy=198;if(p===1)dx=fLerp(-24,112,fSeg(k,0,.5));else if(p===2){const t=fSeg(k,0,.3);dx=fLerp(112,150,t);dy=fLerp(198,212,t);}
+    else if(p===3){const t=fSeg(k,0,.22);dx=fLerp(150,140,t);dy=fLerp(212,196,t);}else if(p===4){dx=140;dy=196;}else if(p>4){dx=fLerp(140,148,k);dy=fLerp(196,204,k);}
+    fPut(dav,dx,dy,.85,front);fWave(dav,p===5||p===4&&k>.55);
+    // stenar
+    const got=p>2?5:p===2?Math.floor(fSeg(k,.35,.9)*5.99):0;ST.forEach((s,i)=>fShow(s,i>=got));fShow(cntB,p===2&&got>0);cntT.textContent=got+" 🪨";
+    for(let i=0;i<5;i++)fFx("plink:"+i,p===2&&got>i);
+    // slungan
+    const spin=p===3&&k>.22&&k<.66,fly=p===3?fSeg(k,.66,.82):0,hx=dx+5,hy=dy-26*.85;
+    if(spin){const a=now/70,cx=hx+2,cy=hy-16,sx=cx+Math.cos(a)*11,sy=cy+Math.sin(a)*6;sling.setAttribute("d","M"+hx+" "+hy+"L"+sx.toFixed(1)+" "+sy.toFixed(1));rock.setAttribute("cx",sx.toFixed(1));rock.setAttribute("cy",sy.toFixed(1));}
+    else sling.setAttribute("d","");
+    if(fly>0&&fly<1){const x=fLerp(hx+2,gx-4,fly),y=fLerp(hy-16,186-68,fly)-Math.sin(fly*Math.PI)*28;rock.setAttribute("cx",x.toFixed(1));rock.setAttribute("cy",y.toFixed(1));}
+    fShow(rock,spin||fly>0&&fly<1);const hit=p===3&&k>=.82;fShow(bang,hit);if(hit)bang.setAttribute("transform","translate("+(gx-2)+" 118) scale("+(1+Math.sin(now/90)*.15).toFixed(2)+")");
+    // dammet när han faller
+    const dk=p===4?fSeg(k,.44,1):0;puffs.forEach((c,i)=>{const q=fClamp(dk*1.3-i*.04);c.setAttribute("r",(5+i%3*4)*q+(q?3:0));c.setAttribute("opacity",q?(.6*(1-q*.7)).toFixed(2):0)});
+    // arméerna
+    const scared=p===0&&k>.5||p===1&&k<.3;
+    ISR.forEach((s,i)=>{let x=s.x0,y=s.y0;if(p===5){const t=fSeg(k,.05+i*.06,.6+i*.06);x=fLerp(s.x0,48+i*24,t);y=fLerp(s.y0,204+(i%2)*6,t);}
+      fPut(s,x+(scared?Math.sin(now/35+i)*1.2:0),y,.8,front);s.arms.setAttribute("display",p>=4&&(p>4||k>.55)?"":"none");});
+    PHI.forEach((s,i)=>{const run=p===4?fSeg(k,.5,1):p>4?1:0;fShow(s.g,run<1);fPut(s,s.x0+run*90,s.y0,.8,front);});
+    fShow(gB,p===0&&k>.55);fShow(dB,p===1&&k>.55);fShow(hB,p===4&&k>.6||p===5&&k<.4);
+    fFx("steps",p===0&&k>.03);fFx("whoosh",p===3&&k>.24);fFx("thunk",p===3&&k>.82);fFx("boom",p===4&&k>.46);fSayOnce("hurra",p===4&&k>.6,"Hurra! Hurra!","crowd");fSayOnce("hurra2",p===5&&k>.1,"Hurra!","crowd");
+    tag.textContent=pages[p].tag;fSort(front);}
+  return {pages,draw};}
+
+/* --- Daniel i lejongropen (Daniel 6) --- */
+function fDaniel(svg){fDefs(svg);
+  const sky=fEl("rect",{width:360,height:124,fill:"#5b8fb8",filter:"url(#kfelt)"},svg),sun=fEl("circle",{cx:176,cy:32,r:16,fill:"#f2c84b",filter:"url(#kcut)"},svg),moon=fEl("path",{d:"M190 20a14 14 0 1 0 12 22a11 11 0 1 1 -12 -22z",fill:"#fff8e8",opacity:0},svg);
+  fEl("path",{d:"M0 120H360V240H0Z",fill:"#8b6a3c",filter:"url(#kfelt)"},svg);fEl("rect",{y:118,width:360,height:6,fill:"#4f7d4a"},svg);
+  fEl("path",{d:"M126 122Q122 236 190 236Q258 236 254 122Z",fill:"#3e2a1a",filter:"url(#kfelt)"},svg);
+  const house=fEl("g",{filter:"url(#kcut)"},svg);fEl("path",{d:"M10 120V60h90v60z",fill:"#e3cfa8"},house);fEl("path",{d:"M6 62h98v-7H6z",fill:"#b97f4c"},house);fEl("rect",{x:42,y:72,width:26,height:20,fill:"#3e2a1a"},house);fEl("path",{d:"M55 72v20M42 82h26",stroke:"#b97f4c","stroke-width":2},house);
+  const pal=fEl("g",{filter:"url(#kcut)"},svg);fEl("path",{d:"M262 120V64h92v56z",fill:"#d9c7a0"},pal);fEl("path",{d:"M256 66L308 42L360 66Z",fill:"#b97f4c"},pal);[272,290,326,344].forEach(x=>fEl("rect",{x:x-3,y:72,width:6,height:48,fill:"#f4efe2"},pal));fEl("path",{d:"M300 120v-26q8-8 16 0v26z",fill:"#5a3a22"},pal);
+  const pit=fEl("g",{filter:"url(#kcut)"},svg),aglow=fEl("circle",{cx:204,cy:168,r:36,fill:"#fff8e8",opacity:0},pit),ang=fP2(pit,"angel","",0);
+  const LI=[[146,226,.64,false],[234,226,.64,true]].map(x=>{const f=fAnimal(pit,"lion");f.x0=x[0];f.y0=x[1];f.s=x[2];f.fl=x[3];return f});
+  const zz=LI.map(()=>fZz(pit));
+  const front=fEl("g",{filter:"url(#kcut)"},svg),over=fEl("g",{},svg);
+  const stone=fEl("g",{filter:"url(#kcut)"},svg);fEl("ellipse",{cx:0,cy:0,rx:70,ry:12,fill:"#8c8781"},stone);fEl("ellipse",{cx:-10,cy:-3,rx:40,ry:5,fill:"#a6a19a"},stone);
+  const dan=fP2(front,"man","#3b6ea5",0,{beard:"#3a2e26",belt:"#e9c75e"}),king=fP2(front,"king","#6a3a8a",1,{beard:"#8b6a3c"}),MEN=[fP2(front,"man","#a8483a",2),fP2(front,"man","#2f7a76",3,{beard:"#3a2e26"})];
+  [dan,king,...MEN].forEach(f=>f.g._f=f);
+  const tag=fTag(over),pray=fBubble(over,"Tack, Gud!",150,40,0,"man"),law=fBubble(over,"Ingen får be till Gud!",268,26,0,"man2"),
+    kb=fBubble(over,"Din Gud ska rädda dig!",250,26,0,"king"),kq=fBubble(over,"Daniel! Lever du?",236,26,0,"king"),da=fBubble(over,"Gud räddade mig!",176,150,0,"man");
+  const pages=[
+   {tag:"Daniel",cap:"<b>Daniel</b> älskar Gud. <b>Tre gånger om dagen</b> ber han vid sitt öppna fönster."},
+   {tag:"Lagen",cap:"Några avundsjuka män lurar kungen att göra en lag: <b>Ingen får be till Gud!</b> Men Daniel fortsätter att be."},
+   {tag:"Gropen",cap:"Daniel kastas i <b>lejongropen</b>. Lejonen ryter! En stor sten läggs över gropen, och kungen är ledsen."},
+   {tag:"Natten",cap:"Under natten sänder Gud en <b>ängel</b> som stänger lejonens gap. Lejonen lägger sig ner och sover!"},
+   {tag:"Morgonen",cap:"Tidigt på morgonen springer kungen till gropen och ropar: <b>Daniel! Lever du?</b>"},
+   {tag:"Räddad",cap:"Daniel dras upp – han har inte en enda skråma. Kungen blir jätteglad: <b>Daniels Gud är stark!</b>"}];
+  function draw(p,k,now){
+    const night=p===2?fSeg(k,.5,1):p===3?1:p===4?1-fSeg(k,0,.45):0;
+    sky.setAttribute("fill",fMix("5b8fb8","1f2f57",night));sun.setAttribute("opacity",(1-night).toFixed(2));moon.setAttribute("opacity",night.toFixed(2));
+    // Daniel
+    let dx=56,dy=122,dv=true;dan.nohop=false;
+    if(p===2){const t=fSeg(k,0,.36),u=fSeg(k,.4,.58);if(u<=0){dx=fLerp(56,190,t);}else{dan.nohop=true;dx=fLerp(190,174,u);dy=fLerp(122,232,u*u);}}
+    else if(p===3||p===4){dx=174;dy=232;}else if(p===5){const t=fSeg(k,0,.5);dan.nohop=t<1;dx=fLerp(174,196,t);dy=fLerp(232,122,t);}
+    fPut(dan,dx,dy,1,front);fWave(dan,p<2||p===3&&k>.5||p===5&&k>.5);
+    // kungen och männen
+    let kx=300,ky=122;if(p===4)kx=fLerp(300,236,fSeg(k,.15,.45));else if(p===5)kx=236;
+    fPut(king,kx,ky,1,front);fWave(king,p===5&&k>.45);
+    MEN.forEach((m,i)=>{let x=i?332:278;if(p===1)x=fLerp(x,i?122:96,fSeg(k,.45,1));else if(p===2)x=fLerp(i?122:96,i?214:162,fSeg(k,0,.36));fShow(m.g,p===1||p===2&&k<.75||p===0);fPut(m,x,122,1,front);});
+    // lejonen
+    const mood=p===2&&k>.5?"roar":p>=3&&(p>3||k>.45)?"sleep":"calm";
+    LI.forEach((L,i)=>{L.af=false;L.flip=L.fl;const pace=p===2&&k>.5?Math.sin(now/500+i*2)*8:0;L.nohop=mood==="sleep";fPut(L,L.x0+pace,L.y0+(mood==="sleep"?2:0),L.s,pit,mood==="sleep"?(L.fl?-6:6):0);fLion(L,mood);
+      fShow(zz[i],mood==="sleep");zz[i].setAttribute("transform","translate("+(L.x0+(L.fl?-26:6))+" "+(L.y0-26-((now/40+i*20)%14))+")");});
+    // ängeln
+    const ao=p===3?fSeg(k,0,.3):p===4?1-fSeg(k,0,.4):0;ang.g.setAttribute("opacity",ao.toFixed(2));aglow.setAttribute("opacity",(ao*.3).toFixed(2));fPut(ang,204,190+Math.sin(now/600)*2,.85,pit);
+    // stenen
+    const sx=p===2?fLerp(330,190,fSeg(k,.66,.96)):p===3?190:p===4?fLerp(190,330,fSeg(k,.05,.38)):330;stone.setAttribute("transform","translate("+sx.toFixed(1)+" 118)");fShow(stone,p>=2&&sx<329);
+    fShow(pray,p===0&&k>.3);fShow(law,p===1&&k<.55);fShow(kb,p===2&&k>.6);fShow(kq,p===4&&k>.45&&k<.76);fShow(da,p===4&&k>=.76);
+    fFx("roar",p===2&&k>.52);fFx("rumble",p===2&&k>.66);fFx("chime",p===3&&k>.05);fFx("snore",p===3&&k>.6);fFx("rumble:2",p===4&&k>.06);fFx("chime:2",p===5&&k>.5);
+    tag.textContent=pages[p].tag;fSort(front);}
   return {pages,draw};}
 
 const FSTORIES=[
  {id:"jeriko",e:"🎺",n:"Jerikos murar",ref:[5,6],build:fJericho,q:["Hur många varv gick de runt staden dag 7?",["1","3","7"],"7","Sju varv på sjunde dagen!"]},
  {id:"jona",e:"🐟",n:"Jona och fisken",ref:[31,1],build:fJona,q:["Hur länge var Jona i fisken?",["1 dag","3 dagar","7 dagar"],"3 dagar","Tre dagar och tre nätter!"]}];
-const FL={s:null,p:0,k:1,t0:0,dur:2600,raf:0,quiz:false,ans:null};
-function flanOpen(id){const st=FSTORIES.find(x=>x.id===id);FL.s=st;FL.p=0;FL.k=1;FL.quiz=false;FL.ans=null;KIDS.view="flan";go("kids");}
+if(FLAN2)FSTORIES.unshift(
+ {id:"jul",e:"⭐",n:"Jesus föds",sn:"Jesus föds",ref:[41,2],build:fJul,q:["Var lade Maria lilla Jesus?",["I en säng","I en krubba","I en båt"],"I en krubba","I en krubba – där djuren brukade äta!"]},
+ {id:"noa",e:"🌈",n:"Noa och arken",sn:"Noa",ref:[0,6],build:fNoa,q:["Vad hade duvan i näbben när den kom tillbaka?",["Ett olivblad","En fisk","En sten"],"Ett olivblad","Ett olivblad – då förstod Noa att vattnet hade sjunkit!"]},
+ {id:"david",e:"🪨",n:"David och Goliat",sn:"David och Goliat",ref:[8,17],build:fDavid,q:["Hur många stenar tog David från bäcken?",["3","5","10"],"5","Fem släta stenar!"]},
+ {id:"daniel",e:"🦁",n:"Daniel i lejongropen",sn:"Daniel",ref:[26,6],build:fDaniel,q:["Vem stängde lejonens gap?",["Kungen","En ängel","Daniel själv"],"En ängel","Gud sände en ängel som stängde lejonens gap!"]});
+const FL={s:null,p:0,k:1,t0:0,dur:FLAN2?3200:2600,raf:0,quiz:false,ans:null,bubs:[],fired:{},fn:0,dt:0,last:0};
+function flanOpen(id){if(FLAN2&&!fMuted())try{sndCtx()}catch(e){}const st=FSTORIES.find(x=>x.id===id);FL.s=st;FL.p=0;FL.k=1;FL.quiz=false;FL.ans=null;KIDS.view="flan";go("kids");}
 function flanHTML(){const st=FL.s,n=FL.s.pages?FL.s.pages.length:0;
-  return "<div class='fl-board'><svg id='flSvg' viewBox='0 0 360 240'></svg></div><div class='fl-cap' id='flCap'></div><div class='pdots' id='flDots'></div>"+
+  return "<div class='fl-board'><svg id='flSvg' viewBox='0 0 360 240'></svg>"+(FLAN2?"<button class='fl-snd' id='flSnd' aria-label='Ljud'>"+(fMuted()?"🔇":"🔊")+"</button>":"")+"</div><div class='fl-cap' id='flCap'></div><div class='pdots' id='flDots'></div>"+
     "<div class='fl-ctrl'><button class='btn ghost' id='flPrev'>← Bakåt</button><button class='btn' id='flNext'>Nästa →</button></div><div id='flQuiz'></div>";}
-function flanMount(){const st=FL.s,svg=$("flSvg");const sc=st.build(svg);FL.sc=sc;flanPage(FL.p,true);cancelAnimationFrame(FL.raf);FL.raf=requestAnimationFrame(flanLoop);
+function flanMount(){const st=FL.s,svg=$("flSvg");FL.bubs=[];FL.fired={};const sc=st.build(svg);FL.sc=sc;flanPage(FL.p,true);cancelAnimationFrame(FL.raf);FL.raf=requestAnimationFrame(flanLoop);
   let sx=null;svg.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});svg.addEventListener("touchend",e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)flanStep(d<0?1:-1);sx=null});}
-function flanPage(n,instant){const P=FL.sc.pages;FL.p=n;FL.k=instant?1:0;FL.t0=performance.now();FL.quiz=false;$("flQuiz").innerHTML="";
+function flanPage(n,instant){const P=FL.sc.pages;FL.p=n;FL.fired={};FL.k=instant?1:0;FL.t0=performance.now();FL.quiz=false;$("flQuiz").innerHTML="";
   $("flCap").innerHTML=P[n].cap;$("flDots").innerHTML=P.map((_,i)=>"<i class='"+(i===n?"on":"")+"'></i>").join("");
   $("flPrev").disabled=n===0;$("flNext").textContent=n===P.length-1?"Fråga ⭐":"Nästa →";}
 function flanStep(d){const n=FL.p+d,P=FL.sc.pages;if(n<0)return;if(n>=P.length){flanQuiz();return;}flanPage(n,d<0);}
@@ -2882,7 +3253,10 @@ function flanQuiz(){const q=FL.s.q;FL.quiz=true;
   setTimeout(()=>{const q=$("flQuiz");q&&q.scrollIntoView({behavior:"smooth",block:"nearest"})},50);}
 function flanLoop(now){if(SCREEN!=="kids"||KIDS.view!=="flan"||!$("flSvg")){FL.raf=0;return;}
   if(FL.k<1){const r=fClamp((now-FL.t0)/FL.dur);FL.k=r<.5?2*r*r:1-Math.pow(-2*r+2,2)/2;if(r>=1)FL.k=1;}
-  FL.sc.draw(FL.p,FL.k,now);FL.raf=requestAnimationFrame(flanLoop);}
+  FL.fn++;FL.dt=FL.last?Math.min(.1,(now-FL.last)/1000):0;FL.last=now;
+  FL.sc.draw(FL.p,FL.k,now);
+  if(FLAN2)FL.bubs.forEach(b=>{if(!b._on)return;const r=fClamp((now-b._t0)/320),q=r-1,s=r>=1?1:1+2.7*q*q*q+1.7*q*q;b.setAttribute("transform","translate("+b._ax+" "+b._ay+") scale("+s.toFixed(3)+") translate("+(-b._ax)+" "+(-b._ay)+")")});
+  FL.raf=requestAnimationFrame(flanLoop);}
 function flanList(){const done=store.get("vjb_kids_flan")||[];return "<div class='mut' style='margin:2px 0 12px'>Bläddra i din egen takt – gärna med en vuxen som berättar.</div><div class='fl-list'>"+
   FSTORIES.map(s=>"<button data-fl='"+s.id+"'><span class='e'>"+s.e+"</span><span><b>"+esc(s.n)+"</b><small>"+esc(BOOKS[s.ref[0]])+(done.includes(s.id)?" · ⭐ klar":"")+"</small></span><span class='arr'>›</span></button>").join("")+"</div>";}
 const KIDS={view:"menu",g:null};
@@ -3019,7 +3393,7 @@ function renderKids(){
   if(KIDS.view==="flanlist"){el.innerHTML=flanList();return;}
   if(KIDS.view==="flan"){el.innerHTML=flanHTML();flanMount();return;}
   if(KIDS.view==="menu"){
-    el.innerHTML="<div class='kd-top'><span class='mut'>Lär dig mer av Bibeln!</span><span class='st'>⭐ "+kStars()+"</span></div><div class='kd-menu'>"+memCard()+"<button data-flist='1' class='kd-memc kd-flc'><span class='e'>🎬</span><span><b>Flanelltavlan</b><small>Bibelberättelser där figurerna rör sig – bläddra sida för sida</small><small>"+FSTORIES.map(x=>x.e+" "+esc(x.n)).join(" · ")+"</small></span><span class='age'>Alla åldrar</span></button>"+
+    el.innerHTML="<div class='kd-top'><span class='mut'>Lär dig mer av Bibeln!</span><span class='st'>⭐ "+kStars()+"</span></div><div class='kd-menu'>"+memCard()+"<button data-flist='1' class='kd-memc kd-flc'><span class='e'>🎬</span><span><b>Flanelltavlan</b><small>Bibelberättelser där figurerna rör sig – bläddra sida för sida</small><small>"+FSTORIES.map(x=>x.e+" "+esc(x.sn||x.n)).join(" · ")+"</small></span><span class='age'>Alla åldrar</span></button>"+
       KGAMES.map(g=>"<button data-kg='"+g.k+"'><span class='e'>"+g.e+"</span><b>"+g.n+"</b><small>"+g.d+"</small><span class='age'>"+g.age+"</span></button>").join("")+"</div>"+
       "<p class='mut' style='margin-top:14px;line-height:1.45'>Små barn spelar bäst med en vuxen bredvid.</p>";return;}
   const G=KIDS.g;
@@ -3066,6 +3440,7 @@ $("kidsBody").addEventListener("click",e=>{const t=e.target;const G=KIDS.g;
   const kg=t.closest("[data-kg]");if(kg){kStart(kg.dataset.kg);return;}
   if(t.closest("[data-flist]")||t.closest("#flList")){KIDS.view="flanlist";renderKids();$("kidsBody").scrollTop=0;return;}
   const fl=t.closest("[data-fl]");if(fl){flanOpen(fl.dataset.fl);return;}
+  if(t.closest("#flSnd")){const m=!fMuted();store.set("vjb_kids_mute",m?1:0);t.closest("#flSnd").textContent=m?"🔇":"🔊";if(!m)fPlay("chime");return;}
   if(t.closest("#flPrev")){flanStep(-1);return;}
   if(t.closest("#flNext")){flanStep(1);return;}
   if(t.closest("#flAgain")){flanPage(0,true);$("kidsBody").scrollTop=0;return;}
@@ -3581,7 +3956,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261216103840";
+const APP_VER="20261216120654";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
