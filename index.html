@@ -104,7 +104,7 @@ h2.t{font-family:var(--serif);font-size:22px;margin:14px 0 10px}
 @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
 .pulse{animation:pulse 1.4s ease-in-out infinite;border-color:var(--accent)!important}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,165,91,.55)}50%{box-shadow:0 0 0 7px rgba(217,165,91,0)}}
-#controls{flex:none}
+#controls{flex:none}#s-play{padding-bottom:calc(env(safe-area-inset-bottom) + 38px)} /* 2026-12-16: knappsatsen högre upp, bort från hemknappen/svepfältet */
 .choose{display:block;width:100%;height:var(--key);border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px;margin-bottom:7px}
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .pad button{height:var(--key);border:none;border-radius:8px;background:var(--cell);font-size:19px;font-weight:600}
@@ -3957,7 +3957,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261216183415";
+const APP_VER="20261216184209";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
