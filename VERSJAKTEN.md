@@ -533,7 +533,11 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - `#invBox4`: bara den nyaste inbjudan (`DUEL_INV[0]`) + "+ N inbjudningar till ›" som fäller ut resten (`INV_ALL`, max 8).
 - "📺 Spelar ni på TV?" (`#tvJoin4`) ligger sist på startsidan (efter annonserna och Klistra in inbjudningslänk).
 
-## 2026-12-15/16 – Betan tillbaka: lättare för nya + en Lekar-sida för allt, ⚙️ i stället för meny (BARA betan, ingen SQL)
+## 2026-12-15/16 – Betan tillbaka: lättare för nya + en Lekar-sida för allt, ⚙️ i stället för meny (LANSERAT i vanliga 2026-12-16, ingen SQL)
+**Lanserat i vanliga 2026-12-16 ca 10:45 (Henrik: "Lansera betan!"):** flaggan `NEW5` = true i båda styr allt nedan. Bara betan har kvar: testraden
+(🧪 Testa som ny, ↺ Nollställ dagens vers), inga sparade poäng och egen lokal status (`SKP` = `vjbB_`; flaggorna `BK` = `vjbB_` i betan, `vjb5_` i vanliga).
+I vanliga sparar lätt läge poängen (`ezEnd` → `saveScores`/`saveGroupScores`): `submit_score` får `p_attempts` 0 och tom `p_guesses` – inte bekräftat mot riktiga
+databasen (kolla att en lätt läge-poäng syns på topplistan). Snabbquiz, Ordningen, Veckans bok och Utbildning nås inte längre någonstans; Viskleken bara via länk.
 Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker + bara tidigare/senare → 5 gissningar räcker inte utan bibelkunskap), och Duell/Lekar är förvirrande.
 - Betan: `build_beta.py` bygger `beta_index.html` → `beta/index.html`. **Sparar inga poäng**: `saveScores`/`saveGroupScores`/`postResult` hoppar över när `IS_BETA`.
   Egen lokal versstatus (`SKP` = `vjbB_` i `skey`/`gkey`) så vanliga versionens dag inte påverkas (samma inloggning, `vjb_profile` delas). Dueller, lekar och maraton sparas som vanligt.
@@ -565,8 +569,8 @@ Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker 
   (`renderOpen`) + "Visa alla dueller (N)", och raden 🏃 Maraton (`#mara5`) under Duell/Lekar/Rita. Nybörjardelen (Testa en vers, lätt läge, Utmana en vän) är kvar – den tyckte Henrik var bra.
 - I mallen för båda (ute i vanliga först vid nästa publicering): `vq()` – inga dubbla citattecken runt verser som börjar/slutar med ” (76 verser);
   resultatrutan säger "av 80 möjliga" (stod 150).
-- Lansera i vanliga: byt `IS_BETA` i de nya krokarna mot egna flaggor (t.ex. `NEWEASY`, `NEWMENU`) – men INTE i `SKP`, `saveScores`, `saveGroupScores`,
-  `postResult`, `vSwitchHTML` och `beta/`-länkarna.
+- Nästa gång något byggs i betan: gör som här – bakom `IS_BETA`, och vid lansering byts villkoret mot en flagga som är true i båda (inte i `SKP`, `saveScores`,
+  `saveGroupScores`, `postResult`, `vSwitchHTML`, `asNew` och `beta/`-länkarna).
 - Testat i headless Chrome mot låtsas-Supabase: ny spelare → Testa en vers → resultat → Utmana en vän (create_duel steg), ledtrådar/spärr/poäng utan grupp,
   gruppmedlem utan ledtrådar, lätt läge i grupp → vers 2, Lekar-sidan (filter, välj-rutan, alla lekar öppnas), ⚙️ → Jag → ←, och att vanliga bygget är oförändrat (3 flikar, sparar poäng, inga ledtrådar).
   Inte provat: riktig databas, riktig telefon, dra med fingret på staplarna i lätt läge (bara knapparna/funktionen).
