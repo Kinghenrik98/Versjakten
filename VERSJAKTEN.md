@@ -575,6 +575,12 @@ Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker 
   gruppmedlem utan ledtrådar, lätt läge i grupp → vers 2, Lekar-sidan (filter, välj-rutan, alla lekar öppnas), ⚙️ → Jag → ←, och att vanliga bygget är oförändrat (3 flikar, sparar poäng, inga ledtrådar).
   Inte provat: riktig databas, riktig telefon, dra med fingret på staplarna i lätt läge (bara knapparna/funktionen).
 
+## 2026-12-16 kväll – gruppchatten borta, WhatsApp i stället (direkt i vanliga + beta, ingen SQL)
+- Flaggan `NOCHAT` = true: Chatt-fliken i gruppsidan döljs, `openGroup(...,"chat")` → Verser, `unread()` ger alltid false (inga röda prickar/"nytt i chatten").
+- Resultatrutan efter gruppens 5 verser: grön "💬 Dela resultatet i WhatsApp" (`waUrl(shareResultText(gid))` = wa.me/?text=…, man väljer gruppen i WhatsApp)
+  i stället för chattkortet och "Utmana med ditt resultat". Gruppsidan (Verser) har samma gröna knapp när man spelat minst en vers.
+- Texter: "Resultat & chatt" → "Resultat", startsidans "till chatten" → "se resultatet"; klick på klar grupp öppnar resultatet. Chattkoden/tabellerna finns kvar (NOCHAT=false tar tillbaka).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
