@@ -3960,8 +3960,16 @@ async function drawBookPicker(){
 const APP_VER="__BUILD__";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
-  const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
-  document.body.appendChild(el);$("verGo").onclick=()=>location.reload();$("verNo").onclick=()=>el.remove();}catch(e){}}
+  let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
+  const el=document.createElement("div");el.id="verBar";
+  // 2026-12-16: location.reload() gav ofta samma gamla sida (GitHub Pages cache) → ladda med ?v=tid; gick det ändå inte: be om att stänga appen
+  el.innerHTML=tried===m[1]?"<span>🆕 Ny version finns – <b>stäng appen helt</b> och öppna den igen</span><button id='verNo' aria-label='Stäng'>✕</button>"
+    :"<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
+  document.body.appendChild(el);$("verNo").onclick=()=>el.remove();
+  if($("verGo"))$("verGo").onclick=()=>{try{sessionStorage.setItem("vjb_rl",m[1]);}catch(_){}
+    el.querySelector("span").innerHTML="Startar om… Händer inget? <b>Stäng appen helt</b> och öppna den igen.";$("verGo").remove();
+    const q=new URLSearchParams(location.search);q.set("v",Date.now());location.replace(location.pathname+"?"+q.toString());};}catch(e){}}
+try{const q=new URLSearchParams(location.search);if(q.has("v")){q.delete("v");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkNewVer();});
 setInterval(checkNewVer,180000);setTimeout(checkNewVer,20000);
 
