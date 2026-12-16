@@ -533,7 +533,7 @@ SQL kan testas utan att spara: kör ett `do $$ … raise exception 'TESTRESULTAT
 - `#invBox4`: bara den nyaste inbjudan (`DUEL_INV[0]`) + "+ N inbjudningar till ›" som fäller ut resten (`INV_ALL`, max 8).
 - "📺 Spelar ni på TV?" (`#tvJoin4`) ligger sist på startsidan (efter annonserna och Klistra in inbjudningslänk).
 
-## 2026-12-15 – Betan tillbaka: lättare för nya + meny Hem · Ensam · Tillsammans · Jag (BARA betan, ingen SQL)
+## 2026-12-15/16 – Betan tillbaka: lättare för nya + en Lekar-sida för allt, ⚙️ i stället för meny (BARA betan, ingen SQL)
 Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker + bara tidigare/senare → 5 gissningar räcker inte utan bibelkunskap), och Duell/Lekar är förvirrande.
 - Betan: `build_beta.py` bygger `beta_index.html` → `beta/index.html`. **Sparar inga poäng**: `saveScores`/`saveGroupScores`/`postResult` hoppar över när `IS_BETA`.
   Egen lokal versstatus (`SKP` = `vjbB_` i `skey`/`gkey`) så vanliga versionens dag inte påverkas (samma inloggning, `vjb_profile` delas). Dueller, lekar och maraton sparas som vanligt.
@@ -553,17 +553,19 @@ Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker 
   - 👋 Ny spelare (`isNewP()`: inga poäng sedan förut och ingen klar vers): verskortet överst = "Ny här? Börja i lätt läge … Testa en vers →" + länken
     "Hoppa över – vanliga läget". Efter versen: "⚔️ Utmana en vän!" (`ezChallenge` → `createDuel(null,"steg",1)`, länken skickas direkt) i resultatet och som
     kort på startsidan (`#chal5`, tills man använt det eller har en duellmotståndare).
-- Meny: Hem · Ensam (`s-solo`, `renderSolo`) · Tillsammans (`s-multi`, `renderMulti`) · Jag.
-  Ensam: Maraton, Gissa teckningar (skisser), Öva på kartan, Snabbquiz, Ordningen, Veckans bok, Utbildning, Versjakten för barn.
-  Tillsammans = Duell + Lekar: "📨 Utmana en vän" (Blint bokmärke, Färre ord, Var hände det?, Vem är jag?, 0 till 1000, Femkampen – duellrutan öppnas med
-  bara den typen, `DM_ONE`) och "⚡ Spela samtidigt" (Versduell live, Rita & gissa, Sist kvar, Viskleken, Femkampen live) + Mina dueller + TV-koden.
-  `lekMenu()` går till Tillsammans i betan. Startsidan har inte längre rutorna Duell/Lekar/Rita, barn eller TV-kod (`home5`). 💛 Känner du dig nere? ligger i Jag.
+- **Ändrat 2026-12-16 (Henrik gillade inte Ensam/Tillsammans-flikarna):** ingen meny längst ner i betan (`NAV_SCREENS` tom) – ⚙️ uppe till höger på startsidan
+  (`#homeAv`) går till Jag, som har ← till startsidan. Startsidan har kvar rutorna ⚔️ Duell / 🎲 Lekar / 🎨 Rita & gissa + barn som i vanliga.
+  🎲 Lekar öppnar EN sida med allt (`s-games`, `renderGames`, listan `g5List()`; `lekMenu()` → `go("games")`): varje lek har etiketterna 👤 Ensam och/eller
+  👥 Tillsammans (+ 📺 TV), filter överst Alla / 👤 Ensam / 👥 Tillsammans (`G5F`, `vjbB_gf`). Tryck: en väg → direkt; flera → rutan "Hur vill du spela?"
+  (`g5Go`, `#g5Modal`: 👤 Spela ensam / 📨 Utmana en vän / ⚡ Spela samtidigt). Var hände det? = duell + Öva på kartan, Rita & gissa = skisser + live,
+  Femkampen = länk + live. Duelltyper öppnar duellrutan med bara den typen (`DM_ONE`). Sist i listan: Mina dueller, Lär dig mer (Veckans bok, Utbildning), TV-koden.
+  💛 Känner du dig nere? ligger i Jag. Nybörjardelen (Testa en vers, lätt läge, Utmana en vän) är kvar – den tyckte Henrik var bra.
 - I mallen för båda (ute i vanliga först vid nästa publicering): `vq()` – inga dubbla citattecken runt verser som börjar/slutar med ” (76 verser);
   resultatrutan säger "av 80 möjliga" (stod 150).
 - Lansera i vanliga: byt `IS_BETA` i de nya krokarna mot egna flaggor (t.ex. `NEWEASY`, `NEWMENU`) – men INTE i `SKP`, `saveScores`, `saveGroupScores`,
   `postResult`, `vSwitchHTML` och `beta/`-länkarna.
 - Testat i headless Chrome mot låtsas-Supabase: ny spelare → Testa en vers → resultat → Utmana en vän (create_duel steg), ledtrådar/spärr/poäng utan grupp,
-  gruppmedlem utan ledtrådar, lätt läge i grupp → vers 2, Ensam/Tillsammans, och att vanliga bygget är oförändrat (3 flikar, sparar poäng, inga ledtrådar).
+  gruppmedlem utan ledtrådar, lätt läge i grupp → vers 2, Lekar-sidan (filter, välj-rutan, alla lekar öppnas), ⚙️ → Jag → ←, och att vanliga bygget är oförändrat (3 flikar, sparar poäng, inga ledtrådar).
   Inte provat: riktig databas, riktig telefon, dra med fingret på staplarna i lätt läge (bara knapparna/funktionen).
 
 ## Funktioner
