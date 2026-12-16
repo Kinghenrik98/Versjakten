@@ -904,10 +904,9 @@ body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
 .b5bar button,.b5bar a{font:inherit;font-size:12px;font-weight:600;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;text-decoration:none}.b5bar .on{background:var(--accent);color:#1c160d;border-color:var(--accent)}
 .g5f{display:flex;gap:7px;margin:4px 0 2px}.g5f button{flex:1 1 auto;white-space:nowrap;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 8px}.g5f button.on{background:var(--accent);color:#1c160d;border-color:var(--accent)}
 .g5m{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.g5m i{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--muted)}.g5m .so{color:#8fd19e;border-color:rgba(143,209,158,.45)}.g5m .mu{color:var(--accent);border-color:rgba(214,164,90,.5)}
-#gamesBody .skcard,#gamesBody .btn{margin-top:9px}#gamesBody .tvj4{margin-top:16px}
+#gamesBody .skcard,#gamesBody .btn{margin-top:9px}
+.skcard.g5p{display:flex;gap:12px;align-items:center}.g5pic{flex:none;width:92px;line-height:0}.g5pic svg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}.g5tx{flex:1;min-width:0}
 #homeAv{position:relative}#homeAv.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e0533d;border:2px solid var(--bg)}
-.m5h{margin:18px 0 0;font-size:17px;font-family:var(--serif)}.m5s{margin:3px 0 2px;font-size:13.5px;color:var(--muted);line-height:1.35}
-.m5tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.4px;border:1px solid var(--line);border-radius:999px;padding:2px 7px;margin-left:6px;color:var(--muted);vertical-align:middle;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3928,6 +3927,9 @@ function renderOpen(){const el=$("openGames");if(!el)return;
   if(!DB_ON||!ME||!NEWDUEL){el.innerHTML="";return;}
   if(Date.now()-MYD_T>20000)loadMyDuels();
   const L=openGroups(),all=duelGroups().length;if(!all){el.innerHTML="";return;}
+  if(IS_BETA){const top=L.slice().sort((a,b)=>b.t-a.t).slice(0,2); // betan 2026-12-16: Mina dueller på startsidan – de två senaste + knapp till alla
+    el.innerHTML=(top.length?"<div class='ogh'><span>⚔️ Mina dueller</span></div>"+top.map(g=>ogCard(g,1)).join(""):"")+"<button class='btn ghost ogallb' id='ogAll'>Visa alla dueller ("+all+") ›</button>";
+    ogWire(el,1);$("ogAll").onclick=openMyDuels;return;}
   const last=L.slice().sort((a,b)=>b.t-a.t)[0]; // startsidan: bara en knapp + den senaste duellen (resten under Mina dueller)
   el.innerHTML="<button class='btn ghost ogallb' id='ogAll'>⚔️ Visa alla dueller ("+all+") ›</button>"+(last?"<div class='ogh'><span>Senaste duellen</span></div>"+ogCard(last,1):"");
   ogWire(el,1);$("ogAll").onclick=openMyDuels;}
@@ -7650,6 +7652,9 @@ function home5(){if(!IS_BETA||!ME)return;
   ch.style.display=s0.done&&DB_ON&&!store.get(BK+"chal")&&!(store.get("vjb_duel_opps")||[]).length?"":"none";alt.after(ch);
   // 2026-12-16: Duell, Lekar och Rita & gissa ligger kvar på startsidan (Henriks val) – Lekar-rutan öppnar sidan med allt (lekMenu → go("games"))
   const l4=document.querySelector("#duo4l small");if(l4)l4.textContent="Alla lekar";
+  let mr=$("mara5");if(!mr){mr=document.createElement("button");mr.id="mara5";mr.className="mrow";mr.onclick=g5Mara;}
+  {const run=store.get("vjb_mara"),best=maraBest();mr.innerHTML="<span class='ic'>🏃</span><span><b style='color:var(--text)'>Maraton</b><br><small class='mut'>"+(run&&!run.over&&run.n>0?"Fortsätt · "+run.n+" i rad":best?"Ditt rekord: "+best+" i rad":"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
+  $("duo4").after(mr);
 }
 function b5Reset(){for(let r=0;r<ROUNDS;r++)store.del(skey(r));MYGROUPS.forEach(g=>{for(let r=ROUNDS;r<GROUND;r++)store.del(gkey(g.id,r));});store.del(ezKey());
   if(MODE!=="duel"&&MODE!=="mara"){MODE="day";R=0;st=loadSt(0);cur={b:null,d:""};}}
@@ -7657,29 +7662,33 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-b5]");if(!
   if(b.dataset.b5==="new"){const on=!asNew();store.set(BK+"asnew",on?1:0);b5Reset();store.del(BK+"tried");store.del(BK+"chal");toast(on?"Nu ser du betan som en ny spelare utan grupp":"Tillbaka till din vanliga profil",3000);}
   else{b5Reset();toast("Dagens vers är nollställd i betan");}
   go("home");});
-/* --- 🎲 Lekar (betan 2026-12-16): EN sida för allt – duell, tillsammans och ensam. Varje lek visar om den går att köra 👤 ensam och/eller 👥 tillsammans.
-   Ingen meny längst ner i betan (NAV_SCREENS tom); ⚙️ uppe till höger på startsidan går till Jag. --- */
-function m5card(attr,t,sm,cls){return "<button class='skcard"+(cls?" "+cls:"")+"' "+attr+"><b>"+t+"</b><small>"+sm+"</small></button>"}
+/* --- 🎲 Lekar (betan 2026-12-16): EN sida för duell, tillsammans och ensam. Varje lek visar om den går att köra 👤 ensam och/eller 👥 tillsammans.
+   Ingen meny längst ner i betan (NAV_SCREENS tom); ⚙️ uppe till höger på startsidan går till Jag.
+   Henriks ordning 2026-12-16: 0 till 1000 överst, Blint bokmärke högt upp med liten bild, Färre ord långt ner. Inte i listan: Viskleken, Snabbquiz, Ordningen,
+   barn, Mina dueller, Veckans bok, Utbildning, TV-koden (barn, dueller, TV-kod och Maraton ligger på startsidan). --- */
 const M5_SUB={steg:"Hitta versen steg för steg på staplar – minst missar vinner",ord:"Versen kommer ett ord i taget – vem känner igen boken först?",karta:"Tryck på kartan där det hände – närmast vinner",
   vem:"Ledtrådar om en person i Bibeln – gissa tidigt för fler poäng",tusen:"Sifferfrågor där svaret ligger mellan 0 och 1000"};
-function m5MineTxt(){const G=MYDUELS.length?duelGroups():[],t=G.filter(g=>g.st==="turn").length,w=G.filter(g=>g.st==="wait").length;return "📋 Mina dueller"+(t?" · "+t+" din tur":"")+(w?" · "+w+" väntar":"")+" ›"}
+// liten bild till Blint bokmärke: bokstapeln med markör
+const G5_PIC_STEG="<svg viewBox='0 0 96 64' aria-hidden='true'><rect width='96' height='64' rx='10' fill='#1b1611'/>"+
+  [[6,13,"#8a6a52"],[20,8,"#b98a4a"],[29,15,"#6f8f6a"],[45,6,"#4f7fb5"],[52,11,"#a35d6a"],[64,9,"#7b6aa8"],[74,16,"#c9a24a"]].map(s=>"<rect x='"+s[0]+"' y='26' width='"+s[1]+"' height='14' rx='2' fill='"+s[2]+"'"+(s[0]===29?"":" opacity='.55'")+"/>").join("")+
+  "<path d='M36.5 24l-5-8h10z' fill='#e8b04a'/><rect x='24' y='5' width='25' height='10' rx='5' fill='#e8b04a'/><text x='36.5' y='13' font-size='8' font-weight='700' text-anchor='middle' fill='#1c160d' font-family='sans-serif'>?</text>"+
+  [[6,7],[14,5],[20,9],[30,4],[35,8],[44,6],[51,10],[62,5],[68,8],[77,13]].map(s=>"<rect x='"+s[0]+"' y='47' width='"+s[1]+"' height='8' rx='2' fill='#6f8f6a' opacity='"+(s[0]===35?1:.4)+"'/>").join("")+"</svg>";
 function g5Duel(k){DUEL_KIND=k;store.set("vjb_duel_kind",k);DM_ONE=1;openDuelMenu();}
 function g5Lek(k){if(LEK){lekRender();return;}if(k==="rita")drawNew();else lekNew(k);}
-function g5Learn(k){if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());}else if(k==="learn")go("learn");else{LEARN.tab=k;go("learn");}}
+function g5Mara(){NEWHOME?openMaraLobby():go("mara");}
 // s = ensam, d = utmana en vän (var och en spelar när den vill), l = samtidigt (rum/live), tv = går att köra på TV:n
 function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:DKIND[k].name,t:M5_SUB[k],d:()=>g5Duel(k)},x||{}):null;
   return [
+    dk("tusen"),
     LEKON&&LEKAR.qz&&lekOk("qz")?{id:"qz",ic:"👑",n:"Sist kvar",t:LEKAR.qz.sub,l:()=>g5Lek("qz"),tv:1,feat:1}:null,
+    dk("steg",{pic:G5_PIC_STEG}),
     {id:"rita",ic:"🎨",n:"Rita & gissa",t:"Gissa andras teckningar – eller rita live med kompisar",s:NEWSKISS?()=>skHome():null,l:NEWRITA?()=>g5Lek("rita"):null},
     dk("karta",{n:"Var hände det?",s:()=>mapPractice()}),
     {id:"fem",ic:"🏅",n:"Femkampen",t:"Fem olika lekar i rad – välj själv vilka",d:()=>femBuild(),l:LEKAR.fem&&lekOk("fem")?()=>g5Lek("fem"):null,tv:1},
     {id:"live",ic:"⚡",n:"Versduell",t:"Samma vers samtidigt – först rätt vinner",l:()=>g5Duel("live")},
-    dk("steg"),dk("ord"),dk("vem"),dk("tusen"),
-    LEKON&&LEKAR.visk&&lekOk("visk")?{id:"visk",ic:"💬",n:"Viskleken",t:LEKAR.visk.sub,l:()=>g5Lek("visk")}:null,
-    {id:"mara",ic:"🏃",n:"Maraton",t:"Hur många verser klarar du i rad?",s:()=>NEWHOME?openMaraLobby():go("mara")},
-    {id:"quiz",ic:"❓",n:"Snabbquiz",t:"5 snabba frågor om Bibeln",s:()=>g5Learn("quiz")},
-    {id:"order",ic:"🔢",n:"Ordningen",t:"Sätt Bibelns böcker i rätt ordning",s:()=>g5Learn("order")},
-    NEWKIDS?{id:"kids",ic:"🧸",n:"Versjakten för barn",t:"Flanelltavlan, lär dig versen och lärospel",s:()=>{KIDS.view="menu";go("kids");}}:null
+    dk("vem"),
+    {id:"mara",ic:"🏃",n:"Maraton",t:"Hur många verser klarar du i rad?",s:g5Mara},
+    dk("ord")
   ].filter(g=>g&&(g.s||g.d||g.l));}
 let G5F=store.get(BK+"gf")||"all";
 function g5Go(g){const f=G5F,A=[];
@@ -7693,19 +7702,14 @@ function g5Go(g){const f=G5F,A=[];
   $("g5Body").querySelectorAll("[data-a5]").forEach(b=>b.onclick=()=>{$("g5Modal").classList.remove("on");A[+b.dataset.a5][2]();});}
 function renderGames(){if(!IS_BETA||!ME)return;const B=$("gamesBody"),f=G5F,L=g5List().filter(g=>f==="all"||(f==="solo"?g.s:(g.d||g.l)));
   const tags=g=>"<span class='g5m'>"+(g.s?"<i class='so'>👤 Ensam</i>":"")+(g.d||g.l?"<i class='mu'>👥 Tillsammans</i>":"")+(g.tv&&g.l?"<i>📺 TV</i>":"")+"</span>";
+  const card=g=>"<button class='skcard"+(g.pic?" g5p":"")+"' data-g5='"+g.id+"'>"+(g.pic?"<span class='g5pic'>"+g.pic+"</span><span class='g5tx'>":"")+"<b>"+g.ic+" "+esc(g.n)+"</b><small>"+esc(g.t)+"</small>"+tags(g)+(g.pic?"</span>":"")+"</button>";
   B.innerHTML=(LEK?"<button class='btn' id='m5Back'>▶ Tillbaka till leken du är med i</button>":"")+
     "<div class='g5f'>"+[["all","Alla"],["solo","👤 Ensam"],["multi","👥 Tillsammans"]].map(x=>"<button data-f5='"+x[0]+"' class='"+(f===x[0]?"on":"")+"'>"+x[1]+"</button>").join("")+"</div>"+
-    L.map(g=>g.feat&&f!=="solo"?lekQzCard():"<button class='skcard' data-g5='"+g.id+"'><b>"+g.ic+" "+esc(g.n)+"</b><small>"+esc(g.t)+"</small>"+tags(g)+"</button>").join("")+
-    (DB_ON?"<button class='btn ghost' id='m5Mine'>"+m5MineTxt()+"</button>":"")+
-    "<h4 class='m5h'>Lär dig mer</h4>"+m5card("data-w5='week'","📖 Veckans bok",esc(BOOKS[weekBook()]))+m5card("data-w5='learn'","📚 Utbildning","Böckernas ordning, fakta och filmer")+
-    (LEKON&&DB_ON?tvJoinHTML("tvjGames"):"");
-  if($("m5Back"))$("m5Back").onclick=lekRender;if($("m5Mine"))$("m5Mine").onclick=openMyDuels;
+    L.map(g=>g.feat&&f!=="solo"?lekQzCard():card(g)).join("");
+  if($("m5Back"))$("m5Back").onclick=lekRender;
   B.querySelectorAll("[data-f5]").forEach(b=>b.onclick=()=>{G5F=b.dataset.f5;store.set(BK+"gf",G5F);renderGames();});
   const all=g5List();B.querySelectorAll("[data-g5]").forEach(b=>b.onclick=()=>g5Go(all.find(g=>g.id===b.dataset.g5)));
-  B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>g5Go(all.find(g=>g.id===b.dataset.g)));
-  B.querySelectorAll("[data-w5]").forEach(b=>b.onclick=()=>g5Learn(b.dataset.w5));
-  tvJoinWire(B);
-  if(DB_ON)loadMyDuels().then(()=>{const b=$("m5Mine");if(b&&SCREEN==="games")b.textContent=m5MineTxt();});}
+  B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>g5Go(all.find(g=>g.id===b.dataset.g)));}
 if(IS_BETA){const hb=document.querySelector("#s-stats header .iconbtn");if(hb){hb.textContent="←";hb.classList.remove("ghost");hb.dataset.go="home";hb.setAttribute("aria-label","Tillbaka");}
   const av=$("homeAv");av.style.cssText="";av.setAttribute("aria-label","Profil och inställningar");}
 

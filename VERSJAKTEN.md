@@ -558,8 +558,11 @@ Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker 
   🎲 Lekar öppnar EN sida med allt (`s-games`, `renderGames`, listan `g5List()`; `lekMenu()` → `go("games")`): varje lek har etiketterna 👤 Ensam och/eller
   👥 Tillsammans (+ 📺 TV), filter överst Alla / 👤 Ensam / 👥 Tillsammans (`G5F`, `vjbB_gf`). Tryck: en väg → direkt; flera → rutan "Hur vill du spela?"
   (`g5Go`, `#g5Modal`: 👤 Spela ensam / 📨 Utmana en vän / ⚡ Spela samtidigt). Var hände det? = duell + Öva på kartan, Rita & gissa = skisser + live,
-  Femkampen = länk + live. Duelltyper öppnar duellrutan med bara den typen (`DM_ONE`). Sist i listan: Mina dueller, Lär dig mer (Veckans bok, Utbildning), TV-koden.
-  💛 Känner du dig nere? ligger i Jag. Nybörjardelen (Testa en vers, lätt läge, Utmana en vän) är kvar – den tyckte Henrik var bra.
+  Femkampen = länk + live. Duelltyper öppnar duellrutan med bara den typen (`DM_ONE`). 💛 Känner du dig nere? ligger i Jag.
+  **Henriks ordning 2026-12-16 (em):** 0 till 1000 överst → Sist kvar → Blint bokmärke (liten bild, `G5_PIC_STEG`, fältet `pic`) → Rita & gissa → Var hände det? →
+  Femkampen → Versduell → Vem är jag? → Maraton → Färre ord sist. Borttaget ur Lekar-sidan: Viskleken (går bara via länk), Snabbquiz, Ordningen, Veckans bok,
+  Utbildning (de fyra nås inte alls i betan nu), barn, Mina dueller och TV-koden (ligger på startsidan). Startsidan i betan: "⚔️ Mina dueller" = de två senaste
+  (`renderOpen`) + "Visa alla dueller (N)", och raden 🏃 Maraton (`#mara5`) under Duell/Lekar/Rita. Nybörjardelen (Testa en vers, lätt läge, Utmana en vän) är kvar – den tyckte Henrik var bra.
 - I mallen för båda (ute i vanliga först vid nästa publicering): `vq()` – inga dubbla citattecken runt verser som börjar/slutar med ” (76 verser);
   resultatrutan säger "av 80 möjliga" (stod 150).
 - Lansera i vanliga: byt `IS_BETA` i de nya krokarna mot egna flaggor (t.ex. `NEWEASY`, `NEWMENU`) – men INTE i `SKP`, `saveScores`, `saveGroupScores`,
