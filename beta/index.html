@@ -1430,7 +1430,7 @@ async function loadAll(){
 }
 
 /* ---- lokalt spelläge ---- */
-const NOCH6=IS_BETA; // 2026-12-16 (betan): inga kapitel-/versantal (ledtråd) och lätt läge bara för den som inte är med i en grupp
+const NOCH6=true; // 2026-12-16 LANSERAT I BÅDA: inga kapitel-/versantal (ledtråd) och lätt läge bara för den som inte är med i en grupp
 const NEW5=true; // 2026-12-16: lätt läge, ledtrådar, spärr, poäng för nära, Lekar-sidan, ⚙️ i stället för meny – LANSERAT I BÅDA (byggt i betan 15–16 dec)
 const SKP=IS_BETA?"vjbB_":"vjb_", BK=IS_BETA?"vjbB_":"vjb5_"; // betan har egen lokal versstatus (SKP) och egna flaggor (BK) och sparar inga poäng
 let DM_ONE=0, EZ=null;
@@ -3957,7 +3957,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261216124247";
+const APP_VER="20261216183222";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";

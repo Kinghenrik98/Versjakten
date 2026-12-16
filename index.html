@@ -1430,6 +1430,7 @@ async function loadAll(){
 }
 
 /* ---- lokalt spelläge ---- */
+const NOCH6=true; // 2026-12-16 LANSERAT I BÅDA: inga kapitel-/versantal (ledtråd) och lätt läge bara för den som inte är med i en grupp
 const NEW5=true; // 2026-12-16: lätt läge, ledtrådar, spärr, poäng för nära, Lekar-sidan, ⚙️ i stället för meny – LANSERAT I BÅDA (byggt i betan 15–16 dec)
 const SKP=IS_BETA?"vjbB_":"vjb_", BK=IS_BETA?"vjbB_":"vjb5_"; // betan har egen lokal versstatus (SKP) och egna flaggor (BK) och sparar inga poäng
 let DM_ONE=0, EZ=null;
@@ -1719,7 +1720,7 @@ function submit(){
   if(cur.b===null){toast("Välj en bok först");shake();return;}
   if(cur.d.length<4){toast("Skriv kapitel och vers, t.ex. 06:03");shake();return;}
   const g={b:cur.b,c:+cur.d.slice(0,2),v:+cur.d.slice(2)};
-  if(NEW5){const ch=DATA.counts[g.b]; // 2026-12-15: kapitel/vers som inte finns bränner inget försök
+  if(NEW5&&!NOCH6){const ch=DATA.counts[g.b]; // 2026-12-15: kapitel/vers som inte finns bränner inget försök
     if(g.c<1||g.c>ch.length){toast(BOOKS[g.b]+" har "+ch.length+" kapitel",3000);shake();return;}
     if(g.v<1||g.v>ch[g.c-1]){toast(BOOKS[g.b]+" "+g.c+" har "+ch[g.c-1]+" verser",3000);shake();return;}}
   const badgesBefore=earnedBadges();
@@ -3956,7 +3957,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261216120654";
+const APP_VER="20261216183222";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   const el=document.createElement("div");el.id="verBar";el.innerHTML="<span>🆕 Versjakten har uppdaterats</span><button id='verGo'>Starta om</button><button id='verNo' aria-label='Stäng'>✕</button>";
@@ -7970,6 +7971,7 @@ function asNew(){return IS_BETA&&!!store.get(BK+"asnew")}
 function everPlayed(){if(asNew())return !!store.get(BK+"tried");if(myScores().length)store.set(BK+"vet",1);return !!(store.get(BK+"tried")||store.get(BK+"vet"));}
 function isNewP(){return NEW5&&!!ME&&!everPlayed()}
 function tipsOn(){return NEW5&&MODE==="day"&&(!MYGROUPS.length||asNew())}
+function ezOk(){return NEW5&&(!NOCH6||!MYGROUPS.length||asNew())} // lätt läge bara utan grupp (NOCH6)
 function cut5(t){t=String(t||"");if(t.length<=150)return t;return t.slice(0,150).replace(/\s+\S*$/,"")+" …"}
 function tipRender(){const el=$("tipBox");if(!el)return;if(busy)return;let h="";
   if(NEW5&&SCREEN==="play"&&!st.done&&!(MODE==="duel"&&duelKind()==="steg")){
@@ -7977,9 +7979,9 @@ function tipRender(){const el=$("tipBox");if(!el)return;if(busy)return;let h="";
     if(tipsOn()&&w>=1&&!got){const G=BGROUPS[bGroup(ANS.b)];
       h+="<span class='tp'>💡 Boken finns i <b>"+(G.t?"Nya":"Gamla")+" testamentet</b>"+(G.a===G.z?" – det är <b>"+esc(G.n)+"</b>":" – bland <b>"+esc(G.n)+"</b>")+"</span>";}
     if(tipsOn()&&w>=2&&ANS.n)h+="<span class='tp'>💡 "+esc(ANS.n)+"</span>";
-    if(cur.b!==null){const ch=DATA.counts[cur.b],c=cur.d.length>=2?+cur.d.slice(0,2):0;
+    if(cur.b!==null&&!NOCH6){const ch=DATA.counts[cur.b],c=cur.d.length>=2?+cur.d.slice(0,2):0;
       h+="<span>"+esc(c>=1&&c<=ch.length?BOOKS[cur.b]+" "+c+" har "+ch[c-1]+" verser":BOOKS[cur.b]+" har "+ch.length+" kapitel")+"</span>";}
-    if((MODE==="day"||MODE==="group")&&R===0&&w===0)h+="<button class='ezb' id='ezGo'>🟢 Lätt läge – steg för steg (max 40 p)</button>";
+    if((MODE==="day"||MODE==="group")&&R===0&&w===0&&ezOk())h+="<button class='ezb' id='ezGo'>🟢 Lätt läge – steg för steg (max 40 p)</button>";
   }
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;const b=$("ezGo");if(b)b.onclick=ezOpen;if(SCREEN==="play")fitVerse();}
 }
@@ -7989,7 +7991,7 @@ function ezKey(){return BK+"ez_"+TODAY}
 function ezHead(){return "<div class='dhead'><button class='dx' id='ezX'>✕</button><b>🟢 Lätt läge</b><span style='width:40px'></span></div>"}
 function ezClose(){BBX=null;EZ=null;const e=$("ezScr");if(e){e.classList.remove("on");e.innerHTML="";}}
 function ezHome(){ezClose();go("home");}
-function ezOpen(){if(!NEW5||!ME)return;const A=ansFor(0),s0=loadSt(0),e=ezScr();
+function ezOpen(){if(!NEW5||!ME||!ezOk())return;const A=ansFor(0),s0=loadSt(0),e=ezScr();
   if(s0.done){ezResult(A,s0);return;}
   if(s0.guesses.length){toast("Du har redan börjat i vanliga läget – spela klart där",3200);return;}
   const sv=store.get(ezKey())||{bb:{step:"t",miss:0,tries:{t:[],b:[],c:[],v:[]},sel:null}};EZ={A,sv};
@@ -8019,7 +8021,7 @@ function ezResult(A,x){const e=ezScr(),z=x.ez||{},hg=homeGroup(),more=hg&&!gDone
 function ezChallenge(){store.set(BK+"chal",1);ezClose();go("home");createDuel(null,"steg",1);}
 /* --- startsidan i betan: nybörjarkort + Utmana en vän; i övrigt som vanliga --- */
 function home5(){if(!NEW5||!ME)return;
-  const pc=$("playCard"),A=ansFor(0),s0=loadSt(0),nw=isNewP()&&!s0.done&&!s0.guesses.length;
+  const pc=$("playCard"),A=ansFor(0),s0=loadSt(0),nw=isNewP()&&ezOk()&&!s0.done&&!s0.guesses.length;
   if(nw){pc.dataset.ez="1";pc.innerHTML="<span class='vtag'>👋 Ny här? Börja i lätt läge</span><span class='vq'>"+esc(vq(cut5(A.t)))+"</span><span class='vsub5'>Var i Bibeln står versen? Du får hjälp steg för steg: testamente → bok → kapitel → vers.</span><span class='vgo'>Testa en vers →</span>";}
   else delete pc.dataset.ez;
   let alt=$("ezAlt5");if(!alt){alt=document.createElement("button");alt.id="ezAlt5";alt.className="ezalt";alt.onclick=()=>{delete $("playCard").dataset.ez;$("playCard").click();};}
