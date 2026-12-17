@@ -1561,7 +1561,7 @@ function bkHandle(){
   add("#invGate,#appIntro,#duelCount.on",()=>true);
   add(".bpk",el=>{const x=el.querySelector("#bpkX");if(x)x.click();else el.remove();return true;});
   add(".modal.on",el=>{const x=el.querySelector("[data-close]");if(x)x.click();else el.classList.remove("on");return true;});
-  add("#avScr,#dgScr.on,#lekScr.on,#drawScr.on,#ezScr.on,#maoScr.on",el=>{const x=el.querySelector(".dhead .dx");if(x){x.click();return true;}return false;});
+  add("#avScr,#dgScr.on,#lekScr.on,#drawScr.on,#ezScr.on,#maoScr.on,#tkScr.on",el=>{const x=el.querySelector(".dhead .dx");if(x){x.click();return true;}return false;});
   L.sort((a,b)=>b.z-a.z);
   for(const o of L){if(o.fn(o.el))return true;}
   const lg=document.querySelector("#s-play.on .legend .lx");if(lg&&bkShown(lg)){lg.click();return true;}
@@ -8340,6 +8340,7 @@ function g5Mara(){NEWHOME?openMaraLobby():go("mara");}
 // s = ensam, d = utmana en vän (var och en spelar när den vill), l = samtidigt (rum/live), tv = går att köra på TV:n
 function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:DKIND[k].name,t:M5_SUB[k],d:()=>g5Duel(k)},x||{}):null;
   return [
+    IS_BETA&&window.tkOpen?{id:"tk",ic:"⚔️",n:"Tidernas krig",nw:1,t:"Action i liggande läge – från Sets släkt till Babylon. Skicka ut soldater och riv fiendens bas!",s:()=>tkOpen()}:null, // BETA 2026-12-17
     dk("tusen"),
     LEKON&&LEKAR.qz&&lekOk("qz")?{id:"qz",ic:"👑",n:"Sist kvar",t:LEKAR.qz.sub,l:()=>g5Lek("qz"),tv:1,feat:1}:null,
     {id:"mao",ic:"🗣️",n:"Med andra ord",nw:1,t:"Förklara bibliska ord utan att säga dem – en mobil räcker · Valter Hallöfs idé",o:()=>maoOpen(),l:()=>g5Lek("mao"),lt:["⚡ Alla har egen mobil","Skapa ett rum – alla skriver sina gissningar, poängen räknas själv"]},
@@ -8375,6 +8376,8 @@ function renderGames(){if(!NEW5||!ME)return;const B=$("gamesBody"),f=G5F,L=g5Lis
   B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>g5Go(all.find(g=>g.id===b.dataset.g)));}
 if(NEW5){const hb=document.querySelector("#s-stats header .iconbtn");if(hb){hb.textContent="←";hb.classList.remove("ghost");hb.dataset.go="home";hb.setAttribute("aria-label","Tillbaka");}
   const av=$("homeAv");av.style.cssText="";av.setAttribute("aria-label","Profil och inställningar");}
+
+__TK__
 
 (async()=>{
   if(TVMODE){await tvBoot();return;}

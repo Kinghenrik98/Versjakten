@@ -18,6 +18,7 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 - `src/` – källkod:
   - `beta_template.html` – EN mall för både vanlig och beta. Flaggan `IS_BETA` styr skillnader.
   - `admin_template.html` – adminsidan
+  - `tk.js` – ⚔️ Tidernas krig (eget actionspel, läggs in i mallen på platsen `__TK__` av `build_beta.py`)
   - `build_beta.py` – bygger `main_index.html` (`IS_BETA` false), `beta_index.html` (`IS_BETA` true, sedan 2026-12-15) och `admin_index.html`
   - `data.json` – 66 böcker, verser per kapitel (`counts`), 426 verser (Svenska Folkbibeln 2015, SFB15) + `notes` (kort rad per vers)
   - `pwa/` – manifest, service worker, ikoner (kopieras till `beta/` och roten; roten får `manifest_main.json` som `manifest.json`)
@@ -580,6 +581,27 @@ Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker 
 - Resultatrutan efter gruppens 5 verser: grön "💬 Dela resultatet i WhatsApp" (`waUrl(shareResultText(gid))` = wa.me/?text=…, man väljer gruppen i WhatsApp)
   i stället för chattkortet och "Utmana med ditt resultat". Gruppsidan (Verser) har samma gröna knapp när man spelat minst en vers.
 - Texter: "Resultat & chatt" → "Resultat", startsidans "till chatten" → "se resultatet"; klick på klar grupp öppnar resultatet. Chattkoden/tabellerna finns kvar (NOCHAT=false tar tillbaka).
+
+## 2026-12-17 – ⚔️ Tidernas krig (BARA I BETAN, flaggan `IS_BETA`, ingen SQL)
+Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnamn "Tidernas krig" (`NAME` överst i `src/tk.js`).
+- **Egen fil `src/tk.js`** – `build_beta.py` lägger in den på platsen `__TK__` i mallen (före start-blocket). Öppnas med `tkOpen()`.
+  Kortet ligger först på Lekar-sidan (`g5List`, id `tk`, bara när `IS_BETA`). Lansering i vanliga: byt `IS_BETA&&window.tkOpen` mot en flagga som är true i båda.
+- Liggande läge: appen är låst i stående (manifestet), så scenen `#tkSt` vrids 90° med CSS när skärmen är stående (`fit()`), man vrider bara mobilen
+  (toppen åt vänster). Vrider telefonen själv till liggande används det som det är. Android-bakåt: `#tkScr.on` i `bkHandle` (✕ = paus under match).
+- Spelet: din bas till vänster, fiendens till höger, en bana (840 enheter bred, ingen scroll). Köp 3 sorters soldater per tid (närstrid, avstånd, tung),
+  torn (2 platser, byter ut äldsta), specialare (55 s omladdning), ⭐ NÄSTA TID när XP-mätaren är full. Guld: +125 % av fiendens pris per fälld fiende + lite per sekund.
+- **Kampanj, 8 fiender i rad** – när fiendens bas faller kommer nästa (bonusguld, +30 % liv på egen bas, 40 % XP). Sista basen = seger. Egen bas faller = förlust.
+  Du (`P`): Urtiden/Sets släkt → Noas tid → Abrahams → Moses → Josuas → Domarnas → Davids → Kungarnas tid.
+  Fienden (`E`): Kains släkt → Nimrods folk → De fyra kungarna → Egypten → Kanaaneerna → Midjaniterna → Filisteerna (Goliat kommer efter 16 s) → Assyrien och Babylon.
+  Specialare: Kerubens svärd, Floden, Eld och svavel, Hagel och eld, Basunerna (knuff), Facklor och krukor (lamslår), Davids slunga (5 starkaste, fäller Goliat direkt), Herrens ängel.
+- Balans (`DIFF`, `SC` styrka, `CO` kostnad, `UT` enheter): fiendens NYA enheter blir starkare ju längre deras bas står kvar (`gr` s vila, sen +1 per `ramp` s, max 5×),
+  så det går inte att stå still. Skada på en enhet som står i sin egen port går till hälften vidare till basen (annars blir det dödläge i porten).
+  Datorn har fast inkomst (`AIINC`·`CO`·`inc`) och får torn gratis. Svårighet Lätt/Medel/Svår väljs på startskärmen.
+  Simulerat med en enkel bot (`node` kan köra logiken: `require('./tk.js')` ger `newGame/step/buy/turret/special/evolve`): Lätt ca 8–9 min och vinst,
+  Medel ca 9–11 min och oftast vinst, Svår ungefär hälften vinst. **Inte provspelat av en människa och inte provat på riktig telefon** – balansen är en gissning.
+- Lokalt: rekord (snabbaste seger per svårighet) `vjb_tk_rec`, svårighet `vjb_tk_diff`, ljud av `vjb_tk_mute`. Ljud = syntade pip (Web Audio), ingen musik.
+- All grafik ritas i canvas (`fig`, `mount`, `head`, `weapon`, `drawBase`, `drawBg`) – inga bilder. Startskärmen visar en låtsasmatch i bakgrunden.
+- Idéer: musik, topplista (kräver SQL), två spelare, fler bossar (Farao, Sanherib), namnförslag: Tidernas krig / Släkternas krig / Från Set till Babylon.
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.

@@ -1,7 +1,8 @@
 import sys
 url,key=(sys.argv[1],sys.argv[2]) if len(sys.argv)>2 else ("__SUPABASE_URL__","__SUPABASE_KEY__")
 import time
-base=open('beta_template.html').read().replace('__BUILD__',time.strftime('%Y%m%d%H%M%S')).replace('__DATA__',open('data.json').read()).replace('__SUPABASE_URL__',url).replace('__SUPABASE_KEY__',key)
+# tk.js = ⚔️ Tidernas krig (egen fil, läggs in på platsen __TK__ i mallen)
+base=open('beta_template.html').read().replace('__TK__',open('tk.js').read()).replace('__BUILD__',time.strftime('%Y%m%d%H%M%S')).replace('__DATA__',open('data.json').read()).replace('__SUPABASE_URL__',url).replace('__SUPABASE_KEY__',key)
 # betan finns igen sedan 2026-12-15: beta_index.html kopieras till ../beta/index.html (IS_BETA = true, sparar inga poäng)
 open('beta_index.html','w').write(base.replace('__IS_BETA__','true'))
 open('main_index.html','w').write(base.replace('__IS_BETA__','false').replace('<title>Versjakten BETA</title>','<title>Versjakten</title>'))
