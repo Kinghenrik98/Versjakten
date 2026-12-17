@@ -10,11 +10,11 @@ const UT=[{cost:15,hp:62,dmg:10,cd:.85,rng:38,spd:31,bt:.8},   // närstrid
           {cost:25,hp:40,dmg:8,cd:1.15,rng:135,spd:29,bt:1.1},  // avstånd
           {cost:100,hp:310,dmg:30,cd:1.25,rng:42,spd:25,bt:2.2}];// tung
 const XPN=CO.slice(0,7).map(c=>520*c);
-const BHP=SC.map(s=>Math.round(650*s)),EHP=SC.map(s=>Math.round(430*s));
+const BHP=SC.map(s=>Math.round(1100*s)),EHP=SC.map(s=>Math.round(720*s));
 const TUR={cost:95,dmg:7,cd:.8,rng:215};
-const AIINC=8.5,PINC=4,BOUNTY=.5,SPD=95,SPCD=70,SPDMG=48;
+const AIINC=8.5,PINC=6,BOUNTY=.3,SPD=95,SPCD=70,SPDMG=48;
 // inc = datorns inkomst (köper hela tiden), evo = sekunder tills fienden själv går in i nästa tid om basen står kvar, van = förtrupp när en ny fiende kommer
-const DIFF={easy:{n:"Lätt",inc:1,evo:115,van:3,sg:2,hp:.8,k:1,tur:1},med:{n:"Medel",inc:1.12,evo:100,van:4,sg:3,hp:.9,k:1.05,tur:1},hard:{n:"Svår",inc:1.25,evo:85,van:6,sg:4,hp:1,k:1.1,tur:2}};
+const DIFF={easy:{n:"Lätt",inc:.9,evo:120,van:3,sg:2,hp:.8,k:1,tur:1},med:{n:"Medel",inc:.97,evo:105,van:4,sg:3,hp:.9,k:1.02,tur:1},hard:{n:"Svår",inc:1.03,evo:90,van:5,sg:4,hp:1,k:1.05,tur:2}};
 const SK="#e3b38a",SK2="#c89468";
 // u: [namn, vapen, huvud, {sh sköld, big storlek, mt riddjur, br skägg}]
 const P=[
@@ -88,7 +88,7 @@ function nextEnemy(G){const S=G.S[1];G.clr=0;
   // din armé går hem (60 % av värdet tillbaka som guld) så att varje ny fiende börjar med en ny strid på mitten
   for(const u of P0.u)bon+=cost(u.a,u.i)*Math.max(0,u.hp/u.mhp)*.6;bon=Math.round(bon);G.ev.push({k:"home",us:P0.u});P0.u=[];G.fx=[];
   for(const u of S.u)G.ev.push({k:"die",x:u.x,s:1,g:0,u,fl:1});G.st.k+=S.u.length;S.u=[];S.q=[];S.tur=[null,null];G.pr=[];
-  P0.gold+=bon;if(P0.a<7)P0.xp+=XPN[P0.a]*.25;P0.hp=Math.min(P0.mhp,P0.hp+P0.mhp*.15);G.ev.push({k:"clear",a:S.a,bon});S.a++;S.gold=0;S.hp=S.mhp=Math.round(EHP[S.a]*G.D.hp);S.gold=cost(S.a,2)*G.D.sg;Object.assign(G.ai,{ta:0,tur:0,wait:1.5,want:null,gr:4});[2,0,1,0,1,0,2,1,0,1,2,0,1,0].slice(0,G.D.van).forEach(i=>{const u=spawn(G,1,i,S.a);u.x-=G.rnd()*60;});}
+  P0.gold+=bon;if(P0.a<7)P0.xp=P0.a<=S.a?Math.max(P0.xp,XPN[P0.a]):P0.xp+XPN[P0.a]*.25;/* fälld fiende = du får alltid gå in i nästa tid */P0.hp=Math.min(P0.mhp,P0.hp+P0.mhp*.15);G.ev.push({k:"clear",a:S.a,bon});S.a++;S.gold=0;S.hp=S.mhp=Math.round(EHP[S.a]*G.D.hp);S.gold=cost(S.a,2)*G.D.sg;Object.assign(G.ai,{ta:0,tur:0,wait:1.5,want:null,gr:4});[2,0,1,0,1,0,2,1,0,1,2,0,1,0].slice(0,G.D.van).forEach(i=>{const u=spawn(G,1,i,S.a);u.x-=G.rnd()*60;});}
 function front(G,s){const L=G.S[s].u;let f=null;for(const u of L)if(u.hp>0&&(!f||(s?u.x<f.x:u.x>f.x)))f=u;return f;}
 function tick(G,dt){
   G.t+=dt;if(G.sp.cd>0)G.sp.cd=Math.max(0,G.sp.cd-dt);
@@ -131,7 +131,7 @@ function tick(G,dt){
   if(G.clr)nextEnemy(G);
   // datorn
   if(!G.over){const A=G.ai,En=G.S[1],D=G.D;A.ta+=dt;if(A.gr>0)A.gr-=dt;
-    En.gold+=AIINC*CO[En.a]*D.inc*dt;
+    En.gold+=AIINC*CO[En.a]*D.inc*Math.min(1,.5+G.t/180)*(En.a>=7?Math.max(.6,1-Math.max(0,A.ta-60)/400):1)*dt; // mjukstart första 90 sekunderna
     // fienden går själv in i nästa tid om basen står kvar för länge (som i Age of War) – högst en tid före dig
     if(En.a<7&&A.ta>=D.evo){if(En.a<=P0.a){const fr=En.hp/En.mhp;En.a++;En.mhp=Math.round(EHP[En.a]*D.hp);En.hp=Math.max(1,Math.round(En.mhp*Math.min(1,fr+.15)));En.tur=[null,null];A.ta=0;A.tur=0;G.ev.push({k:"evo",s:1,a:En.a});}else A.ta=D.evo-25;}
     if(A.tur<D.tur&&A.ta>=(En.a?3:14)+A.tur*25){turret(G,1,1);A.tur++;}
