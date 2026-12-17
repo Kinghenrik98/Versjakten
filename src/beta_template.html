@@ -3603,8 +3603,25 @@ if(NEWAPP&&"serviceWorker" in navigator){
   [["manifest","manifest.json"],["apple-touch-icon","apple-touch-icon.png"]].forEach(([r,h])=>{const l=document.createElement("link");l.rel=r;l.href=h;document.head.appendChild(l);});
   navigator.serviceWorker.register("sw.js").catch(e=>console.warn("sw",e));
 }
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL_EVT=e;});
-addEventListener("appinstalled",()=>{INSTALL_EVT=null;toast("Versjakten finns nu på startskärmen 🎉",3200);});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL_EVT=e;setTimeout(instBanner,1500);});
+addEventListener("appinstalled",()=>{INSTALL_EVT=null;instBannerHide();toast("Versjakten finns nu på startskärmen 🎉",3200);});
+/* 2026-12-17: Android – liten banner med en knapp när Chrome erbjuder installation (som 1177). "Inte nu" döljer den i 7 dagar. */
+async function instPrompt(){const e=INSTALL_EVT;INSTALL_EVT=null;instBannerHide();if(!e)return false;e.prompt();const r=await e.userChoice.catch(()=>null);return !!(r&&r.outcome==="accepted");}
+function instBannerHide(){const el=document.getElementById("instBan");if(el)el.remove();}
+function instBanner(){
+  if(!INSTALL_EVT||isApp()||isIOS()||document.getElementById("instBan"))return;
+  if(Date.now()-(store.get("vjb_instban")||0)<7*864e5)return;
+  if(!document.getElementById("instBanCss")){const s=document.createElement("style");s.id="instBanCss";s.textContent=
+    "#instBan{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:29;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#2a221b;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.45)}"+
+    "#instBan .t{flex:1;font-size:14px;line-height:1.3}#instBan .t small{display:block;color:#a99c8d;font-size:12px}"+
+    "#instBan .go{background:var(--accent,#e0a43a);color:#1a140f;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px}"+
+    "#instBan .x{background:none;border:none;color:#a99c8d;font-size:18px;padding:4px 6px}";document.head.appendChild(s);}
+  const el=document.createElement("div");el.id="instBan";
+  el.innerHTML="<div class='t'><b>📲 Installera Versjakten</b><small>Som en app på hemskärmen</small></div><button class='go'>Installera</button><button class='x' aria-label='Inte nu'>✕</button>";
+  document.body.appendChild(el);
+  el.querySelector(".go").onclick=()=>instPrompt();
+  el.querySelector(".x").onclick=()=>{store.set("vjb_instban",Date.now());instBannerHide();};
+}
 function isApp(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
 function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
 function pushOn(){return pushSupported()&&Notification.permission==="granted"&&!!store.get("vjb_push")}
@@ -3995,7 +4012,7 @@ setInterval(checkNewVer,180000);setTimeout(checkNewVer,20000);
 
 /* ===== Helskärmsnotis: lägg Versjakten på hemskärmen (visas en gång, bara i webbläsaren) ===== */
 const APPINTRO=true; // hemskärms-notisen – i båda sedan 2026-12-05
-function maybeAppIntro(){if(!APPINTRO||!ME||isApp()||(store.get("vjb_visits")||0)<3||(typeof INV_SHOWN!=="undefined"&&INV_SHOWN)||store.get("vjb_appintro"))return;if($("drawScr").classList.contains("on"))return;appIntro();}
+function maybeAppIntro(){if(!APPINTRO||!ME||isApp()||(INSTALL_EVT&&!isIOS())||(store.get("vjb_visits")||0)<3||(typeof INV_SHOWN!=="undefined"&&INV_SHOWN)||store.get("vjb_appintro"))return;if($("drawScr").classList.contains("on"))return;appIntro();}
 function appIntro(page){
   let el=$("appIntro");if(!el){el=document.createElement("div");el.id="appIntro";document.body.appendChild(el);}
   const close=()=>{store.set("vjb_appintro",1);el.remove();};
@@ -4010,7 +4027,7 @@ function appIntro(page){
     "<button class='btn' id='aiOk'>Klar 👍</button><button class='btn ghost' id='aiBack'>← Tillbaka</button></div>";
   el.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>{store.set("vjb_appintro",1);el.remove();openInstall(b.dataset.ai);});
   if($("aiNo"))$("aiNo").onclick=close;if($("aiOk"))$("aiOk").onclick=close;if($("aiBack"))$("aiBack").onclick=()=>appIntro();
-  if($("aiInst"))$("aiInst").onclick=async()=>{const e=INSTALL_EVT;INSTALL_EVT=null;if(!e)return;e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==="accepted")close();else appIntro();};
+  if($("aiInst"))$("aiInst").onclick=async()=>{if(await instPrompt())close();else appIntro();};
 }
 
 /* ===== BETA: inbjudningslänk öppnad i webbläsaren (Messenger, gamla webbläsaren) i stället för appen ===== */
@@ -7976,15 +7993,16 @@ function renderInstall(){const b=$("instBody");
   if(INST.out){b.innerHTML="<div class='instDone'><div style='font-size:56px'>✅</div><h2>Utloggad här</h2><p>Öppna <b>Versjakten</b> från hemskärmen och skriv ditt namn"+(INST.name?": <b>"+esc(INST.name)+"</b>":"")+".</p><p class='mut'>Den här fliken kan du stänga.</p></div>";return;}
   if(isApp()){b.innerHTML="<div class='instDone'><div style='font-size:56px'>📲</div><h2>Du kör redan appen ✓</h2><p class='mut'>Bra jobbat! Nu kan du också slå på notiser.</p><button class='btn' id='instPush'>🔔 Notiser</button></div>";$("instPush").onclick=openPush;return;}
   const nm=ME?esc(ME.name):"ditt namn",ios=INST.os==="ios",iab=inAppBrowser();
-  const and=[(iab?"Du är i Messenger (eller liknande). ":"")+"Öppna sidan i <b>Google Chrome</b>: <button class='instCopy' data-ic>📋 Kopiera länken</button> och klistra in den i Chrome.","Tryck på de tre prickarna <b>⋮</b> uppe till höger.","Välj <b>Installera app</b> och tryck <b>Installera</b>.","Öppna <b>Versjakten</b> från hemskärmen och skriv ditt namn: <b>"+nm+"</b>"];
   const iph=[(iab?"Du är i Messenger (eller liknande). ":"")+"Öppna sidan i <b>Safari</b>: <button class='instCopy' data-ic>📋 Kopiera länken</button> och klistra in den i Safari.","Tryck på de tre prickarna <b>⋯</b> längst ner till höger.","Tryck på <b>Dela</b>.","Scrolla ner och välj <b>Lägg till på hemskärmen</b>, tryck sen <b>Lägg till</b>.","Öppna <b>Versjakten</b> från hemskärmen och skriv ditt namn: <b>"+nm+"</b>"];
-  b.innerHTML=(INSTALL_EVT&&!ios?"<button class='btn' id='instNow'>📲 Installera nu</button><p class='mut' style='text-align:center;font-size:13px;margin:6px 0 14px'>Funkar inte knappen? Följ stegen nedan.</p>":"")+
-    "<div class='instQ'>Vilken telefon har du?</div><div class='instOs'><button data-os='and' class='"+(ios?"":"on")+"'><span>🤖</span>Android</button><button data-os='ios' class='"+(ios?"on":"")+"'><span>🍎</span>iPhone</button></div>"+
-    "<ol class='instSteps'>"+(ios?iph:and).map(x=>"<li>"+x+"</li>").join("")+"</ol>"+
+  // 2026-12-17: Android = en knapp (Chromes installationsruta), bara iPhone får steg-för-steg
+  const andBody=INSTALL_EVT?"<button class='btn' id='instNow' style='margin:8px 0 18px'>📲 Installera Versjakten</button>":
+    "<div class='instAnd'><p>"+(iab?"Du är i Messenger (eller liknande). ":"")+"Öppna Versjakten i <b>Google Chrome</b> så kommer en knapp här som installerar appen.</p><button class='btn' data-ic>📋 Kopiera länken</button><p class='mut' style='font-size:13px'>Klistra in länken i Chrome. Redan i Chrome? Tryck <b>⋮</b> uppe till höger → <b>Installera app</b>.</p></div>";
+  b.innerHTML="<div class='instQ'>Vilken telefon har du?</div><div class='instOs'><button data-os='and' class='"+(ios?"":"on")+"'><span>🤖</span>Android</button><button data-os='ios' class='"+(ios?"on":"")+"'><span>🍎</span>iPhone</button></div>"+
+    (ios?"<ol class='instSteps'>"+iph.map(x=>"<li>"+x+"</li>").join("")+"</ol>":andBody)+
     (ME?"<div class='instWarn'><b>⚠️ Viktigt när appen funkar</b>Logga ut här i webbläsaren, så spelar du bara i appen och inget blandas ihop.</div><button class='instOut' id='instOut'>Jag har installerat – logga ut här</button>":"");
   b.querySelectorAll("[data-os]").forEach(x=>x.onclick=()=>{INST.os=x.dataset.os;renderInstall();});
   b.querySelectorAll("[data-ic]").forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(appUrl());toast("Länken är kopierad – klistra in den i "+(ios?"Safari":"Chrome"));}catch(e){toast(appUrl(),6000);}});
-  if($("instNow"))$("instNow").onclick=async()=>{const e=INSTALL_EVT;INSTALL_EVT=null;if(!e)return;e.prompt();await e.userChoice.catch(()=>null);renderInstall();};
+  if($("instNow"))$("instNow").onclick=async()=>{await instPrompt();renderInstall();};
   if($("instOut"))$("instOut").onclick=()=>{if(!window.confirm("Logga ut här i webbläsaren?\n\nÖppna sen Versjakten från hemskärmen och skriv ditt namn: "+ME.name))return;
     INST.name=ME.name;INST.out=true;store.del("vjb_profile");ME=null;MYGROUPS=[];renderInstall();};
 }
