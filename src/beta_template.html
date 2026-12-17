@@ -221,6 +221,10 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .hadc .ae{font-size:28px;line-height:0;flex:none}.hadc b{display:block;font-size:14.5px}.hadc small{font-size:12px;opacity:.85}
 .hadc.kart{background:linear-gradient(135deg,#3b2a10,#7a3a12);border-color:#e0471b}
 .kartlogo{width:42px;height:42px;display:block}
+.hadc.alt{width:235px;background:#c07965;border-color:#e3b2a3}.hadc.alt b{font-family:'Archivo Black','Arial Black',Arial,sans-serif;font-weight:900;letter-spacing:.5px;font-size:16px}.hadc.alt small{opacity:.95}
+.altlogo{width:42px;height:42px;display:block}.ad .altlogo{width:44px;height:44px}.altlogo .aring{transform-origin:44px 30px;animation:aring 3s ease-in-out infinite}
+@keyframes aring{0%,100%{transform:scale(.85);opacity:.6}50%{transform:scale(1.08);opacity:1}}
+@media (prefers-reduced-motion:reduce){.altlogo .aring{animation:none}}
 .kartlogo .kbody{animation:kbump .5s ease-in-out infinite alternate}
 .kartlogo .kwh{transform-box:fill-box;transform-origin:center;animation:kspin .45s linear infinite}
 .kartlogo .kspd{animation:kspd .6s linear infinite}
@@ -1264,7 +1268,8 @@ const KART_LOGO="<svg class='kartlogo' viewBox='0 0 64 64' aria-label='Valters r
  "<g class='kwh'><circle cx='25' cy='45' r='5.5' fill='#222'/><path d='M25 40.5v9M20.5 45h9' stroke='#888' stroke-width='1.4'/></g>"+
  "<g class='kwh'><circle cx='47' cy='45' r='5.5' fill='#222'/><path d='M47 40.5v9M42.5 45h9' stroke='#888' stroke-width='1.4'/></g></g>"+
  "</svg>";
-const ADS=[["🍭","Polkapengen","Tjäna pengar till din klass och förening"],["🏎️","Valters rabalder","Gocart nära dig",KART_LOGO],["👕","Klasströjor","Egna tröjor till klassen"]];
+const ALT_LOGO="<svg class='altlogo' viewBox='0 0 64 64' aria-label='ALT'>"+"<rect x='1' y='1' width='62' height='62' rx='12' fill='#c07965' stroke='#fff' stroke-opacity='.55' stroke-width='1.5'/>"+"<g class='aring' fill='none' stroke='#fff' stroke-opacity='.35' stroke-width='.8'><circle cx='44' cy='30' r='7'/><circle cx='44' cy='30' r='11'/><circle cx='44' cy='30' r='15'/><circle cx='44' cy='30' r='19'/></g>"+"<text x='32' y='40' text-anchor='middle' font-family='Archivo Black,Arial Black,Arial,sans-serif' font-weight='900' font-size='22' letter-spacing='-.5' fill='#fff'>ALT</text></svg>";
+const ADS=[["🍭","Polkapengen","Tjäna pengar till din klass och förening"],["🏎️","Valters rabalder","Gocart nära dig",KART_LOGO],["👕","Klasströjor","Egna tröjor till klassen"],["📖","ALT","Plugga på ALT så kan du snart ALT om bibeln",ALT_LOGO,"alt"]];
 let adN=Math.floor(Math.random()*ADS.length);
 function adHtml(){const a=ADS[adN++%ADS.length];return "<div class='ad' style='margin-top:12px'><span class='al'>ANNONS · EXEMPEL</span><span class='ae'>"+(a[3]||a[0])+"</span><span><b>"+a[1]+"</b><span class='at'>"+a[2]+"</span></span></div>";}
 const BADGE = IS_BETA?"<i class='beta'>BETA</i>":"";
@@ -1551,7 +1556,7 @@ function avatar(p,size){return "<span class='av' style='width:"+size+"px;height:
 
 function renderHomeAds(){const el=$("homeAds");if(!el||el.dataset.on)return;el.dataset.on=1;
   el.innerHTML="<div class='moreh'><b style='font-size:13px;letter-spacing:1px;color:var(--muted)'>ANNONSER · EXEMPEL</b></div><div class='hads'>"+
-    [1,0,2].map(i=>{const a=ADS[i];return "<div class='hadc"+(a[3]?" kart":"")+"'><span class='ae'>"+(a[3]||a[0])+"</span><span><b>"+a[1]+"</b><small>"+a[2]+"</small></span></div>";}).join("")+"</div>";}
+    [3,1,0,2].map(i=>{const a=ADS[i];return "<div class='hadc"+(a[4]?" "+a[4]:a[3]?" kart":"")+"'><span class='ae'>"+(a[3]||a[0])+"</span><span><b>"+a[1]+"</b><small>"+a[2]+"</small></span></div>";}).join("")+"</div>";}
 function renderHome(){renderHomeAds();
   if(!ME) return;
   $("homeAv").textContent=NEW5?"⚙️":(ME.emoji||"👤");
