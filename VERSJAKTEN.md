@@ -582,10 +582,10 @@ Bakgrund: Henriks största problem = nya tycker det är för svårt (66 böcker 
   i stället för chattkortet och "Utmana med ditt resultat". Gruppsidan (Verser) har samma gröna knapp när man spelat minst en vers.
 - Texter: "Resultat & chatt" → "Resultat", startsidans "till chatten" → "se resultatet"; klick på klar grupp öppnar resultatet. Chattkoden/tabellerna finns kvar (NOCHAT=false tar tillbaka).
 
-## 2026-12-17 – ⚔️ Tidernas krig (BARA I BETAN, flaggan `IS_BETA`, ingen SQL)
+## 2026-12-17 – ⚔️ Tidernas krig (LANSERAT i båda 2026-12-17 ca 18:00, flaggan `NEWTK`, ingen SQL)
 Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnamn "Tidernas krig" (`NAME` överst i `src/tk.js`).
 - **Egen fil `src/tk.js`** – `build_beta.py` lägger in den på platsen `__TK__` i mallen (före start-blocket). Öppnas med `tkOpen()`.
-  Kortet ligger först på Lekar-sidan (`g5List`, id `tk`, bara när `IS_BETA`). Lansering i vanliga: byt `IS_BETA&&window.tkOpen` mot en flagga som är true i båda.
+  Kortet ligger först på Lekar-sidan (`g5List`, id `tk`, flaggan `NEWTK` = true i båda).
 - Liggande läge: appen är låst i stående (manifestet), så scenen `#tkSt` vrids 90° med CSS när skärmen är stående (`fit()`), man vrider bara mobilen
   (toppen åt vänster). Vrider telefonen själv till liggande används det som det är. Android-bakåt: `#tkScr.on` i `bkHandle` (✕ = paus under match).
 - Spelet: din bas till vänster, fiendens till höger, en bana (840 enheter bred, ingen scroll). Köp 3 sorters soldater per tid (närstrid, avstånd, tung),
@@ -600,6 +600,8 @@ Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnam
   Simulerat med en enkel bot (`node` kan köra logiken: `require('./tk.js')` ger `newGame/step/buy/turret/special/evolve`): Lätt ca 8–9 min och vinst,
   Medel ca 9–11 min och oftast vinst, Svår ungefär hälften vinst. **Inte provspelat av en människa och inte provat på riktig telefon** – balansen är en gissning.
 - Priset på knapparna är svart när man har råd och rött när det är för dyrt (`.tkb.poor`, Henrik 2026-12-17); grå knapp = kön full / tornen fulla.
+- Sparad match (`vjb_tk_save`, `keep`/`saved`/`resume`, `L.save`/`L.load`): sparas var 2:a sekund under spel, vid paus, ✕, Avsluta matchen och när appen hamnar i bakgrunden.
+  Startskärmen visar då "▶ FORTSÄTT · tid · fiende · speltid" (öppnas pausad) + Nytt spel. Tas bort när matchen är slut; Nytt spel skriver över.
 - Lokalt: rekord (snabbaste seger per svårighet) `vjb_tk_rec`, svårighet `vjb_tk_diff`, ljud av `vjb_tk_mute`.
 - Ljud (2026-12-17 kväll, allt syntat med Web Audio i `snd(k,x)`, volym per ljud i `VOL`): svärdsklang/trästöt efter vapen, pilbåge/slunga, Goliat ryter (`roar`) och faller med jubel,
   horn-fanfarer (`horn`), jubel (`cheer`), eget ljud per specialare. Musik (`music(spår)`, `MUF`, filer i `ljud/` i roten, loop): `tk_meny.mp3` på startskärmen (Henriks Suno-låt, inlagd 2026-12-17, 3:28, 112 kbps, -16 LUFS),

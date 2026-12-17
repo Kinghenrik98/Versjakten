@@ -4038,7 +4038,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261217174551";
+const APP_VER="20261217175300";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -8338,9 +8338,10 @@ function g5Duel(k){DUEL_KIND=k;store.set("vjb_duel_kind",k);DM_ONE=1;openDuelMen
 function g5Lek(k){if(LEK){lekRender();return;}if(k==="rita")drawNew();else lekNew(k);}
 function g5Mara(){NEWHOME?openMaraLobby():go("mara");}
 // s = ensam, d = utmana en vän (var och en spelar när den vill), l = samtidigt (rum/live), tv = går att köra på TV:n
+const NEWTK=true; // ⚔️ Tidernas krig (src/tk.js), i båda sedan 2026-12-17
 function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:DKIND[k].name,t:M5_SUB[k],d:()=>g5Duel(k)},x||{}):null;
   return [
-    IS_BETA&&window.tkOpen?{id:"tk",ic:"⚔️",n:"Tidernas krig",nw:1,t:"Action i liggande läge – från Sets släkt till Babylon. Skicka ut soldater och riv fiendens bas!",s:()=>tkOpen()}:null, // BETA 2026-12-17
+    NEWTK&&window.tkOpen?{id:"tk",ic:"⚔️",n:"Tidernas krig",nw:1,t:"Action i liggande läge – från Sets släkt till Babylon. Skicka ut soldater och riv fiendens bas!",s:()=>tkOpen()}:null, // lanserat i båda 2026-12-17
     dk("tusen"),
     LEKON&&LEKAR.qz&&lekOk("qz")?{id:"qz",ic:"👑",n:"Sist kvar",t:LEKAR.qz.sub,l:()=>g5Lek("qz"),tv:1,feat:1}:null,
     {id:"mao",ic:"🗣️",n:"Med andra ord",nw:1,t:"Förklara bibliska ord utan att säga dem – en mobil räcker · Valter Hallöfs idé",o:()=>maoOpen(),l:()=>g5Lek("mao"),lt:["⚡ Alla har egen mobil","Skapa ett rum – alla skriver sina gissningar, poängen räknas själv"]},
@@ -8509,7 +8510,11 @@ function tick(G,dt){
       if(buy(G,1,A.want)){A.want=null;A.wait=.4+G.rnd()*1.7;}}}
 }
 function step(G,dt){dt=Math.min(dt,.25);while(dt>1e-6&&!G.over){const d=Math.min(dt,.04);tick(G,d);dt-=d;}}
-const L={W,BX,BR,SC,CO,UT,XPN,BHP,TUR,DIFF,P,E,FAC,cost,tcost,look,rad,newGame,buy,turret,canTur,evolve,special,step,front,SPCD,NAME};
+// spara/ladda en match (skott pekar på enheter via id)
+function save(G){return JSON.stringify(Object.assign({},G,{rnd:0,D:0,ev:[],pr:G.pr.map(p=>Object.assign({},p,{tg:p.tg==="base"?"base":p.tg.id}))}));}
+function load(str){const G=JSON.parse(str),m={};G.rnd=Math.random;G.D=DIFF[G.diff]||DIFF.med;G.S.forEach(s=>s.u.forEach(u=>m[u.id]=u));
+  G.pr=G.pr.filter(p=>p.tg==="base"||m[p.tg]);G.pr.forEach(p=>{if(p.tg!=="base")p.tg=m[p.tg];});G.ev=[];if(!G.S||G.S.length!==2||G.over)throw new Error("save");return G;}
+const L={save,load,W,BX,BR,SC,CO,UT,XPN,BHP,TUR,DIFF,P,E,FAC,cost,tcost,look,rad,newGame,buy,turret,canTur,evolve,special,step,front,SPCD,NAME};
 if(typeof module!=="undefined"&&module.exports){module.exports=L;return;}
 
 /* ---------- ritning ---------- */
@@ -8697,7 +8702,7 @@ function muEl(k){if(!MU.el[k]){const a=new Audio();a.loop=true;a.preload="auto";
 function muApply(){const k=MU.want;let use=null;if(k&&!MUTE){muEl(k);if(MU.ok[k]===1)use=k;else if(k==="slut"){muEl("strid");if(MU.ok.strid===1)use="strid";}if(!use&&k!=="meny")use="synt";}
   if(use===MU.cur)return;for(const x in MU.el)if(x!==use)MU.el[x].pause();clearInterval(MU.iv);MU.iv=0;MU.on=0;const prev=MU.cur;MU.cur=use;if(!use)return;
   if(use==="synt"){ac();MU.on=1;MU.nx=0;MU.iv=setInterval(muTick,90);muTick();}
-  else{const a=MU.el[use];if(MU.last!==use)try{a.currentTime=0;}catch(e){}MU.last=use;a.play().catch(()=>{MU.cur=null;});}}
+  else{const a=MU.el[use];if(MU.last!==use)try{a.currentTime=0;}catch(e){}MU.last=use;a.play().catch(()=>{if(MU.cur===use)MU.cur=null;});}}
 function music(k){MU.want=k||null;try{muApply();}catch(e){}}
 function trk(){return S.mode==="play"?(S.G&&S.G.S[1].a>=6?"slut":"strid"):"meny";}
 
@@ -8720,7 +8725,7 @@ const CSS="#tkScr{position:fixed;inset:0;z-index:74;background:#000;display:none
 ".tkBan{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;font-size:30px;letter-spacing:1px;color:#ffe25a;-webkit-text-stroke:1.5px #1a120a;text-shadow:0 4px 0 #1a120a;transition:opacity .25s,transform .25s;white-space:nowrap}.tkBan.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.tkBan small{display:block;font-size:15px;color:#fff;-webkit-text-stroke:.8px #1a120a;text-shadow:0 2px 0 #1a120a}.tkBan.red{color:#ff6a4a}"+
 ".tkOv{position:absolute;inset:0;background:rgba(20,12,4,.62);display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:7px;padding:8px 10px;text-align:center;overflow:auto}.tkOv.on{display:flex}.tkOv.ti{background:linear-gradient(rgba(20,12,4,.15),rgba(20,12,4,.55))}"+
 ".tkLogo{font-size:54px;line-height:.95;letter-spacing:2px;color:#ffd23a;-webkit-text-stroke:2.5px #1a120a;text-shadow:0 5px 0 #1a120a,0 9px 14px rgba(0,0,0,.5);transform:rotate(-3deg)}.tkLogo small{display:block;font-size:17px;letter-spacing:1px;color:#fff;-webkit-text-stroke:1px #1a120a;text-shadow:0 2px 0 #1a120a;margin-top:6px}"+
-".tkBig{font-size:26px;padding:8px 34px;border-radius:14px;border:3px solid #1a120a;background:linear-gradient(#d8ffb0,#5fc840 55%,#2f8a20);color:#fff;-webkit-text-stroke:1px #1a120a;text-shadow:0 2px 0 #1a120a;box-shadow:0 4px 0 #1a120a;letter-spacing:1px}.tkBig:active{transform:translateY(3px);box-shadow:0 1px 0 #1a120a}.tkBig.gr{background:linear-gradient(#f6e2a8,#c9a050);font-size:17px;padding:6px 20px}"+
+".tkBig{font-size:26px;padding:8px 34px;border-radius:14px;border:3px solid #1a120a;background:linear-gradient(#d8ffb0,#5fc840 55%,#2f8a20);color:#fff;-webkit-text-stroke:1px #1a120a;text-shadow:0 2px 0 #1a120a;box-shadow:0 4px 0 #1a120a;letter-spacing:1px}.tkBig:active{transform:translateY(3px);box-shadow:0 1px 0 #1a120a}.tkBig small{display:block;font-family:system-ui,sans-serif;font-size:11px;letter-spacing:0;-webkit-text-stroke:0;text-shadow:0 1px 1px #000;font-weight:600}.tkBig.gr{background:linear-gradient(#f6e2a8,#c9a050);font-size:17px;padding:6px 20px}"+
 ".tkDf{display:flex;gap:7px}.tkDf button{font-size:16px;padding:5px 16px;border-radius:10px;border:2.5px solid #1a120a;background:linear-gradient(#e6eef6,#9ab0c4);color:#1a120a;box-shadow:0 3px 0 #1a120a}.tkDf button.on{background:linear-gradient(#ffe9a8,#e0a838);transform:translateY(2px);box-shadow:0 1px 0 #1a120a}"+
 ".tkTx{font-family:system-ui,sans-serif;font-size:12.5px;line-height:1.3;max-width:520px;color:#fff;text-shadow:0 1px 2px #000}.tkTx b{color:#ffe25a}.tkRot{position:absolute;right:10px;top:8px;font-family:system-ui,sans-serif;font-size:12px;background:#1a120acc;border-radius:8px;padding:4px 8px}"+
 ".tkEnd{font-size:50px;letter-spacing:2px;-webkit-text-stroke:2.2px #1a120a;text-shadow:0 5px 0 #1a120a}.tkEnd.w{color:#8fe86a}.tkEnd.l{color:#ff6a4a}.tkX{position:absolute;left:8px;top:6px}";
@@ -8825,37 +8830,43 @@ function figT(c,Lk,at,tm){c.save();c.lineJoin="round";c.lineCap="round";const F=
   const hx=12,hy=-31;if(Lk.wp==="bow"){c.lineWidth=3.2;c.beginPath();c.arc(hx-3,hy,10,-1.15,1.15);c.stroke();c.strokeStyle="#8a5a2a";c.lineWidth=1.8;c.beginPath();c.arc(hx-3,hy,10,-1.15,1.15);c.stroke();}else{c.lineWidth=1;circ(c,hx+1,hy-2-at*8,2.4,"#9a9a9a");}
   c.strokeStyle=OL;c.lineWidth=4.4;ln(c,2,-30,hx,hy);c.strokeStyle=SK;c.lineWidth=2.8;ln(c,2,-30,hx,hy);c.restore();}
 function loop(now){if(!el||!el.classList.contains("on")){S.raf=0;return;}S.raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-(S.last||now))/1000);S.last=now;S.tm+=dt;
-  if(S.mode==="play"&&S.G){if(!S.pause&&!S.G.over){L.step(S.G,dt*S.spd);events();}hud();}
+  if(S.mode==="play"&&S.G){if(!S.pause&&!S.G.over){L.step(S.G,dt*S.spd);events();S.svT=(S.svT||0)+dt;if(S.svT>2){S.svT=0;keep();}}hud();}
   else if(S.mode==="title"&&S.G){L.step(S.G,dt);demoAI();S.G.ev.length=0;if(S.G.over||S.G.t>70)demo();}
   render(dt);}
 function demoAI(){const G=S.G,p=G.S[0];p.gold+=9*CO[p.a]*1.1*(1/60);if(Math.random()<.02)buy(G,0,Math.random()<.5?0:Math.random()<.6?1:2);}
 function demo(){S.demoA=Math.floor(Math.random()*8);S.G=newGame("med");const a=S.demoA;S.G.S.forEach(s=>{s.a=a;s.mhp=s.hp=BHP[a];s.gold=cost(a,2)*2;});S.G.ai.ta=30;S.bgA=-1;}
 function wake(on){try{if(on&&!S.wl&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>S.wl=l).catch(()=>{});else if(!on&&S.wl){S.wl.release();S.wl=null;}}catch(e){}}
 function ui(on){["tkTop","tkBot","tkQ"].forEach(i=>S.$(i).style.display=on?"":"none");}
-function title(){S.mode="title";S.pause=0;music("meny");ui(0);demo();const o=S.$("tkOv"),rec=st.get("vjb_tk_rec")||{};o.className="tkOv on ti";
+function title(){keep();S.mode="title";S.pause=0;music("meny");ui(0);demo();const o=S.$("tkOv"),rec=st.get("vjb_tk_rec")||{},sv=saved();o.className="tkOv on ti";
   const recT=Object.keys(DIFF).filter(d=>rec[d]).map(d=>DIFF[d].n+" "+fmt(rec[d])).join(" · ");
   o.innerHTML="<button class='tkib tkX' id='tkTX' aria-label='Stäng'>✕</button><span class='tkRot'>↺ Vrid mobilen på sidan</span>"+
    "<div class='tkLogo'>"+NAME.toUpperCase()+"<small>FRÅN SET TILL BABYLON</small></div>"+
    "<div class='tkDf'>"+Object.keys(DIFF).map(d=>"<button data-d='"+d+"' class='"+(d===S.diff?"on":"")+"'>"+DIFF[d].n+"</button>").join("")+"</div>"+
-   "<button class='tkBig' id='tkGo'>▶ SPELA</button><button class='tkBig gr' id='tkHow'>Så spelar du</button>"+
+   (sv?"<button class='tkBig' id='tkRs'>▶ FORTSÄTT<small>"+P[sv.a].n+" · mot "+E[sv.e].n+" · "+fmt(sv.t)+" · "+DIFF[sv.diff].n+"</small></button><div class='tkDf'><button id='tkGo'>Nytt spel</button><button id='tkHow'>Så spelar du</button></div>"
+     :"<button class='tkBig' id='tkGo'>▶ SPELA</button><button class='tkBig gr' id='tkHow'>Så spelar du</button>")+
    (recT?"<div class='tkTx'>🏆 Ditt rekord: <b>"+recT+"</b></div>":"");
   o.querySelector("#tkTX").onclick=close;o.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;st.set("vjb_tk_diff",S.diff);o.querySelectorAll("[data-d]").forEach(x=>x.classList.toggle("on",x===b));snd("buy");});
-  o.querySelector("#tkGo").onclick=start;o.querySelector("#tkHow").onclick=how;fit();}
+  o.querySelector("#tkGo").onclick=start;o.querySelector("#tkHow").onclick=how;if(sv)o.querySelector("#tkRs").onclick=resume;fit();}
 function how(){const o=S.$("tkOv");o.className="tkOv on";o.innerHTML="<div class='tkLogo' style='font-size:30px'>SÅ SPELAR DU</div><div class='tkTx'>Din bas står till <b>vänster</b>, fiendens till <b>höger</b>. Riv fiendens bas innan de river din!<br><br>"+
   "🪙 Köp <b>soldater</b> – de går själva mot fienden. Du får guld för varje fiende som faller.<br>🏹 Bygg <b>torn</b> som skyddar basen.<br>🔥 <b>Specialaren</b> laddas om på "+SPCD+" sekunder – spara den till när det är trångt.<br>"+
   "⭐ När mätaren är full: tryck <b>NÄSTA TID</b>. Du börjar som Sets släkt och går via Noa, Abraham, Mose, Josua, domarna och David till kungarnas tid.<br><br>Åtta fiender i rad: Kains släkt, Nimrod, de fyra kungarna, Egypten, Kanaaneerna, Midjaniterna, Filisteerna (akta dig för Goliat!) och sist Assyrien och Babylon. <b>Ju längre en bas står kvar, desto starkare blir fienden</b> – så vänta inte för länge.</div><button class='tkBig' id='tkOk'>OK</button>";
   o.querySelector("#tkOk").onclick=title;}
+const SVK="vjb_tk_save";
+function keep(){try{const G=S.G;if(S.mode==="play"&&G&&!G.over)st.set(SVK,{v:1,at:Date.now(),a:G.S[0].a,e:G.S[1].a,t:G.t,diff:G.diff,g:L.save(G)});}catch(e){}}
+function saved(){const x=st.get(SVK);return x&&x.v===1&&x.g?x:null;}
+function resume(){const x=saved();let G=null;try{G=L.load(x.g);}catch(e){st.set(SVK,null);title();return;}
+  S.G=G;S.diff=G.diff;S.mode="play";S.spd=1;S.$("tkSpd").textContent="1x";S.fl=[];S.pt=[];ui(1);botBar();fit();wake(1);pause(1);}
 function start(){S.G=newGame(S.diff);S.mode="play";S.pause=0;S.spd=1;S.$("tkSpd").textContent="1x";S.fl=[];S.pt=[];ui(1);S.$("tkOv").className="tkOv";botBar();fit();wake(1);snd("evo");music("strid");
   banner("URTIDEN","Sets släkt mot Kains släkt");}
-function pause(on){S.pause=on?1:0;music(on?null:trk());const o=S.$("tkOv");S.$("tkBan").classList.remove("on");if(!on){o.className="tkOv";return;}o.className="tkOv on";o.innerHTML="<div class='tkLogo' style='font-size:36px'>PAUS</div><button class='tkBig' id='tkRe'>▶ FORTSÄTT</button><button class='tkBig gr' id='tkQu'>Avsluta matchen</button>";
+function pause(on){S.pause=on?1:0;music(on?null:trk());if(on)keep();const o=S.$("tkOv");S.$("tkBan").classList.remove("on");if(!on){o.className="tkOv";return;}o.className="tkOv on";o.innerHTML="<div class='tkLogo' style='font-size:36px'>PAUS</div><button class='tkBig' id='tkRe'>▶ FORTSÄTT</button><button class='tkBig gr' id='tkQu'>Avsluta matchen</button>";
   o.querySelector("#tkRe").onclick=()=>pause(0);o.querySelector("#tkQu").onclick=title;}
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-function finish(w){const G=S.G,win=w===1;music(null);snd(win?"win":"lose");wake(0);let nr=0;if(win){const rec=st.get("vjb_tk_rec")||{};if(!rec[G.diff]||G.t<rec[G.diff]){rec[G.diff]=G.t;st.set("vjb_tk_rec",rec);nr=1;}}
+function finish(w){const G=S.G,win=w===1;st.set(SVK,null);music(null);snd(win?"win":"lose");wake(0);let nr=0;if(win){const rec=st.get("vjb_tk_rec")||{};if(!rec[G.diff]||G.t<rec[G.diff]){rec[G.diff]=G.t;st.set("vjb_tk_rec",rec);nr=1;}}
   setTimeout(()=>{if(S.G!==G)return;const o=S.$("tkOv");o.className="tkOv on";o.innerHTML="<div class='tkEnd "+(win?"w":"l")+"'>"+(win?"SEGER!":"NEDERLAG")+"</div>"+
    "<div class='tkTx'>"+(win?"Du rev fiendens bas i <b>"+P[G.S[0].a].n.toLowerCase()+"</b>.":"Din bas föll mot <b>"+E[G.S[1].a].n+"</b>.")+"<br>⏱ Tid <b>"+fmt(G.t)+"</b> · "+DIFF[G.diff].n+" · ⚔️ Besegrade <b>"+G.st.k+"</b> · Förlorade <b>"+G.st.l+"</b>"+(nr?"<br>🏆 <b>Nytt rekord!</b>":"")+"</div>"+
    "<button class='tkBig' id='tkAg'>↻ SPELA IGEN</button><button class='tkBig gr' id='tkMe'>Till menyn</button>";o.querySelector("#tkAg").onclick=start;o.querySelector("#tkMe").onclick=title;},1300);}
 function open(){build();el.classList.add("on");document.body.classList.add("drawing");title();fit();S.last=0;if(!S.raf)S.raf=requestAnimationFrame(loop);}
-function close(){if(!el)return;el.classList.remove("on");document.body.classList.remove("drawing");wake(0);S.G=null;S.mode="title";music(null);}
+function close(){if(!el)return;keep();el.classList.remove("on");document.body.classList.remove("drawing");wake(0);S.G=null;S.mode="title";music(null);}
 window.tkOpen=open;window.TK={L,get S(){return S;},start,title,finish,snd,_au:{tick:muTick,MU,reset(){AC=null;lastHit=-1;}}};
 })();
 

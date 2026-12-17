@@ -8338,9 +8338,10 @@ function g5Duel(k){DUEL_KIND=k;store.set("vjb_duel_kind",k);DM_ONE=1;openDuelMen
 function g5Lek(k){if(LEK){lekRender();return;}if(k==="rita")drawNew();else lekNew(k);}
 function g5Mara(){NEWHOME?openMaraLobby():go("mara");}
 // s = ensam, d = utmana en vän (var och en spelar när den vill), l = samtidigt (rum/live), tv = går att köra på TV:n
+const NEWTK=true; // ⚔️ Tidernas krig (src/tk.js), i båda sedan 2026-12-17
 function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:DKIND[k].name,t:M5_SUB[k],d:()=>g5Duel(k)},x||{}):null;
   return [
-    IS_BETA&&window.tkOpen?{id:"tk",ic:"⚔️",n:"Tidernas krig",nw:1,t:"Action i liggande läge – från Sets släkt till Babylon. Skicka ut soldater och riv fiendens bas!",s:()=>tkOpen()}:null, // BETA 2026-12-17
+    NEWTK&&window.tkOpen?{id:"tk",ic:"⚔️",n:"Tidernas krig",nw:1,t:"Action i liggande läge – från Sets släkt till Babylon. Skicka ut soldater och riv fiendens bas!",s:()=>tkOpen()}:null, // lanserat i båda 2026-12-17
     dk("tusen"),
     LEKON&&LEKAR.qz&&lekOk("qz")?{id:"qz",ic:"👑",n:"Sist kvar",t:LEKAR.qz.sub,l:()=>g5Lek("qz"),tv:1,feat:1}:null,
     {id:"mao",ic:"🗣️",n:"Med andra ord",nw:1,t:"Förklara bibliska ord utan att säga dem – en mobil räcker · Valter Hallöfs idé",o:()=>maoOpen(),l:()=>g5Lek("mao"),lt:["⚡ Alla har egen mobil","Skapa ett rum – alla skriver sina gissningar, poängen räknas själv"]},
