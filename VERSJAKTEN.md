@@ -589,16 +589,19 @@ Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnam
 - Liggande läge: appen är låst i stående (manifestet), så scenen `#tkSt` vrids 90° med CSS när skärmen är stående (`fit()`), man vrider bara mobilen
   (toppen åt vänster). Vrider telefonen själv till liggande används det som det är. Android-bakåt: `#tkScr.on` i `bkHandle` (✕ = paus under match).
 - Spelet: din bas till vänster, fiendens till höger, en bana (840 enheter bred, ingen scroll). Köp 3 sorters soldater per tid (närstrid, avstånd, tung),
-  torn (2 platser, byter ut äldsta), specialare (55 s omladdning), ⭐ NÄSTA TID när XP-mätaren är full. Guld: +125 % av fiendens pris per fälld fiende + lite per sekund.
-- **Kampanj, 8 fiender i rad** – när fiendens bas faller kommer nästa (bonusguld, +30 % liv på egen bas, 40 % XP). Sista basen = seger. Egen bas faller = förlust.
+  torn (2 platser, byter ut äldsta), specialare (55 s omladdning), ⭐ NÄSTA TID när XP-mätaren är full (och nästa fiende har kommit).
+- **Kampanj, 8 fiender i rad** – när fiendens bas faller kommer nästa. Sista basen = seger. Egen bas faller = förlust.
   Du (`P`): Urtiden/Sets släkt → Noas tid → Abrahams → Moses → Josuas → Domarnas → Davids → Kungarnas tid.
   Fienden (`E`): Kains släkt → Nimrods folk → De fyra kungarna → Egypten → Kanaaneerna → Midjaniterna → Filisteerna (Goliat kommer efter 16 s) → Assyrien och Babylon.
   Specialare: Kerubens svärd, Floden, Eld och svavel, Hagel och eld, Basunerna (knuff), Facklor och krukor (lamslår), Davids slunga (5 starkaste, fäller Goliat direkt), Herrens ängel.
-- Balans (`DIFF`, `SC` styrka, `CO` kostnad, `UT` enheter): fiendens NYA enheter blir starkare ju längre deras bas står kvar (`gr` s vila, sen +1 per `ramp` s, max 5×),
-  så det går inte att stå still. Skada på en enhet som står i sin egen port går till hälften vidare till basen (annars blir det dödläge i porten).
-  Datorn har fast inkomst (`AIINC`·`CO`·`inc`) och får torn gratis. Svårighet Lätt/Medel/Svår väljs på startskärmen.
-  Simulerat med en enkel bot (`node` kan köra logiken: `require('./tk.js')` ger `newGame/step/buy/turret/special/evolve`): Lätt ca 8–9 min och vinst,
-  Medel ca 9–11 min och oftast vinst, Svår ungefär hälften vinst. **Inte provspelat av en människa och inte provat på riktig telefon** – balansen är en gissning.
+- **Balans, omgjord 2026-12-17 kl 18:30** (Henrik: lätt var alldeles för lätt, Age of War kändes jämnare). Det som gällde först (guld +125 % per fälld fiende, fienden starkare ju längre basen stod, armén följde med till nästa fiende) gjorde att man körde över allt. Nu (`DIFF`, `SC` styrka, `CO` kostnad, `UT` enheter):
+  - **Samma tid på båda sidor**: ⭐ NÄSTA TID är låst tills nästa fiende kommit (`evolve`: din tid ≤ fiendens nummer) → Set–Kain, Noa–Nimrod, Abraham–kungarna, Mose–Egypten … David–Filisteerna. Knappen visar "🔒 riv basen".
+  - **När en bas faller går din armé hem** (`nextEnemy`, körs sist i `tick`): 60 % av enheternas värde + bonus tillbaka som guld, +15 % liv på basen, 50 % XP. Nya fienden kommer med förtrupp (`van` enheter) och startguld (`sg`).
+  - **Datorns inkomst** `AIINC`·`CO`·(`i0` → `i1` under `T` sekunder): hårt tryck i början av varje fiende, sen tröttnar den så att man kan bryta igenom. Den sparar och anfaller i vågor (`wv`, `A.mode` save/wave). `k` = fiendens enheter är starkare på Medel (1,1) och Svår (1,2).
+  - **Din inkomst** är inte längre knuten till vad datorn köper: `PINC` 5,5·`CO` per sekund + `BOUNTY` 55 % av fiendens pris per fälld.
+  - Närstrid når 2–3 led (`rng` 38/42) så att antal spelar roll; upp till 4 försvarare får trängas i porten (annars kom den instängda aldrig ut); skada på en enhet i sin egen port går till hälften vidare till basen.
+  - Simulerat med en enkel bot (`node`: `require('./tk.js')` ger `newGame/step/buy/turret/special/evolve`): Lätt ca 11 min, Medel ca 13 min, Svår ca 18 min eller förlust. Boten vinner nästan alltid på Lätt/Medel utan att basen tar mycket stryk – striden står mest på mitten.
+    **Inte provspelat av en människa efter ändringen** – balansen är fortfarande en gissning. Lättast att skruva på: `i0`/`i1`/`T`/`van`/`k`/`hp` i `DIFF`.
 - Priset på knapparna är svart när man har råd och rött när det är för dyrt (`.tkb.poor`, Henrik 2026-12-17); grå knapp = kön full / tornen fulla.
 - Sparad match (`vjb_tk_save`, `keep`/`saved`/`resume`, `L.save`/`L.load`): sparas var 2:a sekund under spel, vid paus, ✕, Avsluta matchen och när appen hamnar i bakgrunden.
   Startskärmen visar då "▶ FORTSÄTT · tid · fiende · speltid" (öppnas pausad) + Nytt spel. Tas bort när matchen är slut; Nytt spel skriver över.

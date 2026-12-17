@@ -4052,7 +4052,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261217180214";
+const APP_VER="20261217180953";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -8521,14 +8521,15 @@ const NAME="Tidernas krig";
 const W=840,BX=[54,W-54],BR=30;
 const SC=[1,1.8,3.2,5.6,9.8,17,29,50];      // styrka per tidsålder
 const CO=[1,1.7,2.8,4.6,7.5,12,19,30];                  // kostnad per tidsålder
-const UT=[{cost:15,hp:62,dmg:10,cd:.85,rng:14,spd:31,bt:.8},   // närstrid
+const UT=[{cost:15,hp:62,dmg:10,cd:.85,rng:38,spd:31,bt:.8},   // närstrid
           {cost:25,hp:40,dmg:8,cd:1.15,rng:135,spd:29,bt:1.1},  // avstånd
-          {cost:100,hp:310,dmg:30,cd:1.25,rng:16,spd:25,bt:2.2}];// tung
-const XPN=CO.slice(0,7).map(c=>380*c);
+          {cost:100,hp:310,dmg:30,cd:1.25,rng:42,spd:25,bt:2.2}];// tung
+const XPN=CO.slice(0,7).map(c=>520*c);
 const BHP=SC.map(s=>Math.round(650*s)),EHP=SC.map(s=>Math.round(430*s));
 const TUR={cost:95,dmg:7,cd:.8,rng:215};
-const AIINC=8.5,PINC=3,SPD=95,SPCD=55;
-const DIFF={easy:{n:"Lätt",inc:.8,gr:90,ramp:420,hp:.8,tur:1},med:{n:"Medel",inc:1,gr:60,ramp:240,hp:1,tur:1},hard:{n:"Svår",inc:1.15,gr:35,ramp:150,hp:1.2,tur:2}};
+const AIINC=8.5,PINC=5.5,BOUNTY=.55,SPD=95,SPCD=55;
+// i0 → i1: datorns inkomst är hög när en ny fiende kommer och sjunker under T sekunder (tryck i början, sen går det att bryta igenom). van = förtrupp.
+const DIFF={easy:{n:"Lätt",i0:1.7,i1:.42,T:40,van:6,sg:3,hp:.7,k:1,tur:1,wv:[13,8]},med:{n:"Medel",i0:2.1,i1:.44,T:42,van:9,sg:4,hp:.65,k:1.1,tur:1,wv:[12,8]},hard:{n:"Svår",i0:2.5,i1:.48,T:45,van:12,sg:6,hp:.65,k:1.2,tur:2,wv:[11,7]}};
 const SK="#e3b38a",SK2="#c89468";
 // u: [namn, vapen, huvud, {sh sköld, big storlek, mt riddjur, br skägg}]
 const P=[
@@ -8579,12 +8580,12 @@ function side(s,g){return {s,a:0,gold:g,xp:0,hp:BHP[0],mhp:BHP[0],u:[],q:[],tur:
 function newGame(diff,rnd){const D=DIFF[diff]||DIFF.med;
   const G={t:0,diff,D,rnd:rnd||Math.random,over:0,n:0,ev:[],fx:[],pr:[],S:[side(0,175),side(1,40)],st:{k:0,l:0},sp:{cd:20},ai:{wait:2.5,want:null,ta:0,tur:0,boss:0}};G.S[1].hp=G.S[1].mhp=Math.round(EHP[0]*D.hp);return G;}
 function buy(G,s,i){const S=G.S[s],c=cost(S.a,i);if(G.over||S.gold<c||S.q.length>=5)return 0;S.gold-=c;S.q.push({i,a:S.a,t:0,T:UT[i].bt});return 1;}
-function spawn(G,s,i,a,boss){const d=s?-1:1,U=UT[i],k=s===1?1+Math.min(4,Math.max(0,G.ai.ta-G.D.gr)/G.D.ramp):1,m=SC[a]*(boss?3:1)*k,r=rad(s,a,i,boss);
+function spawn(G,s,i,a,boss){const d=s?-1:1,U=UT[i],k=s===1?G.D.k:1,m=SC[a]*(boss?3:1)*k,r=rad(s,a,i,boss);
   const u={id:++G.n,s,a,i,boss:boss?1:0,x:BX[s]+d*(BR+r-4),hp:Math.round(U.hp*m),cd:.4,at:0,ph:G.rnd()*6,stun:0,r,ln:(G.rnd()-.5)*7,dmg:U.dmg*SC[a]*(boss?1.5:1)*k,k,hit:0};
   u.mhp=u.hp;G.S[s].u.push(u);return u;}
 function canTur(G,s){const S=G.S[s];let k=S.tur.indexOf(null);if(k<0){k=-1;let lo=S.a;S.tur.forEach((t,j)=>{if(t.a<lo){lo=t.a;k=j;}});}return k;}
 function turret(G,s,free){const S=G.S[s],k=canTur(G,s),c=tcost(S.a);if(G.over||k<0||(!free&&S.gold<c))return 0;if(!free)S.gold-=c;S.tur[k]={a:S.a,cd:.5};G.ev.push({k:"tur",s});return 1;}
-function evolve(G,s){const S=G.S[s];if(G.over||S.a>=7||(s===0&&S.xp<XPN[S.a]))return 0;S.xp=Math.max(0,S.xp-XPN[S.a]);S.a++;const d=BHP[S.a]-S.mhp;S.mhp+=d;S.hp+=d;G.ev.push({k:"evo",s,a:S.a});return 1;}
+function evolve(G,s){const S=G.S[s];if(G.over||S.a>=7||(s===0&&(S.xp<XPN[S.a]||S.a>=G.S[1].a)))return 0;S.xp=Math.max(0,S.xp-XPN[S.a]);S.a++;const d=BHP[S.a]-S.mhp;S.mhp+=d;S.hp+=d;G.ev.push({k:"evo",s,a:S.a});return 1;}
 function special(G){if(G.over||G.sp.cd>0)return 0;const a=G.S[0].a,sp=P[a].sp,D=95*SC[a],en=G.S[1].u;G.sp.cd=SPCD;G.ev.push({k:"sp",a});
   if(sp[2]==="sweep")G.fx.push({k:"sweep",v:sp[3],t:0,T:1.7,D,hit:{}});
   else if(sp[2]==="rain")G.fx.push({k:"rain",v:sp[3],t:0,T:3,D,nx:0});
@@ -8593,11 +8594,16 @@ function special(G){if(G.over||G.sp.cd>0)return 0;const a=G.S[0].a,sp=P[a].sp,D=
   else if(sp[2]==="snipe"){en.slice().sort((x,y)=>y.hp-x.hp).slice(0,5).forEach((u,j)=>G.pr.push({s:0,x0:BX[0],y0:70,tg:u,t:-j*.12,T:.55,dmg:u.boss?u.hp+1:D*4,kind:"big"}));}
   return 1;}
 function hurt(G,u,d,by){u.hp-=d;u.hit=.12;if(by!=null&&by!==u.s&&Math.abs(u.x-BX[u.s])<BR+u.r+8)hurtBase(G,u.s,d*.5);}
-function hurtBase(G,s,d){const S=G.S[s];if(G.over||(s===1&&G.ai.gr>0))return;S.hp-=d;S.bh=.15;if(S.hp>0)return;S.hp=0;
+function hurtBase(G,s,d){const S=G.S[s];if(G.over||G.clr||(s===1&&G.ai.gr>0))return;S.hp-=d;S.bh=.15;if(S.hp>0)return;S.hp=0;
   if(s===0||S.a>=7){G.over=s===1?1:2;G.ev.push({k:"over",w:G.over});return;}
+  G.clr=1;} // bytet görs sist i tick (nextEnemy), inte mitt i enhetsloopen
+function nextEnemy(G){const S=G.S[1];G.clr=0;
   // nästa fiende: gamla armén flyr, ny bas, lite vila och belöning
-  const P0=G.S[0],bon=cost(S.a,2)*3;for(const u of S.u)G.ev.push({k:"die",x:u.x,s:1,g:0,u,fl:1});G.st.k+=S.u.length;S.u=[];S.q=[];S.tur=[null,null];G.pr=G.pr.filter(p=>p.s===0&&p.tg==="base"?0:p.tg==="base"||p.tg.s===0);
-  P0.gold+=bon;if(P0.a<7)P0.xp+=XPN[P0.a]*.4;P0.hp=Math.min(P0.mhp,P0.hp+P0.mhp*.3);G.ev.push({k:"clear",a:S.a,bon});S.a++;S.gold=0;S.hp=S.mhp=Math.round(EHP[S.a]*G.D.hp);Object.assign(G.ai,{ta:0,tur:0,wait:5,want:null,gr:3.5});}
+  const P0=G.S[0];let bon=cost(S.a,2)*2;
+  // din armé går hem (60 % av värdet tillbaka som guld) så att varje ny fiende börjar med en ny strid på mitten
+  for(const u of P0.u)bon+=cost(u.a,u.i)*Math.max(0,u.hp/u.mhp)*.6;bon=Math.round(bon);G.ev.push({k:"home",us:P0.u});P0.u=[];G.fx=[];
+  for(const u of S.u)G.ev.push({k:"die",x:u.x,s:1,g:0,u,fl:1});G.st.k+=S.u.length;S.u=[];S.q=[];S.tur=[null,null];G.pr=[];
+  P0.gold+=bon;if(P0.a<7)P0.xp+=XPN[P0.a]*.5;P0.hp=Math.min(P0.mhp,P0.hp+P0.mhp*.15);G.ev.push({k:"clear",a:S.a,bon});S.a++;S.gold=0;S.hp=S.mhp=Math.round(EHP[S.a]*G.D.hp);S.gold=cost(S.a,2)*G.D.sg;Object.assign(G.ai,{ta:0,tur:0,wait:1.5,want:null,gr:4,mode:"wave",mt:0});[2,0,1,0,1,0,2,1,0,1,2,0,1,0].slice(0,G.D.van).forEach(i=>{const u=spawn(G,1,i,S.a);u.x-=G.rnd()*60;});}
 function front(G,s){const L=G.S[s].u;let f=null;for(const u of L)if(u.hp>0&&(!f||(s?u.x<f.x:u.x>f.x)))f=u;return f;}
 function tick(G,dt){
   G.t+=dt;if(G.sp.cd>0)G.sp.cd=Math.max(0,G.sp.cd-dt);
@@ -8605,7 +8611,7 @@ function tick(G,dt){
   for(let s=0;s<2;s++){const S=G.S[s],d=s?-1:1,o=1-s,O=G.S[o];
     // träning
     const q=S.q[0];if(q){q.t=Math.min(q.T,q.t+dt);if(q.t>=q.T){let back=null;for(const u of S.u)if(!back||(s?u.x>back.x:u.x<back.x))back=u;
-      const r=rad(s,q.a,q.i),sx=BX[s]+d*(BR+r-4);if(!back||Math.abs(back.x-sx)>=back.r+r+2){spawn(G,s,q.i,q.a);S.q.shift();}}}
+      const r=rad(s,q.a,q.i),sx=BX[s]+d*(BR+r-4);let gate=0;for(const u of S.u)if(Math.abs(u.x-sx)<24)gate++;if(!back||Math.abs(back.x-sx)>=back.r+r+2||gate<4){spawn(G,s,q.i,q.a);S.q.shift();}}}
     // enheter, främst först
     S.u.sort((x,y)=>s?x.x-y.x:y.x-x.x);const ef=front(G,o);
     for(let j=0;j<S.u.length;j++){const u=S.u[j],U=UT[u.i];if(u.hit>0)u.hit-=dt;if(u.at>0)u.at=Math.max(0,u.at-dt/.32);if(u.cd>0)u.cd-=dt;
@@ -8634,15 +8640,21 @@ function tick(G,dt){
   G.fx=G.fx.filter(f=>f.t<f.T);
   // döda
   for(let s=0;s<2;s++){const S=G.S[s],O=G.S[1-s];if(!S.u.some(u=>u.hp<=0))continue;
-    for(const u of S.u)if(u.hp<=0){const c=cost(u.a,u.i)*(u.boss?6:1)*(u.k||1),g=s===1?Math.round(c*1.25):0;O.gold+=g;O.xp+=c*.5;S.xp+=c*.15;if(s===1)G.st.k++;else G.st.l++;
+    for(const u of S.u)if(u.hp<=0){const c=cost(u.a,u.i)*(u.boss?6:1)*(u.k||1),g=s===1?Math.round(c*BOUNTY):0;O.gold+=g;O.xp+=c*.5;S.xp+=c*.15;if(s===1)G.st.k++;else G.st.l++;
       G.ev.push({k:"die",x:u.x,s,g:s===1?g:0,u});}
     S.u=S.u.filter(u=>u.hp>0);}
+  if(G.clr)nextEnemy(G);
   // datorn
-  if(!G.over){const A=G.ai,En=G.S[1],D=G.D;A.ta+=dt;if(A.gr>0)A.gr-=dt;En.gold+=AIINC*CO[En.a]*D.inc*dt;
-    if(A.tur<D.tur&&A.ta>=14+A.tur*28){turret(G,1,1);A.tur++;}
+  if(!G.over){const A=G.ai,En=G.S[1],D=G.D;A.ta+=dt;if(A.gr>0)A.gr-=dt;
+    A.rb=Math.max(D.i1,D.i0-(D.i0-D.i1)*A.ta/D.T);En.gold+=AIINC*CO[En.a]*A.rb*dt;
+    if(A.tur<D.tur&&A.ta>=(En.a?3:14)+A.tur*25){turret(G,1,1);A.tur++;}
     if(En.a===6&&!A.boss&&A.ta>16){A.boss=1;spawn(G,1,2,6,1);G.ev.push({k:"boss"});}
-    A.wait-=dt;if(A.wait<=0){if(A.want==null){const r=G.rnd();A.want=r<.47?0:r<.78?1:2;if(A.want===2&&G.t<25)A.want=0;}
-      if(buy(G,1,A.want)){A.want=null;A.wait=.4+G.rnd()*1.7;}}}
+    // datorn sparar ihop och anfaller i vågor (annars blir striden aldrig jämn); under belägring köper den allt den kan
+    A.mt=(A.mt||0)-dt;
+    if(A.mode==="wave"){if((En.gold<cost(En.a,0)&&!En.q.length)||A.mt<-14){A.mode="save";A.mt=D.wv[0]+G.rnd()*D.wv[1];}}else if(A.mt<=0||G.t<6||En.hp<En.mhp*.25){A.mode="wave";A.mt=0;}
+    const wv=A.mode==="wave";
+    A.wait-=dt;if(A.wait<=0){if(A.want==null){const r=G.rnd();A.want=wv?(r<.4?0:r<.72?1:2):(r<.6?0:1);if(A.want===2&&G.t<25)A.want=0;}
+      if(buy(G,1,A.want)){A.want=null;A.wait=wv?.15+G.rnd()*.4:3.5+G.rnd()*3;}}}
 }
 function step(G,dt){dt=Math.min(dt,.25);while(dt>1e-6&&!G.over){const d=Math.min(dt,.04);tick(G,d);dt-=d;}}
 // spara/ladda en match (skott pekar på enheter via id)
@@ -8674,7 +8686,7 @@ function mount(c,mt,F,ph,at){c.lineWidth=1.4;c.strokeStyle=OL;c.lineCap="round";
   if(mt==="camel"){const col="#c9a063";c.lineWidth=3.6;c.strokeStyle=OL;[[-10,sw],[-6,-sw],[8,-sw],[12,sw]].forEach(l=>ln(c,l[0],-14,l[0]+l[1],0));
     c.lineWidth=2.2;c.strokeStyle=col;[[-10,sw],[-6,-sw],[8,-sw],[12,sw]].forEach(l=>ln(c,l[0],-14,l[0]+l[1],0));c.strokeStyle=OL;c.lineWidth=1.4;
     ell(c,0,-20,16,8,col);ell(c,-2,-28,6,5,col);c.lineWidth=6;ln(c,13,-22,20,-36);c.strokeStyle=col;c.lineWidth=4;ln(c,13,-22,20,-36);c.strokeStyle=OL;c.lineWidth=1.4;ell(c,23,-38,5,3.2,col);circ(c,24,-39,.8,OL,0);
-    c.fillStyle=F.c2;c.fillRect(-9,-27,14,5);c.strokeRect(-9,-27,14,5);return 26;}
+    c.fillStyle=F.c2;c.fillRect(-9,-27,14,5);c.strokeRect(-9,-27,14,5);return 13;}
   if(mt==="char"){const hc="#8a5a34";c.lineWidth=3;c.strokeStyle=OL;[[12,sw],[16,-sw],[26,-sw],[30,sw]].forEach(l=>ln(c,l[0],-12,l[0]+l[1],0));
     c.lineWidth=1.4;ell(c,21,-16,12,6,hc);c.lineWidth=5.5;ln(c,30,-18,35,-28);c.strokeStyle=hc;c.lineWidth=3.6;ln(c,30,-18,35,-28);c.strokeStyle=OL;c.lineWidth=1.4;ell(c,38,-29,5,3,hc);circ(c,39,-30,.8,OL,0);
     c.strokeStyle=OL;c.lineWidth=1.6;ln(c,-2,-12,12,-14);poly(c,[-20,-10,-4,-10,-2,-22,-8,-22,-10,-14,-20,-14],F.c2);
@@ -8900,16 +8912,16 @@ function botBar(){const G=S.G,a=G.S[0].a,B=S.$("tkBot"),f=P[a];B.innerHTML=[0,1,
   B.querySelectorAll("[data-u]").forEach(b=>{mini(b.querySelector("canvas"),0,a,+b.dataset.u);b.onclick=()=>{if(S.pause)return;snd(buy(G,0,+b.dataset.u)?"buy":"no");};});
   const tb=B.querySelector("[data-t]");mini(tb.querySelector("canvas"),0,a,1,1);tb.onclick=()=>{if(S.pause)return;if(!turret(G,0))snd("no");};
   B.querySelector("[data-s]").onclick=()=>{if(S.pause)return;if(special(G)){snd("sp",f.sp[3]);S.sh=.5;banner(f.sp[0]+"!",f.sp[1]);}else snd("no");};
-  B.querySelector("[data-e]").onclick=()=>{if(S.pause)return;if(!evolve(G,0))snd("no");};
+  B.querySelector("[data-e]").onclick=()=>{if(S.pause)return;if(!evolve(G,0)){snd("no");const p=G.S[0];if(p.a<7&&p.xp>=XPN[p.a]&&p.a>=G.S[1].a)banner("RIV FIENDENS BAS FÖRST","Nästa tid låses upp när nästa fiende kommer",1);}};
   ageLbl();S.ui={};}
 function ageLbl(){const G=S.G;S.$("tkAge").innerHTML=P[G.S[0].a].n+"<small>mot "+E[G.S[1].a].n+" · "+(G.S[1].a+1)+"/8</small>";}
 function setTxt(k,id,v){if(S.ui[k]!==v){S.ui[k]=v;const e=S.$(id);if(e)e.textContent=v;}}
 function hud(){const G=S.G,p=G.S[0],a=p.a,B=S.$("tkBot");setTxt("g","tkGold","🪙 "+Math.floor(p.gold));
-  const need=a<7?XPN[a]:0,fr=a<7?Math.min(1,p.xp/need):1;S.$("tkXpI").style.width=(fr*100)+"%";setTxt("xp","tkXpT",a<7?(fr>=1?"REDO FÖR NÄSTA TID!":"NÄSTA TID "+Math.floor(fr*100)+" %"):"SISTA TIDEN");
+  const need=a<7?XPN[a]:0,fr=a<7?Math.min(1,p.xp/need):1,lock=a<7&&a>=G.S[1].a;S.$("tkXpI").style.width=(fr*100)+"%";setTxt("xp","tkXpT",a<7?(fr>=1?(lock?"FULL – RIV FIENDENS BAS FÖRST":"REDO FÖR NÄSTA TID!"):"NÄSTA TID "+Math.floor(fr*100)+" %"):"SISTA TIDEN");
   B.querySelectorAll("[data-u]").forEach(b=>{const po=p.gold<cost(a,+b.dataset.u);b.classList.toggle("poor",po);b.classList.toggle("off",!po&&p.q.length>=5);});
   const tk=canTur(G,0),tb=B.querySelector("[data-t]");tb.classList.toggle("off",tk<0);tb.classList.toggle("poor",tk>=0&&p.gold<tcost(a));setTxt("tc","tkTc",tk<0?"Fullt":"🪙 "+tcost(a));
   const sb=B.querySelector("[data-s]");sb.classList.toggle("off",G.sp.cd>0);S.$("tkSpI").style.width=(G.sp.cd/SPCD*100)+"%";setTxt("sp","tkSpT",G.sp.cd>0?Math.ceil(G.sp.cd)+" s":"REDO!");
-  const eb=B.querySelector("[data-e]");eb.classList.toggle("go",a<7&&fr>=1);eb.classList.toggle("off",!(a<7&&fr>=1));setTxt("ev","tkEvT",a<7?"NÄSTA TID":"SISTA");setTxt("es","tkEvS",a<7?(fr>=1?"⭐ TRYCK!":"⭐ "+Math.floor(fr*100)+" %"):"👑");
+  const eb=B.querySelector("[data-e]");eb.classList.toggle("go",a<7&&fr>=1&&!lock);eb.classList.toggle("off",!(a<7&&fr>=1&&!lock));setTxt("ev","tkEvT",a<7?"NÄSTA TID":"SISTA");setTxt("es","tkEvS",a<7?(fr>=1?(lock?"🔒 riv basen":"⭐ TRYCK!"):"⭐ "+Math.floor(fr*100)+" %"):"👑");
   const q=p.q,k=q.length+":"+(q[0]?Math.floor(q[0].t/q[0].T*20):0);if(S.ui.q!==k){S.ui.q=k;S.$("tkQ").innerHTML=q.length?[0,1,2,3,4].map(i=>"<i class='"+(i<q.length?"on":"")+"'></i>").join("")+"<u><b style='width:"+(q[0].t/q[0].T*100)+"%'></b></u>":"";}}
 function events(){const G=S.G;for(const e of G.ev){
     if(e.k==="shoot"){if(Math.random()<.6)snd("shoot",e.wp);}
@@ -8917,7 +8929,7 @@ function events(){const G=S.G;for(const e of G.ev){
     else if(e.k==="tur")snd("tur");
     else if(e.k==="die"){if(!e.fl)snd(e.u.boss?"bossdie":"die");if(e.u.boss&&!e.fl)banner("GOLIAT FÖLL!","Striden är Herrens – 1 Sam 17:47",0,3000);S.pt.push({x:e.x,y:S.gy,t:0,T:.6,k:"die",u:e.u});if(e.g){S.fl.push({x:e.x,y:S.gy-52,t:0,tx:"+"+e.g});snd("coin");}}
     else if(e.k==="evo"){if(e.s===0){snd("evo");banner(P[e.a].n.toUpperCase(),"Du är nu "+P[e.a].f);botBar();S.bgA=-1;S.sh=.3;}}
-    else if(e.k==="clear"){snd("clear");S.sh=.6;banner("SEGER ÖVER "+E[e.a].n.toUpperCase()+"!","Nästa fiende: "+E[e.a+1].n+" · +"+e.bon+" guld",0,3200);S.fl.push({x:BX[1],y:S.gy-70,t:0,tx:"+"+e.bon});ageLbl();setTimeout(()=>{if(S.mode==="play"&&!S.pause&&S.G&&!S.G.over)music(trk());},1800);}
+    else if(e.k==="clear"){snd("clear");S.sh=.6;banner("SEGER ÖVER "+E[e.a].n.toUpperCase()+"!","Armén går hem (+"+e.bon+" guld) · Nästa fiende: "+E[e.a+1].n,0,3400);S.fl.push({x:BX[1],y:S.gy-70,t:0,tx:"+"+e.bon});ageLbl();setTimeout(()=>{if(S.mode==="play"&&!S.pause&&S.G&&!S.G.over)music(trk());},1800);}
     else if(e.k==="boss"){banner("GOLIAT KOMMER!","1 Sam 17 – jätten från Gat",1,3200);snd("boss");S.sh=.6;}
     else if(e.k==="strike"){S.pt.push({x:e.x,y:S.gy,t:0,T:.45,k:"strike",v:e.v});if(Math.random()<.4)snd("boom");}
     else if(e.k==="boom"){S.pt.push({x:e.x,y:S.gy-20,t:0,T:.4,k:"boom"});snd("boom");S.sh=.25;}
@@ -8986,7 +8998,7 @@ function title(){keep();S.mode="title";S.pause=0;music("meny");ui(0);demo();cons
   o.querySelector("#tkGo").onclick=start;o.querySelector("#tkHow").onclick=how;if(sv)o.querySelector("#tkRs").onclick=resume;fit();}
 function how(){const o=S.$("tkOv");o.className="tkOv on";o.innerHTML="<div class='tkLogo' style='font-size:30px'>SÅ SPELAR DU</div><div class='tkTx'>Din bas står till <b>vänster</b>, fiendens till <b>höger</b>. Riv fiendens bas innan de river din!<br><br>"+
   "🪙 Köp <b>soldater</b> – de går själva mot fienden. Du får guld för varje fiende som faller.<br>🏹 Bygg <b>torn</b> som skyddar basen.<br>🔥 <b>Specialaren</b> laddas om på "+SPCD+" sekunder – spara den till när det är trångt.<br>"+
-  "⭐ När mätaren är full: tryck <b>NÄSTA TID</b>. Du börjar som Sets släkt och går via Noa, Abraham, Mose, Josua, domarna och David till kungarnas tid.<br><br>Åtta fiender i rad: Kains släkt, Nimrod, de fyra kungarna, Egypten, Kanaaneerna, Midjaniterna, Filisteerna (akta dig för Goliat!) och sist Assyrien och Babylon. <b>Ju längre en bas står kvar, desto starkare blir fienden</b> – så vänta inte för länge.</div><button class='tkBig' id='tkOk'>OK</button>";
+  "⭐ När mätaren är full: tryck <b>NÄSTA TID</b>. Du börjar som Sets släkt och går via Noa, Abraham, Mose, Josua, domarna och David till kungarnas tid.<br><br>Åtta fiender i rad: Kains släkt, Nimrod, de fyra kungarna, Egypten, Kanaaneerna, Midjaniterna, Filisteerna (akta dig för Goliat!) och sist Assyrien och Babylon. <b>Varje ny fiende kommer med en förtrupp och anfaller hårt i början</b> – håll emot, sen tröttnar de. När en bas faller går din armé hem (du får guld tillbaka) och nästa tid låses upp.</div><button class='tkBig' id='tkOk'>OK</button>";
   o.querySelector("#tkOk").onclick=title;}
 const SVK="vjb_tk_save";
 function keep(){try{const G=S.G;if(S.mode==="play"&&G&&!G.over)st.set(SVK,{v:1,at:Date.now(),a:G.S[0].a,e:G.S[1].a,t:G.t,diff:G.diff,g:L.save(G)});}catch(e){}}
