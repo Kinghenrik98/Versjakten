@@ -602,8 +602,8 @@ Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnam
 - Priset på knapparna är svart när man har råd och rött när det är för dyrt (`.tkb.poor`, Henrik 2026-12-17); grå knapp = kön full / tornen fulla.
 - Lokalt: rekord (snabbaste seger per svårighet) `vjb_tk_rec`, svårighet `vjb_tk_diff`, ljud av `vjb_tk_mute`.
 - Ljud (2026-12-17 kväll, allt syntat med Web Audio i `snd(k,x)`, volym per ljud i `VOL`): svärdsklang/trästöt efter vapen, pilbåge/slunga, Goliat ryter (`roar`) och faller med jubel,
-  horn-fanfarer (`horn`), jubel (`cheer`), eget ljud per specialare. Musik (`music`): spelar `ljud/tk_musik.mp3` (i roten, loop) om filen finns, annars en enkel syntad slinga
-  (`muTick`, D hijaz + handtrumma). Nivåerna mätta med OfflineAudioContext – **ingen har lyssnat på ljuden än**. Henrik tänker göra musiken i Suno.
+  horn-fanfarer (`horn`), jubel (`cheer`), eget ljud per specialare. Musik (`music(spår)`, `MUF`, filer i `ljud/` i roten, loop): `tk_meny.mp3` på startskärmen (Henriks Suno-låt, inlagd 2026-12-17, 3:28, 112 kbps, -16 LUFS),
+  `tk_musik.mp3` under matchen (saknas än → syntad slinga `muTick`, D hijaz + handtrumma), `tk_slut.mp3` från Filisteerna (saknas än → samma som matchen). Tyst vid paus, slut och när appen ligger i bakgrunden. Nivåerna mätta med OfflineAudioContext – **ingen har lyssnat på ljuden än**. Henrik tänker göra musiken i Suno.
 - All grafik ritas i canvas (`fig`, `mount`, `head`, `weapon`, `drawBase`, `drawBg`) – inga bilder. Startskärmen visar en låtsasmatch i bakgrunden.
 - Idéer: musik, topplista (kräver SQL), två spelare, fler bossar (Farao, Sanherib), namnförslag: Tidernas krig / Släkternas krig / Från Set till Babylon.
 

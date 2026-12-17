@@ -4038,7 +4038,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261217174100";
+const APP_VER="20261217174551";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -8681,7 +8681,7 @@ function snd(k,x){if(MUTE)return;try{ac();const R=Math.random(),vk=k==="sp"?"sp"
     else{[523,659,784,1047].forEach((f,i)=>{tone(f,f,2,"sine",.045,i*.05);tone(f*1.003,f*1.003,2,"sine",.03,i*.05);});noise(1.8,.05,"highpass",5000,7000,1,0,.6);}}
   }catch(e){}CUR=null;}
 /* musik: ljud/tk_musik.mp3 om den finns, annars en enkel slinga (D hijaz, handtrumma) */
-const MU={on:0,iv:0,nx:0,i:0,el:null,file:0};
+const MU={on:0,iv:0,nx:0,i:0,el:{},ok:{},want:null,cur:null,last:null};
 const SCL=[146.83,155.56,185,196,220,233.08,261.63,293.66,311.13,369.99,392],
  MEL=[0,-1,3,4,5,4,3,-1,4,5,7,5,4,3,2,-1,0,-1,3,4,5,7,8,7,5,4,3,2,3,-1,0,-1,7,-1,8,7,5,4,5,-1,7,8,10,8,7,5,4,-1,3,4,5,4,3,2,0,-1,2,3,2,0,-1,-1,0,-1],DRM="D..T.DT.D.DT.T.T";
 function muTick(){if(!AC||!MU.on)return;const now=AC.currentTime;if(MU.nx<now)MU.nx=now+.05;while(MU.nx<now+.35){const i=MU.i++,t=MU.nx,m=MEL[i%MEL.length],d=DRM[i%16];
@@ -8689,11 +8689,17 @@ function muTick(){if(!AC||!MU.on)return;const now=AC.currentTime;if(MU.nx<now)MU
     if(i%8===0)tone(i%32<16?73.42:(i%32<24?98:110),i%32<16?73.42:(i%32<24?98:110),1.5,"triangle",.07,0,MM,t);
     if(d==="D")tone(120,55,.16,"sine",.16,0,MM,t);else if(d==="T")noise(.045,.035,"bandpass",2400,2400,2,0,0,MM,t);
     MU.nx+=.19;}}
-function music(on){try{if(on&&!MUTE){ac();if(MU.on)return;MU.on=1;
-      if(!MU.el){MU.el=new Audio();MU.el.loop=true;MU.el.volume=.4;MU.el.addEventListener("canplaythrough",()=>{MU.file=1;if(MU.on){clearInterval(MU.iv);MU.iv=0;MU.el.play().catch(()=>{});}},{once:true});
-        MU.el.src=(typeof siteBase==="function"?siteBase():"")+"ljud/tk_musik.mp3";}
-      if(MU.file)MU.el.play().catch(()=>{});else{MU.nx=0;MU.iv=setInterval(muTick,90);muTick();}}
-    else{MU.on=0;clearInterval(MU.iv);MU.iv=0;if(MU.el)MU.el.pause();}}catch(e){}}
+// spår: meny (startskärmen), strid (matchen), slut (från Filisteerna). Saknas filen: meny tyst, strid = syntad slinga, slut = strid.
+const MUF={meny:"tk_meny.mp3",strid:"tk_musik.mp3",slut:"tk_slut.mp3"};
+function muEl(k){if(!MU.el[k]){const a=new Audio();a.loop=true;a.preload="auto";a.volume=k==="meny"?.5:.4;
+    a.addEventListener("canplaythrough",()=>{MU.ok[k]=1;if(MU.want)muApply();},{once:true});a.addEventListener("error",()=>{MU.ok[k]=-1;},{once:true});
+    a.src=(typeof siteBase==="function"?siteBase():"")+"ljud/"+MUF[k];MU.el[k]=a;}return MU.el[k];}
+function muApply(){const k=MU.want;let use=null;if(k&&!MUTE){muEl(k);if(MU.ok[k]===1)use=k;else if(k==="slut"){muEl("strid");if(MU.ok.strid===1)use="strid";}if(!use&&k!=="meny")use="synt";}
+  if(use===MU.cur)return;for(const x in MU.el)if(x!==use)MU.el[x].pause();clearInterval(MU.iv);MU.iv=0;MU.on=0;const prev=MU.cur;MU.cur=use;if(!use)return;
+  if(use==="synt"){ac();MU.on=1;MU.nx=0;MU.iv=setInterval(muTick,90);muTick();}
+  else{const a=MU.el[use];if(MU.last!==use)try{a.currentTime=0;}catch(e){}MU.last=use;a.play().catch(()=>{MU.cur=null;});}}
+function music(k){MU.want=k||null;try{muApply();}catch(e){}}
+function trk(){return S.mode==="play"?(S.G&&S.G.S[1].a>=6?"slut":"strid"):"meny";}
 
 /* ---------- skärm ---------- */
 const st=typeof store!=="undefined"?store:{get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -8731,11 +8737,11 @@ function build(){if(el)return;const s=h("style");s.textContent=CSS;document.head
   const $=id=>el.querySelector("#"+id);S.$=$;
   $("tkX").onclick=()=>{if(S.mode==="play"&&!S.G.over)pause(1);else close();};
   $("tkPa").onclick=()=>{if(S.mode==="play"&&!S.G.over)pause(!S.pause);};
-  $("tkMu").onclick=()=>{MUTE=MUTE?0:1;st.set("vjb_tk_mute",MUTE);$("tkMu").textContent=MUTE?"🔇":"🔊";music(!MUTE&&S.mode==="play"&&!S.pause&&!S.G.over);};
+  $("tkMu").onclick=()=>{MUTE=MUTE?0:1;st.set("vjb_tk_mute",MUTE);$("tkMu").textContent=MUTE?"🔇":"🔊";music(MUTE||S.pause||(S.G&&S.G.over&&S.mode==="play")?null:trk());};
   $("tkSpd").onclick=()=>{S.spd=S.spd===1?2:1;$("tkSpd").textContent=S.spd+"x";};
   $("tkMu").textContent=MUTE?"🔇":"🔊";
   addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,250));
-  document.addEventListener("visibilitychange",()=>{if(document.hidden&&S&&S.mode==="play"&&!S.G.over&&el.classList.contains("on"))pause(1);});}
+  document.addEventListener("visibilitychange",()=>{if(!S||!el.classList.contains("on"))return;if(document.hidden){if(S.mode==="play"&&!S.G.over)pause(1);else music(null);}else if(S.mode==="title")music("meny");});}
 function fit(){if(!el||!el.classList.contains("on"))return;const vw=innerWidth,vh=innerHeight,rot=vw<vh,w=rot?vh:vw,hh=rot?vw:vh,sg=S.stg;
   sg.style.width=w+"px";sg.style.height=hh+"px";sg.style.transform=rot?"translate("+vw+"px,0) rotate(90deg)":"none";S.rot=rot;
   const dpr=Math.min(2,window.devicePixelRatio||1);S.cv.width=Math.round(w*dpr);S.cv.height=Math.round(hh*dpr);S.k=S.cv.width/W;S.H=S.cv.height/S.k;
@@ -8769,7 +8775,7 @@ function events(){const G=S.G;for(const e of G.ev){
     else if(e.k==="tur")snd("tur");
     else if(e.k==="die"){if(!e.fl)snd(e.u.boss?"bossdie":"die");if(e.u.boss&&!e.fl)banner("GOLIAT FÖLL!","Striden är Herrens – 1 Sam 17:47",0,3000);S.pt.push({x:e.x,y:S.gy,t:0,T:.6,k:"die",u:e.u});if(e.g){S.fl.push({x:e.x,y:S.gy-52,t:0,tx:"+"+e.g});snd("coin");}}
     else if(e.k==="evo"){if(e.s===0){snd("evo");banner(P[e.a].n.toUpperCase(),"Du är nu "+P[e.a].f);botBar();S.bgA=-1;S.sh=.3;}}
-    else if(e.k==="clear"){snd("clear");S.sh=.6;banner("SEGER ÖVER "+E[e.a].n.toUpperCase()+"!","Nästa fiende: "+E[e.a+1].n+" · +"+e.bon+" guld",0,3200);S.fl.push({x:BX[1],y:S.gy-70,t:0,tx:"+"+e.bon});ageLbl();}
+    else if(e.k==="clear"){snd("clear");S.sh=.6;banner("SEGER ÖVER "+E[e.a].n.toUpperCase()+"!","Nästa fiende: "+E[e.a+1].n+" · +"+e.bon+" guld",0,3200);S.fl.push({x:BX[1],y:S.gy-70,t:0,tx:"+"+e.bon});ageLbl();setTimeout(()=>{if(S.mode==="play"&&!S.pause&&S.G&&!S.G.over)music(trk());},1800);}
     else if(e.k==="boss"){banner("GOLIAT KOMMER!","1 Sam 17 – jätten från Gat",1,3200);snd("boss");S.sh=.6;}
     else if(e.k==="strike"){S.pt.push({x:e.x,y:S.gy,t:0,T:.45,k:"strike",v:e.v});if(Math.random()<.4)snd("boom");}
     else if(e.k==="boom"){S.pt.push({x:e.x,y:S.gy-20,t:0,T:.4,k:"boom"});snd("boom");S.sh=.25;}
@@ -8826,7 +8832,7 @@ function demoAI(){const G=S.G,p=G.S[0];p.gold+=9*CO[p.a]*1.1*(1/60);if(Math.rand
 function demo(){S.demoA=Math.floor(Math.random()*8);S.G=newGame("med");const a=S.demoA;S.G.S.forEach(s=>{s.a=a;s.mhp=s.hp=BHP[a];s.gold=cost(a,2)*2;});S.G.ai.ta=30;S.bgA=-1;}
 function wake(on){try{if(on&&!S.wl&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>S.wl=l).catch(()=>{});else if(!on&&S.wl){S.wl.release();S.wl=null;}}catch(e){}}
 function ui(on){["tkTop","tkBot","tkQ"].forEach(i=>S.$(i).style.display=on?"":"none");}
-function title(){music(0);S.mode="title";S.pause=0;ui(0);demo();const o=S.$("tkOv"),rec=st.get("vjb_tk_rec")||{};o.className="tkOv on ti";
+function title(){S.mode="title";S.pause=0;music("meny");ui(0);demo();const o=S.$("tkOv"),rec=st.get("vjb_tk_rec")||{};o.className="tkOv on ti";
   const recT=Object.keys(DIFF).filter(d=>rec[d]).map(d=>DIFF[d].n+" "+fmt(rec[d])).join(" · ");
   o.innerHTML="<button class='tkib tkX' id='tkTX' aria-label='Stäng'>✕</button><span class='tkRot'>↺ Vrid mobilen på sidan</span>"+
    "<div class='tkLogo'>"+NAME.toUpperCase()+"<small>FRÅN SET TILL BABYLON</small></div>"+
@@ -8839,17 +8845,17 @@ function how(){const o=S.$("tkOv");o.className="tkOv on";o.innerHTML="<div class
   "🪙 Köp <b>soldater</b> – de går själva mot fienden. Du får guld för varje fiende som faller.<br>🏹 Bygg <b>torn</b> som skyddar basen.<br>🔥 <b>Specialaren</b> laddas om på "+SPCD+" sekunder – spara den till när det är trångt.<br>"+
   "⭐ När mätaren är full: tryck <b>NÄSTA TID</b>. Du börjar som Sets släkt och går via Noa, Abraham, Mose, Josua, domarna och David till kungarnas tid.<br><br>Åtta fiender i rad: Kains släkt, Nimrod, de fyra kungarna, Egypten, Kanaaneerna, Midjaniterna, Filisteerna (akta dig för Goliat!) och sist Assyrien och Babylon. <b>Ju längre en bas står kvar, desto starkare blir fienden</b> – så vänta inte för länge.</div><button class='tkBig' id='tkOk'>OK</button>";
   o.querySelector("#tkOk").onclick=title;}
-function start(){S.G=newGame(S.diff);S.mode="play";S.pause=0;S.spd=1;S.$("tkSpd").textContent="1x";S.fl=[];S.pt=[];ui(1);S.$("tkOv").className="tkOv";botBar();fit();wake(1);snd("evo");music(1);
+function start(){S.G=newGame(S.diff);S.mode="play";S.pause=0;S.spd=1;S.$("tkSpd").textContent="1x";S.fl=[];S.pt=[];ui(1);S.$("tkOv").className="tkOv";botBar();fit();wake(1);snd("evo");music("strid");
   banner("URTIDEN","Sets släkt mot Kains släkt");}
-function pause(on){S.pause=on?1:0;music(!on);const o=S.$("tkOv");S.$("tkBan").classList.remove("on");if(!on){o.className="tkOv";return;}o.className="tkOv on";o.innerHTML="<div class='tkLogo' style='font-size:36px'>PAUS</div><button class='tkBig' id='tkRe'>▶ FORTSÄTT</button><button class='tkBig gr' id='tkQu'>Avsluta matchen</button>";
+function pause(on){S.pause=on?1:0;music(on?null:trk());const o=S.$("tkOv");S.$("tkBan").classList.remove("on");if(!on){o.className="tkOv";return;}o.className="tkOv on";o.innerHTML="<div class='tkLogo' style='font-size:36px'>PAUS</div><button class='tkBig' id='tkRe'>▶ FORTSÄTT</button><button class='tkBig gr' id='tkQu'>Avsluta matchen</button>";
   o.querySelector("#tkRe").onclick=()=>pause(0);o.querySelector("#tkQu").onclick=title;}
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-function finish(w){const G=S.G,win=w===1;music(0);snd(win?"win":"lose");wake(0);let nr=0;if(win){const rec=st.get("vjb_tk_rec")||{};if(!rec[G.diff]||G.t<rec[G.diff]){rec[G.diff]=G.t;st.set("vjb_tk_rec",rec);nr=1;}}
+function finish(w){const G=S.G,win=w===1;music(null);snd(win?"win":"lose");wake(0);let nr=0;if(win){const rec=st.get("vjb_tk_rec")||{};if(!rec[G.diff]||G.t<rec[G.diff]){rec[G.diff]=G.t;st.set("vjb_tk_rec",rec);nr=1;}}
   setTimeout(()=>{if(S.G!==G)return;const o=S.$("tkOv");o.className="tkOv on";o.innerHTML="<div class='tkEnd "+(win?"w":"l")+"'>"+(win?"SEGER!":"NEDERLAG")+"</div>"+
    "<div class='tkTx'>"+(win?"Du rev fiendens bas i <b>"+P[G.S[0].a].n.toLowerCase()+"</b>.":"Din bas föll mot <b>"+E[G.S[1].a].n+"</b>.")+"<br>⏱ Tid <b>"+fmt(G.t)+"</b> · "+DIFF[G.diff].n+" · ⚔️ Besegrade <b>"+G.st.k+"</b> · Förlorade <b>"+G.st.l+"</b>"+(nr?"<br>🏆 <b>Nytt rekord!</b>":"")+"</div>"+
    "<button class='tkBig' id='tkAg'>↻ SPELA IGEN</button><button class='tkBig gr' id='tkMe'>Till menyn</button>";o.querySelector("#tkAg").onclick=start;o.querySelector("#tkMe").onclick=title;},1300);}
 function open(){build();el.classList.add("on");document.body.classList.add("drawing");title();fit();S.last=0;if(!S.raf)S.raf=requestAnimationFrame(loop);}
-function close(){if(!el)return;el.classList.remove("on");document.body.classList.remove("drawing");wake(0);music(0);S.G=null;S.mode="title";}
+function close(){if(!el)return;el.classList.remove("on");document.body.classList.remove("drawing");wake(0);S.G=null;S.mode="title";music(null);}
 window.tkOpen=open;window.TK={L,get S(){return S;},start,title,finish,snd,_au:{tick:muTick,MU,reset(){AC=null;lastHit=-1;}}};
 })();
 
