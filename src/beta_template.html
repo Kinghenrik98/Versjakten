@@ -919,6 +919,19 @@ body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
 #gamesBody .skcard,#gamesBody .btn{margin-top:9px}
 .skcard.g5p{display:flex;gap:12px;align-items:center}.g5pic{flex:none;width:92px;line-height:0}.g5pic svg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}.g5tx{flex:1;min-width:0}
 #homeAv{position:relative}#homeAv.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e0533d;border:2px solid var(--bg)}
+/* 🎙️ Röstsamtal i rummen (2026-12-17) */
+#vcPill{position:fixed;left:58px;top:calc(env(safe-area-inset-top) + 8px);z-index:76;height:40px;min-width:44px;padding:0 9px;border-radius:20px;border:1px solid var(--line);background:var(--cell);color:var(--text);display:none;align-items:center;gap:4px;font-family:var(--sans);font-size:13px;font-weight:700}
+#vcPill.show{display:flex}#vcPill .vi{font-size:17px;line-height:1}#vcPill .vt{font-size:11px;color:var(--muted)}
+#vcPill.on{background:#1f9d55;border-color:#1f9d55;color:#fff}#vcPill.on.mute{background:#7a4a1c;border-color:#7a4a1c}
+#vcPill.ring{border-color:#1f9d55;color:#1f9d55;animation:vcpulse 1.4s ease-in-out infinite}#vcPill.wait{opacity:.7}
+@keyframes vcpulse{0%,100%{box-shadow:0 0 0 0 rgba(31,157,85,.55)}50%{box-shadow:0 0 0 7px rgba(31,157,85,0)}}
+#vcHint{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 56px);z-index:77;max-width:min(300px,calc(100vw - 24px));background:#1f9d55;color:#fff;font-family:var(--sans);font-size:13.5px;font-weight:700;line-height:1.3;padding:9px 12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#vcHint::before{content:"";position:absolute;left:60px;top:-6px;border:7px solid transparent;border-top:0;border-bottom-color:#1f9d55}
+#vcSheet{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#vcSheet .vcbox{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:9px;font-family:var(--sans)}
+#vcSheet .vch{display:flex;align-items:center;justify-content:space-between;font-size:17px}#vcSheet .dx{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:16px}
+#vcSheet .vcr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--cell);font-size:15px;font-weight:600}#vcSheet .vcr i{font-style:normal;font-weight:500;font-size:13px;opacity:.85}
+#vcSheet .btn{margin-top:0}#vcSheet .vcn{font-size:12.5px;text-align:center}#vcSheet .vcw{color:#e9a23b;font-weight:600}#vcSheet .vcbye{background:#c0392b;border-color:#c0392b;color:#fff}
 /* 🗣️ Med andra ord (2026-12-17) */
 #maoScr{position:fixed;inset:0;z-index:72;background:var(--bg);display:none;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 18px);overflow:auto}
 #maoScr.on{display:flex}#maoScr>*{flex:none}
@@ -1560,6 +1573,7 @@ function bkHandle(){
   const add=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>{if(bkShown(el))L.push({el,fn,z:parseInt(getComputedStyle(el).zIndex)||0});});
   add("#invGate,#appIntro,#duelCount.on",()=>true);
   add(".bpk",el=>{const x=el.querySelector("#bpkX");if(x)x.click();else el.remove();return true;});
+  add("#vcSheet",el=>{vcSheet(false);return true;});
   add(".modal.on",el=>{const x=el.querySelector("[data-close]");if(x)x.click();else el.classList.remove("on");return true;});
   add("#avScr,#dgScr.on,#lekScr.on,#drawScr.on,#ezScr.on,#maoScr.on,#tkScr.on",el=>{const x=el.querySelector(".dhead .dx");if(x){x.click();return true;}return false;});
   L.sort((a,b)=>b.z-a.z);
@@ -8377,6 +8391,127 @@ function renderGames(){if(!NEW5||!ME)return;const B=$("gamesBody"),f=G5F,L=g5Lis
   B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>g5Go(all.find(g=>g.id===b.dataset.g)));}
 if(NEW5){const hb=document.querySelector("#s-stats header .iconbtn");if(hb){hb.textContent="←";hb.classList.remove("ghost");hb.dataset.go="home";hb.setAttribute("aria-label","Tillbaka");}
   const av=$("homeAv");av.style.cssText="";av.setAttribute("aria-label","Profil och inställningar");}
+
+/* ===== 🎙️ Röstsamtal i rummen (2026-12-17, rost.sql) =====
+   Rita & gissa live, Femkampen live och Med andra ord (alla har egen mobil). Ljudet går direkt mellan mobilerna (WebRTC),
+   uppkopplingen förmedlas av voice_sync (pollas). Den med lägst profil-id ringer upp (offer), den andra svarar.
+   Utan rost.sql syns ingen knapp (VC.off). Ingen TURN-server: på vissa nät går det inte att koppla upp (lägg en i VC_ICE). */
+const NEWVOICE=true;
+const VC_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},{urls:"stun:stun.cloudflare.com:3478"}];
+const VC={room:null,on:false,off:false,joining:false,peers:[],pcs:{},since:0,out:[],mic:null,muted:false,busy:false,first:true,last:0,q:Promise.resolve(),seen:{},req:{},retry:{},gone:{},known:0,wl:null};
+function vcRoom(){if(!NEWVOICE||!ME||TVMODE||VC.off)return null;
+  if(DRAW&&DRAW.code)return "r:"+DRAW.code;
+  if(LEK&&LEK.code&&LEK.s&&(LEK.s.game==="fem"||LEK.s.game==="mao")&&!lkTvPhone())return "l:"+LEK.code;
+  return null;}
+function vcOk(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.RTCPeerConnection);}
+function vcSend(id,d){VC.out.push({to:id,d});VC.last=0;}
+function vcConn(P){const s=P.pc.connectionState||P.pc.iceConnectionState;return s==="connected"||s==="completed";}
+function vcPending(){if(VC.out.length)return true;for(const id of VC.peers){const P=VC.pcs[id];if(!P||!vcConn(P))return true;}return false;}
+function vcTick(){const r=vcRoom();
+  if(VC.room!==r){if(VC.on||VC.joining)vcLeave(true);VC.room=r;VC.peers=[];VC.last=0;VC.known=0;vcUI();if(r)setTimeout(vcHint,1200);}
+  if(!r)return;
+  const every=VC.on?(vcPending()?600:1300):5000;
+  if(Date.now()-VC.last>=every)vcSync();
+  if(VC.on)vcCheck();}
+async function vcSync(){if(VC.busy||!VC.room||document.hidden&&!VC.on)return;VC.busy=true;VC.last=Date.now();
+  const room=VC.room,on=VC.on,out=on?VC.out.splice(0,20):[];
+  try{const r=await rpc("voice_sync",{p_code:ME.code,p_room:room,p_since:VC.since,p_join:on,p_out:out});
+    if(VC.room!==room)return;
+    VC.peers=((r&&r.peers)||[]).filter(id=>id!==ME.id);
+    if(on&&VC.on){const ms=(r&&r.msgs)||[];ms.forEach(m=>{if(m.id>VC.since)VC.since=m.id;});
+      if(VC.first){VC.first=false;const nw=Date.now();VC.peers.forEach(id=>{if(ME.id>id){VC.req[id]=nw;VC.seen[id]=nw;vcSend(id,{t:"r"});}});} // gamla meddelanden från ett tidigare samtal kastas; be de som ska ringa upp mig att göra det direkt
+      else ms.forEach(m=>{VC.q=VC.q.then(()=>vcMsg(m.f,m.d||{})).catch(()=>{});});
+      vcPeers();}
+    else if(!on&&VC.peers.length&&!VC.known){VC.known=1;vcHint(true);}
+    if(!VC.peers.length)VC.known=0;
+    vcUI();
+  }catch(e){const m=String(e&&e.message||"");
+    if(/voice_sync|function|schema cache|Fel 404/i.test(m)){VC.off=true;if(VC.on)vcLeave(true);VC.room=null;vcUI();}
+    else if(/fullt/i.test(m)){toast("Samtalet är fullt (max 9)",3000);vcLeave(true);}
+    else if(on&&out.length)VC.out=out.concat(VC.out);
+  }finally{VC.busy=false;}}
+function vcPeers(){const now=Date.now();
+  for(const id of VC.peers){delete VC.gone[id];if(VC.pcs[id])continue;
+    if(ME.id<id){if(now-(VC.retry[id]||0)>3000)vcOffer(id);}
+    else{if(!VC.seen[id])VC.seen[id]=now;if(now-VC.seen[id]>5000&&now-(VC.req[id]||0)>6000){VC.req[id]=now;vcSend(id,{t:"r"});}}}
+  for(const id in VC.pcs){if(VC.peers.includes(id))continue;if(!VC.gone[id])VC.gone[id]=now;if(!vcConn(VC.pcs[id])||now-VC.gone[id]>12000)vcDrop(id);}
+  for(const id in VC.seen)if(!VC.peers.includes(id))delete VC.seen[id];}
+function vcCheck(){const now=Date.now();for(const id in VC.pcs){const P=VC.pcs[id],s=P.pc.connectionState;
+  if(s==="failed"||s==="closed"||(!vcConn(P)&&s!=="disconnected"&&now-P.t0>18000)||(s==="disconnected"&&now-(P.dt||now)>8000)){vcDrop(id);VC.retry[id]=now;P.bad=1;VC.bad=(VC.bad||0)+1;}}}
+function vcDrop(id){const P=VC.pcs[id];if(!P)return;delete VC.pcs[id];delete VC.gone[id];delete VC.seen[id];
+  try{P.pc.ontrack=P.pc.onicecandidate=P.pc.onconnectionstatechange=null;P.pc.close();}catch(e){}
+  if(P.au){try{P.au.srcObject=null;P.au.remove();}catch(e){}}vcUI();}
+function vcMk(id,k){const pc=new RTCPeerConnection({iceServers:VC_ICE}),P={pc,id,k,t0:Date.now(),cq:[],sent:false,rd:false,au:null};VC.pcs[id]=P;
+  if(VC.mic)VC.mic.getTracks().forEach(t=>pc.addTrack(t,VC.mic));
+  pc.ontrack=e=>vcAudio(P,(e.streams&&e.streams[0])||new MediaStream([e.track]));
+  pc.onicecandidate=e=>{if(e.candidate&&P.sent&&VC.pcs[id]===P)vcSend(id,{t:"c",k:P.k,c:e.candidate.toJSON()});};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==="disconnected")P.dt=Date.now();if(pc.connectionState==="connected"){VC.bad=0;}vcUI();};
+  return P;}
+function vcGather(pc){return new Promise(res=>{if(pc.iceGatheringState==="complete")return res();
+  const h=()=>{if(pc.iceGatheringState==="complete"){pc.removeEventListener("icegatheringstatechange",h);res();}};
+  pc.addEventListener("icegatheringstatechange",h);setTimeout(res,1500);});}
+async function vcOffer(id){const P=vcMk(id,Math.random().toString(36).slice(2,10));VC.retry[id]=Date.now();
+  try{await P.pc.setLocalDescription(await P.pc.createOffer({offerToReceiveAudio:true}));await vcGather(P.pc);
+    if(VC.pcs[id]!==P)return;vcSend(id,{t:"o",k:P.k,sdp:P.pc.localDescription.sdp});P.sent=true;}catch(e){vcDrop(id);}}
+async function vcFlush(P){const q=P.cq;P.cq=[];for(const c of q){try{await P.pc.addIceCandidate(c);}catch(e){}}}
+async function vcMsg(f,d){if(!VC.on)return;let P=VC.pcs[f];
+  if(d.t==="o"){if(ME.id<f)return;if(P)vcDrop(f);P=vcMk(f,d.k);
+    try{await P.pc.setRemoteDescription({type:"offer",sdp:d.sdp});P.rd=true;await P.pc.setLocalDescription(await P.pc.createAnswer());await vcGather(P.pc);
+      if(VC.pcs[f]!==P)return;vcSend(f,{t:"a",k:P.k,sdp:P.pc.localDescription.sdp});P.sent=true;await vcFlush(P);}catch(e){vcDrop(f);}}
+  else if(d.t==="a"){if(P&&P.k===d.k&&P.pc.signalingState==="have-local-offer"){try{await P.pc.setRemoteDescription({type:"answer",sdp:d.sdp});P.rd=true;await vcFlush(P);}catch(e){vcDrop(f);}}}
+  else if(d.t==="c"){if(P&&P.k===d.k&&d.c){if(P.rd){try{await P.pc.addIceCandidate(d.c);}catch(e){}}else P.cq.push(d.c);}}
+  else if(d.t==="r"){if(ME.id<f&&(!P||Date.now()-P.t0>6000)){if(P)vcDrop(f);VC.retry[f]=0;}}
+  else if(d.t==="bye"){vcDrop(f);}}
+function vcAudio(P,stream){if(!P.au){const a=document.createElement("audio");a.autoplay=true;a.playsInline=true;a.setAttribute("playsinline","");a.style.display="none";document.body.appendChild(a);P.au=a;}
+  P.au.srcObject=stream;const p=P.au.play();if(p&&p.catch)p.catch(()=>{VC.tap=true;});}
+document.addEventListener("pointerdown",()=>{if(!VC.tap)return;VC.tap=false;for(const id in VC.pcs){const a=VC.pcs[id].au;if(a){const p=a.play();if(p&&p.catch)p.catch(()=>{});}}},true);
+async function vcWake(){try{if(navigator.wakeLock&&!VC.wl&&VC.on&&document.visibilityState==="visible"){VC.wl=await navigator.wakeLock.request("screen");VC.wl.addEventListener("release",()=>{VC.wl=null;});}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&VC.on){vcWake();VC.last=0;}});
+async function vcJoin(){if(VC.on||VC.joining||!VC.room)return;
+  if(!vcOk()){toast("Röstsamtal funkar inte i den här webbläsaren – öppna Versjakten från hemskärmen eller i Chrome/Safari",5000);return;}
+  VC.joining=true;vcUI();const room=VC.room;let mic=null;
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});}
+  catch(e){VC.joining=false;vcUI();toast(/NotAllowed|Permission|Security/i.test((e&&e.name)+" "+(e&&e.message))?"Mikrofonen är blockerad – tillåt mikrofon för Versjakten och tryck igen":"Hittar ingen mikrofon på den här enheten",5000);return;}
+  VC.joining=false;if(VC.room!==room){mic.getTracks().forEach(t=>t.stop());vcUI();return;}
+  Object.assign(VC,{mic,on:true,first:true,since:0,out:[],pcs:{},seen:{},req:{},retry:{},gone:{},muted:false,last:0,bad:0,q:Promise.resolve()});
+  store.set("vjb_vc_hint",9);vcHintOff();vcWake();vcUI();toast(VC.peers.length?"🎙️ Du är med i samtalet":"🎙️ Samtalet är igång – de andra trycker på 🎙️ för att gå med",3200);}
+function vcLeave(silent){const room=VC.room,was=VC.on;
+  for(const id in VC.pcs)vcDrop(id);
+  if(VC.mic){try{VC.mic.getTracks().forEach(t=>t.stop());}catch(e){}}
+  if(VC.wl){try{VC.wl.release();}catch(e){}VC.wl=null;}
+  Object.assign(VC,{on:false,joining:false,mic:null,out:[],pcs:{},muted:false,last:0});
+  if(was&&room&&ME)rpc("voice_sync",{p_code:ME.code,p_room:room,p_leave:true}).catch(()=>{});
+  vcSheet(false);vcUI();if(was&&!silent)toast("Du lämnade samtalet");}
+function vcMute(m){VC.muted=m;if(VC.mic)VC.mic.getAudioTracks().forEach(t=>{t.enabled=!m;});vcUI();}
+function vcEl(){let b=$("vcPill");if(!b){b=document.createElement("button");b.id="vcPill";b.setAttribute("aria-label","Röstsamtal");document.body.appendChild(b);
+  b.onclick=()=>{vcHintOff();if(VC.joining)return;if(VC.on)vcSheet(true);else vcJoin();};}return b;}
+function vcUI(){const b=vcEl(),r=VC.room;b.classList.toggle("show",!!r);if(!r){vcHintOff();return;}
+  const n=VC.peers.length,conn=VC.peers.filter(id=>VC.pcs[id]&&vcConn(VC.pcs[id])).length;
+  b.className="show"+(VC.on?" on":n?" ring":"")+(VC.on&&VC.muted?" mute":"")+(VC.joining?" wait":"");
+  b.innerHTML=VC.joining?"<span class='vi'>⏳</span>":VC.on?"<span class='vi'>"+(VC.muted?"🔇":"🎙️")+"</span><span class='vn'>"+(conn+1)+"</span>":
+    "<span class='vi'>"+(n?"📞":"🎙️")+"</span>"+(n?"<span class='vn'>"+n+"</span>":"");
+  if($("vcSheet"))vcSheetDraw();}
+function vcHint(others){if(!VC.room||VC.on||VC.joining)return;const n=+(store.get("vjb_vc_hint")||0);
+  if(!others&&n>=4)return;if(!others)store.set("vjb_vc_hint",n+1);vcHintOff();
+  const h=document.createElement("div");h.id="vcHint";
+  h.textContent=others?"📞 "+VC.peers.slice(0,2).map(id=>nlFirst(pName(id))).join(" och ")+(VC.peers.length>2?" m.fl.":"")+(VC.peers.length>1?" pratar":" är i samtalet")+" – tryck för att gå med":"🎙️ Nytt! Tryck här så hör ni varandra – som ett gruppsamtal";
+  h.onclick=()=>{vcHintOff();vcJoin();};document.body.appendChild(h);VC.hT=setTimeout(vcHintOff,others?8000:6500);}
+function vcHintOff(){clearTimeout(VC.hT);if($("vcHint"))$("vcHint").remove();}
+function vcSheet(on){if($("vcSheet"))$("vcSheet").remove();if(!on||!VC.on)return;
+  const m=document.createElement("div");m.id="vcSheet";m.innerHTML="<div class='vcbox' id='vcBox'></div>";document.body.appendChild(m);
+  m.onclick=e=>{if(e.target===m)vcSheet(false);};vcSheetDraw();}
+function vcSheetDraw(){const B=$("vcBox");if(!B)return;if(!VC.on){vcSheet(false);return;}const now=Date.now();
+  const rows=["<div class='vcr'><span>"+esc(ME.emoji||"🙂")+" Du</span><i>"+(VC.muted?"🔇 mikrofonen av":"🎙️ hörs")+"</i></div>"].concat(VC.peers.map(id=>{const P=VC.pcs[id],ok=P&&vcConn(P);
+    return "<div class='vcr'><span>"+esc((PROFILES[id]&&PROFILES[id].emoji)||"🙂")+" "+esc(pName(id))+"</span><i>"+(ok?"🟢 ansluten":"⏳ ansluter…")+"</i></div>";}));
+  B.innerHTML="<div class='vch'><b>🎙️ Röstsamtal</b><button class='dx' id='vcX' data-close aria-label='Stäng'>✕</button></div>"+rows.join("")+
+    (VC.peers.length?"":"<div class='mut vcn'>Ingen annan är med än. De andra trycker på 🎙️ uppe till vänster i rummet.</div>")+
+    ((VC.bad||0)>=2?"<div class='vcn vcw'>⚠️ Det går trögt att koppla upp. Prova att byta mellan wifi och mobilnät.</div>":"")+
+    "<button class='btn "+(VC.muted?"":"ghost")+"' id='vcM'>"+(VC.muted?"🎙️ Slå på min mikrofon":"🔇 Stäng av min mikrofon")+"</button>"+
+    "<button class='btn vcbye' id='vcL'>📞 Lämna samtalet</button>"+
+    "<div class='mut vcn'>Ekar det? Använd hörlurar eller sänk volymen. Samtalet bryts om du lämnar rummet.</div>";
+  $("vcX").onclick=()=>vcSheet(false);$("vcM").onclick=()=>vcMute(!VC.muted);$("vcL").onclick=()=>vcLeave();}
+setInterval(vcTick,300);
+window.addEventListener("pagehide",()=>{if(VC.on&&VC.room&&ME){try{fetch(SUPABASE_URL+"/rest/v1/rpc/voice_sync",{method:"POST",headers:hdr(),keepalive:true,body:JSON.stringify({p_code:ME.code,p_room:VC.room,p_leave:true})});}catch(e){}}});
 
 __TK__
 
