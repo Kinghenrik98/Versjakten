@@ -314,12 +314,14 @@ function muTick(){if(!AC||!MU.on)return;const now=AC.currentTime;if(MU.nx<now)MU
     if(i%8===0)tone(i%32<16?73.42:(i%32<24?98:110),i%32<16?73.42:(i%32<24?98:110),1.5,"triangle",.07,0,MM,t);
     if(d==="D")tone(120,55,.16,"sine",.16,0,MM,t);else if(d==="T")noise(.045,.035,"bandpass",2400,2400,2,0,0,MM,t);
     MU.nx+=.19;}}
-// spår: meny (startskärmen), strid (matchen), slut (från Filisteerna). Saknas filen: meny tyst, strid = syntad slinga, slut = strid.
+// spår: meny (startskärmen), strid (matchen), slut (från Filisteerna). Saknas filen: slut = strid, strid = menylåten på lägre volym (annars syntad slinga).
 const MUF={meny:"tk_meny.mp3",strid:"tk_musik.mp3",slut:"tk_slut.mp3"};
 function muEl(k){if(!MU.el[k]){const a=new Audio();a.loop=true;a.preload="auto";a.volume=k==="meny"?.5:.4;
     a.addEventListener("canplaythrough",()=>{MU.ok[k]=1;if(MU.want)muApply();},{once:true});a.addEventListener("error",()=>{MU.ok[k]=-1;},{once:true});
     a.src=(typeof siteBase==="function"?siteBase():"")+"ljud/"+MUF[k];MU.el[k]=a;}return MU.el[k];}
-function muApply(){const k=MU.want;let use=null;if(k&&!MUTE){muEl(k);if(MU.ok[k]===1)use=k;else if(k==="slut"){muEl("strid");if(MU.ok.strid===1)use="strid";}if(!use&&k!=="meny")use="synt";}
+function muApply(){const k=MU.want;let use=null;if(k&&!MUTE){muEl(k);if(MU.ok[k]===1)use=k;else if(k==="slut"){muEl("strid");if(MU.ok.strid===1)use="strid";}
+    if(!use&&k!=="meny"){muEl("meny");use=MU.ok.meny===1?"meny":"synt";} // ingen stridslåt än: menylåten fortsätter, lite lägre
+    if(MU.el[use])MU.el[use].volume=use==="meny"?(k==="meny"?.5:.28):.4;}
   if(use===MU.cur)return;for(const x in MU.el)if(x!==use)MU.el[x].pause();clearInterval(MU.iv);MU.iv=0;MU.on=0;const prev=MU.cur;MU.cur=use;if(!use)return;
   if(use==="synt"){ac();MU.on=1;MU.nx=0;MU.iv=setInterval(muTick,90);muTick();}
   else{const a=MU.el[use];if(MU.last!==use)try{a.currentTime=0;}catch(e){}MU.last=use;a.play().catch(()=>{if(MU.cur===use)MU.cur=null;});}}
