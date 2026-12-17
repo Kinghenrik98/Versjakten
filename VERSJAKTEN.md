@@ -589,7 +589,7 @@ Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnam
 - Liggande läge: appen är låst i stående (manifestet), så scenen `#tkSt` vrids 90° med CSS när skärmen är stående (`fit()`), man vrider bara mobilen
   (toppen åt vänster). Vrider telefonen själv till liggande används det som det är. Android-bakåt: `#tkScr.on` i `bkHandle` (✕ = paus under match).
 - Spelet: din bas till vänster, fiendens till höger, en bana (840 enheter bred, ingen scroll). Köp 3 sorters soldater per tid (närstrid, avstånd, tung),
-  torn (2 platser, byter ut äldsta), specialare (55 s omladdning), ⭐ NÄSTA TID när XP-mätaren är full.
+  torn (2 platser, byter ut äldsta), specialare (70 s omladdning), ⭐ NÄSTA TID när XP-mätaren är full.
 - **Kampanj, 8 fiender i rad** – när fiendens bas faller kommer nästa. Sista basen = seger. Egen bas faller = förlust.
   Du (`P`): Urtiden/Sets släkt → Noas tid → Abrahams → Moses → Josuas → Domarnas → Davids → Kungarnas tid.
   Fienden (`E`): Kains släkt → Nimrods folk → De fyra kungarna → Egypten → Kanaaneerna → Midjaniterna → Filisteerna (Goliat kommer efter 16 s) → Assyrien och Babylon.
@@ -605,6 +605,7 @@ Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnam
   - Simulerat med en enkel bot (`node`: `require('./tk.js')` ger `newGame/step/buy/turret/special/evolve`): Lätt vinst ca 3 av 4 (11–13 min, basen tar stryk), Medel ungefär hälften, Svår nästan alltid förlust för boten.
     **Inte provspelat av en människa efter ändringen** – balansen är fortfarande en gissning. Lättast att skruva på: `inc`/`evo`/`k`/`hp`/`van` i `DIFF`, `PINC`, `BOUNTY`.
     Tidigare varv som inte höll: guld +125 % per fälld + fienden starkare över tid (körde över allt), sen vågor + "samma tid på båda sidor" + avtagande inkomst (för lätt, datorn stod still mellan vågorna).
+- Specialaren försvagad 2026-12-17 kl 19 (Henrik: den gav en jättefördel): skada `SPDMG` 48·`SC` (var 95 – då dog allt utom de tunga och man fick guld + XP för alla), omladdning `SPCD` 70 s (var 55). Nu dör avståndsenheterna, närstrid överlever skadade.
 - Priset på knapparna är svart när man har råd och rött när det är för dyrt (`.tkb.poor`, Henrik 2026-12-17); grå knapp = kön full / tornen fulla.
 - Sparad match (`vjb_tk_save`, `keep`/`saved`/`resume`, `L.save`/`L.load`): sparas var 2:a sekund under spel, vid paus, ✕, Avsluta matchen och när appen hamnar i bakgrunden.
   Startskärmen visar då "▶ FORTSÄTT · tid · fiende · speltid" (öppnas pausad) + Nytt spel. Tas bort när matchen är slut; Nytt spel skriver över.

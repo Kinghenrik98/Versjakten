@@ -12,7 +12,7 @@ const UT=[{cost:15,hp:62,dmg:10,cd:.85,rng:38,spd:31,bt:.8},   // närstrid
 const XPN=CO.slice(0,7).map(c=>520*c);
 const BHP=SC.map(s=>Math.round(650*s)),EHP=SC.map(s=>Math.round(430*s));
 const TUR={cost:95,dmg:7,cd:.8,rng:215};
-const AIINC=8.5,PINC=4,BOUNTY=.5,SPD=95,SPCD=55;
+const AIINC=8.5,PINC=4,BOUNTY=.5,SPD=95,SPCD=70,SPDMG=48;
 // inc = datorns inkomst (köper hela tiden), evo = sekunder tills fienden själv går in i nästa tid om basen står kvar, van = förtrupp när en ny fiende kommer
 const DIFF={easy:{n:"Lätt",inc:1,evo:115,van:3,sg:2,hp:.8,k:1,tur:1},med:{n:"Medel",inc:1.12,evo:100,van:4,sg:3,hp:.9,k:1.05,tur:1},hard:{n:"Svår",inc:1.25,evo:85,van:6,sg:4,hp:1,k:1.1,tur:2}};
 const SK="#e3b38a",SK2="#c89468";
@@ -71,7 +71,7 @@ function spawn(G,s,i,a,boss){const d=s?-1:1,U=UT[i],k=s===1?G.D.k:1,m=SC[a]*(bos
 function canTur(G,s){const S=G.S[s];let k=S.tur.indexOf(null);if(k<0){k=-1;let lo=S.a;S.tur.forEach((t,j)=>{if(t.a<lo){lo=t.a;k=j;}});}return k;}
 function turret(G,s,free){const S=G.S[s],k=canTur(G,s),c=tcost(S.a);if(G.over||k<0||(!free&&S.gold<c))return 0;if(!free)S.gold-=c;S.tur[k]={a:S.a,cd:.5};G.ev.push({k:"tur",s});return 1;}
 function evolve(G,s){const S=G.S[s];if(G.over||S.a>=7||(s===0&&(S.xp<XPN[S.a]||S.a>G.S[1].a)))return 0;S.xp=Math.max(0,S.xp-XPN[S.a]);S.a++;const d=BHP[S.a]-S.mhp;S.mhp+=d;S.hp+=d;G.ev.push({k:"evo",s,a:S.a});return 1;}
-function special(G){if(G.over||G.sp.cd>0)return 0;const a=G.S[0].a,sp=P[a].sp,D=95*SC[a],en=G.S[1].u;G.sp.cd=SPCD;G.ev.push({k:"sp",a});
+function special(G){if(G.over||G.sp.cd>0)return 0;const a=G.S[0].a,sp=P[a].sp,D=SPDMG*SC[a],en=G.S[1].u;G.sp.cd=SPCD;G.ev.push({k:"sp",a});
   if(sp[2]==="sweep")G.fx.push({k:"sweep",v:sp[3],t:0,T:1.7,D,hit:{}});
   else if(sp[2]==="rain")G.fx.push({k:"rain",v:sp[3],t:0,T:3,D,nx:0});
   else if(sp[2]==="shock"){G.fx.push({k:"shock",v:sp[3],t:0,T:1.2});en.forEach(u=>{hurt(G,u,D*.75);u.x=Math.min(BX[1]-BR-u.r+4,u.x+42);u.stun=Math.max(u.stun,1.3);});}
