@@ -919,6 +919,50 @@ body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
 #gamesBody .skcard,#gamesBody .btn{margin-top:9px}
 .skcard.g5p{display:flex;gap:12px;align-items:center}.g5pic{flex:none;width:92px;line-height:0}.g5pic svg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}.g5tx{flex:1;min-width:0}
 #homeAv{position:relative}#homeAv.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e0533d;border:2px solid var(--bg)}
+/* 🗣️ Med andra ord (2026-12-17) */
+#maoScr{position:fixed;inset:0;z-index:72;background:var(--bg);display:none;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 18px);overflow:auto}
+#maoScr.on{display:flex}#maoScr>*{flex:none}
+.maoidea{text-align:center;font-size:13px;color:var(--muted)}.maoidea b{color:var(--accent)}
+.maohow{background:var(--panel);border:1.5px dashed var(--accent);border-radius:14px;padding:12px 14px;font-size:14px}
+.maohow .ht{display:block;font-weight:700;font-size:15px;margin-bottom:4px}#maoScr .dx{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:16px;flex:none}#maoScr .qzlogo{zoom:.72;margin-top:8px;margin-bottom:8px}.maohow ol{margin:0;padding-left:20px;line-height:1.45}.maohow li{margin:3px 0}
+.maolbl{font-size:11px;letter-spacing:1.5px;color:var(--muted);margin:8px 0 0;text-align:center}
+.maoteams{display:flex;gap:8px}.maoteams input{flex:1;min-width:0;border-radius:12px;padding:10px;font:inherit;font-weight:700;color:var(--text);text-align:center}
+.maoteams .t0{background:#2b1f14;border:1.5px solid #8a5a2a}.maoteams .t1{background:#16202a;border:1.5px solid #3c5a78}
+.maonames{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.maonames span{background:var(--cell);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-weight:700;font-size:14px}
+.maonames button{background:none;border:0;color:var(--muted);font-size:13px;margin-left:2px}
+.maoadd{display:flex;gap:6px}.maoadd input,.maoin input{flex:1;min-width:0;background:var(--cell);border:1.5px solid var(--line);border-radius:12px;padding:11px;color:var(--text);font:inherit;font-size:16px}
+.maoadd button,.maoin button{background:var(--accent);color:#1b140e;border:0;border-radius:12px;padding:0 14px;font:inherit;font-weight:700}
+.maocard{background:linear-gradient(160deg,#f4ead6,#e3d3b2);color:#2a1d12;border-radius:20px;padding:18px 14px;text-align:center;box-shadow:0 10px 30px #0008}
+.maocard .cat{font-size:11.5px;letter-spacing:1.2px;color:#7a5a36;font-weight:700}
+.maocard .lv{display:inline-block;border-radius:7px;padding:2px 7px;font-size:10.5px;margin-left:4px;color:#2a1d12}.maocard .l1{background:#9fcf8a}.maocard .l2{background:#c9a43a}.maocard .l3{background:#e08c78}
+.maocard .w{font-family:var(--serif);font-weight:700;margin:14px 0 12px;line-height:1.08;overflow-wrap:anywhere}
+.maocard .rule{font-size:12px;color:#7a5a36;border-top:1px dashed #b89b70;padding-top:9px}
+.maoclk{position:relative;width:76px;height:76px;margin:0 auto}.maoclk svg{width:100%;height:100%;transform:rotate(-90deg)}
+.maoclk circle{fill:none;stroke-width:7}.maoclk .bg{stroke:var(--cell)}.maoclk .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.maoclk b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px}.maoclk.low .fg{stroke:var(--red)}.maoclk.low b{color:#e9a596}
+.maocnt{text-align:center;color:var(--muted);font-size:14px}.maocnt b{color:#8fd19e;font-size:17px}
+.maobig{background:var(--green);border:0;border-radius:18px;color:#fff;padding:20px;font:inherit;font-size:22px;font-weight:700;width:100%}
+.maotwo{display:flex;gap:10px}.maotwo button{flex:1;border-radius:14px;padding:14px 6px;font:inherit;font-size:15px;font-weight:700;color:var(--text)}
+.maotwo .pass{background:var(--cell);border:1.5px solid var(--line)}.maotwo .no{background:#3a1d17;border:1.5px solid var(--red);color:#e9a596}
+.maobig:disabled,.maotwo button:disabled{opacity:.45}
+.maowho{position:fixed;inset:0;z-index:80;background:#000a;display:flex;align-items:flex-end}
+.maowho>div{background:var(--panel);width:100%;border-radius:20px 20px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.maowho b{width:100%;text-align:center;font-size:17px;margin-bottom:4px}.maowho button{background:var(--green);border:0;color:#fff;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;font-size:16px}
+.maowho button.x{background:var(--cell);color:var(--muted);width:100%}
+.maohand{text-align:center;margin-top:10px}.maohand .big{font-size:56px}.maohand h2{font-family:var(--serif);color:var(--accent);font-size:30px;margin:4px 0}
+.maopeek{margin:12px auto 0;background:#3a2a14;border:1px solid #8a6a2a;border-radius:12px;padding:10px;font-size:14px;max-width:320px}
+.maocount{font-size:120px;font-weight:700;text-align:center;color:var(--accent);margin-top:18vh;font-family:var(--serif)}
+.maosum{text-align:center}.maosum h2{font-family:var(--serif);color:var(--accent);font-size:28px;margin:4px 0}
+.maoli{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:10px;padding:8px 12px;font-size:15px}
+.maoli .m{width:22px;text-align:center}.maoli small{color:var(--muted)}.maoli .r{margin-left:auto;font-size:12px;color:var(--accent);white-space:nowrap}.maoli.ps{opacity:.6}
+.maosc{display:flex;gap:8px}.maosc>div{flex:1;border-radius:12px;padding:8px;text-align:center;font-size:13px;background:var(--panel);border:1.5px solid var(--line)}
+.maosc b{display:block;font-size:24px}.maosc .t0{background:#2b1f14;border-color:#8a5a2a}.maosc .t1{background:#16202a;border-color:#3c5a78}.maosc .lead{box-shadow:0 0 0 2px var(--accent)}
+.maosc.many{flex-wrap:wrap}.maosc.many>div{flex:1 1 28%;min-width:84px}.maosc .me{border-color:var(--accent)}.maosc .off{opacity:.5}
+.maonext{background:var(--panel);border:1.5px dashed var(--accent);border-radius:14px;padding:11px;text-align:center;font-size:14px;color:var(--muted)}.maonext b{color:var(--text)}
+.maowhoex{text-align:center;font-size:16px}
+.maoin{display:flex;gap:6px}.maomy{font-size:13px;color:var(--muted);text-align:center}.maomy span{display:inline-block;background:var(--cell);border-radius:999px;padding:2px 9px;margin:2px;text-decoration:line-through;text-decoration-color:#e9a59699}
+.maoad{margin-top:6px!important;background:linear-gradient(135deg,#5a2f14,#9a5a26);border-color:#f0c27a}.maoad b{color:#ffe3a8}
+.g5m .om{color:#9fc6ff;border-color:rgba(159,198,255,.45)}
 </style>
 </head>
 <body>
@@ -1517,7 +1561,7 @@ function bkHandle(){
   add("#invGate,#appIntro,#duelCount.on",()=>true);
   add(".bpk",el=>{const x=el.querySelector("#bpkX");if(x)x.click();else el.remove();return true;});
   add(".modal.on",el=>{const x=el.querySelector("[data-close]");if(x)x.click();else el.classList.remove("on");return true;});
-  add("#avScr,#dgScr.on,#lekScr.on,#drawScr.on,#ezScr.on",el=>{const x=el.querySelector(".dhead .dx");if(x){x.click();return true;}return false;});
+  add("#avScr,#dgScr.on,#lekScr.on,#drawScr.on,#ezScr.on,#maoScr.on",el=>{const x=el.querySelector(".dhead .dx");if(x){x.click();return true;}return false;});
   L.sort((a,b)=>b.z-a.z);
   for(const o of L){if(o.fn(o.el))return true;}
   const lg=document.querySelector("#s-play.on .legend .lx");if(lg&&bkShown(lg)){lg.click();return true;}
@@ -5794,7 +5838,7 @@ function lekSoloHTML(){const run=store.get("vjb_mara"),best=maraBest(),qb=store.
 function lekSoloWire(){document.querySelectorAll("#lekScr [data-solo]").forEach(b=>b.onclick=()=>{const k=b.dataset.solo;lekHide();
   if(k==="mara")NEWHOME?openMaraLobby():go("mara");else if(k==="karta")mapPractice();else if(k==="cheer")openCheer();
   else if(k==="week"){LEARN.tab="books";go("learn");openBook(weekBook());}else if(k==="learn")go("learn");else{LEARN.tab=k;go("learn");}});}
-async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än ("+(g==="fem"?"lek3.sql":"lek2.sql")+")":e.message,3500);}}
+async function lekNew(g){try{const c=await rpc("lek_create",{p_code:ME.code,p_game:g});lekOpen(c);}catch(e){toast(/lek_create|function/i.test(e.message)?"Lekarna är inte igång än (lek.sql)":/Okänd lek|check/i.test(e.message)?"Leken är inte igång än ("+(g==="mao"?"lek4.sql":g==="fem"?"lek3.sql":"lek2.sql")+")":e.message,3500);}}
 async function lekJoin(c,quiet){try{c=await rpc("lek_join",{p_code:ME.code,p_room:c});lekOpen(c);}catch(e){if(/finns inte|gått ut|fullt/i.test(e.message))store.del("vjb_lek");if(!quiet)toast(e.message,3000);}}
 // komma tillbaka till rummet (sparas lokalt i 6 h, som Rita & gissa)
 function lekSaved(){const r=store.get("vjb_lek");if(!r||Date.now()-r.t>6*3600e3){store.del("vjb_lek");return null;}return r;}
@@ -5836,6 +5880,7 @@ async function lekSet(status,data,secret,add,reset){const L=LEK;if(!L||L.busy)re
 function lekExpected(s){const on=s.players.filter(p=>p.online).map(p=>p.id),o=s.data.order;return o?on.filter(id=>o.includes(id)):on;}
 function lekDone(s,id){if(s.game==="fem")return (s.moves||[]).some(m=>m.p===id&&m.d&&m.d.fin);return s.game==="qz"&&!(s.data&&s.data.phase==="smink")?(s.moves||[]).some(m=>m.p===id&&m.d&&m.d.o!=null&&m.d.o>=0):s.done.includes(id);}
 function lekHost(force){const s=LEK.s,d=s.data;if(LEK.busy||!d||!d.phase||d.phase==="end")return;
+  if(s.game==="mao"){maoHost(s);return;}
   const late=d.ends&&lkNow()>=d.ends;
   if(s.game==="qz"&&d.phase==="smink"&&!late){const rt=d.rt||{},nw={};(s.moves||[]).forEach(m=>{if(m.d&&m.d.ready&&rt[m.p]==null)nw[m.p]=qzRtClamp(m.d.t);});
     const ex=lekExpected(s);if(Object.keys(nw).length&&!(ex.length&&ex.every(id=>lekDone(s,id)))){lekSet("play",{...d,rt:{...rt,...nw}},s.secret||{});return;}}
@@ -5846,6 +5891,7 @@ async function lekStart(){const s=LEK.s,d=s.data||{},G=LEKAR[s.game];let r;
   else if(s.game==="tid")r={data:tidStart(d.rounds||G.opt.def),secret:{}};
   else if(s.game==="qz")r=qzStart(s,d.rounds||G.opt.def);
   else if(s.game==="fem"){r=await fmlStart(s);if(!r)return;}
+  else if(s.game==="mao")r=maoStart(s);
   else r=viskStart(s,d.rounds||G.opt.def);
   await lekSet("play",r.data,r.secret,{},true);}
 
@@ -7741,6 +7787,7 @@ function qzStage(s){if(q3dOk())return q3dSlot();const d=s.data||{},all=d.all||d.
 function lekRender(){
   if(!LEK)return;const s=LEK.s,G=LEKAR[s.game]||{ic:"🎲",name:"Lek"},d=s.data||{},host=s.host===ME.id;
   if(s.game==="fem"){$("lekScr").classList.remove("qzplay","qzintro");fmlRender(s);return;}
+  if(s.game==="mao"){$("lekScr").classList.remove("qzplay","qzintro");maoRender(s);return;}
   {const ls=$("lekScr"),qp=s.game==="qz"&&s.status==="play";ls.classList.toggle("qzplay",qp);ls.classList.toggle("qzintro",qp&&(TVMODE||d.phase==="intro"||(d.phase==="smink"&&qzInStudio(s)))&&q3dOk());}
   const keep=$("lkIn")?{st:LEK.kst,v:$("lkIn").value}:null;LEK.kst=d.step;
   const chips="<div class='dplayers' id='lkPl'>"+lekChips()+"</div>";
@@ -7786,6 +7833,195 @@ function lekRender(){
   if(keep&&keep.st===d.step&&$("lkIn"))$("lkIn").value=keep.v;
   ({bluff:bluffWire,tid:tidWire,visk:viskWire,qz:qzWire})[s.game](s);lekTick();
 }
+
+/* ===== 🗣️ Med andra ord (2026-12-17, i båda, Valter Hallöfs spelidé) =====
+   Förklara bibliska och kristna ord utan att säga ordet. Två sätt:
+   📱 En mobil (MAO1, allt lokalt, ingen SQL): mobilen går runt. Två lag eller alla mot alla. Den som förklarar trycker ✓ Rätt / ⏭ Pass / 🚫 Sa ordet.
+   ⚡ Alla med mobil (Lekar-rum, game `mao`, lek4.sql): den som förklarar ser ordet, de andra skriver gissningar (rättas med wPhon/wCloseS/wLev)
+      eller den som förklarar trycker ✓ och väljer vem som sa rätt. Ordet ligger kodat i data.wq (döljs i appen, inte hemligt på riktigt).
+   MAO_W = [ord, kategori p/l/s/h/k, nivå 1–3, referens, [andra godkända svar]] – FYLL BARA PÅ SIST (index sparas lokalt som sedda). */
+const MAO_W=[
+["Jesus","p",1,"Luk 2"],["Maria","p",1,"Luk 1"],["Josef","p",1,"Matt 1"],["Mose","p",1,"2 Mos 3",["moses"]],["Noa","p",1,"1 Mos 6",["noak"]],["Adam","p",1,"1 Mos 2"],["Eva","p",1,"1 Mos 3"],["David","p",1,"1 Sam 17"],["Goliat","p",1,"1 Sam 17"],["Petrus","p",1,"Matt 16",["simon petrus"]],["Paulus","p",1,"Apg 9",["saulus"]],["Abraham","p",1,"1 Mos 12",["abram"]],["Jona","p",1,"Jona 1",["jonas"]],["Daniel","p",1,"Dan 6"],["Simson","p",1,"Dom 16"],
+["Sackeus","p",2,"Luk 19"],["Elia","p",2,"1 Kung 18",["elias"]],["Ester","p",2,"Est 2"],["Rut","p",2,"Rut 1"],["Salomo","p",2,"1 Kung 3",["salomon"]],["Johannes döparen","p",2,"Matt 3",["johannes","döparen"]],["Judas","p",2,"Matt 26",["judas iskariot"]],["Lasarus","p",2,"Joh 11"],["Saul","p",2,"1 Sam 10",["kung saul"]],["Gideon","p",2,"Dom 6"],["Jakob","p",2,"1 Mos 28"],["Isak","p",2,"1 Mos 22"],["Josua","p",2,"Jos 6"],["Samuel","p",2,"1 Sam 3"],["Pilatus","p",2,"Matt 27",["pontius pilatus"]],["Marta","p",2,"Luk 10",["martha"]],["Tomas","p",2,"Joh 20",["thomas","tvivlaren"]],
+["Melkisedek","p",3,"1 Mos 14"],["Nebukadnessar","p",3,"Dan 3"],["Barnabas","p",3,"Apg 4"],["Mordokai","p",3,"Est 6"],["Nikodemus","p",3,"Joh 3"],["Elisa","p",3,"2 Kung 2"],["Hagar","p",3,"1 Mos 16"],["Bileam","p",3,"4 Mos 22"],["Debora","p",3,"Dom 4"],["Kornelius","p",3,"Apg 10"],["Lydia","p",3,"Apg 16"],["Metusalem","p",3,"1 Mos 5"],["Herodes","p",3,"Matt 2"],["Eutychos","p",3,"Apg 20"],
+["Betlehem","l",1,"Luk 2"],["Jerusalem","l",1,"Ps 122"],["Egypten","l",1,"2 Mos 12"],["Röda havet","l",1,"2 Mos 14"],["Edens lustgård","l",1,"1 Mos 2",["eden","lustgården","paradiset"]],["Nasaret","l",1,"Luk 1",["nazaret","nazareth"]],["Jordanfloden","l",1,"Matt 3",["jordan"]],["Golgata","l",1,"Joh 19",["golgota"]],
+["Jeriko","l",2,"Jos 6"],["Galileiska sjön","l",2,"Matt 14",["galileiska","gennesaret","genesaret"]],["Sinai berg","l",2,"2 Mos 19",["sinai"]],["Getsemane","l",2,"Matt 26"],["Nineve","l",2,"Jona 3"],["Babylon","l",2,"Dan 1"],["Kapernaum","l",2,"Mark 2"],["Betania","l",2,"Joh 11"],["Emmaus","l",2,"Luk 24"],["Oljeberget","l",2,"Apg 1"],["Damaskus","l",2,"Apg 9"],["Sodom","l",2,"1 Mos 19",["sodom och gomorra"]],
+["Patmos","l",3,"Upp 1"],["Efesos","l",3,"Apg 19"],["Ur","l",3,"1 Mos 11"],["Karmel","l",3,"1 Kung 18"],["Korint","l",3,"Apg 18"],["Areopagen","l",3,"Apg 17"],["Betesda","l",3,"Joh 5"],["Antiokia","l",3,"Apg 11"],["Gilgal","l",3,"Jos 4"],
+["Noas ark","s",1,"1 Mos 6",["arken","ark"]],["Krubba","s",1,"Luk 2"],["Stjärna","s",1,"Matt 2",["betlehemsstjärnan"]],["Kors","s",1,"Joh 19",["korset"]],["Stentavlor","s",1,"2 Mos 31",["stentavla","tavlorna"]],["Slangbella","s",1,"1 Sam 17",["slunga"]],["Regnbåge","s",1,"1 Mos 9"],["Duva","s",1,"1 Mos 8"],["Lamm","s",1,"Joh 1"],["Törnekrona","s",1,"Joh 19",["törnkrona"]],["Herdestav","s",1,"Ps 23",["stav"]],
+["Förbundsarken","s",2,"2 Mos 25",["förbundets ark"]],["Manna","s",2,"2 Mos 16"],["Guldkalven","s",2,"2 Mos 32"],["Brinnande busken","s",2,"2 Mos 3",["busken","törnbusken"]],["Kopparormen","s",2,"4 Mos 21"],["Myrra","s",2,"Matt 2"],["Rökelse","s",2,"Matt 2"],["Silverpengar","s",2,"Matt 26",["silvermynt","trettio silvermynt"]],["Senapskorn","s",2,"Matt 13"],["Jakobs stege","s",2,"1 Mos 28",["stegen"]],["Gideons fäll","s",2,"Dom 6",["fällen"]],
+["Efod","s",3,"2 Mos 28"],["Tabernaklet","s",3,"2 Mos 26",["uppenbarelsetältet","tabernakel"]],["Menora","s",3,"2 Mos 25",["ljusstake","ljusstaken"]],["Nådastolen","s",3,"2 Mos 25",["försoningslocket"]],["Skådebröd","s",3,"2 Mos 25",["skådebröden"]],["Isop","s",3,"2 Mos 12"],["Basun","s",3,"Jos 6",["shofar","basunen"]],["Pärlportarna","s",3,"Upp 21",["pärlport","pärlporten"]],
+["Julen","h",1,"Luk 2",["jul"]],["Påsken","h",1,"Luk 24",["påsk"]],["Syndafloden","h",1,"1 Mos 7",["floden"]],["Skapelsen","h",1,"1 Mos 1"],["Dopet","h",1,"Matt 3",["dop"]],["Uppståndelsen","h",1,"Matt 28"],["Nattvarden","h",1,"Luk 22",["sista måltiden"]],["Bröllopet i Kana","h",1,"Joh 2",["kana"]],
+["Uttåget","h",2,"2 Mos 12",["uttåget ur egypten"]],["Pingstdagen","h",2,"Apg 2",["pingst","pingsten"]],["Himmelsfärden","h",2,"Apg 1",["kristi himmelsfärd"]],["Bergspredikan","h",2,"Matt 5"],["Brödundret","h",2,"Joh 6",["bespisningen"]],["Babels torn","h",2,"1 Mos 11",["babel"]],["Jerikos murar","h",2,"Jos 6"],["Fiskafänget","h",2,"Luk 5"],["Lots hustru","h",2,"1 Mos 19",["saltstoden","saltstod"]],["Jesus går på vattnet","h",2,"Matt 14",["går på vattnet","gick på vattnet"]],
+["Förklaringen på berget","h",3,"Matt 17",["förklaringen","förklaringsberget"]],["Lövhyddohögtiden","h",3,"3 Mos 23",["lövhyddohögtid","lövhyddor"]],["Försoningsdagen","h",3,"3 Mos 16",["jom kippur"]],["Jakobs brottning","h",3,"1 Mos 32",["jakob brottas"]],["Nebukadnessars dröm","h",3,"Dan 2"],["Damaskusvägen","h",3,"Apg 9",["paulus omvändelse"]],
+["Bön","k",1,"Matt 6",["bönen","be"]],["Amen","k",1,""],["Kyrka","k",1,"",["kyrkan"]],["Bibel","k",1,"",["bibeln"]],["Ängel","k",1,"Luk 1",["änglar","ängeln"]],["Himlen","k",1,"Joh 14",["himmelen","himmel"]],["Pastor","k",1,"",["präst"]],["Psalm","k",1,"",["psalmer"]],["Halleluja","k",1,"Ps 150"],["Lovsång","k",1,"Ps 100"],["Kollekt","k",1,"",["kollekten"]],["Söndagsskola","k",1,"",["söndagsskolan"]],["Kyrkkaffe","k",1,"",["kyrkfika"]],
+["Nåd","k",2,"Ef 2",["nåden"]],["Förlåtelse","k",2,"Matt 6",["förlåta"]],["Frälsning","k",2,"Apg 4",["frälsningen"]],["Lärjunge","k",2,"Matt 28",["lärjungar","lärjungarna"]],["Apostel","k",2,"Apg 1",["apostlar","apostlarna"]],["Profet","k",2,"5 Mos 18",["profeter"]],["Missionär","k",2,"Matt 28",["mission"]],["Tionde","k",2,"Mal 3"],["Välsignelse","k",2,"4 Mos 6",["välsigna"]],["Liknelse","k",2,"Matt 13",["liknelser"]],["Evangelium","k",2,"Mark 1",["evangelierna","evangeliet"]],["Församling","k",2,"Apg 2",["församlingen"]],["Dopgrav","k",2,"",["dopgraven"]],["Bönemöte","k",2,"Apg 12"],["Tungotal","k",2,"Apg 2"],["Tältmöte","k",2,""],
+["Treenigheten","k",3,"Matt 28",["treenighet"]],["Försoning","k",3,"Rom 5",["försoningen"]],["Helgelse","k",3,"1 Tess 4"],["Omvändelse","k",3,"Apg 3"],["Pånyttfödelse","k",3,"Joh 3",["född på nytt","födas på nytt"]],["Nådegåvor","k",3,"1 Kor 12",["nådegåva","andliga gåvor"]],["Sabbat","k",3,"2 Mos 20",["sabbaten"]],["Farisé","k",3,"Matt 23",["fariséer","fariseer"]],["Sakrament","k",3,"",["sakramenten"]]
+];
+const MAO_CAT={p:"👤 PERSON",l:"📍 PLATS",s:"🏺 SAK",h:"⚡ HÄNDELSE",k:"✝️ KRISTET LIV"},MAO_LV={1:"LÄTT · 1 p",2:"MEDEL · 2 p",3:"SVÅR · 3 p"};
+const MAO_LVL=[[1,"🟢 Lätt"],[0,"🎲 Blandat"],[3,"🔴 Svår"]],MAO_SEC=[45,60,90];
+const MAO_IDEA="<div class='maoidea'>💡 Spelidé: <b>Valter Hallöf</b></div>";
+LEKAR.mao={ic:"🗣️",name:"Med andra ord",min:2,sub:"Förklara bibliska ord utan att säga dem",
+  how:"En förklarar ett bibliskt eller kristet ord – utan att säga ordet. De andra <b>skriver</b> sina gissningar. Rätt gissning ger poäng till både den som gissar och den som förklarar.<br>Lätt ord 1 p, medel 2 p, svårt 3 p. Säger man ordet: −1 p."};
+function maoAd(){const a=ADS.find(x=>x[4]==="bak")||ADS[1];return "<div class='ad maoad'><span class='al'>ANNONS · EXEMPEL</span><span class='ae'>"+(a[3]||a[0])+"</span><span><b>"+a[1]+"</b><span class='at'>"+a[2]+"</span></span></div>";}
+function maoPts(i){return MAO_W[i][2];}
+// ordlista för en omgång: nivåfilter, osedda först (vjb_mao_seen, 160 senaste)
+function maoPool(lvl){const seen=store.get("vjb_mao_seen")||[],ok=i=>lvl===1?MAO_W[i][2]===1:lvl===3?MAO_W[i][2]>=2:true;
+  const all=[...MAO_W.keys()].filter(ok);return lkShuf(all.filter(i=>!seen.includes(i))).concat(lkShuf(all.filter(i=>seen.includes(i))));}
+function maoSeen(i){const s=(store.get("vjb_mao_seen")||[]).filter(x=>x!==i);s.push(i);store.set("vjb_mao_seen",s.slice(-160));}
+// gissning → rätt? (samma uttal/stavfel som Rita & gissa)
+function maoHit(g,i){const W=MAO_W[i];if(!W)return 0;const cs=[W[0]].concat(W[4]||[]),raw=String(g||"").toUpperCase();
+  const toks=[raw].concat(raw.split(/[^A-ZÅÄÖÉÜ]+/).filter(t=>t.length>=2));
+  for(const c0 of cs){const c=c0.toUpperCase(),C=wPhon(c);if(!C)continue;
+    for(const t of toks){const T=wPhon(t);if(!T)continue;if(T===C)return 1;if(C.length>=3&&T.length>=3&&wCloseS(t,c))return 1;
+      const n=Math.max(T.length,C.length);if(n>=6&&Math.abs(T.length-C.length)<=2&&wLev(T,C)<=(n>=10?2:1))return 1;}}
+  return 0;}
+const maoEnc=(i,st)=>btoa(String((i+7)*13+((st|0)%97)*1000)),maoDec=(q,st)=>{try{const n=+atob(q);return Math.round((n-((st|0)%97)*1000)/13)-7;}catch(e){return -1;}};
+function maoCard(i,big){const W=MAO_W[i];return "<div class='maocard"+(big?" big":"")+"'><div class='cat'>"+MAO_CAT[W[1]]+" <span class='lv l"+W[2]+"'>"+MAO_LV[W[2]]+"</span></div><div class='w' style='font-size:"+Math.max(20,Math.min(44,Math.floor(420/Math.max(...W[0].split(" ").map(x=>x.length),7))))+"px'>"+esc(W[0].toUpperCase())+"</div><div class='rule'>Säg inte ordet eller en del av det. Inga gester åt bokstäver.</div></div>";}
+function maoLogRows(log,who){return (log||[]).map(x=>{const W=MAO_W[x.w]||["?"];return "<div class='maoli"+(x.r==="ok"?"":" ps")+"'><span class='m'>"+({ok:"✅",pass:"⏭",no:"🚫",tid:"⏱"})[x.r]+"</span><span>"+esc(W[0])+(x.r==="ok"&&x.g&&who?" <small>· "+esc(who(x.g))+"</small>":"")+"</span><span class='r'>"+(W[3]?"📖 "+esc(W[3]):"")+"</span></div>";}).join("");}
+function maoWake(on){try{if(on&&!window.MAO_WL&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>window.MAO_WL=l).catch(()=>{});else if(!on&&window.MAO_WL){window.MAO_WL.release();window.MAO_WL=null;}}catch(e){}}
+function maoBuzz(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+function maoClock(ms,tot){const l=Math.max(0,Math.ceil(ms/1000)),f=Math.max(0,Math.min(1,ms/tot));return "<div class='maoclk"+(l<=10?" low":"")+"' id='maoClk'><svg viewBox='0 0 80 80'><circle cx='40' cy='40' r='34' class='bg'/><circle cx='40' cy='40' r='34' class='fg' stroke-dasharray='213.6' stroke-dashoffset='"+(213.6*(1-f)).toFixed(1)+"'/></svg><b>"+Math.floor(l/60)+":"+String(l%60).padStart(2,"0")+"</b></div>";}
+function maoClockUpd(ms,tot){const el=$("maoClk");if(!el)return;const l=Math.max(0,Math.ceil(ms/1000));el.querySelector("b").textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");el.querySelector(".fg").setAttribute("stroke-dashoffset",(213.6*(1-Math.max(0,Math.min(1,ms/tot)))).toFixed(1));el.classList.toggle("low",l<=10);}
+function maoHowOne(){return "<div class='maohow'><span class='ht'>📱 Så spelar ni med en mobil</span><ol><li>Sätt er tillsammans – ni behöver bara <b>den här mobilen</b>.</li><li>Den som förklarar håller mobilen så att <b>bara hen</b> ser ordet.</li><li>De andra gissar <b>högt</b>. Tryck <b>✓ Rätt</b> när någon säger ordet, <b>⏭ Pass</b> för att hoppa över.</li><li>Sa du själv ordet? Tryck <b>🚫</b> (−1 p).</li><li>När tiden är slut – lämna mobilen till nästa.</li></ol></div>";}
+
+/* ---------- 📱 En mobil (lokalt) ---------- */
+let MAO1=null;
+function maoSetupDef(){const o=store.get("vjb_mao1")||{};return {mode:o.mode||"lag",teams:o.teams||["🦁 Lejonen","🐑 Lammen"],names:o.names&&o.names.length?o.names:[ME?pName(ME.id).split(" ")[0]:"Jag"],sec:o.sec||60,lvl:o.lvl!=null?o.lvl:0,rounds:o.rounds||3};}
+function maoOpen(){if(LEK){toast("Du är med i en lek – stäng den först");return;}maoWake(false);MAO1={phase:"setup",cfg:maoSetupDef()};let el=$("maoScr");if(!el){el=document.createElement("div");el.id="maoScr";document.body.appendChild(el);}el.classList.add("on");document.body.classList.add("drawing");maoR();}
+function maoClose(){if(MAO1&&["turn","hand","count","sum"].includes(MAO1.phase)&&!confirm("Avsluta spelet?"))return;MAO1=null;maoWake(false);const el=$("maoScr");if(el)el.classList.remove("on");if(!$("lekScr").classList.contains("on")&&!$("drawScr").classList.contains("on"))document.body.classList.remove("drawing");}
+function maoHead(t){return "<div class='dhead'><button class='dx' id='maoX'>✕</button><b>"+t+"</b><span></span></div>";}
+function maoSides(){const M=MAO1,c=M.cfg;return c.mode==="lag"?c.teams.map((n,i)=>({n,i})):c.names.map((n,i)=>({n,i}));}
+function maoWho(){const M=MAO1,c=M.cfg;return c.mode==="lag"?{side:M.ti%2,name:c.teams[M.ti%2]}:{side:M.ti%c.names.length,name:c.names[M.ti%c.names.length]};}
+function maoTurns(){const c=MAO1.cfg;return c.mode==="lag"?2*c.rounds:c.names.length*c.rounds;}
+function maoBoard(){const M=MAO1,sd=maoSides(),mx=Math.max(...M.sc);return "<div class='maosc"+(sd.length>2?" many":"")+"'>"+sd.map(s=>"<div class='"+(M.cfg.mode==="lag"?"t"+s.i:"")+(M.sc[s.i]===mx&&mx>0?" lead":"")+"'><b>"+M.sc[s.i]+"</b>"+esc(s.n)+"</div>").join("")+"</div>";}
+function maoNextWord(){const M=MAO1;if(M.pi>=M.pool.length){M.pool=M.pool.concat(maoPool(M.cfg.lvl));}M.w=M.pool[M.pi++];maoSeen(M.w);}
+function maoR(){const M=MAO1,el=$("maoScr");if(!M||!el)return;const c=M.cfg;let h="";
+  if(M.phase==="setup"){const lag=c.mode==="lag";
+    h=maoHead("🗣️ Med andra ord")+lkLogo(LEKAR.mao)+MAO_IDEA+maoHowOne()+
+      "<div class='maolbl'>HUR MÅNGA LAG?</div><div class='dlaps'><button data-mm='lag' class='"+(lag?"on":"")+"'>👥 Två lag</button><button data-mm='alla' class='"+(lag?"":"on")+"'>🙋 Alla mot alla</button></div>"+
+      (lag?"<div class='maoteams'>"+c.teams.map((t,i)=>"<input class='t"+i+"' data-tn='"+i+"' maxlength='18' value='"+esc(t)+"'>").join("")+"</div><div class='skhint'>Turas om: lagen förklarar varannan gång. Välj själva vem i laget som förklarar.</div>":
+        "<div class='maonames'>"+c.names.map((n,i)=>"<span>"+esc(n)+(c.names.length>1?"<button data-rm='"+i+"'>✕</button>":"")+"</span>").join("")+"</div><div class='maoadd'><input id='maoNm' maxlength='16' placeholder='Skriv ett namn…'><button id='maoAdd'>＋ Lägg till</button></div><div class='skhint'>Alla förklarar i tur och ordning. När någon säger rätt trycker du på hens namn – ni får poäng båda två.</div>")+
+      "<div class='maolbl'>TID PER TUR</div><div class='dlaps'>"+MAO_SEC.map(v=>"<button data-ms='"+v+"' class='"+(c.sec===v?"on":"")+"'>"+v+" s</button>").join("")+"</div>"+
+      "<div class='maolbl'>SVÅRIGHET</div><div class='dlaps'>"+MAO_LVL.map(v=>"<button data-ml='"+v[0]+"' class='"+(c.lvl===v[0]?"on":"")+"'>"+v[1]+"</button>").join("")+"</div>"+
+      "<div class='maolbl'>"+(lag?"ANTAL TURER PER LAG":"VARV (ALLA FÖRKLARAR SÅ MÅNGA GÅNGER)")+"</div><div class='dlaps'>"+(lag?[2,3,5]:[1,2,3]).map(v=>"<button data-mr='"+v+"' class='"+(c.rounds===v?"on":"")+"'>"+v+"</button>").join("")+"</div>"+
+      "<button class='btn' id='maoGo'>▶ Starta</button>"+
+      "<button class='skcard' id='maoLive' style='margin-top:4px'><b>⚡ Har alla en egen mobil?</b><small>Skapa ett rum i stället – alla skriver sina gissningar och poängen räknas automatiskt.</small></button>"+maoAd();}
+  else if(M.phase==="hand"){const w=maoWho();
+    h=maoHead("Tur "+(M.ti+1)+" av "+maoTurns())+"<div class='maohand'><div class='big'>📱</div><div class='mut'>Lämna mobilen till</div><h2>"+esc(w.name)+"</h2>"+(c.mode==="lag"?"<div class='mut'>Välj vem i laget som förklarar. De andra i laget gissar.</div>":"<div class='mut'>"+esc(w.name)+" förklarar – alla andra gissar.</div>")+"<div class='maopeek'>🙈 Se till att ingen annan ser skärmen!</div></div>"+maoBoard()+"<button class='btn' id='maoReady'>Jag har mobilen – starta ▶</button>";}
+  else if(M.phase==="count"){h=maoHead("Gör dig redo")+"<div class='maocount' id='maoCnt'>3</div>";}
+  else if(M.phase==="turn"){const w=maoWho(),ok=M.log.filter(x=>x.r==="ok").length,ps=M.log.filter(x=>x.r==="pass").length;
+    h=maoHead(esc(w.name))+maoClock(M.ends-Date.now(),c.sec*1000)+maoCard(M.w,1)+"<div class='maocnt'>Den här turen: <b>"+ok+" rätt</b> · "+ps+" pass</div>"+
+      "<button class='maobig' id='maoOk'>✓ Rätt!</button><div class='maotwo'><button class='pass' id='maoPass'>⏭ Pass</button><button class='no' id='maoNo'>🚫 Sa ordet</button></div><div class='skhint'>Rätt = "+maoPts(M.w)+" p · Pass = 0 · Sa ordet = −1</div>"+
+      (M.pickWho?"<div class='maowho'><div><b>Vem sa rätt?</b>"+c.names.map((n,i)=>i===w.side?"":"<button data-wh='"+i+"'>"+esc(n)+"</button>").join("")+"<button class='x' data-wh='-1'>Ångra</button></div></div>":"");}
+  else if(M.phase==="sum"){const w=maoWho(),last=M.ti+1>=maoTurns();
+    h=maoHead("Tur "+(M.ti+1)+" av "+maoTurns())+"<div class='maosum'><h2>Tiden är ute!</h2><div class='mut'>"+esc(w.name)+" fick "+(M.gain>=0?"+":"")+M.gain+" p</div></div>"+
+      maoLogRows(M.log,c.mode==="alla"?(g=>c.names[g]):null)+maoBoard()+
+      (last?"<button class='btn' id='maoNext'>🏆 Se vem som vann</button>":"<div class='maonext'>Nästa: <b>"+esc(maoWhoAt(M.ti+1))+"</b> förklarar</div><button class='btn' id='maoNext'>Fortsätt ▶</button>")+maoAd();}
+  else if(M.phase==="end"){const sd=maoSides().map(s=>({...s,p:M.sc[s.i]})).sort((a,b)=>b.p-a.p),tie=sd.length>1&&sd[0].p===sd[1].p;
+    h=maoHead("🗣️ Med andra ord")+"<div class='over'><div class='big'>🏆</div><h2>"+(tie?"Oavgjort!":esc(sd[0].n)+" vann!")+"</h2></div><div class='mlb'>"+sd.map((s,i)=>"<div style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(s.n)+"</span><b>"+s.p+" p</b></div>").join("")+"</div>"+
+      "<div class='skhint'>"+M.all.filter(x=>x.r==="ok").length+" ord gissades rätt totalt.</div><button class='btn' id='maoAgain'>▶ Spela igen</button><button class='btn ghost' id='maoSet'>⚙️ Ändra inställningar</button>"+MAO_IDEA+maoAd();}
+  el.innerHTML=h;maoWire();}
+function maoWhoAt(ti){const c=MAO1.cfg;return c.mode==="lag"?c.teams[ti%2]:c.names[ti%c.names.length];}
+function maoSave(){store.set("vjb_mao1",MAO1.cfg);}
+function maoStartLocal(){const M=MAO1,c=M.cfg;if(c.mode==="alla"&&c.names.length<2){toast("Lägg till minst två namn");return;}
+  if(c.mode==="lag")c.teams=c.teams.map((t,i)=>t.trim()||(i?"🐑 Lammen":"🦁 Lejonen"));maoSave();
+  Object.assign(M,{phase:"hand",ti:0,sc:maoSides().map(()=>0),pool:maoPool(c.lvl),pi:0,all:[]});maoWake(true);maoR();}
+function maoAct(r,g){const M=MAO1;if(!M||M.phase!=="turn")return;const w=maoWho(),p=maoPts(M.w);
+  if(r==="ok"){M.sc[w.side]+=p;M.gain+=p;if(M.cfg.mode==="alla"&&g!=null&&g>=0)M.sc[g]+=p;maoBuzz(40);}
+  if(r==="no"){M.sc[w.side]-=1;M.gain-=1;maoBuzz([60,40,60]);}
+  M.log.push({w:M.w,r,g});M.pickWho=0;maoNextWord();maoR();}
+function maoWire(){const M=MAO1,c=M&&M.cfg,el=$("maoScr");if(!M)return;$("maoX").onclick=maoClose;
+  const q=(s,f)=>el.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
+  q("[data-mm]",b=>{c.mode=b.dataset.mm;c.rounds=c.mode==="lag"?3:1;maoR();});q("[data-ms]",b=>{c.sec=+b.dataset.ms;maoR();});q("[data-ml]",b=>{c.lvl=+b.dataset.ml;maoR();});q("[data-mr]",b=>{c.rounds=+b.dataset.mr;maoR();});
+  el.querySelectorAll("[data-tn]").forEach(i=>i.oninput=()=>c.teams[+i.dataset.tn]=i.value);
+  q("[data-rm]",b=>{c.names.splice(+b.dataset.rm,1);maoR();});
+  const add=()=>{const v=$("maoNm").value.trim();if(!v)return;if(c.names.length>=12){toast("Max 12 namn");return;}c.names.push(v.slice(0,16));maoR();setTimeout(()=>$("maoNm")&&$("maoNm").focus(),30);};
+  if($("maoAdd")){$("maoAdd").onclick=add;$("maoNm").onkeydown=e=>{if(e.key==="Enter")add();};}
+  if($("maoGo"))$("maoGo").onclick=maoStartLocal;
+  if($("maoLive"))$("maoLive").onclick=()=>{MAO1=null;maoClose();lekNew("mao");};
+  if($("maoReady"))$("maoReady").onclick=()=>{M.phase="count";maoR();let n=3;const t=setInterval(()=>{n--;if(!MAO1||MAO1!==M){clearInterval(t);return;}if(n>0){if($("maoCnt"))$("maoCnt").textContent=n;}else{clearInterval(t);Object.assign(M,{phase:"turn",ends:Date.now()+c.sec*1000,log:[],gain:0,pickWho:0});maoNextWord();maoR();}},800);};
+  if($("maoOk"))$("maoOk").onclick=()=>{if(c.mode==="alla"){M.pickWho=1;maoR();}else maoAct("ok");};
+  if($("maoPass"))$("maoPass").onclick=()=>maoAct("pass");if($("maoNo"))$("maoNo").onclick=()=>maoAct("no");
+  q("[data-wh]",b=>{const g=+b.dataset.wh;if(g<0){M.pickWho=0;maoR();}else maoAct("ok",g);});
+  if($("maoNext"))$("maoNext").onclick=()=>{if(M.ti+1>=maoTurns()){M.phase="end";maoWake(false);}else{M.ti++;M.phase="hand";}maoR();};
+  if($("maoAgain"))$("maoAgain").onclick=maoStartLocal;if($("maoSet"))$("maoSet").onclick=()=>{M.phase="setup";maoR();};}
+setInterval(()=>{const M=MAO1;if(M&&M.phase==="turn"){const ms=M.ends-Date.now();maoClockUpd(ms,M.cfg.sec*1000);
+  if(ms<=0){M.log.push({w:M.w,r:"tid"});M.all=M.all.concat(M.log);M.phase="sum";M.pickWho=0;maoBuzz([200,80,200]);maoR();}}
+  const s=LEK&&LEK.s;if(s&&s.game==="mao"&&s.status==="play"&&s.data&&s.data.ends&&$("maoClk")){const d=s.data;maoClockUpd(d.ends-lkNow(),d.phase==="turn"?(d.sec||60)*1000:5000);}},250);
+
+/* ---------- ⚡ Alla med mobil (Lekar-rum, game mao) ---------- */
+function maoStart(s){const d=s.data||{},order=lkShuf(s.players.filter(p=>p.online).map(p=>p.id)),lvl=d.lvl!=null?d.lvl:0;
+  return {data:{phase:"ready",step:1,ti:0,order,rounds:d.rounds||1,sec:d.sec||60,lvl,ends:lkNow()+5000,log:[],tot:{}},secret:{pool:maoPool(lvl),pi:0}};}
+function maoDesc(d){return d.order[d.ti%d.order.length];}
+function maoHost(s){const d=s.data,sec=JSON.parse(JSON.stringify(s.secret||{pool:[],pi:0})),now=lkNow();if(!d||LEK.busy)return;
+  const pick=()=>{if(sec.pi>=sec.pool.length)sec.pool=sec.pool.concat(maoPool(d.lvl));const w=sec.pool[sec.pi++];maoSeen(w);return w;};
+  if(d.phase==="ready"){if(now<d.ends)return;const ds=maoDesc(d),on=s.players.some(p=>p.id===ds&&p.online);
+    if(!on){if(d.ti+1>=d.order.length*d.rounds){lekSet("done",{...d,phase:"end"},sec);return;}lekSet("play",{...d,ti:d.ti+1,step:d.step+1,ends:now+3000},sec);return;}
+    const w=pick();lekSet("play",{...d,phase:"turn",step:d.step+1,ends:now+d.sec*1000,wq:maoEnc(w,d.step+1),log:[],gain:{}},{...sec,w});return;}
+  if(d.phase==="turn"){const ds=maoDesc(d),w=sec.w,mv=s.moves||[],dm=mv.find(m=>m.p===ds&&m.d&&m.d.a);let r=null,g=null;
+    if(dm){r=dm.d.a;g=dm.d.by||null;if(!["ok","pass","no"].includes(r))r=null;}
+    if(!r)for(const m of mv){if(m.p===ds||!m.d||!Array.isArray(m.d.gs))continue;if(m.d.gs.some(x=>maoHit(x,w))){r="ok";g=m.p;break;}}
+    const late=now>=d.ends;if(!r&&!late)return;
+    const add={},gain={...(d.gain||{})},pt=(id,n)=>{if(!id)return;add[id]=(add[id]||0)+n;gain[id]=(gain[id]||0)+n;};
+    const log=(d.log||[]).concat([{w,r:r||"tid",g}]);
+    if(r==="ok"){pt(ds,maoPts(w));if(g&&g!==ds)pt(g,maoPts(w));}if(r==="no")pt(ds,-1);
+    if(late){lekSet("play",{...d,phase:"sum",step:d.step+1,ends:now+11000,log,gain,wq:null},{...sec,w:null},add);return;}
+    const nw=pick();lekSet("play",{...d,step:d.step+1,wq:maoEnc(nw,d.step+1),log,gain,last:{r,g,w}},{...sec,w:nw},add);return;}
+  if(d.phase==="sum"){if(now<d.ends)return;if(d.ti+1>=d.order.length*d.rounds){lekSet("done",{...d,phase:"end"},sec);return;}
+    lekSet("play",{...d,phase:"ready",ti:d.ti+1,step:d.step+1,ends:now+5000,log:[],gain:{},last:null},sec);}}
+function maoNm(id){return id===ME.id?"Du":pName(id);}
+function maoBar(s){const L=[...s.players].sort((a,b)=>b.score-a.score);return "<div class='maosc many'>"+L.map(p=>"<div class='"+(p.id===ME.id?"me":"")+(p.online?"":" off")+"'><b>"+p.score+"</b>"+esc(pEmoji(p.id)+" "+maoNm(p.id).split(" ")[0])+"</div>").join("")+"</div>";}
+function maoRender(s){const d=s.data||{},host=s.host===ME.id,el=$("lekScr");if(!LEK)return;
+  const head=t=>"<div class='dhead'><button class='dx' id='lkX'>✕</button><b>"+t+"</b><span></span></div>";
+  if(s.status==="lobby"){maoWake(false);const pp=PROFILES[ME.id]||{},tester=!!(pp.is_admin||pp.is_tester),n=s.players.filter(p=>p.online).length,ok=n>=2||tester,lvl=d.lvl!=null?d.lvl:0;LEK.mk="";
+    lkShow(head("🗣️ Med andra ord")+lkLogo(LEKAR.mao)+MAO_IDEA+"<div class='lkhow'>"+LEKAR.mao.how+"</div>"+lkStage(s.players.map(p=>p.id),id=>s.players.find(p=>p.id===id).online?"":"off")+
+      (host?"<div class='maolbl'>TID PER TUR</div><div class='dlaps'>"+MAO_SEC.map(v=>"<button data-ms='"+v+"' class='"+((d.sec||60)===v?"on":"")+"'>"+v+" s</button>").join("")+"</div>"+
+        "<div class='maolbl'>SVÅRIGHET</div><div class='dlaps'>"+MAO_LVL.map(v=>"<button data-ml='"+v[0]+"' class='"+(lvl===v[0]?"on":"")+"'>"+v[1]+"</button>").join("")+"</div>"+
+        "<div class='maolbl'>VARV (ALLA FÖRKLARAR SÅ MÅNGA GÅNGER)</div><div class='dlaps'>"+[1,2,3].map(v=>"<button data-mr='"+v+"' class='"+((d.rounds||1)===v?"on":"")+"'>"+v+"</button>").join("")+"</div>":
+        "<div class='mut' style='text-align:center'>"+(d.sec||60)+" s per tur · "+MAO_LVL.find(v=>v[0]===lvl)[1]+" · "+(d.rounds||1)+" varv</div>")+
+      "<button class='btn' id='lkInv'>📨 Bjud in (länk)</button>"+
+      (host?"<button class='btn' id='lkGo'"+(ok?"":" disabled")+">"+(n<2?"🧪 Testa ensam":"▶ Starta ("+n+" spelare)")+"</button>"+(!ok?"<div class='mut' style='text-align:center'>Ni behöver vara minst 2.</div>":""):"<div class='mut' style='text-align:center;margin-top:8px'>Väntar på att "+esc(pName(s.host))+" startar…</div>")+
+      "<button class='skcard' id='maoOne'><b>📱 Bara en mobil?</b><small>Sitter ni i samma rum kan ni skicka runt en mobil i stället – ingen behöver gå med.</small></button>"+maoAd());
+    $("lkX").onclick=lekClose;$("lkInv").onclick=()=>lkShare(s.code,s.game);$("maoOne").onclick=()=>{lekClose();store.del("vjb_lek");maoOpen();};
+    document.querySelectorAll("#lekScr [data-ms]").forEach(b=>b.onclick=()=>lekSet("lobby",{...d,sec:+b.dataset.ms},{}));
+    document.querySelectorAll("#lekScr [data-ml]").forEach(b=>b.onclick=()=>lekSet("lobby",{...d,lvl:+b.dataset.ml},{}));
+    document.querySelectorAll("#lekScr [data-mr]").forEach(b=>b.onclick=()=>lekSet("lobby",{...d,rounds:+b.dataset.mr},{}));
+    if($("lkGo"))$("lkGo").onclick=()=>{$("lkGo").disabled=true;lekStart();};return;}
+  if(s.status==="done"){maoWake(false);store.del("vjb_lek");LEK.mk="";const L=[...s.players].sort((a,b)=>b.score-a.score);
+    lkShow(head("🗣️ Med andra ord")+"<div class='over'><div class='big'>🏆</div><h2>"+esc(L.length>1&&L[0].score===L[1].score?"Delad seger!":L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
+      "<div class='mlb'>"+L.map((p,i)=>"<div style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+maoNm(p.id))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
+      (host?"<button class='btn' id='lkAgain'>▶ Spela igen</button>":"<div class='mut' style='text-align:center;margin-top:8px'>"+esc(pName(s.host))+" kan starta en ny omgång…</div>")+"<button class='btn ghost' id='lkOther'>🎲 Annan lek</button>"+MAO_IDEA+maoAd());
+    $("lkX").onclick=lekClose;if($("lkAgain"))$("lkAgain").onclick=()=>lekSet("lobby",{sec:d.sec,lvl:d.lvl,rounds:d.rounds},{},{},true);
+    $("lkOther").onclick=()=>{lekClose();store.del("vjb_lek");if($("lekBar"))$("lekBar").remove();lekMenu();};return;}
+  maoWake(true);const ds=maoDesc(d),me=ds===ME.id,tot=d.order.length*d.rounds,title="Tur "+(d.ti+1)+" av "+tot;
+  const key=d.phase+"|"+d.ti+"|"+(me?1:0);
+  if(d.phase==="ready"){LEK.mk=key;lkShow(head(title)+"<div class='maohand'><div class='big'>🎤</div>"+(me?"<h2>Du förklarar!</h2><div class='maopeek'>🙈 Håll mobilen så att ingen annan ser skärmen.</div>":"<h2>"+esc(pName(ds))+" förklarar</h2><div class='mut'>Skriv dina gissningar så snabbt du kan!</div>")+"</div>"+maoClock(d.ends-lkNow(),5000)+maoBar(s));$("lkX").onclick=lekClose;return;}
+  if(d.phase==="sum"){LEK.mk=key;const g=d.gain||{},mine=(g[ME.id]||0);
+    lkShow(head(title)+"<div class='maosum'><h2>Tiden är ute!</h2><div class='mut'>"+esc(pName(ds))+" förklarade · "+(d.log||[]).filter(x=>x.r==="ok").length+" rätt"+(mine?" · du fick "+(mine>0?"+":"")+mine+" p":"")+"</div></div>"+
+      maoLogRows(d.log,maoNm)+maoBar(s)+(d.ti+1<tot?"<div class='maonext'>Nästa: <b>"+esc(maoNm(d.order[(d.ti+1)%d.order.length]))+"</b> förklarar</div>":"<div class='maonext'>🏆 Resultatet kommer strax…</div>")+maoAd());$("lkX").onclick=lekClose;return;}
+  // turn
+  const fresh=LEK.mk!==key||!$("maoLog");LEK.mk=key;const w=me?maoDec(d.wq,d.step):-1,ok=(d.log||[]).filter(x=>x.r==="ok").length;
+  const last=d.last&&d.last.r==="ok"&&LEK.lastSt!==d.step?d.last:null;LEK.lastSt=d.step;
+  if(last){maoBuzz(40);const t=last.g===ME.id?"🎉 Du gissade rätt!":last.g&&last.g!==ds?esc(maoNm(last.g))+" gissade rätt!":"✓ Rätt!";toast(t+" "+esc((MAO_W[last.w]||[""])[0]),1600);}
+  if(fresh){LEK.mg={};
+    lkShow(head(title)+maoClock(d.ends-lkNow(),d.sec*1000)+(me?"<div id='maoW'>"+maoCard(w,1)+"</div><div class='maocnt' id='maoCt'></div>"+
+      "<button class='maobig' id='maoOk'>✓ Någon sa rätt</button><div class='maotwo'><button class='pass' id='maoPass'>⏭ Pass</button><button class='no' id='maoNo'>🚫 Sa ordet</button></div><div class='skhint'>Skriver de andra rätt räknas det automatiskt. Säger någon det högt – tryck ✓ och välj vem.</div><div id='maoWh'></div>":
+      "<div class='maowhoex'>🎤 <b>"+esc(pName(ds))+"</b> förklarar – gissa!</div><div class='maoin'><input id='maoIn' autocomplete='off' autocapitalize='off' enterkeyhint='send' maxlength='40' placeholder='Skriv din gissning…'><button id='maoSend'>Gissa</button></div><div class='maomy' id='maoMy'></div>")+
+      "<div class='maolbl'>DEN HÄR TUREN</div><div id='maoLog'></div>"+maoBar(s));
+    $("lkX").onclick=lekClose;
+    if(me){const act=(a,by)=>{const st=LEK.s.data.step;if(LEK.aw===st)return;LEK.aw=st;document.querySelectorAll("#lekScr .maobig,#lekScr .maotwo button").forEach(b=>b.disabled=true);lekMove({a,by:by||null,t:lkNow()});};
+      $("maoOk").onclick=()=>{const o=LEK.s.players.filter(p=>p.id!==ME.id);if(!o.length){act("ok");return;}$("maoWh").innerHTML="<div class='maowho'><div><b>Vem sa rätt?</b>"+o.map(p=>"<button data-wh='"+p.id+"'>"+esc(pEmoji(p.id)+" "+pName(p.id))+"</button>").join("")+"<button class='x' data-wh=''>Ångra</button></div></div>";
+        $("maoWh").querySelectorAll("[data-wh]").forEach(b=>b.onclick=()=>{$("maoWh").innerHTML="";if(b.dataset.wh)act("ok",b.dataset.wh);});};
+      $("maoPass").onclick=()=>act("pass");$("maoNo").onclick=()=>act("no");}
+    else{const send=async()=>{const i=$("maoIn"),v=i.value.trim();if(!v)return;const st=LEK.s.data.step,a=(LEK.mg[st]=LEK.mg[st]||[]);a.push(v.slice(0,40));i.value="";i.focus();maoMy();await lekMove({gs:a.slice(-12)});};
+      $("maoSend").onclick=send;$("maoIn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send();}};}}
+  // uppdatera det som ändras utan att röra inmatningen
+  if(me){if(LEK.ws!==d.step){LEK.ws=d.step;$("maoW").innerHTML=maoCard(w,1);document.querySelectorAll("#lekScr .maobig,#lekScr .maotwo button").forEach(b=>b.disabled=false);$("maoWh").innerHTML="";}
+    $("maoCt").innerHTML="Den här turen: <b>"+ok+" rätt</b> · "+(d.log||[]).filter(x=>x.r==="pass").length+" pass";}
+  else maoMy();
+  $("maoLog").innerHTML=maoLogRows([...(d.log||[])].reverse(),maoNm)||"<div class='mut' style='text-align:center;font-size:13px'>Inget gissat än</div>";
+  const bar=document.querySelector("#lekScr .maosc");if(bar)bar.outerHTML=maoBar(s);}
+function maoMy(){const el=$("maoMy");if(!el||!LEK||!LEK.s)return;const a=(LEK.mg||{})[LEK.s.data.step]||[];el.innerHTML=a.length?"Dina gissningar: "+a.slice(-6).map(x=>"<span>"+esc(x)+"</span>").join(""):"";}
 
 /* ===== 📺 TV-läge (2026-12-11, direkt i vanliga, ingen SQL) =====
    ?tv = TV-skärmen (dator med HDMI/Chromecast). TV:n har en egen dold profil "__TV" (lagring med prefixet tv_, rör inte datorns vanliga inloggning),
@@ -8106,6 +8342,7 @@ function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:
   return [
     dk("tusen"),
     LEKON&&LEKAR.qz&&lekOk("qz")?{id:"qz",ic:"👑",n:"Sist kvar",t:LEKAR.qz.sub,l:()=>g5Lek("qz"),tv:1,feat:1}:null,
+    {id:"mao",ic:"🗣️",n:"Med andra ord",nw:1,t:"Förklara bibliska ord utan att säga dem – en mobil räcker · Valter Hallöfs idé",o:()=>maoOpen(),l:()=>g5Lek("mao"),lt:["⚡ Alla har egen mobil","Skapa ett rum – alla skriver sina gissningar, poängen räknas själv"]},
     dk("steg",{pic:G5_PIC_STEG}),
     {id:"rita",ic:"🎨",n:"Rita & gissa",t:"Gissa andras teckningar – eller rita live med kompisar",s:NEWSKISS?()=>skHome():null,l:NEWRITA?()=>g5Lek("rita"):null},
     dk("karta",{n:"Var hände det?",s:()=>mapPractice()}),
@@ -8114,20 +8351,21 @@ function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:
     dk("vem"),
     {id:"mara",ic:"🏃",n:"Maraton",t:"Hur många verser klarar du i rad?",s:g5Mara},
     dk("ord")
-  ].filter(g=>g&&(g.s||g.d||g.l));}
+  ].filter(g=>g&&(g.s||g.d||g.l||g.o));}
 let G5F=store.get(BK+"gf")||"all";
 function g5Go(g){const f=G5F,A=[];
   if(g.s&&f!=="multi")A.push(["👤 Spela ensam","Bara du – ingen väntar på dig",g.s]);
   if(g.d&&f!=="solo")A.push(["📨 Utmana en vän","Du skickar en länk – ni spelar när ni vill",g.d]);
-  if(g.l&&f!=="solo")A.push(["⚡ Spela samtidigt","Skapa ett rum och bjud in – alla är med nu"+(g.tv?" (går också på TV:n)":""),g.l]);
+  if(g.o&&f!=="solo")A.push(["📱 En mobil – vi sitter tillsammans","Mobilen går runt. Den som förklarar ser ordet, de andra gissar högt.",g.o]);
+  if(g.l&&f!=="solo")A.push(g.lt?[g.lt[0],g.lt[1],g.l]:["⚡ Spela samtidigt","Skapa ett rum och bjud in – alla är med nu"+(g.tv?" (går också på TV:n)":""),g.l]);
   if(A.length===1){A[0][2]();return;}
   $("g5Body").innerHTML="<div class='over'><div class='big'>"+g.ic+"</div><h2>"+esc(g.n)+"</h2><p class='sub'>Hur vill du spela?</p></div>"+
     A.map((a,i)=>"<button class='skcard' data-a5='"+i+"' style='margin-top:9px'><b>"+a[0]+"</b><small>"+a[1]+"</small></button>").join("")+"<button class='btn ghost' data-close>Avbryt</button>";
   $("g5Modal").classList.add("on");
   $("g5Body").querySelectorAll("[data-a5]").forEach(b=>b.onclick=()=>{$("g5Modal").classList.remove("on");A[+b.dataset.a5][2]();});}
-function renderGames(){if(!NEW5||!ME)return;const B=$("gamesBody"),f=G5F,L=g5List().filter(g=>f==="all"||(f==="solo"?g.s:(g.d||g.l)));
-  const tags=g=>"<span class='g5m'>"+(g.s?"<i class='so'>👤 Ensam</i>":"")+(g.d||g.l?"<i class='mu'>👥 Tillsammans</i>":"")+(g.tv&&g.l?"<i>📺 TV</i>":"")+"</span>";
-  const card=g=>"<button class='skcard"+(g.pic?" g5p":"")+"' data-g5='"+g.id+"'>"+(g.pic?"<span class='g5pic'>"+g.pic+"</span><span class='g5tx'>":"")+"<b>"+g.ic+" "+esc(g.n)+"</b><small>"+esc(g.t)+"</small>"+tags(g)+(g.pic?"</span>":"")+"</button>";
+function renderGames(){if(!NEW5||!ME)return;const B=$("gamesBody"),f=G5F,L=g5List().filter(g=>f==="all"||(f==="solo"?g.s:(g.d||g.l||g.o)));
+  const tags=g=>"<span class='g5m'>"+(g.s?"<i class='so'>👤 Ensam</i>":"")+(g.d||g.l||g.o?"<i class='mu'>👥 Tillsammans</i>":"")+(g.o?"<i class='om'>📱 En mobil räcker</i>":"")+(g.tv&&g.l?"<i>📺 TV</i>":"")+"</span>";
+  const card=g=>"<button class='skcard"+(g.pic?" g5p":"")+"' data-g5='"+g.id+"'>"+(g.pic?"<span class='g5pic'>"+g.pic+"</span><span class='g5tx'>":"")+"<b>"+g.ic+" "+esc(g.n)+(g.nw?" <span class='fmnew'>NY</span>":"")+"</b><small>"+esc(g.t)+"</small>"+tags(g)+(g.pic?"</span>":"")+"</button>";
   B.innerHTML=(LEK?"<button class='btn' id='m5Back'>▶ Tillbaka till leken du är med i</button>":"")+
     "<div class='g5f'>"+[["all","Alla"],["solo","👤 Ensam"],["multi","👥 Tillsammans"]].map(x=>"<button data-f5='"+x[0]+"' class='"+(f===x[0]?"on":"")+"'>"+x[1]+"</button>").join("")+"</div>"+
     L.map(g=>g.feat&&f!=="solo"?lekQzCard():card(g)).join("");
