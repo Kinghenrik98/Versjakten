@@ -1274,9 +1274,9 @@ const KART_LOGO="<svg class='kartlogo' viewBox='0 0 64 64' aria-label='Valters r
  "<g class='kwh'><circle cx='25' cy='45' r='5.5' fill='#222'/><path d='M25 40.5v9M20.5 45h9' stroke='#888' stroke-width='1.4'/></g>"+
  "<g class='kwh'><circle cx='47' cy='45' r='5.5' fill='#222'/><path d='M47 40.5v9M42.5 45h9' stroke='#888' stroke-width='1.4'/></g></g>"+
  "</svg>";
-const BAK_LOGO="<svg class='baklogo' viewBox='0 0 64 64' aria-label='Valter Hallövs bak och hak'>"+"<circle cx='32' cy='32' r='30' fill='#fbe8c6' stroke='#8a4b1f' stroke-width='3'/>"+"<g class='bstm' fill='none' stroke='#b98a6a' stroke-width='2' stroke-linecap='round'><path d='M24 20q-3-4 0-8'/><path d='M32 18q-3-4 0-8'/><path d='M40 20q-3-4 0-8'/></g>"+"<g class='bbun'><ellipse cx='32' cy='40' rx='18' ry='13' fill='#c7782e'/><ellipse cx='32' cy='38' rx='16' ry='11' fill='#e09a4a'/>"+"<path d='M32 38m-2 0a2 2 0 1 1 4 0a5 5 0 1 1-10 0a8 8 0 1 1 16 0a11 10 0 1 1-22 0' fill='none' stroke='#8a4b1f' stroke-width='2.4' stroke-linecap='round'/>"+"<g fill='#fff'><circle cx='22' cy='34' r='1.4'/><circle cx='40' cy='32' r='1.4'/><circle cx='36' cy='45' r='1.4'/><circle cx='26' cy='44' r='1.2'/><circle cx='44' cy='40' r='1.2'/><circle cx='31' cy='30' r='1.1'/></g></g></svg>";
+const BAK_LOGO="<svg class='baklogo' viewBox='0 0 64 64' aria-label='Valter Hallöfs bak och hak'>"+"<circle cx='32' cy='32' r='30' fill='#fbe8c6' stroke='#8a4b1f' stroke-width='3'/>"+"<g class='bstm' fill='none' stroke='#b98a6a' stroke-width='2' stroke-linecap='round'><path d='M24 20q-3-4 0-8'/><path d='M32 18q-3-4 0-8'/><path d='M40 20q-3-4 0-8'/></g>"+"<g class='bbun'><ellipse cx='32' cy='40' rx='18' ry='13' fill='#c7782e'/><ellipse cx='32' cy='38' rx='16' ry='11' fill='#e09a4a'/>"+"<path d='M32 38m-2 0a2 2 0 1 1 4 0a5 5 0 1 1-10 0a8 8 0 1 1 16 0a11 10 0 1 1-22 0' fill='none' stroke='#8a4b1f' stroke-width='2.4' stroke-linecap='round'/>"+"<g fill='#fff'><circle cx='22' cy='34' r='1.4'/><circle cx='40' cy='32' r='1.4'/><circle cx='36' cy='45' r='1.4'/><circle cx='26' cy='44' r='1.2'/><circle cx='44' cy='40' r='1.2'/><circle cx='31' cy='30' r='1.1'/></g></g></svg>";
 const ALT_LOGO="<svg class='altlogo' viewBox='0 0 64 64' aria-label='ALT'>"+"<rect x='1' y='1' width='62' height='62' rx='12' fill='#c07965' stroke='#fff' stroke-opacity='.55' stroke-width='1.5'/>"+"<g class='aring' fill='none' stroke='#fff' stroke-opacity='.35' stroke-width='.8'><circle cx='44' cy='30' r='7'/><circle cx='44' cy='30' r='11'/><circle cx='44' cy='30' r='15'/><circle cx='44' cy='30' r='19'/></g>"+"<text x='32' y='40' text-anchor='middle' font-family='Archivo Black,Arial Black,Arial,sans-serif' font-weight='900' font-size='22' letter-spacing='-.5' fill='#fff'>ALT</text></svg>";
-const ADS=[["🍭","Polkapengen","Tjäna pengar till din klass och förening"],["🥐","Valter Hallövs bak och hak","Nybakat varje dag",BAK_LOGO,"bak"],["👕","Klasströjor","Egna tröjor till klassen"],["📖","ALT","Plugga på ALT så kan du snart ALT om bibeln",ALT_LOGO,"alt"]];
+const ADS=[["🍭","Polkapengen","Tjäna pengar till din klass och förening"],["🥐","Valter Hallöfs bak och hak","Nybakat varje dag",BAK_LOGO,"bak"],["👕","Klasströjor","Egna tröjor till klassen"],["📖","ALT","Plugga på ALT så kan du snart ALT om bibeln",ALT_LOGO,"alt"]];
 let adN=3;
 function adHtml(){const a=ADS[adN++%ADS.length];return "<div class='ad' style='margin-top:12px'><span class='al'>ANNONS · EXEMPEL</span><span class='ae'>"+(a[3]||a[0])+"</span><span><b>"+a[1]+"</b><span class='at'>"+a[2]+"</span></span></div>";}
 const BADGE = IS_BETA?"<i class='beta'>BETA</i>":"";
@@ -3994,7 +3994,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261217123733";
+const APP_VER="20261217141507";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
