@@ -599,7 +599,10 @@ Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnam
   Datorn har fast inkomst (`AIINC`·`CO`·`inc`) och får torn gratis. Svårighet Lätt/Medel/Svår väljs på startskärmen.
   Simulerat med en enkel bot (`node` kan köra logiken: `require('./tk.js')` ger `newGame/step/buy/turret/special/evolve`): Lätt ca 8–9 min och vinst,
   Medel ca 9–11 min och oftast vinst, Svår ungefär hälften vinst. **Inte provspelat av en människa och inte provat på riktig telefon** – balansen är en gissning.
-- Lokalt: rekord (snabbaste seger per svårighet) `vjb_tk_rec`, svårighet `vjb_tk_diff`, ljud av `vjb_tk_mute`. Ljud = syntade pip (Web Audio), ingen musik.
+- Lokalt: rekord (snabbaste seger per svårighet) `vjb_tk_rec`, svårighet `vjb_tk_diff`, ljud av `vjb_tk_mute`.
+- Ljud (2026-12-17 kväll, allt syntat med Web Audio i `snd(k,x)`, volym per ljud i `VOL`): svärdsklang/trästöt efter vapen, pilbåge/slunga, Goliat ryter (`roar`) och faller med jubel,
+  horn-fanfarer (`horn`), jubel (`cheer`), eget ljud per specialare. Musik (`music`): spelar `ljud/tk_musik.mp3` (i roten, loop) om filen finns, annars en enkel syntad slinga
+  (`muTick`, D hijaz + handtrumma). Nivåerna mätta med OfflineAudioContext – **ingen har lyssnat på ljuden än**. Henrik tänker göra musiken i Suno.
 - All grafik ritas i canvas (`fig`, `mount`, `head`, `weapon`, `drawBase`, `drawBg`) – inga bilder. Startskärmen visar en låtsasmatch i bakgrunden.
 - Idéer: musik, topplista (kräver SQL), två spelare, fler bossar (Farao, Sanherib), namnförslag: Tidernas krig / Släkternas krig / Från Set till Babylon.
 
