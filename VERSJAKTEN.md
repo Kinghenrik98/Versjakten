@@ -609,6 +609,27 @@ Henriks idé: actionläge i Flash-stil efter Age of War, utan frågor. Arbetsnam
 - All grafik ritas i canvas (`fig`, `mount`, `head`, `weapon`, `drawBase`, `drawBg`) – inga bilder. Startskärmen visar en låtsasmatch i bakgrunden.
 - Idéer: musik, topplista (kräver SQL), två spelare, fler bossar (Farao, Sanherib), namnförslag: Tidernas krig / Släkternas krig / Från Set till Babylon.
 
+## 2026-12-17 – 🎙️ Röstsamtal i rummen (LANSERAT i båda, flaggan `NEWVOICE`, `rost.sql`)
+Henriks önskan: slippa ringa upp på WhatsApp när man kör Rita & gissa / Med andra ord på distans.
+- Var: 🎨 Rita & gissa live (`DRAW`), ⚡ Femkampen live och 🗣️ Med andra ord med egna mobiler (Lekar-rum, game `fem`/`mao`) – `vcRoom()` ger `r:KOD` / `l:KOD`.
+  Inte i TV-rum (`lkTvPhone`), inte på TV:n, inte i Sist kvar (Anton + musik) och inte i "en mobil"-läget.
+- Knappen `#vcPill` (rund, bredvid ✕ uppe till vänster, z-index 76): 🎙️ = gå med (frågar om mikrofonen), 📞 + antal och pulserande grön kant = andra är redan i samtalet,
+  grön 🎙️ + antal = du är med (tryck → rutan `#vcSheet`: vilka som är med/ansluter, 🔇 Stäng av min mikrofon, 📞 Lämna samtalet). Grön pratbubbla `#vcHint` de fyra första
+  gångerna ("Nytt! Tryck här så hör ni varandra") och när någon annan går in i samtalet ("Valter är i samtalet – tryck för att gå med"). Skärmen hålls vaken under samtalet.
+- Teknik (blocket "🎙️ Röstsamtal" före `__TK__` i mallen, `vc*`-funktionerna, state `VC`): bara ljud, WebRTC direkt mellan mobilerna (alla mot alla, max 9 – `voice_sync` säger "Samtalet är fullt").
+  `vcTick` (var 300 ms) pollar `voice_sync` var 0,6 s under uppkoppling, 1,3 s i samtal och var 5:e s när man bara är i rummet (för att se om andra pratar).
+  Den med lägst profil-id ringer upp (`vcOffer`), den andra svarar; hela SDP:n skickas efter ≤1,5 s insamling, sena kandidater skickas efter (`t` = o/a/c, `k` = samtalsnyckel).
+  Den som går med ber de med lägre id att ringa upp direkt (`t:"r"`). Tappad/misslyckad koppling (`vcCheck`: failed, >18 s utan kontakt, >8 s disconnected) görs om.
+  Lämnar man rummet (✕) bryts samtalet. Utan `rost.sql` syns ingen knapp (`VC.off`), så sidan kan publiceras före SQL:en.
+- **Ingen TURN-server** (bara STUN: Google + Cloudflare i `VC_ICE`): på vissa nät (en del mobilnät/företagsnät) går det inte att koppla upp – rutan visar då
+  "Det går trögt att koppla upp. Prova att byta mellan wifi och mobilnät." Behövs det: lägg en TURN-server i `VC_ICE`.
+- `rost.sql`: tabeller `voice_peers` (vem som är i samtalet, 10 s) och `voice_sig` (meddelanden, 1 min; städas ibland), intern `voice_room` (kontrollerar att man är med i rummet)
+  och RPC `voice_sync(p_code, p_room, p_since, p_join, p_out, p_leave)`.
+- Testat i headless Chrome med låtsasmikrofon mot låtsas-Supabase: 3 mobiler i ett Rita-rum kopplar upp på ca 3 s och ljud kommer fram åt alla håll, tysta mikrofonen,
+  lämna rummet och komma tillbaka (ca 4 s), starta om appen och gå med igen, lämna samtalet, Lekar-rum (mao), ingen knapp i Sist kvar/TV-rum/utan SQL.
+  **Inte provat: riktig databas (SQL:en är inte körd i en riktig Postgres), riktiga telefoner, iPhone, olika nät, eko med högtalare.**
+- Idéer: röst i Sist kvar (krockar med Antons röst – sänk i så fall musiken), live-duell, Viskleken; "vem pratar"-markering; TURN-server.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
