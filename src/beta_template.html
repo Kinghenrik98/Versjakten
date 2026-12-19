@@ -4233,8 +4233,19 @@ async function skHome(){
 }
 
 /* --- gissa --- */
-function skTiles(w,seed){const L=[...w],n=L.length<=7?12:Math.min(16,L.length+5),A="AAEEIOURRSSTTLLNNKMDGBVHFPÅÄÖ";let r=(seed*7919)%233280;
-  const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};while(L.length<n)L.push(A[Math.floor(rnd()*A.length)]);
+// Lockord: ett ord som ligger nära (t.ex. ARK → BÅT) – dess bokstäver läggs bland brickorna så att det felaktiga ordet också går att stava.
+const SK_LURE={ORM:"MASK",ARK:"BÅT",REGNBÅGE:"MOLN",STJÄRNOR:"HIMMEL",STEGE:"TRAPPA",MANTEL:"ROCK",KORG:"VAGGA",BUSKE:"ELD",MANNA:"BRÖD",ÅSNA:"HÄST",
+ MURAR:"STAD",HARPA:"LYRA",SLUNGA:"STEN",KORPAR:"FÅGEL",HERDE:"FÅR",TRÄD:"PALM",LAMPA:"LJUS",MYRA:"BI",LEJON:"KATT",FISK:"VAL",STJÄRNA:"SOL",DUVA:"FÅGEL",
+ SALT:"SAND",LJUS:"LAMPA",KLIPPA:"STEN",SPARV:"FÅGEL",KAMEL:"HÄST",TUPP:"HÖNA",GRAV:"GROTTA",BÅT:"SKEPP",KRUBBA:"VAGGA",ÄNGEL:"VINGE",NÄT:"FISK",FÅR:"LAMM",
+ LAMM:"FÅR",VIN:"SAFT",BRÖD:"BULLE",VINSTOCK:"DRUVOR",KORS:"PÅLE",SKÖLD:"SVÄRD",SVÄRD:"KNIV",KRONA:"KUNG",NOA:"ARK",TORN:"HUS",BRUNN:"HÅL",KOR:"OXAR",HAV:"SJÖ",
+ STAV:"KÄPP",STENTAVLOR:"BUD",KALV:"KO",DRUVOR:"BÄR",SOL:"MÅNE",KRUKOR:"FACKLA",HÅR:"SKÄGG",AX:"VETE",GOLIAT:"JÄTTE",TEMPEL:"KYRKA",ELD:"BÅL",VAGN:"HÄST",
+ YXA:"SÅG",BEN:"SKALLE",ÖRN:"FÅGEL",VARG:"HUND",LERA:"KRUKA",STATY:"KUNG",UGN:"ELD",HAND:"ARM",PÄRLA:"SMYCKE",SÅNINGSMAN:"BONDE",SILVER:"GULD",TAK:"HUS",
+ MYNT:"PENGAR",SACKEUS:"TRÄD",KRUKA:"KANNA",FÖTTER:"SKOR",TORNKRONA:"KRANS",SÅR:"BLOD",MOLN:"REGN",KEDJOR:"BOJOR",SKEPP:"BÅT",HJÄLM:"MÖSSA",HÄST:"ÅSNA",
+ TRON:"STOL",FLOD:"BÄCK"};
+function skTiles(w,seed){const L=[...w],A="AAEEIOURRSSTTLLNNKMDGBVHFPÅÄÖ";let r=(seed*7919)%233280;
+  const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
+  const lure=[...(SK_LURE[w]||"")],have=[...L];lure.forEach(ch=>{const i=have.indexOf(ch);if(i>=0)have.splice(i,1);else L.push(ch);}); // bara bokstäver som saknas
+  const n=Math.max(L.length,w.length<=10?16:Math.min(20,w.length+6));while(L.length<n)L.push(A[Math.floor(rnd()*A.length)]);
   for(let i=L.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[L[i],L[j]]=[L[j],L[i]];}return L;}
 function skPlay(i){
   const list=SK.today;while(i<list.length&&list[i].mine)i++;if(i>=list.length)return skHome();
