@@ -39,6 +39,17 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "Tidernas krig",
+      "short_name": "Krig",
+      "url": "./?krig",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
