@@ -912,6 +912,12 @@ body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
 .ezres{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px 0}.ezres .big{font-size:52px;line-height:1.1}.ezres h2{margin:0;font-family:var(--serif);font-size:26px}.ezres .pts{font-size:24px;font-weight:800;color:var(--accent)}
 .ezalt{display:block;margin:8px auto 0;background:none;border:none;color:var(--muted);font:inherit;font-size:13.5px;text-decoration:underline;padding:6px}
 #s-home.home4 #playCard .vsub5{display:block;font-size:13.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.35}
+.rita6{display:block;width:100%;margin-top:10px;text-align:left;padding:14px;border-radius:18px;border:2px solid #e8b04a;background:linear-gradient(160deg,#3a2a12,#231c15 75%);color:var(--text);font-family:var(--sans)}
+.rita6 .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;background:#e8b04a;color:#1c160d;border-radius:999px;padding:3px 9px}
+.rita6 .row{display:flex;gap:12px;align-items:center;margin:10px 0 12px}.rita6 .ic{font-size:46px;line-height:1}.rita6 b{display:block;font-family:var(--serif);font-size:23px}.rita6 small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35;margin-top:2px}
+.rita6 .go{display:block;text-align:center;border:1px solid #e8b04a;color:#e8b04a;border-radius:12px;padding:10px;font-weight:700;font-size:16px}
+#kidsRow4.kids6{border:1px solid #6f8f6a}
+.m6g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.m6g button{aspect-ratio:1;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px}.m6g .e{font-size:40px;line-height:1}.m6g small{font-size:12px;color:var(--muted)}.m6g .up{border-color:var(--accent)}.m6g .ok{border-color:var(--green);opacity:.7}
 .b5bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0 2px;font-size:12px;color:var(--muted)}.b5bar span{width:100%;text-align:center;letter-spacing:.8px;font-weight:700;color:var(--accent)}
 .b5bar button,.b5bar a{font:inherit;font-size:12px;font-weight:600;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;text-decoration:none}.b5bar .on{background:var(--accent);color:#1c160d;border-color:var(--accent)}
 .g5f{display:flex;gap:7px;margin:4px 0 2px}.g5f button{flex:1 1 auto;white-space:nowrap;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 8px}.g5f button.on{background:var(--accent);color:#1c160d;border-color:var(--accent)}
@@ -1533,6 +1539,7 @@ async function loadAll(){
 
 /* ---- lokalt spelläge ---- */
 const NOCH6=true; // 2026-12-16 LANSERAT I BÅDA: inga kapitel-/versantal (ledtråd) och lätt läge bara för den som inte är med i en grupp
+const PUB6=IS_BETA; // 2026-12-19: betan = publikt lanseringstest (Rita & gissa stort näst högst upp, barnkortet, Memory för barn) – BARA BETAN
 const NEW5=true; // 2026-12-16: lätt läge, ledtrådar, spärr, poäng för nära, Lekar-sidan, ⚙️ i stället för meny – LANSERAT I BÅDA (byggt i betan 15–16 dec)
 const SKP=IS_BETA?"vjbB_":"vjb_", BK=IS_BETA?"vjbB_":"vjb5_"; // betan har egen lokal versstatus (SKP) och egna flaggor (BK) och sparar inga poäng
 let DM_ONE=0, EZ=null;
@@ -1651,7 +1658,7 @@ function doneCount(){let n=0;for(let r=0;r<DAYN;r++)if(loadSt(r).done)n++;return
 function avatar(p,size){return "<span class='av' style='width:"+size+"px;height:"+size+"px;font-size:"+Math.round(size*.55)+"px'>"+esc((p&&p.emoji)||"🙂")+"</span>"}
 
 function renderHomeAds(){const el=$("homeAds");if(!el||el.dataset.on)return;el.dataset.on=1;
-  el.innerHTML="<div class='moreh'><b style='font-size:13px;letter-spacing:1px;color:var(--muted)'>ANNONSER · EXEMPEL</b></div><div class='hads'>"+
+  el.innerHTML="<div class='moreh'><b style='font-size:13px;letter-spacing:1px;color:var(--muted)'>"+(PUB6?"ANNONSER · TEST":"ANNONSER · EXEMPEL")+"</b></div><div class='hads'>"+
     [3,1,0,2].map(i=>{const a=ADS[i];return "<div class='hadc"+(a[4]?" "+a[4]:a[3]?" kart":"")+"'><span class='ae'>"+(a[3]||a[0])+"</span><span><b>"+a[1]+"</b><small>"+a[2]+"</small></span></div>";}).join("")+"</div>";}
 function renderHome(){renderHomeAds();
   if(!ME) return;
@@ -3501,9 +3508,11 @@ function renderKids(){
   const el=$("kidsBody");
   if(KIDS.view==="mem"){el.innerHTML=memHTML();return;}
   if(KIDS.view==="flanlist"){el.innerHTML=flanList();return;}
+  if(KIDS.view==="mem6"&&M6){el.innerHTML=m6HTML();return;}
   if(KIDS.view==="flan"){el.innerHTML=flanHTML();flanMount();return;}
   if(KIDS.view==="menu"){
     el.innerHTML="<div class='kd-top'><span class='mut'>Lär dig mer av Bibeln!</span><span class='st'>⭐ "+kStars()+"</span></div><div class='kd-menu'>"+memCard()+"<button data-flist='1' class='kd-memc kd-flc'><span class='e'>🎬</span><span><b>Flanelltavlan</b><small>Bibelberättelser där figurerna rör sig – bläddra sida för sida</small><small>"+FSTORIES.map(x=>x.e+" "+esc(x.sn||x.n)).join(" · ")+"</small></span><span class='age'>Alla åldrar</span></button>"+
+      (PUB6?"<button data-m6new='1'><span class='e'>🃏</span><b>Memory</b><small>Hitta två likadana bilder ur Bibeln</small><span class='age'>4–8 år</span></button>":"")+
       KGAMES.map(g=>"<button data-kg='"+g.k+"'><span class='e'>"+g.e+"</span><b>"+g.n+"</b><small>"+g.d+"</small><span class='age'>"+g.age+"</span></button>").join("")+"</div>"+
       "<p class='mut' style='margin-top:14px;line-height:1.45'>Små barn spelar bäst med en vuxen bredvid.</p>";return;}
   const G=KIDS.g;
@@ -3547,6 +3556,8 @@ function kBookHTML(G){const c=kCur(),done=G.ans!==null,b=c.it[2];
     (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[b])+" · "+esc(BOOKINFO[b][1])+"</span>"+esc(BOOKINFO[b][2])+"<br><button class='btn ghost' data-bk='"+b+"' style='margin-top:10px'>Mer om "+esc(BOOKS[b])+"</button></div>"+kAnswerBar():"");}
 $("kidsBack").onclick=()=>{if(KIDS.view==="menu"){go("home");}else{KIDS.view=KIDS.view==="flan"?"flanlist":"menu";renderKids();}$("kidsBody").scrollTop=0;};
 $("kidsBody").addEventListener("click",e=>{const t=e.target;const G=KIDS.g;
+  if(t.closest("[data-m6new]")){m6Start();return;}
+  {const m6=t.closest("[data-m6]");if(m6){m6Tap(+m6.dataset.m6);return;}}
   const kg=t.closest("[data-kg]");if(kg){kStart(kg.dataset.kg);return;}
   if(t.closest("[data-flist]")||t.closest("#flList")){KIDS.view="flanlist";renderKids();$("kidsBody").scrollTop=0;return;}
   const fl=t.closest("[data-fl]");if(fl){flanOpen(fl.dataset.fl);return;}
@@ -4083,7 +4094,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261219155707";
+const APP_VER="20261219161315";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -8373,7 +8384,31 @@ function home5(){if(!NEW5||!ME)return;
   let mr=$("mara5");if(!mr){mr=document.createElement("button");mr.id="mara5";mr.className="mrow";mr.onclick=g5Mara;}
   {const run=store.get("vjb_mara"),best=maraBest();mr.innerHTML="<span class='ic'>🏃</span><span><b style='color:var(--text)'>Maraton</b><br><small class='mut'>"+(run&&!run.over&&run.n>0?"Fortsätt · "+run.n+" i rad":best?"Ditt rekord: "+best+" i rad":"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
   $("duo4").after(mr);
+  home6();
 }
+/* --- 🚀 PUB6 (betan 2026-12-19): startsida för publikt lanseringstest. Dagens vers högst upp (nya utan grupp börjar i lätt läge: Gamla/Nya testamentet först),
+   Rita & gissa stort näst högst upp (mest populärt enligt Henrik), barnkortet tydligare, Memory i Versjakten för barn. Bara betan (PUB6 = IS_BETA). --- */
+function home6(){if(!PUB6||!ME)return;
+  let r=$("rita6");if(!r){r=document.createElement("button");r.id="rita6";r.className="rita6";r.onclick=()=>$("duo4r").onclick();}
+  r.innerHTML="<span class='tag'>⭐ MEST POPULÄRT</span><span class='row'><span class='ic'>🎨</span><span><b>Rita & gissa</b><small>Rita något ur Bibeln – de andra gissar. Spela med kompisar eller gissa dagens teckningar.</small></span></span><span class='go'>Spela Rita & gissa →</span>";
+  r.style.display=NEWDUEL&&DB_ON?"":"none";
+  ($("chal5")||$("ezAlt5")||$("playCard")).after(r);
+  $("duo4r").style.display=NEWDUEL&&DB_ON?"none":"";
+  const k=$("kidsRow4");k.classList.add("kids6");k.innerHTML="<span class='ic'>🧸</span><span><b style='color:var(--text)'>Versjakten för barn</b><br><small class='mut'>Roliga bibelspel och berättelser – bra innehåll att lämna över mobilen till</small></span><span class='arr'>›</span>";
+}
+// 🃏 Memory för barn (bara betan): 6 par bibelmotiv, stjärnor efter antal försök. Allt lokalt.
+const KM6=[["🕊️","Duvan"],["🌈","Regnbågen"],["🐟","Fisken"],["🦁","Lejonet"],["🐑","Lammet"],["⭐","Stjärnan"],["🍞","Brödet"],["👑","Kronan"],["🐳","Valen"],["🚢","Arken"],["🍇","Druvorna"],["🎺","Basunen"]];
+let M6=null;
+function m6Start(){const p=kPick(KM6,6);M6={c:qShuffle(p.concat(p)),open:[],ok:[],n:0,lock:0,paid:0};KIDS.view="mem6";if(SCREEN==="kids")renderKids();else go("kids");$("kidsBody").scrollTop=0;}
+function m6HTML(){const M=M6,done=M.ok.length===M.c.length;
+  if(done){const st=M.n<=10?3:M.n<=14?2:1;if(!M.paid){M.paid=1;kAddStars(st);}
+    return "<div class='kd-done'><div class='big'>"+(st===3?"🏆":st===2?"🎉":"👏")+"</div><h2 style='margin:6px 0'>Bra jobbat!</h2><div class='stars'>"+kStarRow(st)+"</div><div class='mut'>Alla par på "+M.n+" försök · totalt ⭐ "+kStars()+"</div><button class='btn' data-m6new='1'>Spela igen</button><button class='btn ghost' id='kdMenu'>Välj ett annat spel</button></div>";}
+  return "<div class='kd-top'><span class='mut'>Hitta två likadana!</span><span class='st'>"+M.ok.length/2+" av "+M.c.length/2+" par</span></div><div class='m6g'>"+M.c.map((c,j)=>{const ok=M.ok.includes(j),up=ok||M.open.includes(j);
+    return "<button data-m6='"+j+"' class='"+(ok?"ok":up?"up":"")+"'>"+(up?"<span class='e'>"+c[0]+"</span><small>"+esc(c[1])+"</small>":"<span class='e'>❓</span>")+"</button>";}).join("")+"</div>";}
+function m6Tap(j){const M=M6;if(!M||M.lock||M.open.includes(j)||M.ok.includes(j))return;M.open.push(j);
+  if(M.open.length===2){M.n++;const a=M.open[0],b=M.open[1];if(M.c[a]===M.c[b]){M.ok.push(a,b);M.open=[];}
+    else{M.lock=1;setTimeout(()=>{M.open=[];M.lock=0;if(KIDS.view==="mem6"&&M6===M)renderKids();},900);}}
+  renderKids();}
 function b5Reset(){for(let r=0;r<ROUNDS;r++)store.del(skey(r));MYGROUPS.forEach(g=>{for(let r=ROUNDS;r<GROUND;r++)store.del(gkey(g.id,r));});store.del(ezKey());
   if(MODE!=="duel"&&MODE!=="mara"){MODE="day";R=0;st=loadSt(0);cur={b:null,d:""};}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-b5]");if(!b||!IS_BETA)return;

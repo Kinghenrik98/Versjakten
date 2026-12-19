@@ -637,6 +637,18 @@ Henriks önskan: slippa ringa upp på WhatsApp när man kör Rita & gissa / Med 
   **Inte provat: riktig databas (SQL:en är inte körd i en riktig Postgres), riktiga telefoner, iPhone, olika nät, eko med högtalare.**
 - Idéer: röst i Sist kvar (krockar med Antons röst – sänk i så fall musiken), live-duell, Viskleken; "vem pratar"-markering; TURN-server.
 
+## 2026-12-19 – 🚀 Betan = publikt lanseringstest (flaggan `PUB6` = `IS_BETA`, BARA BETAN, ingen SQL)
+Henriks plan (Whiteboard "Versjakten – lanseringsplan"): betan byggs nu för test på nya människor → steg 1 hemsida på Google där man kan välja Installera appen →
+steg 2 Google Play → steg 3 App Store. Vanliga versionen rörs inte förrän Henrik säger till.
+- Startsidan i betan (`home6()`, anropas sist i `home5`): Dagens vers högst upp som förut (ny utan grupp börjar i lätt läge = Gamla/Nya testamentet först),
+  direkt under ett stort kort 🎨 Rita & gissa (`#rita6`, `.rita6`, etikett "⭐ MEST POPULÄRT", öppnar samma som `#duo4r`). Rutan Rita & gissa i `#duo4` är dold i betan
+  (kvar: Duell, Lekar). Barnkortet (`#kidsRow4.kids6`) har ny text för föräldrar. Annonsrubriken säger "ANNONSER · TEST" i betan.
+- 🧸 Versjakten för barn: 🃏 Memory (`KM6` 12 bibelmotiv, 6 par per spel, `m6Start`/`m6HTML`/`m6Tap`, vyn `mem6`, ⭐ 3/2/1 efter ≤10/≤14/fler försök). Allt lokalt.
+- Lansering i vanliga: byt `PUB6=IS_BETA` mot `true`.
+- Testat i headless Chrome mot låtsas-Supabase: ordningen på startsidan, Memory till slutet, vanliga bygget oförändrat (inget Rita-kort, "ANNONSER · EXEMPEL"). Inte provat på riktig telefon.
+- Inte gjort än (Henriks önskemål 2026-12-19): roliga videos för barn (egna eller länkade? öppen fråga), riktig testreklam, egen domän + sökbarhet (titel/beskrivning/delningsbild),
+  säkrare inloggning än bara namn och granskning av teckningar innan främlingar släpps in. OBS: barnläget har länkar ut (YouVersion, BibleProject-film via "Mer om boken").
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
