@@ -928,6 +928,13 @@ body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
 .ml-fin{text-align:center;margin:12px 0 0}.ml-fin .big{font-size:22px;font-weight:800}
 .ml-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ml-list button{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 8px 10px;color:var(--text);display:flex;flex-direction:column;gap:6px;align-items:center}
 .ml-list b{font-size:15px}.ml-th{width:100%;border-radius:12px;background:#fff;pointer-events:none}.ml-list .ok{position:absolute;top:4px;right:8px;font-size:22px}
+.ml-wrap{max-width:min(440px,calc(100dvh - 240px))}.ml-svg g.hl{fill:#e6dfd0}.ml-h{font-family:var(--serif);font-size:19px;margin:16px 0 8px}.ml-h small{font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--muted);margin-left:6px}
+.newtag8{font-size:10px;font-weight:800;letter-spacing:.8px;background:var(--accent);color:#1c160d;border-radius:999px;padding:2px 7px;vertical-align:middle}
+.m6g.mess{gap:14px;padding:6px 4px}.m6g.mess button{box-shadow:0 3px 8px rgba(0,0,0,.35)}
+@media(min-width:700px){#s-kids.wide{max-width:1000px}#s-kids.wide .ml-wrap{max-width:min(100%,calc(100dvh - 250px))}#s-kids.wide .ml-list{grid-template-columns:repeat(4,1fr);gap:14px}
+  #s-kids.wide .ml-pal{gap:14px}#s-kids.wide .ml-pal button{width:64px;height:64px;font-size:26px}#s-kids.wide .ml-hint{font-size:21px}#s-kids.wide .ml-fin .big{font-size:28px}
+  #s-kids.wide .m6g{max-width:760px;margin:0 auto;gap:18px}#s-kids.wide .m6g.w5{grid-template-columns:repeat(5,1fr)}#s-kids.wide .m6g .e{font-size:58px}#s-kids.wide .m6g small{font-size:15px}
+  #s-kids.wide .kd-more{max-width:640px;margin-left:auto;margin-right:auto;font-size:18px}#s-kids.wide .btn{max-width:640px;margin-left:auto;margin-right:auto}}
 .b5bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0 2px;font-size:12px;color:var(--muted)}.b5bar span{width:100%;text-align:center;letter-spacing:.8px;font-weight:700;color:var(--accent)}
 .b5bar button,.b5bar a{font:inherit;font-size:12px;font-weight:600;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;text-decoration:none}.b5bar .on{background:var(--accent);color:#1c160d;border-color:var(--accent)}
 .g5f{display:flex;gap:7px;margin:4px 0 2px}.g5f button{flex:1 1 auto;white-space:nowrap;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 8px}.g5f button.on{background:var(--accent);color:#1c160d;border-color:var(--accent)}
@@ -2443,7 +2450,7 @@ function vSwitchHTML(){
   const p=ME&&PROFILES[ME.id],b=siteBase();
   if(IS_BETA&&CORE7&&!(p&&(p.is_admin||p.is_tester)))return ""; // kärnbetan: testraden bara för admin/testare
   if(IS_BETA)return "<div class='b5bar'><span>BETA · inga poäng sparas</span><a href='"+b+"'>Vanliga versionen</a>"+(p&&p.is_admin?"<a href='"+b+"admin/'>Admin</a>":"")+
-    "<button data-b5='new' class='"+(asNew()?"on":"")+"'>🧪 Testa som ny"+(asNew()?": på":"")+"</button><button data-b5='reset'>↺ Nollställ dagens vers</button>"+(MALA8?"<button data-b5='kids'>🧸 Barn (nytt: Måla)</button>":"")+"</div>";
+    "<button data-b5='new' class='"+(asNew()?"on":"")+"'>🧪 Testa som ny"+(asNew()?": på":"")+"</button><button data-b5='reset'>↺ Nollställ dagens vers</button>"+(MALA8?"<button data-b5='kids'>🧸 Barnläget</button>":"")+"</div>";
   if(!p||!(p.is_admin||p.is_tester))return "";
   return "<div class='vswitch'><a href='"+b+"beta/'>Beta</a>"+(p.is_admin?"<a href='"+b+"admin/'>Admin</a>":"")+"</div>";
 }
@@ -3520,6 +3527,7 @@ function memCard(){const d=memDay(),n=d.done.length,slot=d.done.includes(0)?(d.d
   return "<button data-mem='"+slot+"' class='kd-memc'><span class='e'>🧠</span><span><b>Lär dig versen</b><small>"+(n>=2?"Klart idag ✓ · i morgon kommer två nya":"Dagens vers: "+esc(kRef(memRef(slot)))+" · "+n+" av 2 klara")+"</small><small>Du har lärt dig "+memLearned()+" "+(memLearned()===1?"vers":"verser")+"</small></span><span class='age'>Alla åldrar</span></button>";}
 function renderKids(){
   const el=$("kidsBody");
+  if(MALA8){const ml=KIDS.view==="mala"||KIDS.view==="mal";$("s-kids").classList.toggle("wide",ml||KIDS.view==="mem6");const h=document.querySelector("#s-kids h1");if(h)h.textContent=ml&&KIDS.home?"Måla efter siffror":"Versjakten för barn";}
   if(KIDS.view==="mem"){el.innerHTML=memHTML();return;}
   if(KIDS.view==="flanlist"){el.innerHTML=flanList();return;}
   if(KIDS.view==="mem6"&&M6){el.innerHTML=m6HTML();return;}
@@ -3571,7 +3579,7 @@ function kBookHTML(G){const c=kCur(),done=G.ans!==null,b=c.it[2];
     c.o.map(x=>"<button data-kb='"+x+"' class='"+(done&&x===b?"right":c.miss.includes(x)?"wrong":"")+"'"+(done||c.miss.includes(x)?" disabled":"")+"><span class='e'>"+(x<39?"📜":"✝️")+"</span>"+esc(BOOKS[x])+"</button>").join("")+"</div>"+
     (!done&&c.miss.length?"<div class='kd-hint'>💡 Den står i "+(b<39?"Gamla":"Nya")+" testamentet"+(b<39?" 📜":" ✝️")+"</div>":"")+
     (done?"<div class='kd-more'><span class='ref'>"+esc(BOOKS[b])+" · "+esc(BOOKINFO[b][1])+"</span>"+esc(BOOKINFO[b][2])+"<br><button class='btn ghost' data-bk='"+b+"' style='margin-top:10px'>Mer om "+esc(BOOKS[b])+"</button></div>"+kAnswerBar():"");}
-$("kidsBack").onclick=()=>{if(KIDS.view==="menu"){go("home");}else{KIDS.view=KIDS.view==="flan"?"flanlist":KIDS.view==="mal"?"mala":"menu";renderKids();}$("kidsBody").scrollTop=0;};
+$("kidsBack").onclick=()=>{if(KIDS.view==="menu"||(KIDS.view==="mala"&&KIDS.home)){KIDS.home=0;go("home");}else{KIDS.view=KIDS.view==="flan"?"flanlist":KIDS.view==="mal"?"mala":"menu";renderKids();}$("kidsBody").scrollTop=0;};
 $("kidsBody").addEventListener("click",e=>{const t=e.target;const G=KIDS.g;
   if(MALA8&&mlClick(t))return;
   if(t.closest("[data-m6new]")){m6Start();return;}
@@ -8286,7 +8294,7 @@ function home4(){
 $("duo4d").onclick=()=>$("duelRow").click();
 $("duo4l").onclick=()=>$("lekRow").click();
 $("duo4r").onclick=()=>{if(NEWSKISS)skHome();else drawNew();};
-$("kidsRow4").onclick=()=>{KIDS.view="menu";go("kids");};
+$("kidsRow4").onclick=()=>{KIDS.view="menu";KIDS.home=0;go("kids");};
 $("learnRow4").onclick=()=>go("learn");
 $("moreBtn4").onclick=()=>{HOME_MORE=!HOME_MORE;home4();if(HOME_MORE)setTimeout(()=>$("moreBtn4").scrollIntoView({behavior:"smooth",block:"start"}),30);};
 $("installRow").onclick=()=>openInstall();
@@ -8431,16 +8439,21 @@ function home7(){if(!CORE7||!ME)return;
   let d=$("duel7");if(!d){d=document.createElement("button");d.id="duel7";d.className="mrow";d.onclick=()=>g5Duel("steg");}
   d.innerHTML="<span class='ic'>⚔️</span><span><b style='color:var(--text)'>Duell mot en vän</b><br><small class='mut'>Samma vers – vem hittar den bäst? Skicka en länk, spela när ni vill</small></span><span class='arr'>›</span>";
   d.style.display=NEWDUEL&&DB_ON?"":"none";($("rita6")||$("playCard")).after(d);
+  if(MALA8){let m=$("mala8");if(!m){m=document.createElement("button");m.id="mala8";m.className="mrow";m.onclick=()=>{KIDS.view="mala";KIDS.home=1;go("kids");};}
+    m.innerHTML="<span class='ic'>🖍️</span><span><b style='color:var(--text)'>Måla efter siffror <span class='newtag8'>NY</span></b><br><small class='mut'>Bibelmotiv att färglägga – mosaik för vuxna, enkla bilder för barn</small></span><span class='arr'>›</span>";d.after(m);}
 }
 // 🃏 Memory för barn (bara betan): 6 par bibelmotiv, stjärnor efter antal försök. Allt lokalt.
-const KM6=[["🕊️","Duvan"],["🌈","Regnbågen"],["🐟","Fisken"],["🦁","Lejonet"],["🐑","Lammet"],["⭐","Stjärnan"],["🍞","Brödet"],["👑","Kronan"],["🐳","Valen"],["🚢","Arken"],["🍇","Druvorna"],["🎺","Basunen"]];
+const KM6=[["🕊️","Duvan"],["🌈","Regnbågen"],["🐟","Fisken"],["🦁","Lejonet"],["🐑","Lammet"],["⭐","Stjärnan"],["🍞","Brödet"],["👑","Kronan"],["🐳","Valen"],["🚢","Arken"],["🍇","Druvorna"],["🎺","Basunen"],
+  ["🐍","Ormen"],["🍎","Frukten"],["🌳","Trädet"],["🔥","Elden"],["🐪","Kamelen"],["🕯️","Ljuset"],["🔑","Nyckeln"],["✝️","Korset"],["📖","Bibeln"],["🏺","Krukan"],["⚓","Ankaret"],["🌾","Vetet"],
+  ["🐦","Sparven"],["🐓","Tuppen"],["⛵","Båten"],["🌙","Månen"],["☀️","Solen"],["🐸","Grodan"],["🍯","Honungen"],["👼","Ängeln"],["🧺","Korgen"],["🏠","Huset"],["⛰️","Berget"],["🌿","Olivkvisten"],["🛡️","Skölden"],["🐎","Hästen"],["🐐","Geten"],["💧","Vattnet"]];
 let M6=null;
-function m6Start(){const p=kPick(KM6,6);M6={c:qShuffle(p.concat(p)),open:[],ok:[],n:0,lock:0,paid:0};KIDS.view="mem6";if(SCREEN==="kids")renderKids();else go("kids");$("kidsBody").scrollTop=0;}
+function m6Start(){const np=MALA8&&innerWidth>=700?10:6,p=kPick(KM6,np),R=(a)=>(Math.random()*2-1)*a;M6={c:qShuffle(p.concat(p)),open:[],ok:[],n:0,lock:0,paid:0};
+  if(MALA8)M6.j=M6.c.map(()=>[R(9).toFixed(1),R(5).toFixed(1),R(6).toFixed(1),(0.9+Math.random()*.12).toFixed(2)]);/* rörigt lagda kort: vridning, förskjutning, storlek */KIDS.view="mem6";if(SCREEN==="kids")renderKids();else go("kids");$("kidsBody").scrollTop=0;}
 function m6HTML(){const M=M6,done=M.ok.length===M.c.length;
-  if(done){const st=M.n<=10?3:M.n<=14?2:1;if(!M.paid){M.paid=1;kAddStars(st);}
+  if(done){const np=M.c.length/2,st=M.n<=np+4?3:M.n<=np+8?2:1;if(!M.paid){M.paid=1;kAddStars(st);}
     return "<div class='kd-done'><div class='big'>"+(st===3?"🏆":st===2?"🎉":"👏")+"</div><h2 style='margin:6px 0'>Bra jobbat!</h2><div class='stars'>"+kStarRow(st)+"</div><div class='mut'>Alla par på "+M.n+" försök · totalt ⭐ "+kStars()+"</div><button class='btn' data-m6new='1'>Spela igen</button><button class='btn ghost' id='kdMenu'>Välj ett annat spel</button></div>";}
-  return "<div class='kd-top'><span class='mut'>Hitta två likadana!</span><span class='st'>"+M.ok.length/2+" av "+M.c.length/2+" par</span></div><div class='m6g'>"+M.c.map((c,j)=>{const ok=M.ok.includes(j),up=ok||M.open.includes(j);
-    return "<button data-m6='"+j+"' class='"+(ok?"ok":up?"up":"")+"'>"+(up?"<span class='e'>"+c[0]+"</span><small>"+esc(c[1])+"</small>":"<span class='e'>❓</span>")+"</button>";}).join("")+"</div>";}
+  return "<div class='kd-top'><span class='mut'>Hitta två likadana!</span><span class='st'>"+M.ok.length/2+" av "+M.c.length/2+" par</span></div><div class='m6g"+(M.j?" mess":"")+(M.c.length>12?" w5":"")+"'>"+M.c.map((c,j)=>{const ok=M.ok.includes(j),up=ok||M.open.includes(j),J=M.j&&M.j[j];
+    return "<button data-m6='"+j+"' class='"+(ok?"ok":up?"up":"")+"'"+(J?" style='transform:translate("+J[1]+"px,"+J[2]+"px) rotate("+J[0]+"deg) scale("+J[3]+")'":"")+">"+(up?"<span class='e'>"+c[0]+"</span><small>"+esc(c[1])+"</small>":"<span class='e'>❓</span>")+"</button>";}).join("")+"</div>";}
 function m6Tap(j){const M=M6;if(!M||M.lock||M.open.includes(j)||M.ok.includes(j))return;M.open.push(j);
   if(M.open.length===2){M.n++;const a=M.open[0],b=M.open[1];if(M.c[a]===M.c[b]){M.ok.push(a,b);M.open=[];}
     else{M.lock=1;setTimeout(()=>{M.open=[];M.lock=0;if(KIDS.view==="mem6"&&M6===M)renderKids();},900);}}
@@ -8512,18 +8525,127 @@ const ML_PICS=[
      [3,"<path d='M40 272Q64 254 90 272Q64 290 40 272ZM90 272L106 261V283Z'/>",[[64,277]]],
      [3,"<path d='M280 272Q256 254 230 272Q256 290 280 272ZM230 272L214 261V283Z'/>",[[256,277]]]],
   d:"<path d='M72 208H248M78 232H242' fill='none'/><circle cx='50' cy='270' r='1.6' fill='#333' stroke='none'/><circle cx='270' cy='270' r='1.6' fill='#333' stroke='none'/>"}
+ ,{id:"lamm",e:"🐑",n:"Den gode herden",ref:[42,10,11],t:"Jesus är den gode herden. Han känner sina får och tar hand om dem.",
+  pal:[["#9bd6f7","ljusblå"],["#f7cf46","gul"],["#5fbf6a","grön"],["#f1dfbb","beige"],["#7a6a62","gråbrun"],["#e8534a","röd"]],
+  r:[[1,"<rect width='320' height='215'/>",[[40,36]]],
+     [2,"<circle cx='262' cy='58' r='30'/>",[[262,64]]],
+     [3,"<path d='M0 204Q160 172 320 204V320H0Z'/>",[[40,250]]],
+     [5,"<rect x='116' y='232' width='18' height='50' rx='5'/>",[[125,272,12]]],
+     [5,"<rect x='184' y='232' width='18' height='50' rx='5'/>",[[193,272,12]]],
+     [4,"<circle cx='128' cy='202' r='34'/><circle cx='200' cy='214' r='32'/><circle cx='150' cy='226' r='30'/><circle cx='172' cy='190' r='38'/>",[[166,208]]],
+     [5,"<ellipse cx='236' cy='186' rx='23' ry='27'/>",[[236,204,12]]],
+     [6,"<circle cx='58' cy='282' r='13'/>",[[58,287,12]]],
+     [6,"<circle cx='270' cy='276' r='13'/>",[[270,281,12]]],
+     [6,"<circle cx='292' cy='304' r='11'/>",[[292,308,11]]]],
+  d:"<circle cx='229' cy='180' r='3.2' fill='#fff' stroke='none'/><circle cx='244' cy='180' r='3.2' fill='#fff' stroke='none'/><path d='M216 168q-12-4-14 8M256 168q12-4 14 8' fill='none'/>"}
+ ,{id:"duva",e:"🕊️",n:"Duvan",ref:[0,8,11],t:"Duvan kom tillbaka till Noa med ett olivblad i näbben. Då förstod Noa att vattnet hade sjunkit undan.",
+  pal:[["#9bd6f7","ljusblå"],["#f7cf46","gul"],["#5fbf6a","grön"],["#d9dee8","ljusgrå"],["#f29a3a","orange"],["#3f7fd0","blå"]],
+  r:[[1,"<rect width='320' height='270'/>",[[36,120]]],
+     [2,"<circle cx='56' cy='56' r='30'/>",[[56,62]]],
+     [6,"<path d='M0 262Q20 248 40 262T80 262T120 262T160 262T200 262T240 262T280 262T320 262V320H0Z'/>",[[160,300]]],
+     [4,"<path d='M112 178L56 150L70 182L52 210Z'/>",[[76,186,13]]],
+     [4,"<path d='M98 176Q108 134 165 134Q218 134 238 162Q216 208 160 208Q118 208 98 176Z'/>",[[146,192]]],
+     [4,"<circle cx='238' cy='146' r='24'/>",[[232,160,13]]],
+     [4,"<path d='M140 156Q150 78 222 62Q210 122 188 164Z'/>",[[186,112]]],
+     [5,"<path d='M259 136L286 146L259 157Z'/>",[[267,151,10]]],
+     [3,"<ellipse cx='300' cy='132' rx='15' ry='8' transform='rotate(-30 300 132)'/>",[[300,136,10]]],
+     [3,"<ellipse cx='304' cy='160' rx='15' ry='8' transform='rotate(25 304 160)'/>",[[304,164,10]]]],
+  d:"<path d='M284 146L296 146' fill='none'/><circle cx='244' cy='140' r='3' fill='#333' stroke='none'/>"}
+ ,{id:"angel",e:"👼",n:"Ängeln",ref:[41,2,10],t:"En ängel sa till herdarna: Var inte rädda! Jag har goda nyheter – i dag har Jesus fötts.",
+  pal:[["#3b5aa6","mörkblå"],["#f7cf46","gul"],["#cfe6f7","ljusblå"],["#f6d2b0","persika"],["#b58ad6","lila"],["#a8713f","brun"]],
+  r:[[1,"<rect width='320' height='320'/>",[[36,160]]],
+     [2,"<path d='M52 44l6 15 15 6-15 6-6 15-6-15-15-6 15-6z'/>",[[52,69,10]]],
+     [2,"<path d='M272 34l6 15 15 6-15 6-6 15-6-15-15-6 15-6z'/>",[[272,59,10]]],
+     [3,"<path d='M152 150Q66 84 44 172Q58 236 142 218Z'/>",[[88,176]]],
+     [3,"<path d='M168 150Q254 84 276 172Q262 236 178 218Z'/>",[[232,176]]],
+     [5,"<path d='M160 128L230 296H90Z'/>",[[160,250]]],
+     [2,"<ellipse cx='160' cy='58' rx='36' ry='10'/>",[[160,62,11]]],
+     [4,"<circle cx='160' cy='108' r='36'/>",[[160,121,12]]],
+     [6,"<path d='M124 104A36 36 0 0 1 196 104Q160 80 124 104Z'/>",[[160,90,11]]]],
+  d:"<circle cx='147' cy='110' r='3' fill='#333' stroke='none'/><circle cx='173' cy='110' r='3' fill='#333' stroke='none'/><path d='M150 128q10 8 20 0' fill='none'/>"}
+ ,{id:"hjarta",e:"❤️",n:"Gud är kärlek",ref:[61,4,8],t:"Gud är kärlek. Han älskar dig – alltid!",
+  pal:[["#9bd6f7","ljusblå"],["#e8534a","röd"],["#f7cf46","gul"],["#f08aa6","rosa"],["#5fbf6a","grön"]],
+  r:[[1,"<rect width='320' height='300'/>",[[36,150]]],
+     [5,"<path d='M0 284Q160 262 320 284V320H0Z'/>",[[40,310,13]]],
+     [2,"<path d='M160 272C58 200 38 130 68 94C100 60 146 74 160 110C174 74 220 60 252 94C282 130 262 200 160 272Z'/>",[[96,150]]],
+     [3,"<path d='M148 108H172V140H202V164H172V228H148V164H118V140H148Z'/>",[[160,158]]],
+     [4,"<path d='M52 86C28 68 26 50 37 44C46 40 51 46 52 53C53 46 58 40 67 44C78 50 76 68 52 86Z'/>",[[52,66,11]]],
+     [4,"<path d='M272 94C248 76 246 58 257 52C266 48 271 54 272 61C273 54 278 48 287 52C298 58 296 76 272 94Z'/>",[[272,74,11]]]],
+  d:""}
+ ,{id:"trad",e:"🌳",n:"Gud skapade allt",ref:[0,1,31],t:"Gud skapade himlen och jorden, solen, träden och djuren. Och allt var mycket gott.",
+  pal:[["#9bd6f7","ljusblå"],["#f7cf46","gul"],["#3f9e4d","grön"],["#a8713f","brun"],["#e8534a","röd"],["#a6d85a","ljusgrön"]],
+  r:[[1,"<rect width='320' height='262'/>",[[36,120]]],
+     [2,"<circle cx='56' cy='56' r='30'/>",[[56,62]]],
+     [6,"<path d='M0 252Q160 230 320 252V320H0Z'/>",[[40,300]]],
+     [4,"<path d='M150 186H188L200 266H138Z'/>",[[169,240]]],
+     [3,"<circle cx='118' cy='154' r='42'/><circle cx='222' cy='154' r='42'/><circle cx='170' cy='116' r='62'/>",[[170,84]]],
+     [5,"<circle cx='140' cy='118' r='13'/>",[[140,123,11]]],
+     [5,"<circle cx='200' cy='128' r='13'/>",[[200,133,11]]],
+     [5,"<circle cx='112' cy='164' r='13'/>",[[112,169,11]]],
+     [5,"<circle cx='226' cy='170' r='13'/>",[[226,175,11]]],
+     [5,"<circle cx='170' cy='158' r='13'/>",[[170,163,11]]]],
+  d:"<path d='M252 286v-16M252 270q-8-10-14-2M252 270q8-10 14-2M84 296v-14M84 282q-7-9-12-2M84 282q7-9 12-2' fill='none'/>"}
+ ,{id:"storm",e:"⛵",n:"Jesus stillar stormen",ref:[40,4,39],t:"Det stormade och vågorna slog in i båten. Jesus sa: Tig, var stilla! Då blev det alldeles lugnt.",
+  pal:[["#b9bfc9","grå"],["#f7cf46","gul"],["#3f7fd0","blå"],["#a8713f","brun"],["#e8534a","röd"],["#7d8794","mörkgrå"]],
+  r:[[1,"<rect width='320' height='240'/>",[[36,150]]],
+     [6,"<circle cx='70' cy='56' r='26'/><circle cx='130' cy='60' r='24'/><circle cx='100' cy='46' r='30'/>",[[100,56]]],
+     [6,"<circle cx='222' cy='62' r='26'/><circle cx='282' cy='66' r='22'/><circle cx='252' cy='50' r='30'/>",[[252,60]]],
+     [2,"<path d='M176 70L152 126H172L156 176L202 110H180L196 70Z'/>",[[176,120,11]]],
+     [3,"<path d='M0 232Q30 202 60 232T120 232T180 232T240 232T300 232T360 232V320H0Z'/>",[[24,256,13]]],
+     [5,"<path d='M166 122V206H238Z'/>",[[188,192]]],
+     [5,"<path d='M154 138V206H102Z'/>",[[138,194]]],
+     [4,"<path d='M68 214H252L226 264H94Z'/>",[[160,240]]],
+     [3,"<path d='M0 272Q40 246 80 272T160 272T240 272T320 272V320H0Z'/>",[[160,304]]]],
+  d:"<path d='M160 108V214' fill='none'/>"}
 ];
+// 🧩 Mosaik (svårare, för vuxna): rutmönster 16×16 (en bokstav per ruta = färg) som delas i "glasbitar" – sammanhängande rutor i samma färg inom en tegelförskjuten ruta om 4×4.
+// Görs om till samma format som ML_PICS av mlMosaic(). Ny mosaik: lägg till sist i ML_MOS (16 rader × 16 tecken, tecknen = plats i `k`).
+const ML_MOS=[
+ {id:"m_kors",e:"✝️",n:"Korset",ref:[42,3,16],t:"Så älskade Gud världen att han gav sin enfödde Son, för att den som tror på honom inte ska gå förlorad utan ha evigt liv.",
+  k:"abcdegf",pal:[["#5b4b9a","mörklila"],["#e8657a","rosa"],["#f29a3a","orange"],["#f7cf46","gul"],["#7a4a25","brun"],["#5fbf6a","grön"],["#2f7a45","mörkgrön"]],
+  g:["aaaaaaaaaaaaaaaa","aaaaaaaeeaaaaaaa","aaaaaaaeeaaaaaaa","bbbbbbbeebbbbbbb","bbbbbeeeeeebbbbb","bbbbbeeeeeebbbbb","ccccccceeccccccc","ccccccdeedcccccc","cccccddeeddccccc","ccccdddeedddcccc","cccddddeeddddccc","ggcddddeeddddcgg","gggggddeeddggggg","ffgggggeegggggff","ffffgggggggggfff","ffffffffffffffff"]},
+ {id:"m_stjarna",e:"⭐",n:"Stjärnan över Betlehem",ref:[39,2,10],t:"När de såg stjärnan fylldes de av mycket stor glädje.",
+  k:"nmyohs",pal:[["#26356f","mörkblå"],["#4868b8","blå"],["#f7cf46","gul"],["#f29a3a","orange"],["#6b4a2e","brun"],["#e3c08a","sand"]],
+  g:["nnnnnnnyynnnnnnn","nnnnnnnyynnnnnnn","nnnnynyyyynynnnn","nnnnnyyyyyynnnnn","nnyyyyyyyyyyyynn","nnnnnyyyyyynnnnn","nnnnynyyyynynnnn","mmmmmmmyymmmmmmm","mmmmmmmoommmmmmm","mmmmhhmoomhhmmmm","mhhmhhhhhhhhmhhm","mhhhhyhhhhyhhhhm","hhyhhyhhyhhhhyhh","hhyhhhhhyhhhhyhh","ssssssssssssssss","ssssssssssssssss"]},
+ {id:"m_buske",e:"🔥",n:"Den brinnande busken",ref:[1,3,2],t:"Mose såg att busken brann av eld utan att brinna upp.",
+  k:"bgdroyst",pal:[["#9bd6f7","ljusblå"],["#5fbf6a","grön"],["#2f7a45","mörkgrön"],["#e8534a","röd"],["#f29a3a","orange"],["#f7cf46","gul"],["#e3c08a","sand"],["#7a4a25","brun"]],
+  g:["bbbbbbbbbbbbbbbb","bbbbbbbrbbbbbbbb","bbbbbbrrbbrbbbbb","bbbbrbrorbrrbbbb","bbbbrrooorrrbbbb","bbbrroyyoorrbbbb","bbgrooyyyoorgbbb","bggroyyyyyorggbb","bggrooyyyoorggbb","gggdrooyoordgggb","gggddroooorddggg","bggdddrrrrdddggb","bbgggddttddgggbb","ssssssttttssssss","ssssssssssssssss","ssssssssssssssss"]},
+ {id:"m_krona",e:"👑",n:"Kungarnas Kung",ref:[65,19,16],t:"På manteln och på höften har han ett namn skrivet: Kungarnas Kung och herrarnas Herre.",
+  k:"plyorb",pal:[["#5b3a8c","lila"],["#b58ad6","ljuslila"],["#f7cf46","guld"],["#d98a1f","mörkguld"],["#e8534a","röd"],["#3f7fd0","blå"]],
+  g:["pppppppppppppppp","pppppppppppppppp","ppyppppyyppppypp","ppyppppyyppppypp","pyyyppyyyyppyyyp","pyyyypyyyypyyyyp","pyyyyyyyyyyyyyyp","pyyryyybbyyyryyp","pyyryyybbyyyryyp","pyyyyyyyyyyyyyyp","poooooooooooooop","poooooooooooooop","llllllllllllllll","llllllllllllllll","pppppppppppppppp","pppppppppppppppp"]},
+ {id:"m_vin",e:"🍇",n:"Vinstocken",ref:[42,15,5],t:"Jag är vinstocken, ni är grenarna. Den som förblir i mig och jag i honom bär rik frukt.",
+  k:"bgdvlt",pal:[["#cfe6f7","ljusblå"],["#5fbf6a","grön"],["#2f7a45","mörkgrön"],["#7b4bb0","lila"],["#b58ad6","ljuslila"],["#7a4a25","brun"]],
+  g:["bbbbbbtttbbbbbbb","bbgggbbtbbgggbbb","bgggggbtbgggggbb","bggdgggtgggdggbb","bbggdgvvvgdggbbb","bbbggvvlvvggbbbb","bbbbvvlvvvvbbbbb","bbbvvvvvlvvvbbbb","bbbvlvvvvvlvbbbb","bbbbvvvlvvvbbbbb","bbbbvvvvvvvbbbbb","bbbbbvlvvvbbbbbb","bbbbbvvvvvbbbbbb","bbbbbbvvlbbbbbbb","bbbbbbbvvbbbbbbb","bbbbbbbbbbbbbbbb"]},
+ {id:"m_ljus",e:"🕯️",n:"Ett ljus på min stig",ref:[18,119,105],t:"Ditt ord är mina fötters lykta och ett ljus på min stig.",
+  k:"nmoychr",pal:[["#26356f","mörkblå"],["#4868b8","blå"],["#f29a3a","orange"],["#f7cf46","gul"],["#f6ead0","gräddvit"],["#7a4a25","brun"],["#b8433a","röd"]],
+  g:["nnnnnnnnnnnnnnnn","nnnnnmmmmmmnnnnn","nnnmmmmoommmmnnn","nnmmmooyyoommmnn","nmmmoooyyooommmn","nmmmooyyyyoommmn","nmmmooyyyyoommmn","nnmmmooyyoommmnn","nnnmmmmccmmmmnnn","nnnnmmmccmmmnnnn","nnnnnnmccmnnnnnn","nnnnnnnccnnnnnnn","nnnnnnnccnnnnnnn","nnnnnhhhhhhnnnnn","nnnnhhhhhhhhnnnn","rrrrrrrrrrrrrrrr"]}
+];
+function mlMosaic(M){const N=16,C=20,g=M.g,id=[],regs=[];
+  const tile=(x,y)=>{const ty=y>>2;return ty*8+((x+(ty%2)*2)>>2)};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(id[i]!=null)continue;const ch=g[y][x],t=tile(x,y),cells=[],st=[[x,y]];id[i]=regs.length;
+    while(st.length){const [a,b]=st.pop();cells.push([a,b]);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const u=a+dx,v=b+dy;if(u<0||v<0||u>=N||v>=N)return;const j=v*N+u;
+      if(id[j]==null&&g[v][u]===ch&&tile(u,v)===t){id[j]=regs.length;st.push([u,v]);}});}
+    regs.push({n:M.k.indexOf(ch)+1,cells});}
+  let bd="";
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(x<N-1&&id[y*N+x]!==id[y*N+x+1])bd+="M"+(x+1)*C+" "+y*C+"v"+C;if(y<N-1&&id[y*N+x]!==id[(y+1)*N+x])bd+="M"+x*C+" "+(y+1)*C+"h"+C;}
+  return {id:M.id,e:M.e,n:M.n,ref:M.ref,t:M.t,pal:M.pal,lvl:2,fs:11,
+    r:regs.map(R=>{const cx=R.cells.reduce((s,c)=>s+c[0],0)/R.cells.length,cy=R.cells.reduce((s,c)=>s+c[1],0)/R.cells.length;
+      let best=R.cells[0],bd2=1e9;R.cells.forEach(c=>{const d=(c[0]-cx)*(c[0]-cx)+(c[1]-cy)*(c[1]-cy);if(d<bd2){bd2=d;best=c;}});
+      return [R.n,"<path stroke='none' shape-rendering='crispEdges' d='"+R.cells.map(c=>"M"+c[0]*C+" "+c[1]*C+"h"+C+"v"+C+"h-"+C+"z").join("")+"'/>",[[best[0]*C+C/2,best[1]*C+C/2+4]]];}),
+    d:"<path d='"+bd+"' fill='none' stroke-width='1.6' stroke-linecap='square'/>"};}
+ML_MOS.forEach(M=>{try{if(M.g.length!==16||M.g.some(r=>r.length!==16||[...r].some(ch=>M.k.indexOf(ch)<0)))throw new Error("fel mönster "+M.id);ML_PICS.push(mlMosaic(M));}catch(e){console.log(e)}});
 let ML=null;
 function mlSaved(){return store.get("vjb_kids_mala")||{}}
 function mlSvg(P,f,thumb){const F=f||[];
   return "<svg viewBox='0 0 320 320' class='"+(thumb?"ml-th":"ml-svg")+"'"+(thumb?"":" id='mlSvg'")+" stroke='#3a3a3a' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'>"+
     P.r.map((r,i)=>"<g data-ml='"+i+"' fill='"+(F.includes(i)?P.pal[r[0]-1][0]:"#fff")+"'>"+r[1]+"</g>").join("")+
     "<g pointer-events='none'>"+P.d+"</g>"+
-    (thumb?"":"<g pointer-events='none' class='ml-nums'>"+P.r.map((r,i)=>r[2].map(l=>"<text data-mn='"+i+"' x='"+l[0]+"' y='"+l[1]+"'"+(l[2]?" font-size='"+l[2]+"'":"")+(F.includes(i)?" style='display:none'":"")+">"+r[0]+"</text>").join("")).join("")+"</g>")+
+    (thumb?"":"<g pointer-events='none' class='ml-nums'>"+P.r.map((r,i)=>r[2].map(l=>"<text data-mn='"+i+"' x='"+l[0]+"' y='"+l[1]+"'"+(l[2]||P.fs?" font-size='"+(l[2]||P.fs)+"'":"")+(F.includes(i)?" style='display:none'":"")+">"+r[0]+"</text>").join("")).join("")+"</g>")+
     "</svg>";}
-function mlList(){const S=mlSaved();
-  return "<div class='kd-top'><span class='mut'>Välj en bild att måla!</span><span class='st'>⭐ "+kStars()+"</span></div><div class='ml-list'>"+
-    ML_PICS.map(P=>{const s=S[P.id]||{};return "<button data-mlp='"+P.id+"'>"+mlSvg(P,s.done?P.r.map((_,i)=>i):s.f,1)+"<b>"+esc(P.n)+"</b>"+(s.done?"<span class='ok'>⭐</span>":"")+"</button>";}).join("")+"</div>";}
+function mlList(){const S=mlSaved(),card=P=>{const s=S[P.id]||{};return "<button data-mlp='"+P.id+"'>"+mlSvg(P,s.done?P.r.map((_,i)=>i):s.f,1)+"<b>"+esc(P.n)+"</b>"+(s.done?"<span class='ok'>"+(P.lvl===2?"✓":"⭐")+"</span>":"")+"</button>";},
+  kid="<h3 class='ml-h'>🧒 För barn <small>stora fält, få färger</small></h3><div class='ml-list'>"+ML_PICS.filter(P=>P.lvl!==2).map(card).join("")+"</div>",
+  big="<h3 class='ml-h'>🧩 Mosaik <small>svårare – många små bitar</small></h3><div class='ml-list'>"+ML_PICS.filter(P=>P.lvl===2).map(card).join("")+"</div>";
+  return "<div class='kd-top'><span class='mut'>Välj en bild att måla!</span>"+(KIDS.home?"":"<span class='st'>⭐ "+kStars()+"</span>")+"</div>"+(KIDS.home?big+kid:kid+big);}
 function mlOpen(id){const P=ML_PICS.find(x=>x.id===id);if(!P)return;const s=mlSaved()[id]||{};
   ML={P,f:s.done?[]:(s.f||[]).filter(i=>i<P.r.length),c:0,done:0};KIDS.view="mal";if(SCREEN==="kids")renderKids();else go("kids");$("kidsBody").scrollTop=0;}
 function mlLeft(n){return ML.P.r.some((r,i)=>r[0]===n&&!ML.f.includes(i))}
@@ -8532,25 +8654,26 @@ function mlPal(){return ML.P.pal.map((p,i)=>{const n=i+1,left=mlLeft(n);
 function mlHTML(){const P=ML.P;
   return "<div class='ml-wrap'>"+mlSvg(P,ML.f)+"</div><div id='mlBot'>"+mlBot()+"</div>";}
 function mlBot(){const P=ML.P;
-  if(ML.done)return "<div class='ml-fin'><div class='big'>🎉 Vad fint du målade! ⭐</div></div><div class='kd-more'><span class='ref'>📖 "+esc(kRef(P.ref))+"</span>"+esc(P.t)+"<br>"+kLink(P.ref)+"</div>"+
+  if(ML.done)return "<div class='ml-fin'><div class='big'>"+(P.lvl===2?"🎉 Klar – snyggt jobbat!":"🎉 Vad fint du målade! ⭐")+"</div></div><div class='kd-more'><span class='ref'>📖 "+esc(kRef(P.ref))+"</span>"+esc(P.t)+"<br>"+kLink(P.ref)+"</div>"+
     "<button class='btn' id='mlMore'>Måla en bild till</button><button class='btn ghost' id='mlRedo'>Måla om den här</button>";
   return "<div class='ml-hint' id='mlHint'>"+(ML.c?"Tryck på alla fält med siffran <b>"+ML.c+"</b>":"Välj en färg 👇")+"</div><div class='ml-pal' id='mlPal'>"+mlPal()+"</div>";}
 function mlSave(){const S=mlSaved(),o=S[ML.P.id]||{};o.f=ML.f.slice();if(ML.done)o.done=1;S[ML.P.id]=o;store.set("vjb_kids_mala",S);}
-function mlPick(n){if(!ML||ML.done)return;ML.c=n;$("mlBot").innerHTML=mlBot();fPlay("plink");}
+function mlHl(){const s=$("mlSvg");if(!s||!ML)return;s.querySelectorAll("[data-ml]").forEach(g=>{const i=+g.dataset.ml;g.classList.toggle("hl",!ML.done&&!!ML.c&&ML.P.r[i][0]===ML.c&&!ML.f.includes(i));});}
+function mlPick(n){if(!ML||ML.done)return;ML.c=n;$("mlBot").innerHTML=mlBot();mlHl();fPlay("plink");}
 function mlTap(i){if(!ML||ML.done||ML.f.includes(i))return;const r=ML.P.r[i],g=$("mlSvg").querySelector("[data-ml='"+i+"']"),h=$("mlHint");
   if(!ML.c){if(h){h.classList.remove("nudge");void h.offsetWidth;h.classList.add("nudge");}return;}
   if(r[0]!==ML.c){g.classList.remove("no");void g.getBoundingClientRect();g.classList.add("no");setTimeout(()=>g.classList.remove("no"),500);
     if(h)h.innerHTML="Det fältet ska ha färg <b>"+r[0]+"</b>";const b=$("mlPal").querySelector("[data-mlc='"+r[0]+"']");if(b){b.classList.remove("blink");void b.offsetWidth;b.classList.add("blink");}return;}
-  ML.f.push(i);g.setAttribute("fill",ML.P.pal[r[0]-1][0]);g.classList.add("pop");
+  ML.f.push(i);g.setAttribute("fill",ML.P.pal[r[0]-1][0]);g.classList.remove("hl");g.classList.add("pop");
   $("mlSvg").querySelectorAll("[data-mn='"+i+"']").forEach(t=>t.style.display="none");
-  if(ML.f.length===ML.P.r.length){ML.done=1;const first=!(mlSaved()[ML.P.id]||{}).done;mlSave();if(first)kAddStars(1);fPlay("chime");$("mlBot").innerHTML=mlBot();
+  if(ML.f.length===ML.P.r.length){ML.done=1;const first=!(mlSaved()[ML.P.id]||{}).done;mlSave();if(first&&ML.P.lvl!==2)kAddStars(1);mlHl();fPlay("chime");$("mlBot").innerHTML=mlBot();
     setTimeout(()=>{const b=$("mlBot");if(b&&b.scrollIntoView)b.scrollIntoView({behavior:"smooth",block:"nearest"});},250);return;}
   mlSave();fPlay("plink");
-  if(!mlLeft(ML.c)){ML.c=0;$("mlBot").innerHTML=mlBot();}}
+  if(!mlLeft(ML.c)){ML.c=0;$("mlBot").innerHTML=mlBot();mlHl();}}
 function mlRedo(){const S=mlSaved(),o=S[ML.P.id]||{};o.f=[];S[ML.P.id]=o;store.set("vjb_kids_mala",S);ML={P:ML.P,f:[],c:0,done:0};renderKids();$("kidsBody").scrollTop=0;}
 function mlClick(t){
   const p=t.closest("[data-mlp]");if(p){mlOpen(p.dataset.mlp);return true;}
-  if(t.closest("[data-mlnew]")||t.closest("#mlMore")){KIDS.view="mala";renderKids();$("kidsBody").scrollTop=0;return true;}
+  if(t.closest("[data-mlnew]")||t.closest("#mlMore")){if(t.closest("[data-mlnew]"))KIDS.home=0;KIDS.view="mala";renderKids();$("kidsBody").scrollTop=0;return true;}
   if(t.closest("#mlRedo")){mlRedo();return true;}
   const c=t.closest("[data-mlc]");if(c){mlPick(+c.dataset.mlc);return true;}
   const g=t.closest("[data-ml]");if(g&&g.closest("#mlSvg")){mlTap(+g.dataset.ml);return true;}
@@ -8558,7 +8681,7 @@ function mlClick(t){
 function b5Reset(){for(let r=0;r<ROUNDS;r++)store.del(skey(r));MYGROUPS.forEach(g=>{for(let r=ROUNDS;r<GROUND;r++)store.del(gkey(g.id,r));});store.del(ezKey());
   if(MODE!=="duel"&&MODE!=="mara"){MODE="day";R=0;st=loadSt(0);cur={b:null,d:""};}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-b5]");if(!b||!IS_BETA)return;
-  if(b.dataset.b5==="kids"){KIDS.view="menu";go("kids");return;}
+  if(b.dataset.b5==="kids"){KIDS.view="menu";KIDS.home=0;go("kids");return;}
   if(b.dataset.b5==="new"){const on=!asNew();store.set(BK+"asnew",on?1:0);b5Reset();store.del(BK+"tried");store.del(BK+"chal");toast(on?"Nu ser du betan som en ny spelare utan grupp":"Tillbaka till din vanliga profil",3000);}
   else{b5Reset();toast("Dagens vers är nollställd i betan");}
   go("home");});
