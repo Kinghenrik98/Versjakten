@@ -474,7 +474,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .sktiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:400px;margin:0 auto}.sktiles button{width:42px;height:48px;border-radius:9px;border:none;background:#f1e6cf;color:#2a2118;font-weight:800;font-size:20px;box-shadow:0 3px 0 #b9a580}.sktiles button.u{visibility:hidden}.sktiles button:disabled{opacity:.5}.sktiles .bs{width:62px;background:var(--cell);color:var(--text);box-shadow:none;border:1px solid var(--line)}
 .ovtag{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:999px;background:#3a5a3a;color:#cfe8cf;font:700 10.5px/1.4 system-ui,sans-serif;letter-spacing:1px}
 .skcard{display:block;width:100%;text-align:left;background:var(--cell);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);font:inherit}.skcard.go{border-color:var(--accent);background:#2c2418}.skcard b{font-size:17px;display:block;margin-bottom:2px}.skcard small{color:var(--muted);font-size:13px}.skdots{margin-top:6px;font-size:18px}
-.skh{margin:8px 0 0;font-size:15px}.sklist{font-size:14px}.sklist div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.sklist small{color:var(--muted);text-align:right}
+.skh{margin:8px 0 0;font-size:15px}.sklist{font-size:14px}.sklist div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.sklist small{color:var(--muted);text-align:right;flex:1}.sklist div{align-items:center}.sklist div.redo b{color:#f0a04a}.sklist div.redo small{color:#f0a04a}.skredo{flex:none;background:none;border:1px solid var(--line);border-radius:9px;color:var(--text);font:inherit;font-size:12.5px;padding:5px 8px}.sklist div.redo .skredo{border-color:var(--accent);background:var(--accent);color:#1b1408;font-weight:700}.skvote{display:block;width:100%;margin-top:8px;background:none;border:1px dashed var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:14px;padding:10px}.skvote:disabled{opacity:.75;border-style:solid}
 .skv{background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.45;margin-bottom:8px}.skv small{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:6px}.skv a{display:inline-block;margin-top:4px;font-style:normal;color:var(--accent);font-size:13px}
 .skref{display:block;font-style:normal;font-family:var(--serif);font-size:18px;color:var(--text)}.sklink{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12.5px;display:block;margin:6px auto 0}
 .skrev{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.skrev canvas{width:84px;height:84px;border-radius:8px;flex:none}.skrev small{display:block;color:var(--muted);font-size:12px}.skrev .bb{display:flex;gap:6px;margin-left:auto}.skrev .bb button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:17px}
@@ -4094,7 +4094,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261219161315";
+const APP_VER="20261222144507";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -4232,13 +4232,18 @@ async function skHome(){
   if(!SK.today.length)card="<div class='skcard'><b>Inga nya teckningar just nu</b><small>Rita en själv – då har de andra något att gissa!</small></div>";
   else if(done.length<SK.today.length)card="<button class='skcard go' id='skPlay'><b>▶ Dagens skisser</b><small>Se strecken växa fram och stava ordet · "+done.length+"/"+SK.today.length+" klara</small></button>";
   else card="<div class='skcard'><b>Klart för idag ✓</b><small>"+right.length+" av "+done.length+" rätt"+(right.length?" · "+skSec(tot)+" totalt":"")+" · nya teckningar i morgon</small><div class='skdots'>"+done.map(s=>s.mine.solved?"✅":"❌").join("")+"</div></div>";
-  const st=s=>s.status==="pending"?"väntar på granskning":!s.n?"ingen har gissat än":s.n+" har gissat · "+Math.round(s.ok/s.n*100)+" % rätt";
+  const v3=mine.some(s=>"votes" in s),redo=mine.filter(s=>s.status==="redo");mine=redo.concat(mine.filter(s=>s.status!=="redo")); // skiss3.sql: rösta "går inte att gissa" + rita om
+  const st=s=>s.status==="redo"?"🤷 går inte att gissa – rita om den":s.status==="pending"?"väntar på granskning":(!s.n?"ingen har gissat än":s.n+" har gissat · "+Math.round(s.ok/s.n*100)+" % rätt")+(s.votes?" · 🤷 "+s.votes:"");
+  const canRedo=s=>v3&&(s.status==="ok"||s.status==="redo");
   skShow(skHead("🎨 Rita & gissa")+card+
+    (v3&&redo.length?"<button class='skcard go' id='skRedoTop'><b>🤷 "+(redo.length>1?redo.length+" av dina teckningar går inte att gissa":"Din teckning av "+esc(redo[0].word)+" går inte att gissa")+"</b><small>De som gissat har röstat. Rita om – då får alla gissa igen.</small></button>":"")+
     "<button class='skcard' id='skDraw'><b>✏️ Rita en teckning</b><small>Välj ett ord ur Bibeln och rita det på 60 sekunder. Andra får gissa.</small></button>"+
     (rev.length?"<h4 class='skh'>🛡 Granska ("+rev.length+")</h4><div id='skRev'>"+rev.map(s=>"<div class='skrev' data-id='"+s.id+"'><canvas width='300' height='300'></canvas><div><b>"+esc(s.word)+"</b><small>av "+esc(s.author_name||"?")+" · tryck på bilden för att spela upp</small></div><span class='bb'><button data-ok='1'>✓</button><button data-ok='0'>✕</button></span></div>").join("")+"</div>":"")+
-    (mine.length?"<h4 class='skh'>Dina teckningar</h4><div class='sklist'>"+mine.map(s=>"<div><b>"+esc(s.word)+"</b><small>"+st(s)+"</small></div>").join("")+"</div>":"")+
+    (mine.length?"<h4 class='skh'>Dina teckningar</h4>"+(v3?"<div class='mut' style='font-size:12.5px;margin:2px 0 4px'>Inte nöjd? Rita om – då får alla gissa på den nya.</div>":"")+"<div class='sklist'>"+mine.map((s,k)=>"<div"+(s.status==="redo"?" class='redo'":"")+"><b>"+esc(s.word)+"</b><small>"+st(s)+"</small>"+(canRedo(s)?"<button class='skredo' data-redo='"+k+"'>✏️ Rita om</button>":"")+"</div>").join("")+"</div>":"")+
     "<button class='btn ghost' id='skLive' style='margin-top:10px'>⚡ Rita live med kompisar</button>");
   $("skX").onclick=skClose;if($("skPlay"))$("skPlay").onclick=()=>skPlay(0);$("skDraw").onclick=skPick;$("skLive").onclick=()=>{skClose();drawNew();};
+  const goRedo=s=>skDraw(SKWORDS.findIndex(x=>x[0]===s.word),{id:s.id,word:s.word});
+  if($("skRedoTop"))$("skRedoTop").onclick=()=>goRedo(redo[0]);document.querySelectorAll(".skredo").forEach(b=>b.onclick=()=>goRedo(mine[+b.dataset.redo]));
   document.querySelectorAll(".skrev").forEach((el,k)=>{const s=rev[k],cv=el.querySelector("canvas");skPaint(cv,s.data.s,Infinity,1);cv.onclick=()=>skReplayIn(cv,s.data);
     el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{try{await rpc("sketch_review",{p_code:ME.code,p_id:s.id,p_ok:b.dataset.ok==="1"});el.remove();toast(b.dataset.ok==="1"?"Godkänd ✓":"Borttagen");}catch(e){toast(e.message);}});});
 }
@@ -4290,8 +4295,10 @@ async function skEnd(ok,ms){const P=SK&&SK.play;if(!P||P.done)return;P.done=true
   if(!SK||SK.play!==P)return;P.s.mine={ms,wrong:P.wrong,solved:ok};
   const n=r?r.n:0,pct=n?Math.round(r.ok/n*100):0,x=skWord(P.s.word),vt=skVerse(x),more=SK.today.some(s=>!s.mine);
   $("skHint").classList.remove("bad");$("skHint").innerHTML="<b class='"+(ok?"skok":"skmiss")+"'>"+(ok?"Rätt! "+skSec(ms):"Missade")+"</b>"+(n?" · "+pct+" % klarade den":"");
-  $("skFoot").innerHTML=skVerseBox(x)+"<button class='btn' id='skNext'>"+(more?"Nästa skiss →":"Klar")+"</button><button class='sklink' id='skRep'>Anmäl teckningen</button>";
+  $("skFoot").innerHTML=skVerseBox(x)+"<button class='btn' id='skNext'>"+(more?"Nästa skiss →":"Klar")+"</button><button class='skvote' id='skVote'"+(P.s.voted?" disabled":"")+">"+(P.s.voted?"🤷 Du har röstat att den inte går att gissa":"🤷 Går inte att gissa – be om en ny teckning")+"</button><button class='sklink' id='skRep'>Anmäl teckningen</button>";
   $("skNext").onclick=()=>skPlay(P.i+1);
+  $("skVote").onclick=async()=>{const b=$("skVote");b.disabled=true;try{const v=await rpc("sketch_vote",{p_code:ME.code,p_id:P.s.id});P.s.voted=true;b.textContent=v&&v.redo?"🤷 Tack! Tecknaren får rita om den.":"🤷 Tack! Röstar en till får tecknaren rita om den.";}
+    catch(e){b.disabled=false;toast(/sketch_vote|function/i.test(e.message)?"Röstningen är inte igång än":e.message,3000);}};
   $("skRep").onclick=async()=>{$("skRep").disabled=true;try{await rpc("sketch_report",{p_code:ME.code,p_id:P.s.id});$("skRep").textContent="Anmäld – tack!";}catch(e){toast(e.message);$("skRep").disabled=false;}};
 }
 
@@ -4300,9 +4307,9 @@ function skPick(){skStop();const idx=[...SKWORDS.keys()].sort(()=>Math.random()-
   skShow(skHead("✏️ Rita")+"<div class='dtask'>Välj vad du vill rita:<small>60 sekunder · inga bokstäver eller siffror 😉</small></div>"+
     "<div class='dchoose'>"+idx.map(i=>"<button data-w='"+i+"'>"+SKWORDS[i][0]+"<small> · "+esc(skRef(SKWORDS[i]))+"</small></button>").join("")+"</div><button class='btn ghost' id='skOther'>🔀 Andra ord</button>");
   $("skX").onclick=skHome;$("skOther").onclick=skPick;document.querySelectorAll(".dchoose [data-w]").forEach(b=>b.onclick=()=>skDraw(+b.dataset.w));}
-function skDraw(i){
-  const w=SKWORDS[i],D=SK.dr={i,word:w[0],strokes:[],cur:null,color:SKCOL[0],width:4,t0:0,over:false};
-  skShow(skHead("Rita: "+w[0],"60 s")+"<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas><button id='skZoom' class='dzoom' style='display:none'>⤢ Visa allt</button><div class='skready' id='skReady'><small>Rita</small><b>"+w[0]+"</b><small>Klockan startar när du börjar rita</small></div></div>"+
+function skDraw(i,redo){ // redo = {id,word}: rita om en egen teckning (sketch_redo)
+  const w=SKWORDS[i]||[redo.word],D=SK.dr={i,word:w[0],redo:redo||null,strokes:[],cur:null,color:SKCOL[0],width:4,t0:0,over:false};
+  skShow(skHead((redo?"Rita om: ":"Rita: ")+w[0],"60 s")+"<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas><button id='skZoom' class='dzoom' style='display:none'>⤢ Visa allt</button><div class='skready' id='skReady'><small>Rita</small><b>"+w[0]+"</b><small>Klockan startar när du börjar rita"+(redo?"<br>Den gamla teckningen byts ut först när du sparar":"")+"</small></div></div>"+
     "<div class='dtools'>"+SKCOL.map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===D.color?"on":"")+"'></button>").join("")+
     "<button data-w='4' class='w on'>•</button><button data-w='12' class='w'>●</button><button id='skUndo' class='w'>↶</button><button id='skClr' class='w'>🗑</button></div>"+
     "<button class='btn' id='skDone'>✓ Klar – spara</button>");
@@ -4339,9 +4346,9 @@ async function skSave(){const D=SK&&SK.dr;if(!D||D.over)return;
   D.over=true;D.cur=null;clearInterval(SK.tm);$("skDone").disabled=true;$("skDone").textContent="Sparar…";
   // korta långa pauser (t.ex. efter ångra) så uppspelningen flyter
   let shift=0,last=0;const S=D.strokes.filter(s=>s.p.length).map(s=>{const gap=s.p[0][2]-shift-last;if(gap>900)shift+=gap-600;const p=s.p.map(q=>[q[0],q[1],Math.max(0,q[2]-shift)]);last=p[p.length-1][2];return {c:s.c,w:s.w,p};});
-  try{const r=await rpc("sketch_save",{p_code:ME.code,p_word:D.word,p_prompt:D.i,p_data:{s:S},p_dur:last});
+  try{const r=D.redo?await rpc("sketch_redo",{p_code:ME.code,p_id:D.redo.id,p_data:{s:S},p_dur:last}):await rpc("sketch_save",{p_code:ME.code,p_word:D.word,p_prompt:D.i,p_data:{s:S},p_dur:last});
     if(!SK||SK.dr!==D)return;
-    skShow(skHead("✏️ Sparad")+"<div class='over' style='margin-top:10px'><div class='big'>🎉</div><h2>Tack!</h2><div class='died'>"+(r.status==="ok"?"Din teckning av <b>"+esc(D.word)+"</b> är med bland skisserna nu.":"Din teckning av <b>"+esc(D.word)+"</b> visas för andra när den är godkänd.")+"</div></div>"+
+    skShow(skHead("✏️ Sparad")+"<div class='over' style='margin-top:10px'><div class='big'>🎉</div><h2>Tack!</h2><div class='died'>"+(D.redo?"Din nya teckning av <b>"+esc(D.word)+"</b> har ersatt den gamla. Alla får gissa på den igen.":r.status==="ok"?"Din teckning av <b>"+esc(D.word)+"</b> är med bland skisserna nu.":"Din teckning av <b>"+esc(D.word)+"</b> visas för andra när den är godkänd.")+"</div></div>"+
       "<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas></div><button class='btn' id='skMore'>✏️ Rita en till</button><button class='btn ghost' id='skBack'>Tillbaka</button>");
     skReplayIn($("skCv"),{s:S});$("skX").onclick=skHome;$("skBack").onclick=skHome;$("skMore").onclick=skPick;
   }catch(e){toast(e.message,3000);D.over=false;$("skDone").disabled=false;$("skDone").textContent="✓ Klar – spara";}
