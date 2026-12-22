@@ -668,7 +668,7 @@ Henrik frågade om feature creep och ville ha en beta som är en bra kärnversio
 - `skiss3.sql`: tabell `sketch_votes`, RPC `sketch_vote`, `sketch_redo`; `sketch_mine` (+ `votes`, `prompt`, 100 rader), `sketch_json` (+ `votes`, `voted`).
   Utan SQL:en: inga Rita om-knappar (`v3` = `votes` finns i svaret) och röstknappen säger "Röstningen är inte igång än".
 - Testat: SQL:en i lokal Postgres 16 (röst kräver gissning, inte egen, 2 röster → redo, bara tecknaren kan rita om, gissningar/röster nollställs) och flödet i headless Chrome
-  mot låtsas-Supabase. **Inte provat: riktig databas, riktig telefon.** SQL:en EJ KÖRD när detta skrevs (tre förifyllda länkar skickade till Henrik).
+  mot låtsas-Supabase. **Inte provat: riktig telefon.** SQL:en körd av Henrik 2026-12-22 (tre förifyllda länkar, han svarade "Klart" – inte kontrollerat i databasen av Claude).
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
