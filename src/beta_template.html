@@ -8277,19 +8277,19 @@ $("installRow").onclick=()=>openInstall();
 function renderStats(){
   if(!ME)return;
   const h=myHistory(),sk=streakInfo(),tot=h.reduce((a,x)=>a+x.points,0);
-  let html=vSwitchHTML()+"<div class='jagTop'>"+avatar(ME,72)+"<b>"+esc(ME.name)+"</b>"+(meLine()?"<small>"+esc(meLine())+"</small>":"")+
-    "<div class='jagLine'>🔥 "+sk.cur+" "+(sk.cur===1?"dag":"dagar")+" i rad · <b>"+tot.toLocaleString("sv-SE")+" p</b> totalt</div></div>";
+  let html=(CORE7?"":vSwitchHTML())+"<div class='jagTop'>"+avatar(ME,72)+"<b>"+esc(ME.name)+"</b>"+(meLine()&&!CORE7?"<small>"+esc(meLine())+"</small>":"")+
+    (CORE7?"</div>":"<div class='jagLine'>🔥 "+sk.cur+" "+(sk.cur===1?"dag":"dagar")+" i rad · <b>"+tot.toLocaleString("sv-SE")+" p</b> totalt</div></div>");
   html+="<div class='jagH'>MINA GRUPPER</div>";
   if(MYGROUPS.length)html+=MYGROUPS.map(g=>{const dn=gDone(g.id),n=gCount(g.id),cr=crownInfo(g.id);
     const sub=(dn?"Klart ✓ "+gTotal(g.id)+" p":n+" av 5 idag")+(cr&&cr.day===TODAY?" · 👑 "+(cr.id===ME.id?"du leder":esc(pName(cr.id))+" leder"):"")+(unread(g.id)?" · <span style='color:var(--red)'>● nytt</span>":"");
     return "<button class='mrow' data-jgrp='"+g.id+"'><span class='ic'>"+esc(g.emoji||"👥")+"</span><span><b style='color:var(--text)'>"+esc(g.name)+"</b><br><small class='mut'>"+sub+"</small></span><span class='arr'>›</span></button>";}).join("");
-  else html+="<p class='mut' style='margin:6px 0 0;font-size:14px'>Du är inte med i någon grupp än. Skapa en för ditt kompisgäng eller gå med med en kod.</p>";
+  else if(!CORE7)html+="<p class='mut' style='margin:6px 0 0;font-size:14px'>Du är inte med i någon grupp än. Skapa en för ditt kompisgäng eller gå med med en kod.</p>";
   html+="<div class='jagTwo'><button class='mrow' id='jNew'>＋ Ny grupp</button><button class='mrow' id='jJoin'>🔗 Gå med</button></div>";
-  html+="<button class='mrow' id='jBoard' style='margin-top:22px'><span class='ic'>🏆</span><span><b style='color:var(--text)'>Topplista</b><br><small class='mut'>Hela Sverige, församlingar, maraton</small></span><span class='arr'>›</span></button>";
-  html+="<button class='mrow' data-go='mystats'><span class='ic'>📊</span><span><b style='color:var(--text)'>Statistik</b><br><small class='mut'>Märken, bibelresa, träffsäkerhet</small></span><span class='arr'>›</span></button>";
-  html+="<button class='mrow' data-go='profile'><span class='ic'>🎨</span><span><b style='color:var(--text)'>Ändra profil och figur</b></span><span class='arr'>›</span></button>";
-  if(NEWAPP&&pushSupported())html+="<button class='mrow' id='jPush'><span class='ic'>🔔</span><span><b style='color:var(--text)'>Notiser</b><br><small class='mut'>"+(pushOn()?"På ✓":"Duell & dagens vers")+"</small></span><span class='arr'>›</span></button>";
-  if(NEW5&&NEWCHEER)html+="<button class='mrow' id='jCheer'><span class='ic'>💛</span><span><b style='color:var(--text)'>Känner du dig nere?</b><br><small class='mut'>Ett uppmuntrande bibelord</small></span><span class='arr'>›</span></button>";
+  html+="<button class='mrow' id='jBoard' style='margin-top:22px'><span class='ic'>🏆</span><span><b style='color:var(--text)'>Topplista</b><br><small class='mut'>"+(CORE7?"Idag, veckan och totalt":"Hela Sverige, församlingar, maraton")+"</small></span><span class='arr'>›</span></button>";
+  if(!CORE7)html+="<button class='mrow' data-go='mystats'><span class='ic'>📊</span><span><b style='color:var(--text)'>Statistik</b><br><small class='mut'>Märken, bibelresa, träffsäkerhet</small></span><span class='arr'>›</span></button>";
+  html+="<button class='mrow' data-go='profile'><span class='ic'>🎨</span><span><b style='color:var(--text)'>"+(CORE7?"Ändra profil":"Ändra profil och figur")+"</b></span><span class='arr'>›</span></button>";
+  if(NEWAPP&&pushSupported())html+="<button class='mrow' id='jPush'><span class='ic'>🔔</span><span><b style='color:var(--text)'>Notiser</b><br><small class='mut'>"+(pushOn()?"På ✓":CORE7?"Av":"Duell & dagens vers")+"</small></span><span class='arr'>›</span></button>";
+  if(NEW5&&NEWCHEER&&!CORE7)html+="<button class='mrow' id='jCheer'><span class='ic'>💛</span><span><b style='color:var(--text)'>Känner du dig nere?</b><br><small class='mut'>Ett uppmuntrande bibelord</small></span><span class='arr'>›</span></button>";
   html+="<div style='height:14px'></div>"+INVITE_BTN;
   $("statsBody").innerHTML=html;if($("jCheer"))$("jCheer").onclick=()=>openCheer();
   $("jNew").onclick=()=>{$("newGroupName").value="";GPICK=GEMOJIS[0];$("grpEmo").innerHTML=GEMOJIS.map(e=>"<button data-e='"+e+"' class='"+(e===GPICK?"on":"")+"'>"+e+"</button>").join("");$("createModal").classList.add("on");};
@@ -8384,7 +8384,7 @@ function home5(){if(!NEW5||!ME)return;
   if(nw){pc.dataset.ez="1";pc.innerHTML="<span class='vtag'>👋 Ny här? Börja i lätt läge</span><span class='vq'>"+esc(vq(cut5(A.t)))+"</span><span class='vsub5'>Var i Bibeln står versen? Du får hjälp steg för steg: testamente → bok → kapitel → vers.</span><span class='vgo'>Testa en vers →</span>";}
   else delete pc.dataset.ez;
   let alt=$("ezAlt5");if(!alt){alt=document.createElement("button");alt.id="ezAlt5";alt.className="ezalt";alt.onclick=()=>{delete $("playCard").dataset.ez;$("playCard").click();};}
-  alt.textContent="Hoppa över – vanliga läget (svårare, max 80 p) ›";alt.style.display=nw?"":"none";pc.after(alt);
+  alt.textContent="Hoppa över – vanliga läget (svårare, max 80 p) ›";alt.style.display=nw&&!CORE7?"":"none";pc.after(alt);
   let ch=$("chal5");if(!ch){ch=document.createElement("button");ch.id="chal5";ch.className="mrow";ch.onclick=()=>{store.set(BK+"chal",1);createDuel(null,"steg",1);};}
   ch.innerHTML="<span class='ic'>⚔️</span><span><b style='color:var(--text)'>Utmana en vän!</b><br><small class='mut'>Skicka en länk – vem hittar versen bäst?</small></span><span class='arr'>›</span>";
   ch.style.display=s0.done&&DB_ON&&!store.get(BK+"chal")&&!(store.get("vjb_duel_opps")||[]).length?"":"none";alt.after(ch);

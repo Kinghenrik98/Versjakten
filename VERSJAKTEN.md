@@ -656,7 +656,8 @@ Henrik frågade om feature creep och ville ha en beta som är en bra kärnversio
 - Duell = bara 🔖 Blint bokmärke: `openDuelMenu` tvingar `DUEL_KIND="steg"` + `DM_ONE=1` (inga andra typer, ingen Femkampen-knapp, även från Mina dueller → Ny duell).
 - Lekar-sidan (`g5List`) ger bara `rita` och `steg` om man hamnar där. Röstsamtal av (`VC.off=true`).
 - Inget är borttaget ur koden. Gamla länkar (`?lek=`, `?duell=` med andra typer, `?krig`, `?tv`) fungerar fortfarande. Tillbaka till allt: `CORE7=false`.
-- Kvar i Jag: grupper, topplista, statistik, notiser, 💛 Känner du dig nere?.
+- Jag (⚙️) i kärnbetan, rensad 2026-12-22 em (Henrik: "kugghjulet visar för mycket, ingen bryr sig om statistik"): bara figur + namn, Mina grupper (＋ Ny grupp / Gå med), Topplista, Ändra profil, Notiser, Bjud in fler. Borta i betan: Statistik, streak/totalpoäng-raden, ort/församling-raden, 💛 Känner du dig nere?, versionsraden.
+- Länken "Hoppa över – vanliga läget" under nybörjarkortet (`#ezAlt5`) är dold i kärnbetan – nya utan grupp börjar alltid i lätt läge.
 - Testat i headless Chrome mot låtsas-Supabase: betans startsida, duellrutan, Rita & gissa öppnas, inga JS-fel; vanliga bygget oförändrat (alla 12 lekar, Duell/Lekar/barn/TV-kod kvar). Inte provat på riktig telefon eller mot riktig databas.
 
 ## 2026-12-22 – 🎨 Skisser: "Går inte att gissa" + rita om egna teckningar (direkt i båda, `skiss3.sql`)
