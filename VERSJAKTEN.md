@@ -31,6 +31,7 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
 cd src
 python3 build_beta.py https://qccrlaxzfiddgfsxozim.supabase.co <publishable-nyckel>
 cp beta_index.html ../beta/index.html    # betan (sedan 2026-12-15) – nytt går hit först
+cp barn_index.html ../barn/index.html    # barnsidan (sedan 2026-12-22) – alltid tillsammans med betan
 cp main_index.html ../index.html        # bara när Henrik sagt att något ska ut i vanliga
 cp pwa/* ../beta/                        # om webbappfilerna ändrats (+ till roten, manifest_main.json → ../manifest.json)
 cp admin_index.html ../admin/index.html
@@ -709,6 +710,22 @@ Henrik tyckte kärnbetan var tråkig och frågade vad som ger besökare. Blocket
 - Testraden (Vanliga versionen / Testa som ny …) visas i betan bara för admin/testare.
 - Testat i headless Chrome mot låtsas-Supabase: ny besökare → gäst → startsida, rätt vers → konfetti/toast/dela-knapp/delatext, namnfrågan efter 3 → namnbyte, `?skiss=7` som ny besökare → uppspelning,
   röstlobbyn med låtsasmikrofon (3 spel), vanliga bygget oförändrat (namnskärm för utloggad, inga gäster). **Inte provat: riktig databas, riktig telefon, delning via mobilens dela-ruta.**
+
+## 2026-12-22 – 🧸 Egen barnsida + stora bilder i barnmenyn (flaggorna `KIDSPAGE` / `KID9`, BARA betan + barnsidan, ingen SQL)
+Henrik: "Vi kanske ska göra en separat sida för Versjakten barn? Gör större bilder för varje alternativ."
+- **Egen sida:** https://kinghenrik98.github.io/Versjakten/barn/ – `build_beta.py` bygger `barn_index.html` (samma bygge som betan men `KIDSPAGE` = true, platsen `__KIDS__` i mallen)
+  → kopieras till `../barn/index.html`; `pwa/manifest_barn.json` → `../barn/manifest.json` (namn "Versjakten för barn", ikonerna i roten, går att lägga på hemskärmen som egen app; ingen service worker).
+  Ingen inloggning och ingen databas: `ME` = null, `go()` går alltid till `kids`, start-blocket hoppar över allt annat. Ingen ←-knapp på menyn; längst ner liten länk "Till Versjakten för vuxna ›" (`../`).
+  Stjärnor/sparat ligger i samma `vjb_kids_*` som barnläget i appen (samma webbplats → delas på samma telefon).
+  Betans testrad: "🧸 Barn" öppnar nu barnsidan (`../barn/`). Barnläget inne i vanliga appen är oförändrat.
+- **Stora bilder (`KID9` = `IS_BETA||KIDSPAGE`):** barnmenyn (`k9Menu`) är en kolumn med ett stort bildkort per val (`k9Card`, `.kd-menu.k9`): 🎬 Berättelser (= Flanelltavlan, nytt namn i menyn),
+  🖍️ Måla, 🃏 Memory, 🧠 Lär dig versen, ✏️ Vilket ord fattas?, 📚 Var står det?. Bilderna: filtbilder ur `KSCN` (`k9Scn(nr)`, fylls av `k9Mount`), halvmålad ark (`k9Mala`), egna SVG:er (`k9Mem`, `k9Fill`).
+  Berättelselistan (`k9Flan`) har samma stora kort, bild per berättelse via `K9_FL` (Jesus föds visar de vise männen – ingen stallbild finns i `KSCN`).
+  Måla-listan är som förut (2 kolumner med bilderna).
+- Lansering: barnsidan ligger redan ute (egen adress, ingen länk dit från vanliga). Stora menyn i vanliga appens barnläge: byt `KID9` mot `true` (kräver också `MALA8`/`PUB6` för Måla/Memory).
+  **Varje gång betan byggs ska också `barn_index.html` kopieras till `../barn/index.html`**, annars blir barnsidan gammal.
+- Testat i headless Chrome (mobilstorlek, utan databas): barnsidan öppnar menyn direkt, alla sex val öppnas och ← går tillbaka, berättelselistan → berättelse → tillbaka, inga JS-fel;
+  betans barnläge har nya menyn, vanliga bygget har gamla menyn (4 val). **Inte provat på riktig telefon** – sex filtbilder med filter i en lista kan scrolla trögt på äldre mobiler.
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
