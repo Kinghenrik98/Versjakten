@@ -659,6 +659,17 @@ Henrik frågade om feature creep och ville ha en beta som är en bra kärnversio
 - Kvar i Jag: grupper, topplista, statistik, notiser, 💛 Känner du dig nere?.
 - Testat i headless Chrome mot låtsas-Supabase: betans startsida, duellrutan, Rita & gissa öppnas, inga JS-fel; vanliga bygget oförändrat (alla 12 lekar, Duell/Lekar/barn/TV-kod kvar). Inte provat på riktig telefon eller mot riktig databas.
 
+## 2026-12-22 – 🎨 Skisser: "Går inte att gissa" + rita om egna teckningar (direkt i båda, `skiss3.sql`)
+- Efter en skiss (rätt eller missad): knappen "🤷 Går inte att gissa – be om en ny teckning" (`#skVote` i `skEnd` → `sketch_vote`). En röst per person, bara den som gissat,
+  inte på egna. **2 röster** (gräns vald av Claude, står i `sketch_vote`) → status `redo`: teckningen visas inte för fler (inte heller i Femkampen) förrän tecknaren ritat om den.
+- Skisshemmet (`skHome`): "Dina teckningar" har "✏️ Rita om" på alla egna (status ok/redo, upp till 100 st), de som röstats bort ligger först i orange + stort kort överst
+  "🤷 Din teckning av BRÖD går inte att gissa". Rita om = `skDraw(i,{id,word})` (samma ord, 60 s) → `sketch_redo`: byter teckningen först när man sparar, tar bort gamla
+  gissningar och röster så att alla får gissa på den nya (hamnar sist i kön). Ingen notis till tecknaren – syns först när hen öppnar Rita & gissa.
+- `skiss3.sql`: tabell `sketch_votes`, RPC `sketch_vote`, `sketch_redo`; `sketch_mine` (+ `votes`, `prompt`, 100 rader), `sketch_json` (+ `votes`, `voted`).
+  Utan SQL:en: inga Rita om-knappar (`v3` = `votes` finns i svaret) och röstknappen säger "Röstningen är inte igång än".
+- Testat: SQL:en i lokal Postgres 16 (röst kräver gissning, inte egen, 2 röster → redo, bara tecknaren kan rita om, gissningar/röster nollställs) och flödet i headless Chrome
+  mot låtsas-Supabase. **Inte provat: riktig databas, riktig telefon.** SQL:en EJ KÖRD när detta skrevs (tre förifyllda länkar skickade till Henrik).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
