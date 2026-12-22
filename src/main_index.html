@@ -1549,6 +1549,7 @@ async function loadAll(){
 
 /* ---- lokalt spelläge ---- */
 const NOCH6=true; // 2026-12-16 LANSERAT I BÅDA: inga kapitel-/versantal (ledtråd) och lätt läge bara för den som inte är med i en grupp
+const GROW8=IS_BETA; // 2026-12-22: dela-kort, skicka teckning, liv på startsidan, firande, gästläge, röstlobby-rad – BARA BETAN
 const CORE7=IS_BETA; // 2026-12-22: kärnbetan – bara Dagens vers, Rita & gissa, grupper/topplista och Duell mot en vän (Blint bokmärke). Allt annat dolt i betan (gamla länkar fungerar). BARA BETAN
 const MALA8=IS_BETA; // 2026-12-22: 🖍️ Måla efter siffror i barnläget – BARA BETAN
 const PUB6=IS_BETA; // 2026-12-19: betan = publikt lanseringstest (Rita & gissa stort näst högst upp, barnkortet, Memory för barn) – BARA BETAN
@@ -1991,7 +1992,7 @@ function loadRound(r){
 }
 function finish(fresh){
   $("controls").style.display="none";$("hint").innerHTML="&nbsp;";renderRounds();
-  if(NEWUI){doneBeta(fresh);return;}
+  if(NEWUI){doneBeta(fresh);g8Done(fresh);return;}
   const d=$("donebar");d.style.display="block";const done=allDone();
   const cheer=st.won?["Fantastiskt!","Snyggt!","Bra jobbat!","Där satt den!","Puh, i sista stund!"][st.guesses.length-1]:"Inte den här gången.";
   let h="<div class='l1'>"+cheer+" "+esc(BOOKS[ANS.b]+" "+ANS.c+":"+ANS.v)+" · <b>"+st.points+" p</b></div>";
@@ -2440,6 +2441,7 @@ async function shareText(txt){
 function siteBase(){return location.pathname.replace(/(beta|admin)\/?(index\.html)?$/,"").replace(/index\.html$/,"")}
 function vSwitchHTML(){
   const p=ME&&PROFILES[ME.id],b=siteBase();
+  if(IS_BETA&&CORE7&&!(p&&(p.is_admin||p.is_tester)))return ""; // kärnbetan: testraden bara för admin/testare
   if(IS_BETA)return "<div class='b5bar'><span>BETA · inga poäng sparas</span><a href='"+b+"'>Vanliga versionen</a>"+(p&&p.is_admin?"<a href='"+b+"admin/'>Admin</a>":"")+
     "<button data-b5='new' class='"+(asNew()?"on":"")+"'>🧪 Testa som ny"+(asNew()?": på":"")+"</button><button data-b5='reset'>↺ Nollställ dagens vers</button>"+(MALA8?"<button data-b5='kids'>🧸 Barn (nytt: Måla)</button>":"")+"</div>";
   if(!p||!(p.is_admin||p.is_tester))return "";
@@ -2582,7 +2584,7 @@ function loadGroupRound(gid,r){
 }
 function groupRoundDone(fresh){
   $("controls").style.display="none";$("hint").innerHTML="&nbsp;";renderRounds();
-  if(NEWUI){doneBeta(fresh);return;}
+  if(NEWUI){doneBeta(fresh);g8Done(fresh);return;}
   const d=$("donebar");d.style.display="block";const all=gDone(GID);
   const cheer=st.won?["Fantastiskt!","Snyggt!","Bra jobbat!","Där satt den!","Puh, i sista stund!"][st.guesses.length-1]:"Inte den här gången.";
   d.innerHTML="<div class='l1'>"+cheer+" "+esc(BOOKS[ANS.b]+" "+ANS.c+":"+ANS.v)+" · <b>"+st.points+" p</b></div><div class='l2'>Gruppens verser "+gCount(GID)+"/5 · <b>"+gTotal(GID)+" p</b></div>"+
@@ -4110,7 +4112,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261222145809";
+const APP_VER="20261222150711";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -4255,11 +4257,11 @@ async function skHome(){
     (v3&&redo.length?"<button class='skcard go' id='skRedoTop'><b>🤷 "+(redo.length>1?redo.length+" av dina teckningar går inte att gissa":"Din teckning av "+esc(redo[0].word)+" går inte att gissa")+"</b><small>De som gissat har röstat. Rita om – då får alla gissa igen.</small></button>":"")+
     "<button class='skcard' id='skDraw'><b>✏️ Rita en teckning</b><small>Välj ett ord ur Bibeln och rita det på 60 sekunder. Andra får gissa.</small></button>"+
     (rev.length?"<h4 class='skh'>🛡 Granska ("+rev.length+")</h4><div id='skRev'>"+rev.map(s=>"<div class='skrev' data-id='"+s.id+"'><canvas width='300' height='300'></canvas><div><b>"+esc(s.word)+"</b><small>av "+esc(s.author_name||"?")+" · tryck på bilden för att spela upp</small></div><span class='bb'><button data-ok='1'>✓</button><button data-ok='0'>✕</button></span></div>").join("")+"</div>":"")+
-    (mine.length?"<h4 class='skh'>Dina teckningar</h4>"+(v3?"<div class='mut' style='font-size:12.5px;margin:2px 0 4px'>Inte nöjd? Rita om – då får alla gissa på den nya.</div>":"")+"<div class='sklist'>"+mine.map((s,k)=>"<div"+(s.status==="redo"?" class='redo'":"")+"><b>"+esc(s.word)+"</b><small>"+st(s)+"</small>"+(canRedo(s)?"<button class='skredo' data-redo='"+k+"'>✏️ Rita om</button>":"")+"</div>").join("")+"</div>":"")+
+    (mine.length?"<h4 class='skh'>Dina teckningar</h4>"+(v3?"<div class='mut' style='font-size:12.5px;margin:2px 0 4px'>Inte nöjd? Rita om – då får alla gissa på den nya.</div>":"")+"<div class='sklist'>"+mine.map((s,k)=>"<div"+(s.status==="redo"?" class='redo'":"")+"><b>"+esc(s.word)+"</b><small>"+st(s)+"</small>"+(GROW8&&s.status==="ok"?"<button class='skredo' data-send8='"+s.id+"'>📨 Skicka</button>":"")+(canRedo(s)?"<button class='skredo' data-redo='"+k+"'>✏️ Rita om</button>":"")+"</div>").join("")+"</div>":"")+
     "<button class='btn ghost' id='skLive' style='margin-top:10px'>⚡ Rita live med kompisar</button>");
   $("skX").onclick=skClose;if($("skPlay"))$("skPlay").onclick=()=>skPlay(0);$("skDraw").onclick=skPick;$("skLive").onclick=()=>{skClose();drawNew();};
   const goRedo=s=>skDraw(SKWORDS.findIndex(x=>x[0]===s.word),{id:s.id,word:s.word});
-  if($("skRedoTop"))$("skRedoTop").onclick=()=>goRedo(redo[0]);document.querySelectorAll(".skredo").forEach(b=>b.onclick=()=>goRedo(mine[+b.dataset.redo]));
+  if($("skRedoTop"))$("skRedoTop").onclick=()=>goRedo(redo[0]);document.querySelectorAll(".skredo[data-redo]").forEach(b=>b.onclick=()=>goRedo(mine[+b.dataset.redo]));document.querySelectorAll("[data-send8]").forEach(b=>b.onclick=()=>sk8Send(+b.dataset.send8));
   document.querySelectorAll(".skrev").forEach((el,k)=>{const s=rev[k],cv=el.querySelector("canvas");skPaint(cv,s.data.s,Infinity,1);cv.onclick=()=>skReplayIn(cv,s.data);
     el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{try{await rpc("sketch_review",{p_code:ME.code,p_id:s.id,p_ok:b.dataset.ok==="1"});el.remove();toast(b.dataset.ok==="1"?"Godkänd ✓":"Borttagen");}catch(e){toast(e.message);}});});
 }
@@ -4308,6 +4310,7 @@ async function skEnd(ok,ms){const P=SK&&SK.play;if(!P||P.done)return;P.done=true
   $("skBoxes").classList.remove("shake");$("skBoxes").innerHTML=P.word.map(c=>"<span class='f "+(ok?"g":"r")+"'>"+c+"</span>").join("");
   try{navigator.vibrate&&navigator.vibrate(ok?[40,40,80]:120);}catch(e){}
   let r=null;try{r=await rpc("sketch_submit",{p_code:ME.code,p_id:P.s.id,p_ms:Math.round(ms),p_wrong:P.wrong,p_solved:ok});}catch(e){toast(e.message,3000);}
+  if(GROW8)g8Count();
   if(!SK||SK.play!==P)return;P.s.mine={ms,wrong:P.wrong,solved:ok};
   const n=r?r.n:0,pct=n?Math.round(r.ok/n*100):0,x=skWord(P.s.word),vt=skVerse(x),more=SK.today.some(s=>!s.mine);
   $("skHint").classList.remove("bad");$("skHint").innerHTML="<b class='"+(ok?"skok":"skmiss")+"'>"+(ok?"Rätt! "+skSec(ms):"Missade")+"</b>"+(n?" · "+pct+" % klarade den":"");
@@ -4365,8 +4368,8 @@ async function skSave(){const D=SK&&SK.dr;if(!D||D.over)return;
   try{const r=D.redo?await rpc("sketch_redo",{p_code:ME.code,p_id:D.redo.id,p_data:{s:S},p_dur:last}):await rpc("sketch_save",{p_code:ME.code,p_word:D.word,p_prompt:D.i,p_data:{s:S},p_dur:last});
     if(!SK||SK.dr!==D)return;
     skShow(skHead("✏️ Sparad")+"<div class='over' style='margin-top:10px'><div class='big'>🎉</div><h2>Tack!</h2><div class='died'>"+(D.redo?"Din nya teckning av <b>"+esc(D.word)+"</b> har ersatt den gamla. Alla får gissa på den igen.":r.status==="ok"?"Din teckning av <b>"+esc(D.word)+"</b> är med bland skisserna nu.":"Din teckning av <b>"+esc(D.word)+"</b> visas för andra när den är godkänd.")+"</div></div>"+
-      "<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas></div><button class='btn' id='skMore'>✏️ Rita en till</button><button class='btn ghost' id='skBack'>Tillbaka</button>");
-    skReplayIn($("skCv"),{s:S});$("skX").onclick=skHome;$("skBack").onclick=skHome;$("skMore").onclick=skPick;
+      "<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas></div>"+(GROW8&&(D.redo||r.status==="ok")?"<button class='btn' id='sk8Send'>📨 Skicka till en vän – kan de gissa?</button>":"")+"<button class='btn"+(GROW8?" ghost":"")+"' id='skMore'>✏️ Rita en till</button><button class='btn ghost' id='skBack'>Tillbaka</button>");
+    skReplayIn($("skCv"),{s:S});$("skX").onclick=skHome;$("skBack").onclick=skHome;$("skMore").onclick=skPick;if($("sk8Send"))$("sk8Send").onclick=()=>sk8Send(D.redo?D.redo.id:r.id,D.word);
   }catch(e){toast(e.message,3000);D.over=false;$("skDone").disabled=false;$("skDone").textContent="✓ Klar – spara";}
 }
 
@@ -8195,7 +8198,7 @@ let GRP_BACK=null, HOME_MORE=false;
 const nlz=t=>String(t||"").toLowerCase().replace(/\s+/g," ").trim();
 function nlFirst(n){return String(n||"").trim().split(/\s+/)[0]||""}
 function nlMatch(q){q=nlz(q);const r={q,exact:[],cand:[]};if(q.length<2)return r;
-  const f=q.split(" ")[0],all=Object.values(PROFILES).filter(p=>p&&p.name&&!hidden(p));
+  const f=q.split(" ")[0],all=Object.values(PROFILES).filter(p=>p&&p.name&&!hidden(p)&&!/^Gäst \d{4}$/.test(p.name));
   r.exact=all.filter(p=>nlz(p.name)===q);
   r.cand=all.filter(p=>{const n=nlz(p.name);return n!==q&&(n.startsWith(q)||n.split(" ")[0]===f);}).sort((a,b)=>a.name.localeCompare(b.name,"sv"));
   return r;}
@@ -8293,7 +8296,7 @@ function renderStats(){
   if(!ME)return;
   const h=myHistory(),sk=streakInfo(),tot=h.reduce((a,x)=>a+x.points,0);
   let html=(CORE7?"":vSwitchHTML())+"<div class='jagTop'>"+avatar(ME,72)+"<b>"+esc(ME.name)+"</b>"+(meLine()&&!CORE7?"<small>"+esc(meLine())+"</small>":"")+
-    (CORE7?"</div>":"<div class='jagLine'>🔥 "+sk.cur+" "+(sk.cur===1?"dag":"dagar")+" i rad · <b>"+tot.toLocaleString("sv-SE")+" p</b> totalt</div></div>");
+    (CORE7?(isGuest()?"<button class='btn' id='jName8' style='margin-top:12px'>👋 Skriv ditt namn</button>":"")+"</div>":"<div class='jagLine'>🔥 "+sk.cur+" "+(sk.cur===1?"dag":"dagar")+" i rad · <b>"+tot.toLocaleString("sv-SE")+" p</b> totalt</div></div>");
   html+="<div class='jagH'>MINA GRUPPER</div>";
   if(MYGROUPS.length)html+=MYGROUPS.map(g=>{const dn=gDone(g.id),n=gCount(g.id),cr=crownInfo(g.id);
     const sub=(dn?"Klart ✓ "+gTotal(g.id)+" p":n+" av 5 idag")+(cr&&cr.day===TODAY?" · 👑 "+(cr.id===ME.id?"du leder":esc(pName(cr.id))+" leder"):"")+(unread(g.id)?" · <span style='color:var(--red)'>● nytt</span>":"");
@@ -8306,7 +8309,7 @@ function renderStats(){
   if(NEWAPP&&pushSupported())html+="<button class='mrow' id='jPush'><span class='ic'>🔔</span><span><b style='color:var(--text)'>Notiser</b><br><small class='mut'>"+(pushOn()?"På ✓":CORE7?"Av":"Duell & dagens vers")+"</small></span><span class='arr'>›</span></button>";
   if(NEW5&&NEWCHEER&&!CORE7)html+="<button class='mrow' id='jCheer'><span class='ic'>💛</span><span><b style='color:var(--text)'>Känner du dig nere?</b><br><small class='mut'>Ett uppmuntrande bibelord</small></span><span class='arr'>›</span></button>";
   html+="<div style='height:14px'></div>"+INVITE_BTN;
-  $("statsBody").innerHTML=html;if($("jCheer"))$("jCheer").onclick=()=>openCheer();
+  $("statsBody").innerHTML=html;if($("jName8"))$("jName8").onclick=()=>g8Ask(1);if($("jCheer"))$("jCheer").onclick=()=>openCheer();
   $("jNew").onclick=()=>{$("newGroupName").value="";GPICK=GEMOJIS[0];$("grpEmo").innerHTML=GEMOJIS.map(e=>"<button data-e='"+e+"' class='"+(e===GPICK?"on":"")+"'>"+e+"</button>").join("");$("createModal").classList.add("on");};
   $("jBoard").onclick=()=>{BOARD.back="stats";go("board");};if($("jPush"))$("jPush").onclick=openPush;
   $("jJoin").onclick=()=>{$("joinCode").value="";$("joinModal").classList.add("on");setTimeout(()=>$("joinCode").focus(),50);};
@@ -8382,15 +8385,16 @@ function ezEnd(stage){if(!EZ)return;const s=EZ.sv.bb,A=EZ.A,x={guesses:[],done:t
   store.set(skey(0),x);store.set(BK+"tried",1);store.del(ezKey());if((MODE==="day"||MODE==="group")&&R===0)st=x;
   {const hg=homeGroup();if(hg)saveGroupScores(hg);else saveScores(); // submit_score får p_attempts 0 och tom p_guesses för lätt läge
    if(GROUPS_ON&&allDone())MYGROUPS.forEach(g=>postResult(g.id,"d","klarade dagens vers: "+dayTotal()+" p"));}
+  if(GROW8){g8Count();g8Cheer(x.won||stage>=2);}
   ezResult(A,x);}
 function ezResult(A,x){const e=ezScr(),z=x.ez||{},hg=homeGroup(),more=hg&&!gDone(hg);EZ=null;
   e.innerHTML=ezHead()+"<div class='ezres'><div class='big'>"+(x.won?"🎯":z.stage>=2||x.points>=10?"✅":"📖")+"</div><h2>"+esc(BOOKS[A.b]+" "+A.c+":"+A.v)+"</h2>"+
     "<div class='mut'>"+esc(x.ez?ezTxt(z):x.won?"Rätt på "+x.guesses.length+" försök":"Inte den här gången")+"</div>"+(z.marks?"<div class='bbmarks'>"+z.marks+"</div>":"")+
     "<div class='pts'>+"+x.points+" p</div>"+(IS_BETA?"<small class='mut'>Betan sparar inga poäng på topplistan.</small>":"")+"</div>"+
     "<div class='card'><div class='fverse'>"+esc(vq(A.t))+"</div>"+(A.n?"<div class='mut' style='margin-top:8px;font-size:14px'>"+esc(A.n)+"</div>":"")+"</div>"+
-    "<button class='btn' id='ezChal'>⚔️ Utmana en vän!</button><p class='mut' style='text-align:center;font-size:13px;margin:-4px 0 0'>Skicka en länk – ni får en ny vers båda två och ser vem som hittar den bäst.</p>"+
+    (GROW8?"<button class='btn' id='ezShare8'>📤 Dela resultatet</button>":"")+"<button class='btn"+(GROW8?" ghost":"")+"' id='ezChal'>⚔️ Utmana en vän!</button><p class='mut' style='text-align:center;font-size:13px;margin:-4px 0 0'>Skicka en länk – ni får en ny vers båda två och ser vem som hittar den bäst.</p>"+
     (more?"<button class='btn ghost' id='ezMore'>Fortsätt med gruppens verser →</button>":"")+"<button class='btn ghost' id='ezDone'>Klar</button>";
-  e.classList.add("on");$("ezX").onclick=ezHome;$("ezDone").onclick=ezHome;$("ezChal").onclick=ezChallenge;
+  e.classList.add("on");$("ezX").onclick=ezHome;$("ezDone").onclick=ezHome;$("ezChal").onclick=ezChallenge;if($("ezShare8"))$("ezShare8").onclick=()=>shareText(g8ShareTxt(x,A));
   if($("ezMore"))$("ezMore").onclick=()=>{ezClose();loadGroupRound(hg,gFirstOpen(hg));};}
 function ezChallenge(){store.set(BK+"chal",1);ezClose();go("home");createDuel(null,"steg",1);}
 /* --- startsidan i betan: nybörjarkort + Utmana en vän; i övrigt som vanliga --- */
@@ -8408,7 +8412,7 @@ function home5(){if(!NEW5||!ME)return;
   let mr=$("mara5");if(!mr){mr=document.createElement("button");mr.id="mara5";mr.className="mrow";mr.onclick=g5Mara;}
   {const run=store.get("vjb_mara"),best=maraBest();mr.innerHTML="<span class='ic'>🏃</span><span><b style='color:var(--text)'>Maraton</b><br><small class='mut'>"+(run&&!run.over&&run.n>0?"Fortsätt · "+run.n+" i rad":best?"Ditt rekord: "+best+" i rad":"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
   $("duo4").after(mr);
-  home6();home7();
+  home6();home7();home8();
 }
 /* --- 🚀 PUB6 (betan 2026-12-19): startsida för publikt lanseringstest. Dagens vers högst upp (nya utan grupp börjar i lätt läge: Gamla/Nya testamentet först),
    Rita & gissa stort näst högst upp (mest populärt enligt Henrik), barnkortet tydligare, Memory i Versjakten för barn. Bara betan (PUB6 = IS_BETA). --- */
@@ -8744,7 +8748,6 @@ const NEWVOICE=true;
 const VC_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},{urls:"stun:stun.cloudflare.com:3478"}];
 const VC={room:null,watch:null,game:null,party:null,pgame:null,on:false,off:false,joining:false,peers:[],pcs:{},since:0,out:[],mic:null,muted:false,busy:false,first:true,last:0,q:Promise.resolve(),seen:{},req:{},retry:{},gone:{},known:0,wl:null,linked:null,ann:null,hide:null,dis:null};
 const VC_LOBBY=[["rita","🎨","Rita & gissa"],["mao","🗣️","Med andra ord"],["qz","👑","Sist kvar"],["fem","⚡","Femkampen live"],["visk","💬","Viskleken"]];
-if(CORE7)VC.off=true; // kärnbetan: inga röstsamtal
 function vcGame(){if(!NEWVOICE||!ME||TVMODE||VC.off)return null;
   if(DRAW&&DRAW.code)return "r:"+DRAW.code;
   if(LEK&&LEK.code&&LEK.s&&!lkTvPhone())return "l:"+LEK.code;
@@ -8888,7 +8891,7 @@ function vcSheetDraw(){const B=$("vcBox");if(!B)return;if(!VC.on){vcSheet(false)
     ((VC.bad||0)>=2?"<div class='vcn vcw'>⚠️ Det går trögt att koppla upp. Prova att byta mellan wifi och mobilnät.</div>":"")+
     "<div class='vcrow'><button class='btn "+(VC.muted?"":"ghost")+"' id='vcM'>"+(VC.muted?"🎙️ Slå på mikrofonen":"🔇 Mikrofonen av")+"</button><button class='btn ghost' id='vcI'>📨 Bjud in</button></div>"+
     (G&&G.k&&!inG&&G.k[0]!=="d"?"<button class='btn' id='vcGG'>▶ Gå med i "+esc(G.t||"spelet")+"</button>":"")+
-    "<div class='vcl'>🎲 BYT SPEL – SAMTALET ÄR KVAR</div><div class='vcgames'>"+VC_LOBBY.filter(x=>x[0]==="rita"||(LEKAR[x[0]]&&lekOk(x[0]))).map(x=>"<button data-vg='"+x[0]+"'>"+x[1]+"<small>"+x[2]+"</small></button>").join("")+"</div>"+
+    "<div class='vcl'>🎲 BYT SPEL – SAMTALET ÄR KVAR</div><div class='vcgames'>"+VC_LOBBY.filter(x=>(!CORE7||["rita","mao","qz"].includes(x[0]))&&(x[0]==="rita"||(LEKAR[x[0]]&&lekOk(x[0])))).map(x=>"<button data-vg='"+x[0]+"'>"+x[1]+"<small>"+x[2]+"</small></button>").join("")+"</div>"+
     "<button class='btn vcbye' id='vcL'>📞 Lämna samtalet</button>"+
     "<div class='mut vcn'>Ekar det? Använd hörlurar eller sänk volymen.</div>";
   $("vcX").onclick=()=>vcSheet(false);$("vcM").onclick=()=>vcMute(!VC.muted);$("vcL").onclick=()=>vcLeave();$("vcI").onclick=vcInvite;
@@ -8906,6 +8909,76 @@ function vcLinkOpen(){if(!VC_LINK||!ME||VC.off||VC.linkDone)return;VC.linkDone=1
   document.body.appendChild(m);$("vcInvGo").onclick=()=>{m.remove();vcLobbyOpen();};$("vcInvNo").onclick=()=>m.remove();}
 setInterval(vcTick,300);
 window.addEventListener("pagehide",()=>{if(VC.on&&VC.room&&ME){try{fetch(SUPABASE_URL+"/rest/v1/rpc/voice_sync2",{method:"POST",headers:hdr(),keepalive:true,body:JSON.stringify({p_code:ME.code,p_room:VC.room,p_leave:true})});}catch(e){}}});
+
+/* --- 🌱 GROW8 (betan 2026-12-22): det som ska få nya att stanna och dela. Bara betan (GROW8 = IS_BETA).
+   1 Dela-kort efter dagens vers · 2 Skicka en teckning (?skiss=ID) · 3 liv på startsidan · 4 firande + svit · 5 gästläge (namn först efter 3 spelade)
+   + rad på startsidan till röstlobbyn (där finns Rita & gissa, Med andra ord, Sist kvar). --- */
+const G8=n=>BK+"g8_"+n, G8_RX=/^Gäst \d{4}$/;
+let SK8_LINK=GROW8?new URLSearchParams(location.search).get("skiss"):null;
+function isGuest(){return GROW8&&!!ME&&G8_RX.test(ME.name||"")}
+async function guestMake(){if(!GROW8||ME||!DB_ON)return;
+  try{const nm="Gäst "+(1000+Math.floor(Math.random()*9000)),emo=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    const x=await rpc("save_profile",{p_code:null,p_name:nm,p_emoji:emo,p_church_id:null,p_city:null,p_new_church:null,p_new_church_city:null});
+    ME={id:x[0].out_id,code:x[0].out_code,name:nm,emoji:emo,city:null,church_id:null,church:null};store.set("vjb_profile",ME);store.set("vjb_code_saved",1);}catch(e){}}
+// lokal svit (betan sparar inga poäng, så serverns svit står still där)
+function g8Day(){const d=store.get(G8("days"))||[];if(!d.includes(TODAY)){d.push(TODAY);store.set(G8("days"),d.slice(-400));}}
+function g8Streak(){const days=new Set([...(streakInfo().days||[]),...(store.get(G8("days"))||[])]);let s=0,d=days.has(TODAY)?TODAY:addDays(TODAY,-1);while(days.has(d)){s++;d=addDays(d,-1);}return s;}
+function g8Count(){store.set(G8("n"),(store.get(G8("n"))||0)+1);}
+function g8Confetti(){try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;}catch(e){}
+  const c=document.createElement("canvas"),W=c.width=innerWidth,H=c.height=innerHeight;c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999";document.body.appendChild(c);
+  const x=c.getContext("2d"),col=["#d8a657","#f5e6c8","#6fbf73","#e8734a","#7db7e8"],P=Array.from({length:90},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.42,vx:(Math.random()-.5)*W*.022,vy:-(H*.012+Math.random()*H*.016),r:4+Math.random()*5,a:Math.random()*6,c:col[Math.floor(Math.random()*5)]})),t0=Date.now();
+  (function f(){const t=Date.now()-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-t/1900);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=H*.00075;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore();});if(t<1900)requestAnimationFrame(f);else c.remove();})();}
+function g8Cheer(won){g8Day();const s=g8Streak();if(won){g8Confetti();try{navigator.vibrate&&navigator.vibrate([30,40,30,40,90]);}catch(e){}}
+  setTimeout(()=>toast(s>=2?"🔥 "+s+" dagar i rad! Ny vers i morgon.":won?"Snyggt! Ny vers i morgon – kom tillbaka 🔥":"Ny vers i morgon – kom tillbaka!",3600),won?700:200);}
+function g8Url(q){return appUrl()+(IS_BETA?"beta/":"")+(q||"")}
+function g8ShareTxt(x,A){const d=new Date(TODAY+"T12:00:00"),dl=d.getDate()+" "+["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"][d.getMonth()],s=g8Streak();
+  const body=x.ez?"🟢 "+(x.ez.marks||"")+"\n"+ezTxt(x.ez):x.guesses.map(g=>{const c=score(g,A);return (c.book==="g"?"🟩":"⬛")+c.digits.map(k=>k==="g"?"🟩":k==="y"?"🟨":"⬛").join("");}).join("\n")+"\n"+(x.won?x.guesses.length:"X")+"/"+MAX;
+  return "📖 Versjakten · "+dl+"\n"+body+" · "+x.points+" p"+(s>=2?" · 🔥 "+s:"")+"\nKan du slå mig? "+g8Url("?gissa");}
+function g8ShareBtn(x,A,ghost){const b=document.createElement("button");b.className="btn"+(ghost?" ghost":"");b.id="g8Share";b.textContent="📤 Dela resultatet";b.onclick=()=>shareText(g8ShareTxt(x,A));return b;}
+function g8Done(fresh){if(!GROW8)return;const day=MODE==="day"||(MODE==="group"&&R===0);
+  if(fresh){g8Count();if(MODE==="day"||MODE==="group"){if(day)g8Cheer(!!st.won);else if(st.won)g8Confetti();}}
+  if(day&&st.done&&!$("g8Share")){const d=$("donebar"),b=g8ShareBtn(st,ANS,true);b.style.marginTop="8px";d.appendChild(b);}}
+// 3 · liv på startsidan
+function g8Life(){let el=$("life8");if(!el){el=document.createElement("div");el.id="life8";el.className="mut";el.style.cssText="text-align:center;font-size:13.5px;margin:8px 0 2px";}
+  const T=SCORES.filter(s=>s.day===TODAY&&s.round===1),ids=new Set(T.map(s=>s.profile_id));if(loadSt(0).done&&ME)ids.add(ME.id);
+  const best=T.filter(s=>s.solved&&s.attempts>0&&(!ME||s.profile_id!==ME.id)&&PROFILES[s.profile_id]).sort((a,b)=>a.attempts-b.attempts)[0];
+  el.innerHTML=ids.size?"🟢 <b style='color:var(--text)'>"+ids.size+"</b> har spelat dagens vers"+(best?" · "+esc(nlFirst(pName(best.profile_id)))+" klarade den på "+(best.attempts===1?"första försöket":best.attempts+" försök"):""):"Bli först att klara dagens vers idag!";
+  $("playCard").after(el);}
+// 5 · gästen får frågan om namn efter 3 spelade
+function g8AskDue(){const n=store.get(G8("n"))||0;return isGuest()&&n>=3&&n>=(store.get(G8("snz"))||0)}
+function g8Ask(force){if(!isGuest()||$("g8Name"))return;
+  const m=document.createElement("div");m.className="modal on";m.id="g8Name";m.innerHTML="<div class='sheet'><div class='over'><div class='big'>👋</div><h2>Vad heter du?</h2><p class='sub'>Då ser dina vänner vem du är – och din svit sparas.</p></div>"+
+    "<input class='inp' id='g8In' maxlength='20' placeholder='Förnamn och efternamn' autocomplete='name' enterkeyhint='go'><div id='g8List'></div>"+
+    "<button class='btn' id='g8Go'>Spara →</button><button class='btn ghost' id='g8No'>Inte nu</button><button class='linkbtn' id='g8Code' style='display:block;margin:6px auto 0'>Jag har redan en profil – logga in med kod</button></div>";
+  document.body.appendChild(m);const inp=$("g8In"),close=()=>m.remove();
+  inp.oninput=()=>{const r=nlMatch(inp.value),L=r.exact.concat(r.cand).slice(0,4);$("g8List").innerHTML=L.length?"<div class='nlNote'>Har du spelat förut? Tryck på dig:</div>"+L.map(nlRow).join(""):"";};
+  $("g8List").onclick=e=>{const b=e.target.closest("[data-nl]");if(!b)return;const p=PROFILES[b.dataset.nl];if(p){close();nlLogin(p);}};
+  $("g8No").onclick=()=>{store.set(G8("snz"),(store.get(G8("n"))||0)+3);close();};
+  $("g8Code").onclick=()=>{close();openLogin();};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("g8Go").click();}};
+  $("g8Go").onclick=async()=>{const name=inp.value.trim().replace(/\s+/g," ");if(name.length<2){toast("Skriv ditt namn");inp.focus();return;}
+    const r=nlPick(name);if(r.err){toast(r.err,3500);return;}if(r.p){close();nlLogin(r.p);return;}
+    $("g8Go").disabled=true;
+    try{const nm=name.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+      await rpc("save_profile",{p_code:ME.code,p_name:nm,p_emoji:ME.emoji,p_church_id:null,p_city:null,p_new_church:null,p_new_church_city:null});
+      ME={...ME,name:nm};store.set("vjb_profile",ME);close();toast("Välkommen "+nlFirst(nm)+"!");await loadAll();if(SCREEN==="home")renderHome();else if(SCREEN==="stats")renderStats();}
+    catch(e){toast(e.message,3500);if($("g8Go"))$("g8Go").disabled=false;}};
+  if(force)setTimeout(()=>inp.focus(),80);}
+// 2 · skicka en teckning
+function sk8Send(id,word){shareText("🎨 Kan du gissa vad jag ritade? Du har 60 sekunder: "+g8Url("?skiss="+id));}
+async function sk8Open(id){if(!ME)return;let s=null;try{s=await rpc("sketch_get",{p_code:ME.code,p_id:+id});}catch(e){toast("Kunde inte öppna teckningen",3000);return;}
+  if(!s){toast("Teckningen finns inte kvar",3000);return;}
+  if(s.author===ME.id){toast("Det är din egen teckning – skicka länken till en vän!",3500);skHome();return;}
+  if(s.mine){toast("Du har redan gissat på den",3000);skHome();return;}
+  skStop();SK={today:[s]};skPlay(0);}
+// startsidan
+function home8(){if(!GROW8||!ME)return;
+  $("hello4").innerHTML=(isGuest()?"Hej!":"Hej "+esc(nlFirst(ME.name))+"!")+(g8Streak()?" 🔥 "+g8Streak()+" "+(g8Streak()===1?"dag":"dagar")+" i rad":"");
+  g8Life();
+  let v=$("vc8");if(!v){v=document.createElement("button");v.id="vc8";v.className="mrow";v.onclick=()=>vcLobbyOpen();}
+  v.innerHTML="<span class='ic'>📞</span><span><b style='color:var(--text)'>"+(VC.on?"Du är i ett samtal":"Prata & spela med vänner")+"</b><br><small class='mut'>"+(VC.on?"Bjud in fler eller välj spel":"Starta ett samtal, bjud in – och välj spel tillsammans")+"</small></span><span class='arr'>›</span>";
+  v.style.display=NEWVOICE&&!VC.off&&DB_ON?"":"none";($("duel7")||$("rita6")||$("playCard")).after(v);
+  if(g8AskDue()&&!home8.w){home8.w=1;let k=0;const f=()=>{if(SCREEN!=="home"||!g8AskDue()||k++>10){home8.w=0;return;}if(document.querySelector(".modal.on")){setTimeout(f,1500);return;}home8.w=0;g8Ask();};setTimeout(f,700);}}
 
 /* ===== ⚔️ TIDERNAS KRIG (2026-12-17) – actionläge i Flash-stil, efter Age of War. Allt lokalt, ingen SQL. =====
    Byggs in i mallen av build_beta.py (platsen __TK__). Logiken (tkLogic) går att köra i node: src/tk_sim.js. */
@@ -9416,6 +9489,7 @@ window.tkOpen=open;window.TK={L,get S(){return S;},start,title,finish,snd,_au:{t
 (async()=>{
   if(TVMODE){await tvBoot();return;}
   store.set("vjb_visits",(store.get("vjb_visits")||0)+1);
+  if(GROW8&&!ME)await guestMake();
   go(ME?"home":"onboard");
   if(NEWINV&&INV&&!isApp()&&!NAMELOGIN)await invGate();
   await loadAll();
@@ -9429,6 +9503,7 @@ window.tkOpen=open;window.TK={L,get S(){return S;},start,title,finish,snd,_au:{t
   if(ME&&LEKON&&LEK_LINK){const c=LEK_LINK;LEK_LINK=null;history.replaceState(null,"",location.pathname);lekJoin(c);}
   else if(ME&&NEWRITA&&DRAW_LINK){const c=DRAW_LINK;DRAW_LINK=null;history.replaceState(null,"",location.pathname);drawJoin(c);}
   else if(ME&&DUEL_LINK){const c=DUEL_LINK;DUEL_LINK=null;history.replaceState(null,"",location.pathname);acceptDuel(c);}
+  else if(ME&&SK8_LINK){const c=SK8_LINK;SK8_LINK=null;history.replaceState(null,"",location.pathname);sk8Open(c);}
   else if(ME&&LINK_PLAY&&await playFromLink()){}
   else if(ME&&SCREEN==="home"&&homeGroup()&&(!NEWDEC||GISSA_LINK)){await loadGroupData().catch(()=>{});const hg=homeGroup();if(gDone(hg)){if(NEWHOME||NOCHAT)go("home");else openGroup(hg,"chat");}else loadGroupRound(hg,gFirstOpen(hg));}
   else if(ME&&NEWDEC&&GISSA_LINK&&SCREEN==="home"){history.replaceState(null,"",location.pathname);go("play");}

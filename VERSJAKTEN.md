@@ -654,7 +654,7 @@ Henrik frågade om feature creep och ville ha en beta som är en bra kärnversio
 - Startsidan i betan (`home7()`, anropas efter `home6` i `home5`): Dagens vers (lätt läge för nya) → stort Rita & gissa-kort → raden ⚔️ Duell mot en vän (`#duel7` → `g5Duel("steg")`) → inbjudningar/mina dueller → Installera appen → annonser.
   Dolt: `#duo4` (Duell/Lekar-rutorna), `#mara5`, `#kidsRow4` (barn), `#tvJoin4`, `#chal5`.
 - Duell = bara 🔖 Blint bokmärke: `openDuelMenu` tvingar `DUEL_KIND="steg"` + `DM_ONE=1` (inga andra typer, ingen Femkampen-knapp, även från Mina dueller → Ny duell).
-- Lekar-sidan (`g5List`) ger bara `rita` och `steg` om man hamnar där. Röstsamtal av (`VC.off=true`).
+- Lekar-sidan (`g5List`) ger bara `rita` och `steg` om man hamnar där. Röstsamtal var av först men är på igen sedan GROW8 (se nedan).
 - Inget är borttaget ur koden. Gamla länkar (`?lek=`, `?duell=` med andra typer, `?krig`, `?tv`) fungerar fortfarande. Tillbaka till allt: `CORE7=false`.
 - Jag (⚙️) i kärnbetan, rensad 2026-12-22 em (Henrik: "kugghjulet visar för mycket, ingen bryr sig om statistik"): bara figur + namn, Mina grupper (＋ Ny grupp / Gå med), Topplista, Ändra profil, Notiser, Bjud in fler. Borta i betan: Statistik, streak/totalpoäng-raden, ort/församling-raden, 💛 Känner du dig nere?, versionsraden.
 - Länken "Hoppa över – vanliga läget" under nybörjarkortet (`#ezAlt5`) är dold i kärnbetan – nya utan grupp börjar alltid i lätt läge.
@@ -683,6 +683,24 @@ Henriks idé: en barnversion av Rita & gissa. Två varianter bollades – (1) Ri
 - **Barnläget är dolt på betans startsida (`CORE7`)** – därför knappen "🧸 Barn (nytt: Måla)" i betans testrad överst (`data-b5='kids'`).
 - Lansering i vanliga: byt `MALA8=IS_BETA` mot `true` (testradsknappen följer med `MALA8` men raden finns bara i betan).
 - Testat i headless Chrome (mobilstorlek, utan databas): menyn, listan, alla 6 bilder målade klart, fel färg/ingen färg, sparat läge, bakåt-knappen, inga JS-fel; vanliga bygget har inget Måla. **Inte provat på riktig telefon eller av ett barn** – fälten kan vara för små för små fingrar (minst: lejonets nos, fiskarna).
+
+## 2026-12-22 em – 🌱 GROW8: dela, skicka teckning, liv, firande, gästläge + röstlobby (flaggan `GROW8` = `IS_BETA`, BARA BETAN, ingen SQL)
+Henrik tyckte kärnbetan var tråkig och frågade vad som ger besökare. Blocket "🌱 GROW8" ligger före `__TK__` i mallen.
+- 👤 Gästläge: ny besökare i betan får direkt en profil "Gäst NNNN" (`guestMake` → `save_profile`, i uppstarten före `go`) och hamnar på startsidan – ingen namnskärm.
+  Efter 3 spelade (räknare `g8Count`: klar vers i `finish`/`groupRoundDone`, lätt läge, gissad skiss) frågar startsidan "Vad heter du?" (`g8Ask`, väntar tills andra rutor stängts).
+  Nytt namn → gästprofilen byter namn (samma id/kod). Namn som redan finns → tryck på dig / `nlLogin`. "Inte nu" → frågar igen efter 3 till. ⚙️ har knappen "👋 Skriv ditt namn" för gäster.
+  `isGuest()` = namnet matchar `Gäst NNNN`. Gäster visas inte i namnlistorna (`nlMatch`, gäller båda byggena). OBS: gästprofiler skapas i riktiga `profiles`-tabellen.
+- 📤 Dela resultatet (`g8ShareTxt`): efter dagens vers (vanliga läget: knapp i `#donebar`; lätt läge: överst i resultatet). Text med datum, en rad färgrutor per gissning
+  (bok + 4 siffror, 🟩🟨⬛; lätt läge = ✅❌-stegen), N/5, poäng, 🔥 svit och "Kan du slå mig?" + länk `…/beta/?gissa`.
+- 🎨 Skicka en teckning: "📨 Skicka till en vän" efter sparad teckning och "📨 Skicka" på varje egen godkänd teckning (`sk8Send`) → länk `?skiss=ID`.
+  Mottagaren (även gäst) kommer rakt in i uppspelningen (`sk8Open` → `sketch_get`, kräver femkamp.sql). Egen/redan gissad/borttagen → toast.
+- 🟢 Liv på startsidan (`#life8` under verskortet): "N har spelat dagens vers · Valter klarade den på 2 försök" ur `SCORES` (dagens runda 1). Avslöjar inget svar.
+- 🎉 Firande (`g8Cheer`/`g8Confetti`): konfetti + vibration vid rätt vers, toast "🔥 N dagar i rad! Ny vers i morgon." Svit i betan räknas lokalt (`g8Streak`, `vjbB_g8_days`)
+  eftersom betan inte sparar poäng; hälsningsraden på startsidan använder den.
+- 📞 Röstsamtal är PÅ igen i kärnbetan. Startsidan: raden "Prata & spela med vänner" (`#vc8` → `vcLobbyOpen`). I samtalsrutan finns bara Rita & gissa, Med andra ord och Sist kvar (`CORE7`-filter på `VC_LOBBY`).
+- Testraden (Vanliga versionen / Testa som ny …) visas i betan bara för admin/testare.
+- Testat i headless Chrome mot låtsas-Supabase: ny besökare → gäst → startsida, rätt vers → konfetti/toast/dela-knapp/delatext, namnfrågan efter 3 → namnbyte, `?skiss=7` som ny besökare → uppspelning,
+  röstlobbyn med låtsasmikrofon (3 spel), vanliga bygget oförändrat (namnskärm för utloggad, inga gäster). **Inte provat: riktig databas, riktig telefon, delning via mobilens dela-ruta.**
 
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
