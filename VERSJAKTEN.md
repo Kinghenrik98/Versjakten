@@ -671,6 +671,19 @@ Henrik frågade om feature creep och ville ha en beta som är en bra kärnversio
 - Testat: SQL:en i lokal Postgres 16 (röst kräver gissning, inte egen, 2 röster → redo, bara tecknaren kan rita om, gissningar/röster nollställs) och flödet i headless Chrome
   mot låtsas-Supabase. **Inte provat: riktig telefon.** SQL:en körd av Henrik 2026-12-22 (tre förifyllda länkar, han svarade "Klart" – inte kontrollerat i databasen av Claude).
 
+## 2026-12-22 – 🖍️ Måla efter siffror i barnläget (flaggan `MALA8` = `IS_BETA`, BARA BETAN, ingen SQL)
+Henriks idé: en barnversion av Rita & gissa. Två varianter bollades – (1) Rita & gissa för barn med lätta ord och tre knappar att gissa på (EJ BYGGD, nästa steg) och (2) måla efter siffror för de minsta. Henrik valde att börja med (2).
+- Versjakten för barn → 🖍️ Måla (3–6 år, `data-mlnew`) → lista med 6 bilder (`mlList`, vyn `mala`) → målarvyn (`mal`, `mlHTML`): välj en färg i paletten (runda knappar med siffror), tryck på fälten med samma siffra.
+  Fel fält: fältet blinkar, texten säger "Det fältet ska ha färg 3" och rätt färgknapp hoppar. Ingen färg vald: "Välj en färg 👇" hoppar. Färg där alla fält är klara får ✓.
+  Klart: "🎉 Vad fint du målade! ⭐" + kort rad om berättelsen + 📖 referens + Läs i Bibeln, knappar Måla en bild till / Måla om den här. ⭐ första gången en bild blir klar. Ingen läsning krävs för att måla.
+- Bilderna i `ML_PICS` (SVG 320×320, ritade för hand i koden): Noas ark (1 Mos 9:13), Korset (Luk 24:6), Jona och fisken (Jona 2), Jesus föds (Luk 2:11), Daniel och lejonet (Dan 6), Fem bröd och två fiskar (Joh 6:9).
+  Format: `{id,e,n,ref,t,pal:[[färg,namn]…],r:[[siffra,"svg-former",[[x,y,ev. textstorlek]…]]…],d:"detaljer"}` – fälten ritas i ordning (sist överst), siffra = plats i `pal` + 1, varje fält måste ha minst en siffer-etikett.
+  Ny bild: lägg till sist i `ML_PICS`. Sparas lokalt i `vjb_kids_mala` = `{id:{f:[fältindex],done:1}}` – halvfärdiga bilder ligger kvar, listan visar ⭐ på klara.
+- Ljud: `fPlay("plink")` per fält, `chime` när bilden är klar (samma 🔇-inställning som flanelltavlan, `vjb_kids_mute`).
+- **Barnläget är dolt på betans startsida (`CORE7`)** – därför knappen "🧸 Barn (nytt: Måla)" i betans testrad överst (`data-b5='kids'`).
+- Lansering i vanliga: byt `MALA8=IS_BETA` mot `true` (testradsknappen följer med `MALA8` men raden finns bara i betan).
+- Testat i headless Chrome (mobilstorlek, utan databas): menyn, listan, alla 6 bilder målade klart, fel färg/ingen färg, sparat läge, bakåt-knappen, inga JS-fel; vanliga bygget har inget Måla. **Inte provat på riktig telefon eller av ett barn** – fälten kan vara för små för små fingrar (minst: lejonets nos, fiskarna).
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
@@ -772,6 +785,7 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 
 ## Idéer som inte är gjorda än
 - **Prio 2 (Henrik 2026-12-15):** personlig duellsida "Valter vs Henke" – ställning mot en person och vem som vann vad (efter en duell är det svårt att se poäng och vinnare), två figurer i 3D, bjud in till lekar därifrån.
+- **Rita & gissa för barn** (Henrik 2026-12-22, efter Måla): lätta ord med bild, gissa med tre stora knappar i stället för att stava, ingen klocka, stjärnor; barn ska bara se granskade teckningar och barnens egna ska inte ut i allmänna flödet.
 - Skisser: topplista (snabbast idag), direktlänk `?skiss` från notisen till "Dina teckningar", fler ord.
 - Rita & gissa live: bjud in gruppmedlemmar direkt med notis, fler omgångar.
 - Lätt läge i Blint bokmärke (boknamn synliga) – kräver ny duelltyp i `create_duel`.
