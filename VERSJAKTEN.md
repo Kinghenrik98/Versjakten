@@ -649,6 +649,16 @@ steg 2 Google Play → steg 3 App Store. Vanliga versionen rörs inte förrän H
 - Inte gjort än (Henriks önskemål 2026-12-19): roliga videos för barn (egna eller länkade? öppen fråga), riktig testreklam, egen domän + sökbarhet (titel/beskrivning/delningsbild),
   säkrare inloggning än bara namn och granskning av teckningar innan främlingar släpps in. OBS: barnläget har länkar ut (YouVersion, BibleProject-film via "Mer om boken").
 
+## 2026-12-22 – 🎯 Kärnbetan (flaggan `CORE7` = `IS_BETA`, BARA BETAN, ingen SQL)
+Henrik frågade om feature creep och ville ha en beta som är en bra kärnversion. Hans val: kärnan = Dagens vers, Rita & gissa, grupper/topplista och Duell mot en vän; resten döljs helt.
+- Startsidan i betan (`home7()`, anropas efter `home6` i `home5`): Dagens vers (lätt läge för nya) → stort Rita & gissa-kort → raden ⚔️ Duell mot en vän (`#duel7` → `g5Duel("steg")`) → inbjudningar/mina dueller → Installera appen → annonser.
+  Dolt: `#duo4` (Duell/Lekar-rutorna), `#mara5`, `#kidsRow4` (barn), `#tvJoin4`, `#chal5`.
+- Duell = bara 🔖 Blint bokmärke: `openDuelMenu` tvingar `DUEL_KIND="steg"` + `DM_ONE=1` (inga andra typer, ingen Femkampen-knapp, även från Mina dueller → Ny duell).
+- Lekar-sidan (`g5List`) ger bara `rita` och `steg` om man hamnar där. Röstsamtal av (`VC.off=true`).
+- Inget är borttaget ur koden. Gamla länkar (`?lek=`, `?duell=` med andra typer, `?krig`, `?tv`) fungerar fortfarande. Tillbaka till allt: `CORE7=false`.
+- Kvar i Jag: grupper, topplista, statistik, notiser, 💛 Känner du dig nere?.
+- Testat i headless Chrome mot låtsas-Supabase: betans startsida, duellrutan, Rita & gissa öppnas, inga JS-fel; vanliga bygget oförändrat (alla 12 lekar, Duell/Lekar/barn/TV-kod kvar). Inte provat på riktig telefon eller mot riktig databas.
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.

@@ -1539,6 +1539,7 @@ async function loadAll(){
 
 /* ---- lokalt spelläge ---- */
 const NOCH6=true; // 2026-12-16 LANSERAT I BÅDA: inga kapitel-/versantal (ledtråd) och lätt läge bara för den som inte är med i en grupp
+const CORE7=IS_BETA; // 2026-12-22: kärnbetan – bara Dagens vers, Rita & gissa, grupper/topplista och Duell mot en vän (Blint bokmärke). Allt annat dolt i betan (gamla länkar fungerar). BARA BETAN
 const PUB6=IS_BETA; // 2026-12-19: betan = publikt lanseringstest (Rita & gissa stort näst högst upp, barnkortet, Memory för barn) – BARA BETAN
 const NEW5=true; // 2026-12-16: lätt läge, ledtrådar, spärr, poäng för nära, Lekar-sidan, ⚙️ i stället för meny – LANSERAT I BÅDA (byggt i betan 15–16 dec)
 const SKP=IS_BETA?"vjbB_":"vjb_", BK=IS_BETA?"vjbB_":"vjb5_"; // betan har egen lokal versstatus (SKP) och egna flaggor (BK) och sparar inga poäng
@@ -4094,7 +4095,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261222144507";
+const APP_VER="20261222144738";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -4392,6 +4393,7 @@ function duelShare(code,kind,n){kind=kind||"live";const k=DKIND[kind];
 if(!n&&DUEL&&DUEL.code===code)n=duelN(DUEL);const txt="⚔️ Jag utmanar dig till duell i Versjakten! "+k.ic+" "+k.name+" – "+dkDesc(kind,n||dnPick(kind))+" "+duelUrl(code);
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}}
 function openDuelMenu(){
+  if(CORE7){DUEL_KIND="steg";DM_ONE=1;}
   const L=duelPeople(),k=DKIND[DUEL_KIND],o=DNS[DUEL_KIND],nn=dnPick(DUEL_KIND);
   $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2></div>"+
     "<div class='dkinds'>"+Object.entries(DKIND).filter(([key])=>key!=="fri"&&key!=="fem"&&key!=="tal").map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+(key==="tusen"?"<i class='dknew'>NY</i>":"")+"</b></button>").join("")+"</div>"+
@@ -8391,7 +8393,7 @@ function home5(){if(!NEW5||!ME)return;
   let mr=$("mara5");if(!mr){mr=document.createElement("button");mr.id="mara5";mr.className="mrow";mr.onclick=g5Mara;}
   {const run=store.get("vjb_mara"),best=maraBest();mr.innerHTML="<span class='ic'>🏃</span><span><b style='color:var(--text)'>Maraton</b><br><small class='mut'>"+(run&&!run.over&&run.n>0?"Fortsätt · "+run.n+" i rad":best?"Ditt rekord: "+best+" i rad":"Hur många verser klarar du i rad?")+"</small></span><span class='arr'>›</span>";}
   $("duo4").after(mr);
-  home6();
+  home6();home7();
 }
 /* --- 🚀 PUB6 (betan 2026-12-19): startsida för publikt lanseringstest. Dagens vers högst upp (nya utan grupp börjar i lätt läge: Gamla/Nya testamentet först),
    Rita & gissa stort näst högst upp (mest populärt enligt Henrik), barnkortet tydligare, Memory i Versjakten för barn. Bara betan (PUB6 = IS_BETA). --- */
@@ -8402,6 +8404,14 @@ function home6(){if(!PUB6||!ME)return;
   ($("chal5")||$("ezAlt5")||$("playCard")).after(r);
   $("duo4r").style.display=NEWDUEL&&DB_ON?"none":"";
   const k=$("kidsRow4");k.classList.add("kids6");k.innerHTML="<span class='ic'>🧸</span><span><b style='color:var(--text)'>Versjakten för barn</b><br><small class='mut'>Roliga bibelspel och berättelser – bra innehåll att lämna över mobilen till</small></span><span class='arr'>›</span>";
+}
+/* --- 🎯 CORE7 (kärnbetan 2026-12-22): startsidan = Dagens vers → Rita & gissa → Duell mot en vän (Blint bokmärke) → mina dueller. Dolt: Lekar, övriga duelltyper,
+   Maraton, barn, TV-kod, röstsamtal. Inget är borttaget ur koden – sätt CORE7=false så är allt tillbaka. --- */
+function home7(){if(!CORE7||!ME)return;
+  ["duo4","mara5","kidsRow4","tvJoin4","chal5"].forEach(id=>{const e=$(id);if(e)e.style.display="none";});
+  let d=$("duel7");if(!d){d=document.createElement("button");d.id="duel7";d.className="mrow";d.onclick=()=>g5Duel("steg");}
+  d.innerHTML="<span class='ic'>⚔️</span><span><b style='color:var(--text)'>Duell mot en vän</b><br><small class='mut'>Samma vers – vem hittar den bäst? Skicka en länk, spela när ni vill</small></span><span class='arr'>›</span>";
+  d.style.display=NEWDUEL&&DB_ON?"":"none";($("rita6")||$("playCard")).after(d);
 }
 // 🃏 Memory för barn (bara betan): 6 par bibelmotiv, stjärnor efter antal försök. Allt lokalt.
 const KM6=[["🕊️","Duvan"],["🌈","Regnbågen"],["🐟","Fisken"],["🦁","Lejonet"],["🐑","Lammet"],["⭐","Stjärnan"],["🍞","Brödet"],["👑","Kronan"],["🐳","Valen"],["🚢","Arken"],["🍇","Druvorna"],["🎺","Basunen"]];
@@ -8452,7 +8462,7 @@ function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:
     dk("vem"),
     {id:"mara",ic:"🏃",n:"Maraton",t:"Hur många verser klarar du i rad?",s:g5Mara},
     dk("ord")
-  ].filter(g=>g&&(g.s||g.d||g.l||g.o));}
+  ].filter(g=>g&&(g.s||g.d||g.l||g.o)&&(!CORE7||g.id==="rita"||g.id==="steg"));}
 let G5F=store.get(BK+"gf")||"all";
 function g5Go(g){const f=G5F,A=[];
   if(g.s&&f!=="multi")A.push(["👤 Spela ensam","Bara du – ingen väntar på dig",g.s]);
@@ -8608,6 +8618,7 @@ const NEWVOICE=true;
 const VC_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},{urls:"stun:stun.cloudflare.com:3478"}];
 const VC={room:null,watch:null,game:null,party:null,pgame:null,on:false,off:false,joining:false,peers:[],pcs:{},since:0,out:[],mic:null,muted:false,busy:false,first:true,last:0,q:Promise.resolve(),seen:{},req:{},retry:{},gone:{},known:0,wl:null,linked:null,ann:null,hide:null,dis:null};
 const VC_LOBBY=[["rita","🎨","Rita & gissa"],["mao","🗣️","Med andra ord"],["qz","👑","Sist kvar"],["fem","⚡","Femkampen live"],["visk","💬","Viskleken"]];
+if(CORE7)VC.off=true; // kärnbetan: inga röstsamtal
 function vcGame(){if(!NEWVOICE||!ME||TVMODE||VC.off)return null;
   if(DRAW&&DRAW.code)return "r:"+DRAW.code;
   if(LEK&&LEK.code&&LEK.s&&!lkTvPhone())return "l:"+LEK.code;
