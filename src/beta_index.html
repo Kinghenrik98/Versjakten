@@ -474,6 +474,7 @@ a.btn{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .sktiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:400px;margin:0 auto}.sktiles button{width:42px;height:48px;border-radius:9px;border:none;background:#f1e6cf;color:#2a2118;font-weight:800;font-size:20px;box-shadow:0 3px 0 #b9a580}.sktiles button.u{visibility:hidden}.sktiles button:disabled{opacity:.5}.sktiles .bs{width:62px;background:var(--cell);color:var(--text);box-shadow:none;border:1px solid var(--line)}
 .ovtag{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:999px;background:#3a5a3a;color:#cfe8cf;font:700 10.5px/1.4 system-ui,sans-serif;letter-spacing:1px}
 .skcard{display:block;width:100%;text-align:left;background:var(--cell);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);font:inherit}.skcard.go{border-color:var(--accent);background:#2c2418}.skcard b{font-size:17px;display:block;margin-bottom:2px}.skcard small{color:var(--muted);font-size:13px}.skdots{margin-top:6px;font-size:18px}
+.sk2{display:flex;gap:10px}.sk2c{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;text-align:center;background:var(--cell);border:1px solid var(--line);border-radius:16px;padding:9px;color:var(--text);font:inherit}.sk2c canvas{width:100%;height:auto;display:block;border-radius:11px}.sk2c b{font-size:16.5px;margin-top:9px}.sk2c small{color:var(--muted);font-size:12.5px;margin-top:2px}.sk2c .skdots{font-size:15px;margin-top:3px}.sk2go{display:block;margin-top:auto;background:var(--accent);color:#1c160d;font-weight:800;font-size:15.5px;border-radius:11px;padding:12px 4px}.sk2c small+.sk2go,.sk2c .skdots+.sk2go{margin-top:auto}.sk2c small{margin-bottom:10px}.sk2c small:has(+.skdots){margin-bottom:0}.sk2c .skdots{margin-bottom:8px}.sk2live{position:absolute;top:15px;left:15px;z-index:1;background:#e5484d;color:#fff;font-style:normal;font-weight:800;font-size:10px;line-height:1;padding:4px 7px;border-radius:20px;letter-spacing:.4px}.skcard.sk2m{display:flex;justify-content:space-between;align-items:center}.skcard.sk2m b{margin:0;font-size:16px}.skcard.sk2m span{color:var(--muted);font-size:13.5px}
 .skh{margin:8px 0 0;font-size:15px}.sklist{font-size:14px}.sklist div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.sklist small{color:var(--muted);text-align:right;flex:1}.sklist div{align-items:center}.sklist div.redo b{color:#f0a04a}.sklist div.redo small{color:#f0a04a}.skredo{flex:none;background:none;border:1px solid var(--line);border-radius:9px;color:var(--text);font:inherit;font-size:12.5px;padding:5px 8px}.sklist div.redo .skredo{border-color:var(--accent);background:var(--accent);color:#1b1408;font-weight:700}.skvote{display:block;width:100%;margin-top:8px;background:none;border:1px dashed var(--line);border-radius:12px;color:var(--text);font:inherit;font-size:14px;padding:10px}.skvote:disabled{opacity:.75;border-style:solid}
 .skv{background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.45;margin-bottom:8px}.skv small{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:6px}.skv a{display:inline-block;margin-top:4px;font-style:normal;color:var(--accent);font-size:13px}
 .skref{display:block;font-style:normal;font-family:var(--serif);font-size:18px;color:var(--text)}.sklink{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12.5px;display:block;margin:6px auto 0}
@@ -4131,7 +4132,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261223093026";
+const APP_VER="20261223093456";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -4258,6 +4259,16 @@ function skPaint(cv,strokes,tMax,scale){ // ritar alla punkter med tid ≤ tMax
 function skDur(data){let m=1;(data.s||[]).forEach(d=>d.p.forEach(q=>{if(q[2]>m)m=q[2];}));return m}
 function skReplayIn(cv,data){const sc=Math.min(1,8000/skDur(data)),t0=Date.now();const f=()=>{const t=Date.now()-t0;skPaint(cv,data.s,t,sc);if(t<8100&&cv.isConnected)requestAnimationFrame(f);};f();}
 
+// 🎬 Små uppspelningar i skisshemmets två rutor – påhittade streck, så inga riktiga teckningar avslöjas.
+function skDemo(k){const S=[];let t=300;const add=(c,w,pts)=>{S.push({c,w,p:pts.map((q,i)=>[q[0],q[1],t+i*700/pts.length])});t+=950;};
+  const bz=(a,b,c,n)=>{const o=[];for(let i=0;i<=n;i++){const u=i/n,v=1-u;o.push([v*v*a[0]+2*u*v*b[0]+u*u*c[0],v*v*a[1]+2*u*v*b[1]+u*u*c[1]]);}return o;};
+  if(k==="ark"){add("#222",5,bz([.16,.58],[.5,.86],[.84,.58],14).concat([[.16,.58]]));add("#222",5,[[.31,.58],[.31,.43],[.69,.43],[.69,.58]]);add("#d9534f",5,[[.27,.43],[.5,.29],[.73,.43]]);
+    add("#222",4,[[.46,.58],[.46,.49],[.54,.49],[.54,.58]]);const w=[];for(let i=0;i<=40;i++)w.push([.1+i*.02,.82+Math.sin(i*.8)*.022]);add("#3f7fd0",5,w);}
+  else{add("#222",5,bz([.2,.55],[.48,.82],[.72,.56],14).concat([[.86,.46],[.7,.5]],bz([.7,.5],[.46,.4],[.24,.57],12)));add("#222",5,bz([.2,.55],[.08,.47],[.17,.38],8));
+    add("#f08a24",5,bz([.86,.44],[.78,.32],[.88,.2],8).concat(bz([.88,.2],[.95,.34],[.86,.44],8)));add("#e0a854",4,[[.72,.2],[.66,.14]]);add("#e0a854",4,[[.88,.12],[.88,.05]]);}
+  return {s:S};}
+function skDemoRun(cv,k){if(!cv)return;const d=skDemo(k),dur=skDur(d)+1600,t0=Date.now();const f=()=>{if(!cv.isConnected)return;skPaint(cv,d.s,(Date.now()-t0)%dur,1);requestAnimationFrame(f);};f();}
+
 async function skHome(){
   if(!ME)return;skStop();SK={};
   skShow(skHead("🎨 Rita & gissa")+"<div class='mut' style='text-align:center;margin-top:40px'>Laddar…</div>");$("skX").onclick=skClose;
@@ -4272,15 +4283,22 @@ async function skHome(){
   const v3=mine.some(s=>"votes" in s),redo=mine.filter(s=>s.status==="redo");mine=redo.concat(mine.filter(s=>s.status!=="redo")); // skiss3.sql: rösta "går inte att gissa" + rita om
   const st=s=>s.status==="redo"?"🤷 går inte att gissa – rita om den":s.status==="pending"?"väntar på granskning":(!s.n?"ingen har gissat än":s.n+" har gissat · "+Math.round(s.ok/s.n*100)+" % rätt")+(s.votes?" · 🤷 "+s.votes:"");
   const canRedo=s=>v3&&(s.status==="ok"||s.status==="redo");
-  skShow(skHead("🎨 Rita & gissa")+card+
-    (v3&&redo.length?"<button class='skcard go' id='skRedoTop'><b>🤷 "+(redo.length>1?redo.length+" av dina teckningar går inte att gissa":"Din teckning av "+esc(redo[0].word)+" går inte att gissa")+"</b><small>De som gissat har röstat. Rita om – då får alla gissa igen.</small></button>":"")+
-    "<button class='skcard' id='skDraw'><b>✏️ Rita en teckning</b><small>Välj ett ord ur Bibeln och rita det på 60 sekunder. Andra får gissa.</small></button>"+
-    (rev.length?"<h4 class='skh'>🛡 Granska ("+rev.length+")</h4><div id='skRev'>"+rev.map(s=>"<div class='skrev' data-id='"+s.id+"'><canvas width='300' height='300'></canvas><div><b>"+esc(s.word)+"</b><small>av "+esc(s.author_name||"?")+" · tryck på bilden för att spela upp</small></div><span class='bb'><button data-ok='1'>✓</button><button data-ok='0'>✕</button></span></div>").join("")+"</div>":"")+
-    (mine.length?"<h4 class='skh'>Dina teckningar</h4>"+(v3?"<div class='mut' style='font-size:12.5px;margin:2px 0 4px'>Inte nöjd? Rita om – då får alla gissa på den nya.</div>":"")+"<div class='sklist'>"+mine.map((s,k)=>"<div"+(s.status==="redo"?" class='redo'":"")+"><b>"+esc(s.word)+"</b><small>"+st(s)+"</small>"+(GROW8&&s.status==="ok"?"<button class='skredo' data-send8='"+s.id+"'>📨 Skicka</button>":"")+(canRedo(s)?"<button class='skredo' data-redo='"+k+"'>✏️ Rita om</button>":"")+"</div>").join("")+"</div>":"")+
-    "<button class='btn ghost' id='skLive' style='margin-top:10px'>⚡ Rita live med kompisar</button>");
-  $("skX").onclick=skClose;if($("skPlay"))$("skPlay").onclick=()=>skPlay(0);$("skDraw").onclick=skPick;$("skLive").onclick=()=>{skClose();drawNew();};
+  // 2026-12-23: nytt skisshem – två rutor (Gissa själv / Gissa med andra) + knappen Dina skisser (egna listan på egen sida, skMine)
+  const left=SK.today.length-done.length,soloTx=!SK.today.length?"Inga nya just nu":left?done.length+"/"+SK.today.length+" klara idag":right.length+" av "+done.length+" rätt"+(right.length?" · "+skSec(tot):""),soloBtn=left?"Gissa":"✏️ Rita en själv";
   const goRedo=s=>skDraw(SKWORDS.findIndex(x=>x[0]===s.word),{id:s.id,word:s.word});
-  if($("skRedoTop"))$("skRedoTop").onclick=()=>goRedo(redo[0]);document.querySelectorAll(".skredo[data-redo]").forEach(b=>b.onclick=()=>goRedo(mine[+b.dataset.redo]));document.querySelectorAll("[data-send8]").forEach(b=>b.onclick=()=>sk8Send(+b.dataset.send8));
+  SK.mine=()=>{skShow(skHead("Dina skisser")+"<button class='skcard go' id='skDraw'><b>✏️ Rita en ny teckning</b><small>Välj ett ord ur Bibeln och rita det på 60 sekunder. Andra får gissa.</small></button>"+
+      (mine.length?(v3?"<div class='mut' style='font-size:12.5px;margin:2px 0 4px'>Inte nöjd? Rita om – då får alla gissa på den nya.</div>":"")+"<div class='sklist'>"+mine.map((s,k)=>"<div"+(s.status==="redo"?" class='redo'":"")+"><b>"+esc(s.word)+"</b><small>"+st(s)+"</small>"+(GROW8&&s.status==="ok"?"<button class='skredo' data-send8='"+s.id+"'>📨 Skicka</button>":"")+(canRedo(s)?"<button class='skredo' data-redo='"+k+"'>✏️ Rita om</button>":"")+"</div>").join("")+"</div>":"<div class='mut' style='text-align:center;margin-top:18px'>Du har inte ritat något än.</div>"));
+    $("skX").onclick=skHome;$("skDraw").onclick=skPick;
+    document.querySelectorAll(".skredo[data-redo]").forEach(b=>b.onclick=()=>goRedo(mine[+b.dataset.redo]));document.querySelectorAll("[data-send8]").forEach(b=>b.onclick=()=>sk8Send(+b.dataset.send8));};
+  skShow(skHead("🎨 Rita & gissa")+
+    (v3&&redo.length?"<button class='skcard go' id='skRedoTop'><b>🤷 "+(redo.length>1?redo.length+" av dina teckningar går inte att gissa":"Din teckning av "+esc(redo[0].word)+" går inte att gissa")+"</b><small>De som gissat har röstat. Rita om – då får alla gissa igen.</small></button>":"")+
+    "<div class='sk2'><button class='sk2c' id='skPlay'><canvas width='240' height='240'></canvas><b>Gissa själv</b><small>"+soloTx+"</small>"+(SK.today.length&&!left?"<div class='skdots'>"+done.map(s=>s.mine.solved?"✅":"❌").join("")+"</div>":"")+"<span class='sk2go'>"+soloBtn+"</span></button>"+
+    "<button class='sk2c' id='skLive'><i class='sk2live'>● LIVE</i><canvas width='240' height='240'></canvas><b>Gissa med andra</b><small>Live med kompisar</small><span class='sk2go'>Starta</span></button></div>"+
+    "<button class='skcard sk2m' id='skMine'><b>🖼️ Dina skisser</b><span>"+(mine.length?mine.length+" st ":"")+"›</span></button>"+
+    (rev.length?"<h4 class='skh'>🛡 Granska ("+rev.length+")</h4><div id='skRev'>"+rev.map(s=>"<div class='skrev' data-id='"+s.id+"'><canvas width='300' height='300'></canvas><div><b>"+esc(s.word)+"</b><small>av "+esc(s.author_name||"?")+" · tryck på bilden för att spela upp</small></div><span class='bb'><button data-ok='1'>✓</button><button data-ok='0'>✕</button></span></div>").join("")+"</div>":""));
+  $("skX").onclick=skClose;$("skPlay").onclick=()=>left?skPlay(0):skPick();$("skLive").onclick=()=>{skClose();drawNew();};$("skMine").onclick=SK.mine;
+  skDemoRun($("skPlay").querySelector("canvas"),"lampa");skDemoRun($("skLive").querySelector("canvas"),"ark");
+  if($("skRedoTop"))$("skRedoTop").onclick=()=>goRedo(redo[0]);
   document.querySelectorAll(".skrev").forEach((el,k)=>{const s=rev[k],cv=el.querySelector("canvas");skPaint(cv,s.data.s,Infinity,1);cv.onclick=()=>skReplayIn(cv,s.data);
     el.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{try{await rpc("sketch_review",{p_code:ME.code,p_id:s.id,p_ok:b.dataset.ok==="1"});el.remove();toast(b.dataset.ok==="1"?"Godkänd ✓":"Borttagen");}catch(e){toast(e.message);}});});
 }
@@ -4333,8 +4351,8 @@ async function skEnd(ok,ms){const P=SK&&SK.play;if(!P||P.done)return;P.done=true
   if(!SK||SK.play!==P)return;P.s.mine={ms,wrong:P.wrong,solved:ok};
   const n=r?r.n:0,pct=n?Math.round(r.ok/n*100):0,x=skWord(P.s.word),vt=skVerse(x),more=SK.today.some(s=>!s.mine);
   $("skHint").classList.remove("bad");$("skHint").innerHTML="<b class='"+(ok?"skok":"skmiss")+"'>"+(ok?"Rätt! "+skSec(ms):"Missade")+"</b>"+(n?" · "+pct+" % klarade den":"");
-  $("skFoot").innerHTML=skVerseBox(x)+"<button class='btn' id='skNext'>"+(more?"Nästa skiss →":"Klar")+"</button><button class='skvote' id='skVote'"+(P.s.voted?" disabled":"")+">"+(P.s.voted?"🤷 Du har röstat att den inte går att gissa":"🤷 Går inte att gissa – be om en ny teckning")+"</button><button class='sklink' id='skRep'>Anmäl teckningen</button>";
-  $("skNext").onclick=()=>skPlay(P.i+1);
+  $("skFoot").innerHTML=skVerseBox(x)+"<button class='btn' id='skNext'>"+(more?"Nästa skiss →":"Klar")+"</button><button class='btn ghost' id='skOwn'>✏️ Lägg in en skiss själv</button><button class='skvote' id='skVote'"+(P.s.voted?" disabled":"")+">"+(P.s.voted?"🤷 Du har röstat att den inte går att gissa":"🤷 Går inte att gissa – be om en ny teckning")+"</button><button class='sklink' id='skRep'>Anmäl teckningen</button>";
+  $("skNext").onclick=()=>skPlay(P.i+1);$("skOwn").onclick=skPick;
   $("skVote").onclick=async()=>{const b=$("skVote");b.disabled=true;try{const v=await rpc("sketch_vote",{p_code:ME.code,p_id:P.s.id});P.s.voted=true;b.textContent=v&&v.redo?"🤷 Tack! Tecknaren får rita om den.":"🤷 Tack! Röstar en till får tecknaren rita om den.";}
     catch(e){b.disabled=false;toast(/sketch_vote|function/i.test(e.message)?"Röstningen är inte igång än":e.message,3000);}};
   $("skRep").onclick=async()=>{$("skRep").disabled=true;try{await rpc("sketch_report",{p_code:ME.code,p_id:P.s.id});$("skRep").textContent="Anmäld – tack!";}catch(e){toast(e.message);$("skRep").disabled=false;}};

@@ -823,6 +823,18 @@ SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql
 - `my_duels` ger bara 14 dagar (30 rader) → arkivet visar 7–14 dagar gamla. Längre arkiv kräver SQL.
 - Publicerat från Henriks Chrome (Claude i Chrome, GitHubs upload-sida) – direkt git-push från molnet nekas.
 
+## 2026-12-23 – 🎨 Nytt skisshem: Gissa själv / Gissa med andra (direkt i båda, ingen flagga, ingen SQL)
+Henrik valde förslag B av tre skisser. Ersätter beskrivningen av skisshemmet ovan.
+- `skHome`: två rutor bredvid varandra (`.sk2`/`.sk2c`) – **Gissa själv** (= dagens skisser, knapp "Gissa" → `skPlay(0)`, visar "0/3 klara idag"; när alla är klara eller inga finns
+  heter knappen "✏️ Rita en själv" → `skPick`) och **Gissa med andra** (= live, röd LIVE-etikett, "Starta" → `drawNew`). Varje ruta har en liten ruta som ritar upp sig i en slinga
+  (`skDemo`/`skDemoRun`: påhittade streck, lampa och ark – inga riktiga teckningar, så inget avslöjas).
+- Under: knappen "🖼️ Dina skisser N st ›" → egen sida (`SK.mine`): "✏️ Rita en ny teckning" + listan med Rita om / Skicka som förut. ✕ går tillbaka till skisshemmet.
+  "Rita en teckning" finns inte längre som eget kort på skisshemmet. Kortet "🤷 Din teckning … går inte att gissa" och 🛡 Granska (admin) ligger kvar på skisshemmet.
+- Efter en gissad skiss (`skEnd`): ny knapp "✏️ Lägg in en skiss själv" (`#skOwn` → `skPick`) under Nästa skiss.
+- Vanliga `index.html` byggdes om från mallen för första gången sedan 2026-12-22 (skiss3) – allt som bara är i betan ligger bakom sina flaggor.
+- Testat i headless Chrome mot låtsas-Supabase (vanliga bygget): skisshemmet med 0/3, allt klart och inga skisser, Dina skisser → tillbaka, gissa → "Lägg in en skiss själv" → ordvalet, inga JS-fel.
+  **Inte provat: riktig telefon, riktig databas.**
+
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
 - Bolla idéer och visa skisser/skärmbilder innan större ändringar.
