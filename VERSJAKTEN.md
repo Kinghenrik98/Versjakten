@@ -706,7 +706,9 @@ Henrik tyckte kärnbetan var tråkig och frågade vad som ger besökare. Blocket
 - 🟢 Liv på startsidan (`#life8` under verskortet): "N har spelat dagens vers · Valter klarade den på 2 försök" ur `SCORES` (dagens runda 1). Avslöjar inget svar.
 - 🎉 Firande (`g8Cheer`/`g8Confetti`): konfetti + vibration vid rätt vers, toast "🔥 N dagar i rad! Ny vers i morgon." Svit i betan räknas lokalt (`g8Streak`, `vjbB_g8_days`)
   eftersom betan inte sparar poäng; hälsningsraden på startsidan använder den.
-- 📞 Röstsamtal är PÅ igen i kärnbetan. Startsidan: raden "Prata & spela med vänner" (`#vc8` → `vcLobbyOpen`). I samtalsrutan finns bara Rita & gissa, Med andra ord och Sist kvar (`CORE7`-filter på `VC_LOBBY`).
+- 📞 Röstsamtal är PÅ igen i kärnbetan. Startsidan: raden "Prata & spela med vänner" (`#vc8` → `vcLobbyOpen`). I samtalsrutan finns bara Rita & gissa, Med andra ord och 🎚️ 0 till 1000 (`CORE7`-filter på `VC_LOBBY`; Sist kvar borttaget där 2026-12-23, Henriks val).
+  0 till 1000 är en duell utan tid, inte ett live-rum: `vcStart("tusen")` → `createDuel(null,"tusen")` utan dela-ruta, annonseras en gång i samtalet (`VC.annOnce` → `p_game` `{k:"d:KOD",dg:1}`);
+  de andra får raden "X startade 🎚️ 0 till 1000" → `vcGoGame` → `acceptDuel` (första blir motståndare, övriga får kopia – samma frågor). Var och en spelar i egen takt, resultatet som vanliga dueller. Testat med två låtsasmobiler.
 - Testraden (Vanliga versionen / Testa som ny …) visas i betan bara för admin/testare.
 - Testat i headless Chrome mot låtsas-Supabase: ny besökare → gäst → startsida, rätt vers → konfetti/toast/dela-knapp/delatext, namnfrågan efter 3 → namnbyte, `?skiss=7` som ny besökare → uppspelning,
   röstlobbyn med låtsasmikrofon (3 spel), vanliga bygget oförändrat (namnskärm för utloggad, inga gäster). **Inte provat: riktig databas, riktig telefon, delning via mobilens dela-ruta.**

@@ -4540,8 +4540,8 @@ async function createDuel(opp,kind,n){
     if(kind==="live"){DUEL={code,kind,verse,challenger:ME.id,opponent:opp,status:"waiting"};duelWait();if(!opp)duelShare(code,kind,n);return;}
     DUEL={code,kind,challenger:ME.id,opponent:opp,verse,cfg,status:"waiting",c_done:false,o_done:false};
     $("duelModal").classList.remove("on");duelRemember(opp);duelLoad();
-    if(!opp)duelShare(code,kind,n); // länken skickas direkt – man behöver inte spela klart först
-    toast(opp?"Spela din vers först – sen får "+pName(opp)+" sin tur":"Skicka länken – ni kan spela samtidigt eller när ni vill",3200);
+    if(!opp&&!(VC.noShare&&VC.on))duelShare(code,kind,n); // länken skickas direkt – man behöver inte spela klart först
+    if(!(VC.noShare&&VC.on))toast(opp?"Spela din vers först – sen får "+pName(opp)+" sin tur":"Skicka länken – ni kan spela samtidigt eller när ni vill",3200);
   }catch(e){toast(e.message);}
 }
 function duelInviteMore(){ // utmanaren skickar samma (redan spelade) vers till fler
@@ -8908,7 +8908,7 @@ const NEWVOICE=true;
    de andra i samtalet får raden "Valter startade Rita & gissa – Gå med". Lobbyn sparas lokalt (vjb_vc_p, 6 h) tills man trycker Lämna samtalet. */
 const VC_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},{urls:"stun:stun.cloudflare.com:3478"}];
 const VC={room:null,watch:null,game:null,party:null,pgame:null,on:false,off:false,joining:false,peers:[],pcs:{},since:0,out:[],mic:null,muted:false,busy:false,first:true,last:0,q:Promise.resolve(),seen:{},req:{},retry:{},gone:{},known:0,wl:null,linked:null,ann:null,hide:null,dis:null};
-const VC_LOBBY=[["rita","🎨","Rita & gissa"],["mao","🗣️","Med andra ord"],["qz","👑","Sist kvar"],["fem","⚡","Femkampen live"],["visk","💬","Viskleken"]];
+const VC_LOBBY=[["rita","🎨","Rita & gissa"],["mao","🗣️","Med andra ord"],["tusen","🎚️","0 till 1000"],["qz","👑","Sist kvar"],["fem","⚡","Femkampen live"],["visk","💬","Viskleken"]];
 function vcGame(){if(!NEWVOICE||!ME||TVMODE||VC.off)return null;
   if(DRAW&&DRAW.code)return "r:"+DRAW.code;
   if(LEK&&LEK.code&&LEK.s&&!lkTvPhone())return "l:"+LEK.code;
@@ -8931,9 +8931,11 @@ async function vcSync(){if(VC.busy||document.hidden&&!VC.on)return;const on=VC.o
   const g=VC.game,out=on?VC.out.splice(0,20):[],a={p_code:ME.code,p_room:room,p_since:VC.since,p_join:on,p_out:out};
   if(on&&g&&g!==VC.linked)a.p_link=g;
   if(on&&g&&g!==VC.ann&&g[0]!=="d"){if(VC.pgame&&VC.pgame.k===g)VC.ann=g;else a.p_game={k:g,t:vcLabel(g),by:ME.id};} // bara den som startar ett nytt spel annonserar
+  const ao=on&&VC.annOnce;if(ao)a.p_game=ao;
   try{const r=await rpc("voice_sync2",a);
+    if(ao&&VC.annOnce===ao)VC.annOnce=null;
     if((on?VC.room:VC.watch)!==room||VC.on!==on)return;
-    if(a.p_link)VC.linked=g;if(a.p_game)VC.ann=g;
+    if(a.p_link)VC.linked=g;if(a.p_game&&!ao)VC.ann=g;
     VC.party=(r&&r.party)||(room[0]==="p"?room:null);VC.pgame=(r&&r.game)||null;
     VC.peers=((r&&r.peers)||[]).filter(id=>id!==ME.id);
     if(on){const ms=(r&&r.msgs)||[];ms.forEach(m=>{if(m.id>VC.since)VC.since=m.id;});
@@ -9017,7 +9019,7 @@ function vcUI(){const b=vcEl(),g=VC.game,n=VC.peers.length;
   b.innerHTML=VC.joining?"<span class='vi'>⏳</span>":VC.on?"<span class='vi'>"+(VC.muted?"🔇":"🎙️")+"</span><span class='vn'>"+(conn+1)+"</span>":
     "<span class='vi'>"+(n?"📞":"🎙️")+"</span>"+(n?"<span class='vn'>"+n+"</span>":"<span class='vt'>Prata</span>");
   vcBig(!VC.on&&!VC.joining&&n>0&&VC.hide!==VC.party);
-  vcGameBar(VC.on&&VC.pgame&&VC.pgame.k&&VC.pgame.k!==g&&VC.pgame.by!==ME.id&&VC.pgame.k[0]!=="d"&&VC.dis!==VC.pgame.k);
+  vcGameBar(VC.on&&VC.pgame&&VC.pgame.k&&VC.pgame.k!==g&&VC.pgame.by!==ME.id&&(VC.pgame.k[0]!=="d"||VC.pgame.dg)&&VC.dis!==VC.pgame.k);
   if($("vcSheet"))vcSheetDraw();}
 /* stor pil: "Gå med i samtalet" när andra redan pratar */
 function vcBig(on){let el=$("vcBig");if(!on){if(el)el.remove();return;}vcHintOff();
@@ -9031,8 +9033,10 @@ function vcGameBar(on){let el=$("vcGBar");if(!on){if(el)el.remove();return;}cons
   el.innerHTML="<button id='vcGGo'><b>"+esc(nlFirst(pName(G.by)))+" startade "+esc(G.t||"ett spel")+"</b><small>Samtalet är kvar · tryck för att gå med →</small></button><button class='vcbx' id='vcGX' aria-label='Dölj'>✕</button>";
   $("vcGGo").onclick=()=>vcGoGame(G.k);$("vcGX").onclick=()=>{VC.dis=G.k;vcGameBar(false);};}
 function vcCloseGames(){if(LEK)lekClose();if(DRAW)drawClose();if(MAO1){MAO1=null;maoWake(false);if($("maoScr"))$("maoScr").classList.remove("on");}if(R1)r1Close(1);}
-function vcGoGame(k){vcGameBar(false);if(!k)return;const c=k.slice(2);if(VC.game===k)return;vcCloseGames();if(k[0]==="r")drawJoin(c);else if(k[0]==="l")lekJoin(c);}
-function vcStart(g){vcSheet(false);vcCloseGames();VC.noShare=1;if(g==="rita")drawNew();else lekNew(g);setTimeout(()=>{VC.noShare=0;},4000);}
+function vcGoGame(k){vcGameBar(false);if(!k)return;const c=k.slice(2);if(VC.game===k)return;vcCloseGames();if(k[0]==="r")drawJoin(c);else if(k[0]==="l")lekJoin(c);else if(k[0]==="d"){VC.dis=k;if(DG)dgClose();acceptDuel(c);}}
+function vcStart(g){vcSheet(false);vcCloseGames();VC.noShare=1;
+  if(g==="tusen"){if(DG)dgClose();createDuel(null,"tusen").then(()=>{if(DUEL&&DUEL.code&&VC.on){VC.annOnce={k:"d:"+DUEL.code,t:"🎚️ 0 till 1000",by:ME.id,dg:1};VC.last=0;toast("De andra i samtalet får en knapp – alla får samma frågor",3500);}});setTimeout(()=>{VC.noShare=0;},4000);return;}
+  if(g==="rita")drawNew();else lekNew(g);setTimeout(()=>{VC.noShare=0;},4000);}
 function vcInvite(){const p=VC.room||VC.party;if(!p)return;shareText("📞 Kom in i samtalet i Versjakten – vi pratar och spelar ihop: "+appUrl()+(IS_BETA?"beta/":"")+"?samtal="+p.slice(2));}
 /* "NY FUNKTION"-pilen när man är i ett rum och ingen pratar än */
 function vcHint(){if(VC.on||VC.joining||!VC.game||VC.peers.length)return;const n=+(store.get("vjb_vc_new")||0);if(n>=6)return;store.set("vjb_vc_new",n+1);vcHintOff();
@@ -9052,7 +9056,7 @@ function vcSheetDraw(){const B=$("vcBox");if(!B)return;if(!VC.on){vcSheet(false)
     ((VC.bad||0)>=2?"<div class='vcn vcw'>⚠️ Det går trögt att koppla upp. Prova att byta mellan wifi och mobilnät.</div>":"")+
     "<div class='vcrow'><button class='btn "+(VC.muted?"":"ghost")+"' id='vcM'>"+(VC.muted?"🎙️ Slå på mikrofonen":"🔇 Mikrofonen av")+"</button><button class='btn ghost' id='vcI'>📨 Bjud in</button></div>"+
     (G&&G.k&&!inG&&G.k[0]!=="d"?"<button class='btn' id='vcGG'>▶ Gå med i "+esc(G.t||"spelet")+"</button>":"")+
-    "<div class='vcl'>🎲 BYT SPEL – SAMTALET ÄR KVAR</div><div class='vcgames'>"+VC_LOBBY.filter(x=>(!CORE7||["rita","mao","qz"].includes(x[0]))&&(x[0]==="rita"||(LEKAR[x[0]]&&lekOk(x[0])))).map(x=>"<button data-vg='"+x[0]+"'>"+x[1]+"<small>"+x[2]+"</small></button>").join("")+"</div>"+
+    "<div class='vcl'>🎲 BYT SPEL – SAMTALET ÄR KVAR</div><div class='vcgames'>"+VC_LOBBY.filter(x=>(!CORE7||["rita","mao","tusen"].includes(x[0]))&&(x[0]==="rita"||(CORE7&&x[0]==="tusen")||(LEKAR[x[0]]&&lekOk(x[0])))).map(x=>"<button data-vg='"+x[0]+"'>"+x[1]+"<small>"+x[2]+"</small></button>").join("")+"</div>"+
     "<button class='btn vcbye' id='vcL'>📞 Lämna samtalet</button>"+
     "<div class='mut vcn'>Ekar det? Använd hörlurar eller sänk volymen.</div>";
   $("vcX").onclick=()=>vcSheet(false);$("vcM").onclick=()=>vcMute(!VC.muted);$("vcL").onclick=()=>vcLeave();$("vcI").onclick=vcInvite;
