@@ -939,7 +939,7 @@ body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
 .ml-fin{text-align:center;margin:12px 0 0}.ml-fin .big{font-size:22px;font-weight:800}
 .ml-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ml-list button{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 8px 10px;color:var(--text);display:flex;flex-direction:column;gap:6px;align-items:center}
 .ml-list b{font-size:15px}.ml-th{width:100%;border-radius:12px;background:#fff;pointer-events:none}.ml-list .ok{position:absolute;top:4px;right:8px;font-size:22px}
-.ml-wrap{max-width:min(440px,calc(100dvh - 240px))}.ml-svg g.hl{fill:#e6dfd0}.ml-h{font-family:var(--serif);font-size:19px;margin:16px 0 8px}.ml-h small{font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--muted);margin-left:6px}
+.ml-wrap{max-width:min(440px,calc(100dvh - 240px))}.ml-h{font-family:var(--serif);font-size:19px;margin:16px 0 8px}.ml-h small{font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--muted);margin-left:6px}
 .newtag8{font-size:10px;font-weight:800;letter-spacing:.8px;background:var(--accent);color:#1c160d;border-radius:999px;padding:2px 7px;vertical-align:middle}
 .m6g.mess{gap:14px;padding:6px 4px}.m6g.mess button{box-shadow:0 3px 8px rgba(0,0,0,.35)}
 @media(min-width:700px){#s-kids.wide{max-width:1000px}#s-kids.wide .ml-wrap{max-width:min(100%,calc(100dvh - 250px))}#s-kids.wide .ml-list{grid-template-columns:repeat(4,1fr);gap:14px}
@@ -8725,18 +8725,17 @@ function mlBot(){const P=ML.P;
     "<button class='btn' id='mlMore'>Måla en bild till</button><button class='btn ghost' id='mlRedo'>Måla om den här</button>";
   return "<div class='ml-hint' id='mlHint'>"+(ML.c?"Tryck på alla fält med siffran <b>"+ML.c+"</b>":"Välj en färg 👇")+"</div><div class='ml-pal' id='mlPal'>"+mlPal()+"</div>";}
 function mlSave(){const S=mlSaved(),o=S[ML.P.id]||{};o.f=ML.f.slice();if(ML.done)o.done=1;S[ML.P.id]=o;store.set("vjb_kids_mala",S);}
-function mlHl(){const s=$("mlSvg");if(!s||!ML)return;s.querySelectorAll("[data-ml]").forEach(g=>{const i=+g.dataset.ml;g.classList.toggle("hl",!ML.done&&!!ML.c&&ML.P.r[i][0]===ML.c&&!ML.f.includes(i));});}
-function mlPick(n){if(!ML||ML.done)return;ML.c=n;$("mlBot").innerHTML=mlBot();mlHl();fPlay("plink");}
+function mlPick(n){if(!ML||ML.done)return;ML.c=n;$("mlBot").innerHTML=mlBot();}
 function mlTap(i){if(!ML||ML.done||ML.f.includes(i))return;const r=ML.P.r[i],g=$("mlSvg").querySelector("[data-ml='"+i+"']"),h=$("mlHint");
   if(!ML.c){if(h){h.classList.remove("nudge");void h.offsetWidth;h.classList.add("nudge");}return;}
   if(r[0]!==ML.c){g.classList.remove("no");void g.getBoundingClientRect();g.classList.add("no");setTimeout(()=>g.classList.remove("no"),500);
     if(h)h.innerHTML="Det fältet ska ha färg <b>"+r[0]+"</b>";const b=$("mlPal").querySelector("[data-mlc='"+r[0]+"']");if(b){b.classList.remove("blink");void b.offsetWidth;b.classList.add("blink");}return;}
   ML.f.push(i);g.setAttribute("fill",ML.P.pal[r[0]-1][0]);g.classList.remove("hl");g.classList.add("pop");
   $("mlSvg").querySelectorAll("[data-mn='"+i+"']").forEach(t=>t.style.display="none");
-  if(ML.f.length===ML.P.r.length){ML.done=1;const first=!(mlSaved()[ML.P.id]||{}).done;mlSave();if(first&&!ML.P.lvl)kAddStars(1);if(ML.P.lvl===3)mlZoom(1);mlHl();fPlay("chime");$("mlBot").innerHTML=mlBot();
+  if(ML.f.length===ML.P.r.length){ML.done=1;const first=!(mlSaved()[ML.P.id]||{}).done;mlSave();if(first&&!ML.P.lvl)kAddStars(1);if(ML.P.lvl===3)mlZoom(1);$("mlBot").innerHTML=mlBot();
     setTimeout(()=>{const b=$("mlBot");if(b&&b.scrollIntoView)b.scrollIntoView({behavior:"smooth",block:"nearest"});},250);return;}
-  mlSave();fPlay("plink");
-  if(!mlLeft(ML.c)){ML.c=0;$("mlBot").innerHTML=mlBot();mlHl();}}
+  mlSave();
+  if(!mlLeft(ML.c)){ML.c=0;$("mlBot").innerHTML=mlBot();}}
 function mlRedo(){const S=mlSaved(),o=S[ML.P.id]||{};o.f=[];S[ML.P.id]=o;store.set("vjb_kids_mala",S);ML={P:ML.P,f:[],c:0,done:0};renderKids();$("kidsBody").scrollTop=0;}
 function mlClick(t){
   const p=t.closest("[data-mlp]");if(p){mlOpen(p.dataset.mlp);return true;}
