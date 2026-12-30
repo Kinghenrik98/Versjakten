@@ -824,7 +824,7 @@ div.femscroll{overflow-x:auto;margin:0 -4px}table.dgres.femt td{padding:8px 5px}
 table.dgres td{background:var(--cell);padding:8px 6px;text-align:center;font-family:var(--serif);font-size:16px}table.dgres td small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted)}
 table.dgres td:first-child{text-align:left;font-family:var(--sans);font-size:13px;border-radius:9px 0 0 9px;max-width:150px}table.dgres td:last-child{border-radius:0 9px 9px 0}
 table.dgres td.w{color:#9fd18a;font-weight:800;box-shadow:inset 0 0 0 1.5px #3f6332}table.dgres tr.tot td{background:#2c2418;font-weight:800}
-.dkinds{display:grid!important;grid-template-columns:repeat(3,1fr)}
+.dkinds{display:grid!important;grid-template-columns:repeat(3,1fr)}.dkinds.k4{grid-template-columns:repeat(2,1fr)}
 
 /* 2026-12-10: namninloggning, startsida 4, Jag, installera */
 #s-onboard.nl .scroll>*:not(#obNL){display:none!important}
@@ -961,6 +961,7 @@ body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
 @keyframes vcpulse{0%,100%{box-shadow:0 0 0 0 rgba(31,157,85,.55)}50%{box-shadow:0 0 0 7px rgba(31,157,85,0)}}
 #vcHint{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 56px);z-index:77;max-width:min(300px,calc(100vw - 24px));background:#1f9d55;color:#fff;font-family:var(--sans);font-size:13.5px;font-weight:700;line-height:1.3;padding:9px 12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #vcHint::before{content:"";position:absolute;left:60px;top:-6px;border:7px solid transparent;border-top:0;border-bottom-color:#1f9d55}
+body:has(#vcSheet) .vjbar{display:none!important}#vcSheet .vcgames:has(:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)!important}
 #vcSheet{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 #vcSheet .vcbox{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:9px;font-family:var(--sans)}
 #vcSheet .vch{display:flex;align-items:center;justify-content:space-between;font-size:17px}#vcSheet .dx{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--text);font-size:16px}
@@ -3938,8 +3939,8 @@ function drawRender(full){if(DRAW&&DRAW.lvlOn===undefined){DRAW.lvlOn=false;rpc(
     const L=[...s.players].sort((a,b)=>b.score-a.score);
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>🎨 Rita & gissa</b><span></span></div><div class='over' style='margin-top:10px'><div class='big'>🏆</div><h2>"+esc(L[0].id===ME.id?"Du vann!":pName(L[0].id)+" vann!")+"</h2></div>"+
       "<div class='mlb'>"+L.map((p,i)=>"<div class='row2' style='display:flex;justify-content:space-between;padding:6px 0'><span>"+(i+1)+". "+esc(pEmoji(p.id)+" "+(p.id===ME.id?"Du":pName(p.id)))+"</span><b>"+p.score+" p</b></div>").join("")+"</div>"+
-      (NEWRITA2?(s.host===ME.id?"<button class='btn' id='drAgain'>🔁 Spela igen – samma gäng</button><div class='mut' style='text-align:center;font-size:12.5px;margin:-4px 0 8px'>Alla som är kvar här kommer tillbaka till lobbyn – ingen ny länk behövs.</div>":"<div class='skhint'>⏳ Stanna kvar – "+esc(pName(s.host))+" kan trycka <b>Spela igen</b> så fortsätter ni i samma rum.</div>"):"<button class='btn' id='drAgain'>🎨 Ny omgång</button>")+"<button class='btn ghost' id='drX2'>Stäng</button>";
-    $("drX").onclick=drawClose;$("drX2").onclick=drawClose;if($("drAgain"))$("drAgain").onclick=async()=>{if(NEWRITA2){try{await rpc("draw_restart",{p_code:ME.code,p_room:DRAW.code});store.set("vjb_rita",{code:DRAW.code,t:Date.now()});drawPoll();return;}catch(e){}}drawClose();drawNew();};return;}
+      (NEWRITA2?(s.host===ME.id?"<button class='btn' id='drAgain'>🔁 Spela igen – samma gäng</button><div class='mut' style='text-align:center;font-size:12.5px;margin:-4px 0 8px'>Alla som är kvar här kommer tillbaka till lobbyn – ingen ny länk behövs.</div>":"<div class='skhint'>⏳ Stanna kvar – "+esc(pName(s.host))+" kan trycka <b>Spela igen</b> så fortsätter ni i samma rum.</div>"):"<button class='btn' id='drAgain'>🎨 Ny omgång</button>")+(LEKON&&LEKAR.fem&&lekOk("fem")&&s.host===ME.id?"<button class='skcard go fmcard' id='drFem' style='margin:4px 0 12px'><b>⚡ Kör Femkampen ihop</b><small>5 lekar i rad, alla samtidigt – välj själv vilka. "+(VC.on?"De andra i samtalet får en knapp.":"Du skickar en länk till de andra.")+"</small></button>":"")+"<button class='btn ghost' id='drX2'>Stäng</button>";
+    $("drX").onclick=drawClose;$("drX2").onclick=drawClose;if($("drFem"))$("drFem").onclick=()=>vcStart("fem");/* 2026-12-30: förslag efter Rita live */if($("drAgain"))$("drAgain").onclick=async()=>{if(NEWRITA2){try{await rpc("draw_restart",{p_code:ME.code,p_room:DRAW.code});store.set("vjb_rita",{code:DRAW.code,t:Date.now()});drawPoll();return;}catch(e){}}drawClose();drawNew();};return;}
   if(s.prompt>=2000&&s.prompt<3000&&DRAW.seenP!==s.prompt){DRAW.seenP=s.prompt;rsSeen([s.prompt-2000]);} // det som ritats i rummet räknas som sett hos ALLA (inte bara tecknaren)
   const me=s.drawer===ME.id,ph=s.phase,PW=s.prompt>=2000?RSTORY[s.prompt-2000]:s.prompt>=1000?SKWORDS[s.prompt-1000]:null,P=PW?[PW[5]||PW[0]]:s.prompt!=null?RPROMPTS[s.prompt]:null,left=drawLeft();
   const guessed=!!s.players.find(p=>p.id===ME.id)?.guessed,lt=DRAW.lt&&DRAW.lt.round===s.round?DRAW.lt:null;
@@ -4474,11 +4475,13 @@ function duelShare(code,kind,n){kind=kind||"live";const k=DKIND[kind];
     if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}return;}
 if(!n&&DUEL&&DUEL.code===code)n=duelN(DUEL);const txt="⚔️ Jag utmanar dig till duell i Versjakten! "+k.ic+" "+k.name+" – "+dkDesc(kind,n||dnPick(kind))+" "+duelUrl(code);
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast("Länken är kopierad – skicka den!");}}
+// 2026-12-30: kärnversionen har fyra duelltyper att välja på (DK_CORE, i den ordningen). Dolda: live, ord, fem.
+const DK_CORE=["tusen","steg","karta","vem"];
 function openDuelMenu(){
-  if(CORE7){DUEL_KIND="steg";DM_ONE=1;}
+  if(CORE7){DM_ONE=0;if(!DK_CORE.includes(DUEL_KIND))DUEL_KIND=DK_CORE[0];}
   const L=duelPeople(),k=DKIND[DUEL_KIND],o=DNS[DUEL_KIND],nn=dnPick(DUEL_KIND);
   $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2></div>"+
-    "<div class='dkinds'>"+Object.entries(DKIND).filter(([key])=>key!=="fri"&&key!=="fem"&&key!=="tal").map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+(key==="tusen"?"<i class='dknew'>NY</i>":"")+"</b></button>").join("")+"</div>"+
+    "<div class='dkinds"+(CORE7?" k4":"")+"'>"+(CORE7?DK_CORE.map(q=>[q,DKIND[q]]):Object.entries(DKIND).filter(([key])=>key!=="fri"&&key!=="fem"&&key!=="tal")).map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+(key==="tusen"?"<i class='dknew'>NY</i>":"")+"</b></button>").join("")+"</div>"+
     (o?"<div class='dlaps dnsel' style='margin-top:10px'><span>"+o.l+"</span>"+o.v.map(v=>"<button data-dn='"+v+"' class='"+(v===nn?"on":"")+"'>"+v+"</button>").join("")+"</div>":"")+
     "<div class='died' style='text-align:center;margin:6px 0 2px'>"+esc(dkDesc(DUEL_KIND,nn))+(DUEL_KIND==="live"?"<br>Missar båda vinner den med flest poäng.":"<br>Länken skickas direkt – ni spelar var och en när ni vill. Efteråt kan du utmana fler.")+"</div>"+
     "<button class='btn' id='dLink' style='margin-top:10px'>📨 Skicka en utmaning (länk)</button>"+(DUEL_KIND==="karta"?"<button class='btn ghost' id='dMapP'>🎯 Öva ensam på kartan först</button>":"")+
@@ -4487,6 +4490,7 @@ function openDuelMenu(){
     "<div id='dMine'></div><button class='btn ghost' data-close>Stäng</button>";
   $("duelModal").classList.add("on");
   if(NEW5&&DM_ONE){const b5=$("duelBody");b5.querySelector(".over").innerHTML="<div class='big'>"+k.ic+"</div><h2>"+esc(k.name)+"</h2>";b5.querySelector(".dkinds").style.setProperty("display","none","important");$("dFem").style.display="none";}
+  if(CORE7)$("dFem").style.display="none";
   $("duelBody").querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{DUEL_KIND=b.dataset.dk;store.set("vjb_duel_kind",DUEL_KIND);openDuelMenu();});
   $("duelBody").querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{const o2=store.get("vjb_duel_n")||{};o2[DUEL_KIND]=+b.dataset.dn;store.set("vjb_duel_n",o2);openDuelMenu();});
   $("dLink").onclick=()=>createDuel(null);$("dFem").onclick=()=>{$("duelModal").classList.remove("on");femBuild();};if($("dMapP"))$("dMapP").onclick=()=>{$("duelModal").classList.remove("on");mapPractice();};
@@ -4568,7 +4572,7 @@ function renderMyDuelsList(){const el=$("dlsBody");if(!el||!$("dlsModal").classL
       (arc.length?"<details class='ogarc'><summary>🗄️ Arkiv – klara för mer än en vecka sedan ("+arc.length+")</summary>"+arc.map(g=>ogCard(g)).join("")+"</details>":""):
       "<p class='mut' style='text-align:center'>Inga dueller de senaste två veckorna.</p>")+
     "<button class='btn' id='dlsNew' style='margin-top:14px'>⚔️ Ny duell</button><button class='btn ghost' data-close>Stäng</button>";
-  ogWire(el);$("dlsNew").onclick=()=>{$("dlsModal").classList.remove("on");if(NEW5)go("games");else openDuelMenu();};}
+  ogWire(el);$("dlsNew").onclick=()=>{$("dlsModal").classList.remove("on");if(NEW5&&!CORE7)go("games");else openDuelMenu();};}
 function openBoard(code){const o=OPEN_B[code]||(OPEN_B[code]={t:0,L:null});if(o.busy)return;o.busy=1;o.t=Date.now();
   rpc("duel_board",{p_code:ME.code,p_duel:code}).then(b=>{o.L=Array.isArray(b)?b:[];}).catch(()=>{o.L=o.L||[];})
     .finally(()=>{o.busy=0;o.t=Date.now();if(SCREEN==="home")renderOpen();renderMyDuelsList();});}
@@ -8492,8 +8496,8 @@ function home6(){if(!PUB6||!ME)return;
    Maraton, barn, TV-kod, röstsamtal. Inget är borttaget ur koden – sätt CORE7=false så är allt tillbaka. --- */
 function home7(){if(!CORE7||!ME)return;
   ["duo4","mara5","kidsRow4","tvJoin4","chal5"].forEach(id=>{const e=$(id);if(e)e.style.display="none";});
-  let d=$("duel7");if(!d){d=document.createElement("button");d.id="duel7";d.className="mrow";d.onclick=()=>g5Duel("steg");}
-  d.innerHTML="<span class='ic'>⚔️</span><span><b style='color:var(--text)'>Duell mot en vän</b><br><small class='mut'>Samma vers – vem hittar den bäst? Skicka en länk, spela när ni vill</small></span><span class='arr'>›</span>";
+  let d=$("duel7");if(!d){d=document.createElement("button");d.id="duel7";d.className="mrow";d.onclick=()=>{DUEL_KIND=DK_CORE[0];openDuelMenu();};}
+  d.innerHTML="<span class='ic'>⚔️</span><span><b style='color:var(--text)'>Duell mot en vän</b><br><small class='mut'>0 till 1000, Blint bokmärke, kartan eller Vem är jag? Skicka en länk, spela när ni vill</small></span><span class='arr'>›</span>";
   d.style.display=NEWDUEL&&DB_ON?"":"none";($("rita6")||$("playCard")).after(d);
   if(MALA8){let m=$("mala8");if(!m){m=document.createElement("button");m.id="mala8";m.className="mrow";m.onclick=()=>{KIDS.view="mala";KIDS.home=1;go("kids");};}
     m.innerHTML="<span class='ic'>🖍️</span><span><b style='color:var(--text)'>Måla efter siffror <span class='newtag8'>NY</span></b><br><small class='mut'>Bibelmotiv att färglägga – svårare bilder att zooma in på, enkla för barn</small></span><span class='arr'>›</span>";d.after(m);}
@@ -8830,7 +8834,7 @@ function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:
     dk("vem"),
     {id:"mara",ic:"🏃",n:"Maraton",t:"Hur många verser klarar du i rad?",s:g5Mara},
     dk("ord")
-  ].filter(g=>g&&(g.s||g.d||g.l||g.o)&&(!CORE7||g.id==="rita"||g.id==="steg"));}
+  ].filter(g=>g&&(g.s||g.d||g.l||g.o)&&(!CORE7||g.id==="rita"||DK_CORE.includes(g.id)));}
 let G5F=store.get(BK+"gf")||"all";
 function g5Go(g){const f=G5F,A=[];
   if(g.s&&f!=="multi")A.push(["👤 Spela ensam","Bara du – ingen väntar på dig",g.s]);
@@ -9133,7 +9137,7 @@ function vcSheetDraw(){const B=$("vcBox");if(!B)return;if(!VC.on){vcSheet(false)
     ((VC.bad||0)>=2?"<div class='vcn vcw'>⚠️ Det går trögt att koppla upp. Prova att byta mellan wifi och mobilnät.</div>":"")+
     "<div class='vcrow'><button class='btn "+(VC.muted?"":"ghost")+"' id='vcM'>"+(VC.muted?"🎙️ Slå på mikrofonen":"🔇 Mikrofonen av")+"</button><button class='btn ghost' id='vcI'>📨 Bjud in</button></div>"+
     (G&&G.k&&!inG&&G.k[0]!=="d"?"<button class='btn' id='vcGG'>▶ Gå med i "+esc(G.t||"spelet")+"</button>":"")+
-    "<div class='vcl'>🎲 BYT SPEL – SAMTALET ÄR KVAR</div><div class='vcgames'>"+VC_LOBBY.filter(x=>(!CORE7||["rita","mao","tusen"].includes(x[0]))&&(x[0]==="rita"||(CORE7&&x[0]==="tusen")||(LEKAR[x[0]]&&lekOk(x[0])))).map(x=>"<button data-vg='"+x[0]+"'>"+x[1]+"<small>"+x[2]+"</small></button>").join("")+"</div>"+
+    "<div class='vcl'>🎲 BYT SPEL – SAMTALET ÄR KVAR</div><div class='vcgames'>"+VC_LOBBY.filter(x=>(!CORE7||["rita","mao","tusen","fem"].includes(x[0]))&&(x[0]==="rita"||(CORE7&&x[0]==="tusen")||(LEKAR[x[0]]&&lekOk(x[0])))).map(x=>"<button data-vg='"+x[0]+"'>"+x[1]+"<small>"+x[2]+"</small></button>").join("")+"</div>"+
     "<button class='btn vcbye' id='vcL'>📞 Lämna samtalet</button>"+
     "<div class='mut vcn'>Ekar det? Använd hörlurar eller sänk volymen.</div>";
   $("vcX").onclick=()=>vcSheet(false);$("vcM").onclick=()=>vcMute(!VC.muted);$("vcL").onclick=()=>vcLeave();$("vcI").onclick=vcInvite;
