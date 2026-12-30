@@ -746,6 +746,23 @@ Henrik (efter att ha sett en bild av betans hemskärm): "Bra, lansera detta."
 - Testat i headless Chrome mot låtsas-Supabase: vanliga bygget med profil och som ny besökare (gäst → startsidan), ordningen på startsidan, ingen reklam, barnlänken, 300 dragningar ger 127 olika förslag,
   tre dragningar i rad utan upprepning, "Salomo"/"kungen"/"mose" ger träffar. **Inte provat: riktig databas, riktig telefon, två mobiler i samma rum.**
 
+## 2026-12-30 em – 🖍️ Måla: mosaiken bort, tre svårare bilder med zoom + 🎨 Rita live: brickor eller skriva, hjälp och mer felstavning (ingen SQL)
+**Publicerat i VANLIGA 2026-12-30 ca 17:00 (Henrik: "Kör vanliga versionen"). `beta/index.html` och `barn/index.html` är INTE uppdaterade än** – `src/beta_index.html` och `src/barn_index.html` är byggda och kan kopieras ut när Henrik säger till.
+- **Måla:** mosaikerna visas inte längre (`ML_MOSON=false`, `ML_MOS`/`mlMosaic` finns kvar i koden). Nya rubriken "🔍 Svårare – många små fält, zooma in" med tre bilder (`ML_BIG`, `lvl:3`):
+  ⛪ Kyrkfönstret (Joh 8:12, 80 fält, 8 färger), 🌟 Betlehem om natten (Mika 5:2, 83 fält, 13 färger), 🌍 Skapelsen (1 Mos 1:31, 103 fält, 13 färger).
+  Görs av `src/mala_gen.js` (formerna, `node mala_gen.js > scenes.json`) + `src/mala_label.py` (headless Chrome räknar ut var siffran får plats i varje synligt fält och hur stor den får vara → `big.json`,
+  som klistras in som `ML_BIG`). Ny bild: skriv en funktion i mala_gen.js. Minsta fält har ca 3 enheters radie (av 320).
+  Zoom (`mlZoom`, bara lvl 3): bilden ligger i en ruta som går att dra i (`.ml-wrap.zoom`, vanlig scroll), ＋/− (×1,6, max 6×) eller två fingrar (`ML_PIN`). Zoomar ut när bilden är klar. Tunnare linjer (`P.sw`) och siffror (`.ml-svg.fine`).
+  Rättat samtidigt: siffrornas storlek per fält (`l[2]`/`P.fs`) slog aldrig igenom (CSS vann över attributet) – sätts nu som style.
+- **Rita & gissa live – gissa med brickor eller skriva:** var och en väljer själv med två knappar över gissningen (`drGm`/`drGmBar`, sparas i `vjb_rita_gm`, standard 🔤 Brickor).
+  Brickor = stava huvudordet (`draw_letters` ger brickor + längd även för berättelserna, fel = 3 s paus). Skriva = som förut, flera svar godkänns.
+  Tecknaren ser raden "De andra stavar SVÄRD med brickor – eller skriver svärd, salomo, …". Hjälp i skriv-läget (`drHelp`): efter 30 s "Ordet har N bokstäver", efter 50 s tips om brickorna.
+  **Första bokstaven som hjälp är inte byggd** – klienten vet inte ordet, det kräver en liten SQL-funktion.
+- **Mycket mer felstavning** (`wClose`): 1 fel från 4 bokstäver, 2 från 5, 3 från 8 (förut 1 från 5, 2 från 9); 3 bokstäver: 1 fel om första bokstaven stämmer. Stammar (`wCloseS`): 1 fel från 4, 2 från 7.
+  Upp till 16 berättelser provas per gissning.
+- Testat i headless Chrome: listan (12 barnbilder + 3 svårare, inga mosaiker), zoom med knapparna, alla tre bilderna målade klart, "sallamo" → SALOMO, "bartemeus" → BARTIMAIOS, inga JS-fel.
+  **Inte provat: riktig telefon (nypzoom, små fält under fingret), live-rum med brickor mot riktig databas.**
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
