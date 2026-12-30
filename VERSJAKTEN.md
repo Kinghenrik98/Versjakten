@@ -869,6 +869,18 @@ Henrik valde förslag B av tre skisser. Ersätter beskrivningen av skisshemmet o
 - Testat i headless Chrome mot låtsas-Supabase (vanliga bygget): skisshemmet med 0/3, allt klart och inga skisser, Dina skisser → tillbaka, gissa → "Lägg in en skiss själv" → ordvalet, inga JS-fel.
   **Inte provat: riktig telefon, riktig databas.**
 
+## 2026-12-30 kväll – 🎨 Rita live: värden väljer Brickor / Skriva / Bok i lobbyn (bara VANLIGA, `rita12.sql`)
+Henrik ville ha tre knappar i lobbyn i stället för att var och en väljer brickor/skriva själv.
+- Lobbyn (`drawRender`, lobby-delen): "Så gissar alla:" + tre knappar ur `DR_GM` – 🔤 Brickor / ⌨️ Skriva / 📖 Bok, med en förklarande rad under. Övriga ser "Så gissar alla: …".
+- `rita12.sql`: kolumnen `draw_rooms.gm` (tiles | type, standard tiles). `draw_set_mode` tar nu `bok` | `tiles` | `type` (och gamla `ord`): `mode` är kvar som bok | ord
+  (gamla appar förstår bara det), `gm` säger hur man gissar i ord-läget. `draw_state` (= rita9-versionen) skickar `gm`.
+- Klienten: `drRoomGm()` = rummets `gm`; finns den gäller värdens val för alla (`drGm`), väljaren över gissningen (`drGmBar`) visas inte och tipset "Tryck på 🔤 Brickor" efter 50 s är borta.
+  Tecknarens rad säger bara det som gäller ("De andra stavar SVÄRD med brickor" / "De andra skriver svärd, salomo …").
+- Utan `rita12.sql` (inget `gm` i `draw_state`): precis som tidigare i dag – två knappar i lobbyn och var och en väljer själv. Sidan kan alltså ligga ute före SQL:en.
+- Testat: SQL:en i lokal Postgres 16 med låtsastabeller (bok/tiles/type/ord, ogiltigt läge nekas, går att köra två gånger) och i headless Chrome mot låtsas-Supabase
+  (tre knappar, byte, gissare får brickor resp. skrivruta utan egen väljare, utan `gm` som förut, inga JS-fel). **Inte provat: riktig databas, riktig telefon, två mobiler.**
+- **`beta/index.html` och `barn/index.html` är fortfarande inte uppdaterade** (samma läge som tidigare i dag).
+
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
 - Bolla idéer och visa skisser/skärmbilder innan större ändringar.
