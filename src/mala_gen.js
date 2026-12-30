@@ -82,4 +82,62 @@ function skapelsen(){const r=[];
     r.push([3,circ(p[0],p[1],4.4)]);});
   return {id:"skapelsen",e:"🌍",n:"Skapelsen",ref:[0,1,31],t:"Gud såg på allt som han hade gjort, och det var mycket gott.",
     pal:[["#8fd0f4","ljusblå"],["#5aaee6","blå"],["#ffd23f","gul"],["#f79a2e","orange"],["#ffffff","vit"],["#8a8fa3","grå"],["#a9adbd","ljusgrå"],["#6fbf5c","ljusgrön"],["#4f9c4a","grön"],["#e8534a","röd"],["#8b5a34","brun"],["#2f7d3f","mörkgrön"],["#b46fd0","lila"]],r};}
-console.log(JSON.stringify([fonster(),betlehem(),skapelsen()]));
+// ---------- 4. Under havet (extra svår, 20 färger) ----------
+function havet(){const r=[],P=(c,s)=>r.push([c,s]);
+  // vatten i vågiga band
+  P(1,rect(0,0,320,320));
+  P(2,"<path d='M0 48Q40 38 80 48T160 48T240 48T320 48V320H0Z'/>");
+  P(3,"<path d='M0 118Q40 108 80 118T160 118T240 118T320 118V320H0Z'/>");
+  P(4,"<path d='M0 190Q40 180 80 190T160 190T240 190T320 190V320H0Z'/>");
+  // sol vid ytan
+  for(let i=0;i<7;i++){const a=(i+.5)*Math.PI/7;P(i%2?6:5,sector(276,0,22,40,a-Math.PI/14,a+Math.PI/14));}
+  P(5,"<path d='M254 0A22 22 0 0 0 298 0Z'/>");
+  // båt
+  P(16,"<path d='M22 34H96L84 54H36Z'/>");P(7,rect(26,30,66,7));P(17,poly([[56,3],[56,28],[30,28]]));P(8,poly([[61,3],[61,28],[86,28]]));P(16,rect(56,2,5,30));
+  // val
+  P(12,"<path d='M112 84Q118 56 158 58Q196 60 210 84Q216 88 226 76L238 66Q240 82 228 92Q214 108 180 108Q122 110 112 84Z'/>");
+  P(17,"<path d='M114 88Q140 98 176 96Q170 108 150 108Q122 106 114 88Z'/>");
+  P(13,"<path d='M160 92Q176 98 180 114Q162 114 154 100Z'/>");P(18,circ(130,80,4));
+  P(1,"<path d='M150 57Q140 46 146 38Q153 40 154 47Q157 40 164 38Q168 48 157 57Z'/>");
+  // berg i bakgrunden
+  P(19,"<path d='M0 214Q26 176 54 204Q72 188 92 222V290H0Z'/>");P(12,"<path d='M226 236Q246 190 274 212Q300 182 320 206V290H226Z'/>");
+  // havsbotten
+  P(14,"<path d='M0 262Q60 238 130 258Q220 236 320 260V320H0Z'/>");P(15,"<path d='M0 292Q80 274 160 290Q240 274 320 290V320H0Z'/>");
+  // tång
+  const kelp=(x,b,n,c1,c2)=>{for(let i=0;i<n;i++)P(i%2?c1:c2,ell(x+(i%2?6:-6),b-i*12,10,5.4,i%2?-35:35));};
+  kelp(12,270,8,10,11);kelp(306,268,9,11,10);kelp(206,262,5,10,11);
+  // koraller
+  const coral=(x,b,c,d)=>{[[-13,-20,-28],[13,-22,28],[0,-32,0]].forEach(q=>P(c,ell(x+q[0],b+q[1],6,15,q[2])));P(c,rect(x-6,b-16,12,20,4));[[-19,-32],[19,-34],[0,-45]].forEach(q=>P(d,circ(x+q[0],b+q[1],5.6)));};
+  coral(38,268,7,8);coral(268,262,20,9);
+  // rörkorall
+  [[80,16],[99,20],[118,15]].forEach((q,i)=>{P(i%2?9:20,rect(q[0]-6,280-q[1],12,q[1]+4,3));P(18,ell(q[0],280-q[1],8.5,5));});
+  // fiskar: x,y,skala,riktning,kropp,rand,fena
+  [[50,96,1,1,6,17,7],[262,82,1,-1,5,12,6],[64,150,1.15,-1,7,17,5],[246,136,1.2,1,20,5,9],[286,150,.95,-1,8,17,20],[128,132,.95,1,10,5,11],[176,226,1,-1,6,13,7],[24,128,.85,1,9,17,8]].forEach(q=>{const [x,y,s,d,c,b,t]=q,X=v=>x+v*s*d,Y=v=>y+v*s;
+    P(t,poly([[X(-14),Y(0)],[X(-29),Y(-12)],[X(-24),Y(0)],[X(-29),Y(12)]]));
+    P(t,poly([[X(-9),Y(-8)],[X(-3),Y(-20)],[X(9),Y(-8)]]));
+    P(c,ell(x,y,20*s,12*s));
+    P(b,"<path d='M"+f(X(-6))+" "+f(Y(-11.3))+"Q"+f(X(-1))+" "+f(y)+" "+f(X(-6))+" "+f(Y(11.3))+"L"+f(X(2))+" "+f(Y(11.8))+"Q"+f(X(7))+" "+f(y)+" "+f(X(2))+" "+f(Y(-11.8))+"Z'/>");
+    P(18,circ(X(12),Y(-2.5),3.6));});
+  // sköldpadda
+  [[-29,-17,35],[29,-17,-35],[-27,20,-35],[27,20,35]].forEach(q=>P(11,ell(160+q[0],166+q[1],13,6.5,q[2])));
+  P(11,circ(160,132,9));P(10,circ(160,166,30));
+  P(16,poly([0,1,2,3,4,5].map(i=>pt(160,166,10,i*TAU/6))));
+  for(let i=0;i<6;i++)P(i%2?14:15,sector(160,166,12,22,i*TAU/6+.12,(i+1)*TAU/6-.12));
+  // bläckfisk
+  [[-26,18,50],[-15,25,20],[0,28,0],[15,25,-20],[26,18,-50]].forEach((q,i)=>P(i%2?8:9,ell(98+q[0],206+q[1],5.6,14,q[2])));
+  P(9,"<path d='M76 214Q70 176 98 176Q126 176 120 214Q98 226 76 214Z'/>");
+  P(17,circ(88,200,8.5));P(17,circ(108,200,8.5));P(18,circ(90.5,202,3.6));P(18,circ(105.5,202,3.6));P(8,circ(98,184,4.4));
+  // manet
+  [226,236,246].forEach((x,i)=>P(i%2?20:8,rect(x-4,188,8,26,4)));P(20,"<path d='M214 192A22 24 0 0 1 258 192Z'/>");P(17,circ(230,182,4.4));P(17,circ(243,182,4.4));
+  // sjöstjärnor
+  const star=(x,y,R,c,d)=>{for(let i=0;i<5;i++){const a=i*TAU/5-Math.PI/2;P(c,poly([pt(x,y,R*.42,a-.63),pt(x,y,R,a),pt(x,y,R*.42,a+.63)]));}P(d,circ(x,y,R*.42));};
+  star(150,282,19,6,5);star(36,300,17,20,8);
+  // skattkista
+  P(16,rect(222,284,52,26,2));P(19,"<path d='M222 284Q222 266 248 266Q274 266 274 284Z'/>");P(5,rect(243,280,10,13,2));P(5,rect(227,284,7,26));P(5,rect(262,284,7,26));
+  // snäckor
+  [[92,300,8],[190,302,9],[300,300,20]].forEach(q=>{for(let i=0;i<5;i++)P(i%2?17:q[2],sector(q[0],q[1]+8,4,18,Math.PI+i*Math.PI/5,Math.PI+(i+1)*Math.PI/5));P(q[2],circ(q[0],q[1]+8,5));});
+  // bubblor
+  [[108,112,6],[196,128,6.5],[206,146,5],[18,178,6],[214,14,6],[290,112,6],[130,18,6],[140,234,6],[196,186,5.5],[284,184,6]].forEach(q=>P(17,circ(...q)));
+  return {id:"havet",e:"🐠",n:"Under havet",ref:[18,104,25],t:"Havet är stort och vitt och fullt av liv – fler djur än någon kan räkna.",
+    pal:[["#bfe9f7","isblå"],["#7cc9ea","ljusblå"],["#3f9fd6","blå"],["#1f6fae","havsblå"],["#ffd83d","gul"],["#f7932b","orange"],["#e4403a","röd"],["#f78fb3","rosa"],["#8e4fc0","lila"],["#7ccb4f","ljusgrön"],["#2f8a45","grön"],["#5b6fa8","blågrå"],["#2b3a6b","mörkblå"],["#f0d79a","sand"],["#d1a45c","mörk sand"],["#8a5a33","brun"],["#fffdf5","vit"],["#2a2a2e","svart"],["#7d7f8c","grå"],["#17a79a","turkos"]],r};}
+console.log(JSON.stringify([fonster(),betlehem(),skapelsen(),havet()]));
