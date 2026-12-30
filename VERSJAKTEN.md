@@ -729,6 +729,23 @@ Henrik: "Vi kanske ska göra en separat sida för Versjakten barn? Gör större 
 - Testat i headless Chrome (mobilstorlek, utan databas): barnsidan öppnar menyn direkt, alla sex val öppnas och ← går tillbaka, berättelselistan → berättelse → tillbaka, inga JS-fel;
   betans barnläge har nya menyn, vanliga bygget har gamla menyn (4 val). **Inte provat på riktig telefon** – sex filtbilder med filter i en lista kan scrolla trögt på äldre mobiler.
 
+## 2026-12-30 – 🚀 Betans startsida LANSERAD i vanliga + reklamen bort + länk till barnsidan + Rita & gissa: mer slump och person-motiv (i båda, ingen SQL)
+Henrik (efter att ha sett en bild av betans hemskärm): "Bra, lansera detta."
+- **Lanserat i båda:** `PUB6`, `CORE7`, `GROW8`, `MALA8`, `KID9` = `true` (var `IS_BETA`). Vanliga har alltså nu kärnstartsidan: Dagens vers → stort Rita & gissa-kort → Duell mot en vän →
+  Prata & spela med vänner → Måla efter siffror → Versjakten för barn → Installera appen. Gästläge, dela resultat, skicka teckning, firande m.m. (GROW8) gäller också vanliga.
+  Dolt i vanliga precis som i betan: Lekar-rutan, Maraton, Sist kvar, Tidernas krig m.m. (koden finns kvar, gamla länkar `?lek=`, `?krig`, `?tv` fungerar). Tillbaka till allt: `CORE7=false`.
+  Bara betan har kvar: inga sparade poäng, egen lokal versstatus (`SKP`/`BK`), testraden, 👥-knappen.
+- **Reklamen bort** (`NOADS` = true): `renderHomeAds` döljer `#homeAds`, `adHtml()` och `maoAd()` ger tom sträng. Tillbaka: `NOADS=false`.
+- **Länk till barnsidan:** raden 🧸 Versjakten för barn på startsidan (`#barn10` i `home7`, en vanlig länk till `siteBase()+"barn/"` = https://kinghenrik98.github.io/Versjakten/barn/).
+- **Rita & gissa live – förslagen (`rsPick`):** mer slump – alla berättelser väger lika (de 36 äldsta bara lite efter), större slumpdel, sedda förslag tyngre (+6) och listan minns 110 (förut 50).
+  Nytt `rsSeen`: det som ritas i ett rum läggs i `vjb_rita_seen` hos ALLA i rummet (i `drawRender` när `s.prompt` syns), inte bara hos tecknaren – så nästa spel/nästa person får inte samma.
+- **Skriv-läget:** `drawCands` provar upp till 12 berättelser per gissning (förut 4 – "Mose"/"kungen" passar på många). Personer som nämns i en berättelse godkänns som svar
+  (de flesta fanns redan; Jesus/Gud godkänns inte på berättelser eftersom de passar för många). 19 nya enkla **person-motiv** sist i `RSTORY`/`RSTORY_BOOK`/`RS_LVL` (index 144–162, alla lätta):
+  Salomo, Adam (och Eva), Petrus, David, Abraham, Drottningen av Saba, Paulus, Farao, Mirjam, Patmos (Johannes), Noa, Mose, Jesus, Maria, Ängel, Elia, Josua, Herodes, Saul.
+  Gamla appversioner känner inte till index 144+ (får starta om via uppdateringsraden).
+- Testat i headless Chrome mot låtsas-Supabase: vanliga bygget med profil och som ny besökare (gäst → startsidan), ordningen på startsidan, ingen reklam, barnlänken, 300 dragningar ger 127 olika förslag,
+  tre dragningar i rad utan upprepning, "Salomo"/"kungen"/"mose" ger träffar. **Inte provat: riktig databas, riktig telefon, två mobiler i samma rum.**
+
 ## Funktioner
 - Profiler (namn, figur, ort, församling) med personlig kod som fungerar som lösenord.
 - Startsida: streak 🔥, veckoremsa, gruppkort, stort maratonkort, duellkort, notisrad, app-rad, "Mer att göra" (svep), tips.
