@@ -935,7 +935,7 @@ body.tvmode #lekScr .tvlob .q3dslot{height:40vh}
 @keyframes mlpop{0%{opacity:.35}100%{opacity:1}}@keyframes mlno{0%,100%{opacity:1}30%,70%{opacity:.45}}
 .ml-hint{text-align:center;font-size:17px;margin:12px 0 8px;min-height:24px}.ml-hint.nudge{animation:mlnudge .5s}@keyframes mlnudge{0%,100%{transform:scale(1)}40%{transform:scale(1.18)}}
 .ml-pal{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.ml-pal button{width:50px;height:50px;border-radius:50%;border:3px solid rgba(0,0,0,.35);font:800 21px var(--sans);color:#1b1b1b;text-shadow:0 0 3px #fff,0 0 3px #fff;padding:0}
-.ml-pal.many button{width:42px;height:42px;font-size:18px;border-color:rgba(255,255,255,.4)}.ml-pal .on{outline:4px solid var(--accent);outline-offset:3px;transform:scale(1.12)}.ml-pal .full{opacity:.45}.ml-pal .blink{animation:mlblink .9s}@keyframes mlblink{0%,100%{transform:scale(1)}25%,75%{transform:scale(1.3)}50%{transform:scale(1.05)}}
+.ml-pal.many button{width:42px;height:42px;font-size:18px;border-color:rgba(255,255,255,.4)}.ml-pal .on{outline:4px solid var(--accent);outline-offset:3px;transform:scale(1.12)}.ml-pal .blink{animation:mlblink .9s}@keyframes mlblink{0%,100%{transform:scale(1)}25%,75%{transform:scale(1.3)}50%{transform:scale(1.05)}}
 .ml-fin{text-align:center;margin:12px 0 0}.ml-fin .big{font-size:22px;font-weight:800}
 .ml-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ml-list button{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 8px 10px;color:var(--text);display:flex;flex-direction:column;gap:6px;align-items:center}
 .ml-list b{font-size:15px}.ml-th{width:100%;border-radius:12px;background:#fff;pointer-events:none}.ml-list .ok{position:absolute;top:4px;right:8px;font-size:22px}
@@ -4153,7 +4153,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261230170234";
+const APP_VER="20261230170414";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -8705,9 +8705,8 @@ function mlList(){const S=mlSaved(),card=P=>{const s=S[P.id]||{};return "<button
   return "<div class='kd-top'><span class='mut'>Välj en bild att måla!</span>"+(KIDS.home?"":"<span class='st'>⭐ "+kStars()+"</span>")+"</div>"+(KIDS.home?big+kid:kid+big);}
 function mlOpen(id){const P=ML_PICS.find(x=>x.id===id);if(!P)return;const s=mlSaved()[id]||{};
   ML={P,f:s.done?[]:(s.f||[]).filter(i=>i<P.r.length),c:0,done:0};KIDS.view="mal";if(SCREEN==="kids")renderKids();else go("kids");$("kidsBody").scrollTop=0;}
-function mlLeft(n){return ML.P.r.some((r,i)=>r[0]===n&&!ML.f.includes(i))}
-function mlPal(){return ML.P.pal.map((p,i)=>{const n=i+1,left=mlLeft(n);
-  return "<button data-mlc='"+n+"' class='"+(ML.c===n?"on":"")+(left?"":" full")+"' style='background:"+p[0]+"' aria-label='"+n+" "+esc(p[1])+"'>"+(left?n:"✓")+"</button>";}).join("");}
+function mlPal(){return ML.P.pal.map((p,i)=>{const n=i+1;
+  return "<button data-mlc='"+n+"' class='"+(ML.c===n?"on":"")+"' style='background:"+p[0]+"' aria-label='"+n+" "+esc(p[1])+"'>"+n+"</button>";}).join("");}
 function mlHTML(){const P=ML.P;
   if(P.lvl===3){ML.z=1;return "<div class='ml-zb'><button id='mlZo' aria-label='Zooma ut'>−</button><span>🔍 Zooma med två fingrar eller ＋ · dra för att flytta</span><button id='mlZi' aria-label='Zooma in'>＋</button></div><div class='ml-wrap zoom' id='mlZw'>"+mlSvg(P,ML.f)+"</div><div id='mlBot'>"+mlBot()+"</div>";}
   return "<div class='ml-wrap'>"+mlSvg(P,ML.f)+"</div><div id='mlBot'>"+mlBot()+"</div>";}
@@ -8734,8 +8733,7 @@ function mlTap(i){if(!ML||ML.done||ML.f.includes(i))return;const r=ML.P.r[i],g=$
   $("mlSvg").querySelectorAll("[data-mn='"+i+"']").forEach(t=>t.style.display="none");
   if(ML.f.length===ML.P.r.length){ML.done=1;const first=!(mlSaved()[ML.P.id]||{}).done;mlSave();if(first&&!ML.P.lvl)kAddStars(1);if(ML.P.lvl===3)mlZoom(1);$("mlBot").innerHTML=mlBot();
     setTimeout(()=>{const b=$("mlBot");if(b&&b.scrollIntoView)b.scrollIntoView({behavior:"smooth",block:"nearest"});},250);return;}
-  mlSave();
-  if(!mlLeft(ML.c)){ML.c=0;$("mlBot").innerHTML=mlBot();}}
+  mlSave();if(h)h.innerHTML="Tryck på alla fält med siffran <b>"+ML.c+"</b>";}
 function mlRedo(){const S=mlSaved(),o=S[ML.P.id]||{};o.f=[];S[ML.P.id]=o;store.set("vjb_kids_mala",S);ML={P:ML.P,f:[],c:0,done:0};renderKids();$("kidsBody").scrollTop=0;}
 function mlClick(t){
   const p=t.closest("[data-mlp]");if(p){mlOpen(p.dataset.mlp);return true;}
