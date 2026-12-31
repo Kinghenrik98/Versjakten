@@ -881,6 +881,14 @@ Henrik ville ha tre knappar i lobbyn i stället för att var och en väljer bric
   (tre knappar, byte, gissare får brickor resp. skrivruta utan egen väljare, utan `gm` som förut, inga JS-fel). **Inte provat: riktig databas, riktig telefon, två mobiler.**
 - **`beta/index.html` och `barn/index.html` är fortfarande inte uppdaterade** (samma läge som tidigare i dag).
 
+## 2026-12-31 – 🎲 Alla lekar tillbaka på startsidan (bara VANLIGA, ingen SQL)
+Henrik: folk frågar efter t.ex. Med andra ord. Ersätter "Lekar-sidan ger bara rita + duelltyperna" i Kärnbetan/2026-12-30 ovan.
+- Startsidan: raden "🎲 Alla lekar" (`#lek11` i `home7`, efter Versjakten för barn) → `go("games")`.
+- Lekar-sidan (`g5List`) visar allt igen (CORE7-filtret borttaget): Tidernas krig, 0 till 1000, Sist kvar, Med andra ord, Blint bokmärke, Rita & gissa, Var hände det?, Femkampen, Versduell, Vem är jag?, Maraton, Färre ord.
+  Duellmenyn från startsidan visar fortfarande bara `DK_CORE`; Versduell och Färre ord från Lekar-sidan öppnar duellrutan med bara den typen (`DM_ONE`).
+- Testat i headless Chrome mot låtsas-Supabase: raden syns, Lekar-sidan har 12 lekar, Med andra ord → "Hur vill du spela?", Versduell/Färre ord → rätt duellruta, startsidans Duell → fyra typer, inga JS-fel. **Inte provat: riktig telefon, riktig databas.**
+- `beta/index.html` och `barn/index.html` är fortfarande inte uppdaterade.
+
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
 - Bolla idéer och visa skisser/skärmbilder innan större ändringar.

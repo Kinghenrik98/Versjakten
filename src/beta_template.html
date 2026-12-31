@@ -4478,7 +4478,7 @@ if(!n&&DUEL&&DUEL.code===code)n=duelN(DUEL);const txt="⚔️ Jag utmanar dig ti
 // 2026-12-30: kärnversionen har fyra duelltyper att välja på (DK_CORE, i den ordningen). Dolda: live, ord, fem.
 const DK_CORE=["tusen","steg","karta","vem"];
 function openDuelMenu(){
-  if(CORE7){DM_ONE=0;if(!DK_CORE.includes(DUEL_KIND))DUEL_KIND=DK_CORE[0];}
+  if(CORE7&&!(DM_ONE&&!DK_CORE.includes(DUEL_KIND))){DM_ONE=0;if(!DK_CORE.includes(DUEL_KIND))DUEL_KIND=DK_CORE[0];} // 2026-12-31: typ utanför DK_CORE vald på Lekar-sidan (Versduell, Färre ord) → bara den typen
   const L=duelPeople(),k=DKIND[DUEL_KIND],o=DNS[DUEL_KIND],nn=dnPick(DUEL_KIND);
   $("duelBody").innerHTML="<div class='over'><div class='big'>⚔️</div><h2>Duell</h2></div>"+
     "<div class='dkinds"+(CORE7?" k4":"")+"'>"+(CORE7?DK_CORE.map(q=>[q,DKIND[q]]):Object.entries(DKIND).filter(([key])=>key!=="fri"&&key!=="fem"&&key!=="tal")).map(([key,x])=>"<button data-dk='"+key+"' class='"+(key===DUEL_KIND?"on":"")+"'><span>"+x.ic+"</span><b>"+x.name+(key==="tusen"?"<i class='dknew'>NY</i>":"")+"</b></button>").join("")+"</div>"+
@@ -4572,7 +4572,7 @@ function renderMyDuelsList(){const el=$("dlsBody");if(!el||!$("dlsModal").classL
       (arc.length?"<details class='ogarc'><summary>🗄️ Arkiv – klara för mer än en vecka sedan ("+arc.length+")</summary>"+arc.map(g=>ogCard(g)).join("")+"</details>":""):
       "<p class='mut' style='text-align:center'>Inga dueller de senaste två veckorna.</p>")+
     "<button class='btn' id='dlsNew' style='margin-top:14px'>⚔️ Ny duell</button><button class='btn ghost' data-close>Stäng</button>";
-  ogWire(el);$("dlsNew").onclick=()=>{$("dlsModal").classList.remove("on");if(NEW5&&!CORE7)go("games");else openDuelMenu();};}
+  ogWire(el);$("dlsNew").onclick=()=>{$("dlsModal").classList.remove("on");if(NEW5&&!CORE7)go("games");else{DM_ONE=0;openDuelMenu();}};}
 function openBoard(code){const o=OPEN_B[code]||(OPEN_B[code]={t:0,L:null});if(o.busy)return;o.busy=1;o.t=Date.now();
   rpc("duel_board",{p_code:ME.code,p_duel:code}).then(b=>{o.L=Array.isArray(b)?b:[];}).catch(()=>{o.L=o.L||[];})
     .finally(()=>{o.busy=0;o.t=Date.now();if(SCREEN==="home")renderOpen();renderMyDuelsList();});}
@@ -8503,6 +8503,8 @@ function home7(){if(!CORE7||!ME)return;
     m.innerHTML="<span class='ic'>🖍️</span><span><b style='color:var(--text)'>Måla efter siffror <span class='newtag8'>NY</span></b><br><small class='mut'>Bibelmotiv att färglägga – svårare bilder att zooma in på, enkla för barn</small></span><span class='arr'>›</span>";d.after(m);}
   {let k=$("barn10");if(!k){k=document.createElement("a");k.id="barn10";k.className="mrow";k.href=siteBase()+"barn/";k.style.textDecoration="none";} // 2026-12-30: länk till barnsidan (…/barn/)
     k.innerHTML="<span class='ic'>🧸</span><span><b style='color:var(--text)'>Versjakten för barn</b><br><small class='mut'>Berättelser, måla, memory och bibelspel – egen sida för barnen</small></span><span class='arr'>›</span>";($("mala8")||d).after(k);}
+  {let g=$("lek11");if(!g){g=document.createElement("button");g.id="lek11";g.className="mrow";g.onclick=()=>go("games");} // 2026-12-31: Lekar tillbaka – knapp längst ner till sidan med alla lekar
+    g.innerHTML="<span class='ic'>🎲</span><span><b style='color:var(--text)'>Alla lekar</b><br><small class='mut'>Med andra ord, Sist kvar, Femkampen, Maraton, Tidernas krig och fler</small></span><span class='arr'>›</span>";g.style.display=NEW5?"":"none";$("barn10").after(g);}
 }
 // 🃏 Memory för barn (bara betan): 6 par bibelmotiv, stjärnor efter antal försök. Allt lokalt.
 const KM6=[["🕊️","Duvan"],["🌈","Regnbågen"],["🐟","Fisken"],["🦁","Lejonet"],["🐑","Lammet"],["⭐","Stjärnan"],["🍞","Brödet"],["👑","Kronan"],["🐳","Valen"],["🚢","Arken"],["🍇","Druvorna"],["🎺","Basunen"],
@@ -8834,7 +8836,7 @@ function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:
     dk("vem"),
     {id:"mara",ic:"🏃",n:"Maraton",t:"Hur många verser klarar du i rad?",s:g5Mara},
     dk("ord")
-  ].filter(g=>g&&(g.s||g.d||g.l||g.o)&&(!CORE7||g.id==="rita"||DK_CORE.includes(g.id)));}
+  ].filter(g=>g&&(g.s||g.d||g.l||g.o));} // 2026-12-31: Lekar-sidan visar allt igen (nås från "Alla lekar" längst ner på startsidan)
 let G5F=store.get(BK+"gf")||"all";
 function g5Go(g){const f=G5F,A=[];
   if(g.s&&f!=="multi")A.push(["👤 Spela ensam","Bara du – ingen väntar på dig",g.s]);
