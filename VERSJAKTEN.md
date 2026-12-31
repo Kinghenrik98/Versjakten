@@ -889,6 +889,23 @@ Henrik: folk frågar efter t.ex. Med andra ord. Ersätter "Lekar-sidan ger bara 
 - Testat i headless Chrome mot låtsas-Supabase: raden syns, Lekar-sidan har 12 lekar, Med andra ord → "Hur vill du spela?", Versduell/Färre ord → rätt duellruta, startsidans Duell → fyra typer, inga JS-fel. **Inte provat: riktig telefon, riktig databas.**
 - `beta/index.html` och `barn/index.html` är fortfarande inte uppdaterade.
 
+## 2026-12-31 – 🖍️ Måla: 🧱 Babels torn, svåraste bilden (i VANLIGA, ingen SQL)
+Henrik 2026-12-30 (skärmbild av Skapelsen): "Gillar denna, gör en svårare med något helt annat." Byggd och visad som bild 30 dec, publicerad i vanliga 31 dec ca 18:15 efter "Ja, lansera."
+- Ny bild sist i `ML_BIG`: 🧱 Babels torn (1 Mos 11:4, id `babel`, 262 fält, 23 färger, 281 siffror), ritad i `babel()` i `src/mala_gen.js`. Länk `?mala=babel`.
+  Motivet valde Claude (skulle vara något helt annat än natur och hav): tornet i sju våningar med valv, tegel och blå/guld-fris, ofärdig topp med två byggare och lyftkran,
+  stad med palm, flod med båt, kamel, arbetare som bär tegel, tält, tegelugn med eld och rök, tegelstapel.
+- Nytt i `src/mala_gen.js` / `src/mala_label.py`, bara för bilder som sätter `multi:1` (hittills Babel): en siffra i VARJE synlig del av ett fält (himlen delas t.ex. av tornet),
+  upp till tre extra siffror i stora fält (> 1500 enheter², minst 80 isär) och dubbel upplösning vid mätningen. `d` = detaljer ovanpå som inte går att måla (rep, mast, ögon –
+  `mlSvg` ritade redan `P.d`). De fyra äldre bilderna räknas som förut och ger exakt samma `ML_BIG`-data som innan (kontrollerat).
+  Skriptet skriver ut "helt dolda" fält (ligger ett fält helt bakom något annat går bilden aldrig att måla klart – får inte finnas) och "delar utan siffra".
+  Små fält ska ritas SIST i sin grupp: mätningen räknar med 3 enheters linje, så grannar som ritas efteråt äter ca 1,5 enheter av kanten. Minsta fält i Babel har r = 3, samma gräns som de äldre.
+- Testat i headless Chrome på vanliga bygget (mobil 390×844 och 360×640, iPad liggande): listan (5 svårare), alla fem svårare bilderna + arken målade klart, alla 281 siffror ligger
+  i sitt eget fält (`elementFromPoint`), riktiga tryck på små fält inzoomat, fel färg/ingen färg, halvfärdig bild kvar efter omstart, delningsbilden skapas, `?mala=babel` med profil
+  och som ny besökare (gäst), inga JS-fel. Betan och barnsidan är byggda och provade på samma sätt.
+  **Inte provat på riktig telefon.** 23 färger ger fyra rader färgknappar; på små mobiler (360×640) får man scrolla lite för att nå sista raden.
+- Sett men inte ändrat (gäller alla bilder): har man målat klart en bild en gång och målar om den, sparas inte det halvfärdiga – `done` ligger kvar i `vjb_kids_mala` och `mlOpen` börjar från tomt.
+- `beta/index.html` och `barn/index.html` är fortfarande INTE uppdaterade (byggda i `src/`).
+
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
 - Bolla idéer och visa skisser/skärmbilder innan större ändringar.
