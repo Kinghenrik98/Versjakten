@@ -4160,7 +4160,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20261231180817";
+const APP_VER="20261231181020";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -8499,6 +8499,8 @@ function home7(){if(!CORE7||!ME)return;
   let d=$("duel7");if(!d){d=document.createElement("button");d.id="duel7";d.className="mrow";d.onclick=()=>{DUEL_KIND=DK_CORE[0];openDuelMenu();};}
   d.innerHTML="<span class='ic'>⚔️</span><span><b style='color:var(--text)'>Duell mot en vän</b><br><small class='mut'>0 till 1000, Blint bokmärke, kartan eller Vem är jag? Skicka en länk, spela när ni vill</small></span><span class='arr'>›</span>";
   d.style.display=NEWDUEL&&DB_ON?"":"none";($("rita6")||$("playCard")).after(d);
+  {let w=$("mao11");if(!w){w=document.createElement("button");w.id="mao11";w.className="mrow";w.onclick=()=>{const g=g5List().find(x=>x.id==="mao");if(g)g5Go(g);};} // 2026-12-31: Med andra ord direkt under Rita & gissa
+    w.innerHTML="<span class='ic'>🗣️</span><span><b style='color:var(--text)'>Med andra ord</b><br><small class='mut'>Förklara bibliska ord utan att säga dem – en mobil räcker</small></span><span class='arr'>›</span>";w.style.display=NEW5?"":"none";($("rita6")||$("playCard")).after(w);}
   if(MALA8){let m=$("mala8");if(!m){m=document.createElement("button");m.id="mala8";m.className="mrow";m.onclick=()=>{KIDS.view="mala";KIDS.home=1;go("kids");};}
     m.innerHTML="<span class='ic'>🖍️</span><span><b style='color:var(--text)'>Måla efter siffror <span class='newtag8'>NY</span></b><br><small class='mut'>Bibelmotiv att färglägga – svårare bilder att zooma in på, enkla för barn</small></span><span class='arr'>›</span>";d.after(m);}
   {let k=$("barn10");if(!k){k=document.createElement("a");k.id="barn10";k.className="mrow";k.href=siteBase()+"barn/";k.style.textDecoration="none";} // 2026-12-30: länk till barnsidan (…/barn/)

@@ -884,6 +884,7 @@ Henrik ville ha tre knappar i lobbyn i stället för att var och en väljer bric
 ## 2026-12-31 – 🎲 Alla lekar tillbaka på startsidan (bara VANLIGA, ingen SQL)
 Henrik: folk frågar efter t.ex. Med andra ord. Ersätter "Lekar-sidan ger bara rita + duelltyperna" i Kärnbetan/2026-12-30 ovan.
 - Startsidan: raden "🎲 Alla lekar" (`#lek11` i `home7`, efter Versjakten för barn) → `go("games")`.
+- Startsidan: raden "🗣️ Med andra ord" (`#mao11` i `home7`) direkt under Rita & gissa-kortet → "Hur vill du spela?" (en mobil / alla har egen mobil).
 - Lekar-sidan (`g5List`) visar allt igen (CORE7-filtret borttaget): Tidernas krig, 0 till 1000, Sist kvar, Med andra ord, Blint bokmärke, Rita & gissa, Var hände det?, Femkampen, Versduell, Vem är jag?, Maraton, Färre ord.
   Duellmenyn från startsidan visar fortfarande bara `DK_CORE`; Versduell och Färre ord från Lekar-sidan öppnar duellrutan med bara den typen (`DM_ONE`).
 - Testat i headless Chrome mot låtsas-Supabase: raden syns, Lekar-sidan har 12 lekar, Med andra ord → "Hur vill du spela?", Versduell/Färre ord → rätt duellruta, startsidans Duell → fyra typer, inga JS-fel. **Inte provat: riktig telefon, riktig databas.**
