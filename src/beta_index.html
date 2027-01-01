@@ -3,6 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script>
+/* ===== SURFPLATTA / iPad: hela sidan skalas upp (2027-01-01, flaggan TAB9 – BARA BETAN) =====
+   Läggs in i <head> direkt efter viewport-taggen av build_beta.py (platsen __TABHEAD__). Layouten finns i tab.css, ritytan i tab.js.
+   Idé: på en surfplatta ritas sidan 640 px bred i stående läge (i liggande lika många gånger större) och webbläsaren
+   förstorar den så att den fyller skärmen – då blir ALLA skärmar större utan att var och en behöver göras om.
+   Det görs med viewport-taggen (width=…), så för sidan själv ser det ut som en vanlig, lite bredare skärm:
+   innerWidth, 100dvh, pekpunkter och mediafrågor räknas i de nya måtten.
+   - Bara pekskärmar med kortsida ≥ 704 px (skala ≥ 1,1). Mobiler, små plattor och datorer rörs inte.
+   - Skalan = kortsidan / 640, högst 1,5 (iPad 10,9": 1,28 · iPad mini: 1,16 · iPad Pro 12,9": 1,5). Samma i båda riktningarna.
+   - Fönstrets verkliga bredd mäts när sidan INTE är skalad (start). När den redan är skalad räknas bredden fram ur
+     visualViewport (bredd × skala). Räknar webbläsaren skalan från 1 går det inte – då mäts det om från början när plattan vrids
+     (remeasure: vanlig storlek en kort stund, mät, skala igen).
+   - Skydd: blev layoutbredden inte den vi bad om (check) eller ändras taggen om och om igen (loop) → vanlig storlek.
+     iPadOS 16.4–16.7 har ett WebKit-fel (bugg 258663) där en smalare bredd än skärmen struntas i; det fångas av check().
+     Minns felet i vjb_tabfail i 14 dagar så det inte blinkar vid varje start. Prova igen med ?scale i adressen, stäng av med ?noscale.
+   window.VJTAB = {flag, on, s (skala), w (sidans bredd), rw (fönstrets bredd), fail} läses av tab.js, torn.js m.fl. */
+(function(){
+  var TAB9=true;
+  var H=document.documentElement,m=document.querySelector('meta[name="viewport"]');
+  var T=window.VJTAB={flag:!!TAB9,on:false,s:1,w:0,rw:0,fail:false,fit:function(){}};
+  if(!TAB9||!m)return;
+  H.classList.add('tab9');
+  var ORIG=m.getAttribute('content'),BASE=640,KEY='vjb_tabfail',DAY=864e5;
+  var sh=Math.min(screen.width||0,screen.height||0);
+  var touch=(navigator.maxTouchPoints||0)>0||('ontouchstart' in window);
+  var S0=Math.min(1.5,sh/BASE),q=location.search;
+  try{
+    if(/[?&]scale\b/.test(q))localStorage.removeItem(KEY);
+    var f=(localStorage.getItem(KEY)||'').split('|');
+    if(f.length===2&&f[0]===navigator.userAgent&&Date.now()-(+f[1])<14*DAY)T.fail=true;
+  }catch(e){}
+  if(/[?&]noscale\b/.test(q))T.fail=true;
+  function setMeta(c){if(m.getAttribute('content')!==c)m.setAttribute('content',c);}
+  function off(){setMeta(ORIG);T.on=false;T.s=1;T.w=0;T.rw=0;H.classList.remove('tab9s');}
+  function giveUp(){T.fail=true;off();try{localStorage.setItem(KEY,navigator.userAgent+'|'+Date.now());}catch(e){}}
+  var tm=0,dt=0,bad=0,busy=false,ow0=0,log=[];
+  // fönstrets verkliga bredd när sidan redan är skalad; null = webbläsaren säger det inte (räknar skalan från 1)
+  function est(){var v=window.visualViewport;if(!v||!(v.width>0)||!(v.scale>0))return null;if(Math.abs(v.scale-1)<.02)return null;return v.width*v.scale;}
+  function apply(rw){
+    if(rw<600){off();return;}                      // smalt delat fönster: som en mobil
+    var w=Math.round(rw/S0);
+    if(T.on&&Math.abs(w-T.w)<3){T.rw=rw;return;}
+    var now=Date.now();log.push(now);while(log.length&&now-log[0]>4000)log.shift();
+    if(log.length>8){giveUp();return;}            // taggen ändras om och om igen – något stämmer inte
+    var s=Math.round(rw/w*1e4)/1e4;
+    T.on=true;T.w=w;T.s=s;T.rw=rw;ow0=window.outerWidth||0;H.classList.add('tab9s');
+    setMeta('width='+w+',initial-scale='+s+',minimum-scale='+s+',maximum-scale='+s+',viewport-fit=cover');
+    clearTimeout(tm);tm=setTimeout(check,700);
+  }
+  function fit(){
+    if(T.fail||!touch||S0<1.1)return off();
+    if(busy)return;
+    if(!T.on){var rw=H.clientWidth||window.innerWidth||0;if(rw>0)apply(rw);return;}
+    clearTimeout(dt);dt=setTimeout(refit,160);     // redan skalad: vänta tills storleken stått still en stund (fönster som dras i storlek)
+  }
+  function refit(){
+    if(T.fail||busy||!T.on)return;
+    var e=est();
+    if(e===null){if(ow0>0&&Math.abs((window.outerWidth||0)-ow0)>12)remeasure();return;}
+    if(Math.abs(e-T.rw)>12)apply(e);
+  }
+  // mät om från början: vanlig storlek en kort stund, vänta tills layoutbredden har ändrats och står still, skala igen
+  function remeasure(){
+    if(busy||T.fail||!T.on)return;busy=true;var old=T.w,n=0,last=-1;setMeta(ORIG);
+    (function poll(){var cw=H.clientWidth||0;n++;
+      if(cw>0&&Math.abs(cw-old)>8&&cw===last){busy=false;T.on=false;apply(cw);return;}
+      if(n>14){busy=false;off();return;}          // kom aldrig tillbaka till vanlig storlek → låt bli att skala tills sidan laddas om
+      last=cw;setTimeout(poll,60);})();
+  }
+  // blev layoutbredden den vi bad om? Annars: börja om en gång, och ge sedan upp (vanlig storlek)
+  function check(){
+    if(!T.on||busy)return;
+    if(document.visibilityState==='hidden'){clearTimeout(tm);tm=setTimeout(check,1500);return;}
+    var cw=H.clientWidth;if(!(cw>0))return;
+    if(Math.abs(cw-T.w)<=4){bad=0;return;}
+    if(++bad<2){off();setTimeout(fit,250);return;}
+    giveUp();
+  }
+  T.fit=fit;fit();
+  var later=function(){fit();setTimeout(fit,300);setTimeout(fit,900);};
+  addEventListener('resize',fit);
+  addEventListener('orientationchange',function(){if(T.on&&est()===null)setTimeout(remeasure,120);else later();});
+  addEventListener('pageshow',later);
+  document.addEventListener('DOMContentLoaded',fit);
+  if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+})();
+
+</script>
 <title>Versjakten BETA</title>
 <meta name="theme-color" content="#14110f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1054,6 +1142,77 @@ body:has(#vcSheet) .vjbar{display:none!important}#vcSheet .vcgames:has(:nth-chil
 .maoin{display:flex;gap:6px}.maomy{font-size:13px;color:var(--muted);text-align:center}.maomy span{display:inline-block;background:var(--cell);border-radius:999px;padding:2px 9px;margin:2px;text-decoration:line-through;text-decoration-color:#e9a59699}
 .maoad{margin-top:6px!important;background:linear-gradient(135deg,#5a2f14,#9a5a26);border-color:#f0c27a}.maoad b{color:#ffe3a8}
 .g5m .om{color:#9fc6ff;border-color:rgba(159,198,255,.45)}
+
+/* ===== SURFPLATTA / iPad (2027-01-01, flaggan TAB9 – BARA BETAN) =====
+   Läggs in sist i stilmallen av build_beta.py. Allt här kräver html.tab9 (sätts av tab_head.js när flaggan är på).
+   Två lägen, räknade i sidans egna mått (på iPad är sidan 640 px bred i stående läge, se tab_head.js):
+   BRED     = fönstret minst 600 px brett OCH skärmens kortsida minst 600 px (device-width/-height) → bredare spalt, större rityta.
+              Skärmvillkoret håller mobiler utanför även när de ligger på sidan, och ändras inte när tangentbordet kommer upp.
+   LIGGANDE = BRED + minst 800 px brett och tydligt bredare än högt (23/20) → två–tre spalter, rityta och målarbild bredvid resten.
+   Klasserna cvp/cvl (rit-skärmen) och mlp/mll (Måla) sätts av tab.js som också räknar ut storlekarna --cv och --mlw. */
+@media (min-width:600px) and (min-device-width:600px) and (min-device-height:600px){
+  html.tab9 .screen{max-width:620px}
+  html.tab9 #nav .in{max-width:620px}
+  /* Lätt läge: bredare spalt */
+  html.tab9 #ezScr{padding-left:max(12px,calc(50% - 300px));padding-right:max(12px,calc(50% - 300px))}
+  /* Rita & gissa: ritytan får inte tryckas ihop och fyller det som blir över */
+  html.tab9 .dcanvas{flex:none}
+  html.tab9 #drawScr.cvp>.dcanvas,html.tab9 #dgScr.cvp>.dcanvas{width:var(--cv);max-width:none}
+  html.tab9 #drawScr.cvp>.skbar,html.tab9 #dgScr.cvp>.skbar{max-width:var(--cv)}
+  /* skärmar utan rityta (lobby, val, resultat): en spalt på högst 620 px mitt på, men huvudraden (✕, tid) över hela bredden */
+  html.tab9 #drawScr:not(.cvp):not(.cvl),html.tab9 #dgScr:not(.cvp):not(.cvl){padding-left:max(12px,calc(50% - 310px));padding-right:max(12px,calc(50% - 310px))}
+  html.tab9 #drawScr:not(.cvp):not(.cvl)>.dhead,html.tab9 #dgScr:not(.cvp):not(.cvl)>.dhead{margin-left:calc(12px - max(12px,50vw - 310px));margin-right:calc(12px - max(12px,50vw - 310px))}
+  /* Måla: bilden fyller, listan i tre spalter */
+  html.tab9 #s-kids.mlp .ml-wrap,html.tab9 #s-kids.mlp .ml-zb{max-width:var(--mlw)}
+  html.tab9 #s-kids.wide .ml-list{grid-template-columns:repeat(3,1fr);gap:12px}
+  /* Barnläget: menyn och berättelselistan i två spalter, memory med fler kort i bredd */
+  html.tab9 #s-kids .kd-menu.k9{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.tab9 #s-kids .kd-menu.k9 .k9t b{font-size:19px}
+  html.tab9 #s-kids.wide .m6g{grid-template-columns:repeat(4,1fr);gap:12px}
+  html.tab9 #s-kids.wide .m6g.w5{grid-template-columns:repeat(5,1fr)}
+  html.tab9 #s-kids.wide .m6g .e{font-size:48px}
+  /* Startsidan: spelraderna som rutor i två spalter. Allt okänt spänner över hela bredden, så nya rader hamnar rätt av sig själva. */
+  html.tab9 #s-home .scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-content:start;grid-auto-flow:row dense}
+  html.tab9 #s-home .scroll>*{grid-column:1/-1;min-width:0}
+  html.tab9 #s-home .scroll>.mrow:not(.mbig):not(.invrow):not(.cheer){grid-column:auto}
+  /* Babels torn: spelplanen ska vara hög och smal (annars syns bara ett par våningar) – i liggande läge begränsas bredden av höjden */
+  html.tab9 #tnCol{max-width:min(520px,62vh);max-width:min(520px,62dvh)}
+}
+@media (min-width:800px) and (min-device-width:600px) and (min-device-height:600px) and (min-aspect-ratio:23/20){
+  /* Startsidan: tre spalter – dagens vers till vänster, Rita & gissa i mitten, spelrutorna fyller resten */
+  html.tab9 #s-home{max-width:960px}
+  html.tab9 #s-home .scroll{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+  html.tab9 #s-home .scroll>#playCard{grid-column:1;grid-row:span 4}
+  html.tab9 #s-home .scroll>#life8,html.tab9 #s-home .scroll>#ezAlt5{grid-column:1}
+  html.tab9 #s-home .scroll>#rita6{grid-column:2;grid-row:span 3}
+  /* Alla lekar: två spalter, det stora Sist kvar-kortet tar tre rader */
+  html.tab9 #s-games{max-width:960px}
+  html.tab9 #gamesBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-content:start;grid-auto-flow:row dense}
+  html.tab9 #gamesBody>*{min-width:0}
+  html.tab9 #gamesBody>.g5f{grid-column:1/-1}
+  html.tab9 #gamesBody>.qzfeat{grid-row:span 3}
+  /* Barnläget: tre spalter i menyerna, fler i Måla-listan och memory, berättelsetavlan till vänster med texten bredvid */
+  html.tab9 #s-kids[data-kv="menu"],html.tab9 #s-kids[data-kv="flanlist"],html.tab9 #s-kids[data-kv="flan"]{max-width:960px}
+  html.tab9 #s-kids .kd-menu.k9{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.tab9 #s-kids.wide .ml-list{grid-template-columns:repeat(5,1fr)}
+  html.tab9 #s-kids.wide .m6g{grid-template-columns:repeat(6,1fr);max-width:none}
+  html.tab9 #s-kids.wide .m6g.w5{grid-template-columns:repeat(7,1fr)}
+  html.tab9 #s-kids .fl-board{float:left;width:min(calc(100% - 330px),calc((100vh - 96px)*1.5));width:min(calc(100% - 330px),calc((100dvh - 96px)*1.5));margin:10px 20px 10px 8px}
+  html.tab9 #s-kids .fl-cap{margin-top:14px;font-size:18px}
+}
+/* Rita & gissa i liggande läge (cvl): ritytan till höger över hela höjden, allt annat i en spalt till vänster.
+   ✕ och 🎙️ Prata tar plats i huvudraden, så rubriken flyttas åt höger. */
+html.tab9 #drawScr.cvl,html.tab9 #dgScr.cvl{padding-right:calc(var(--cvx,12px) + var(--cv) + 16px)}
+html.tab9 #drawScr.cvl>.dcanvas,html.tab9 #dgScr.cvl>.dcanvas{position:absolute;right:var(--cvx,12px);top:var(--cvy,8px);width:var(--cv);max-width:none;margin:0}
+html.tab9 #drawScr.cvl>.dhead>b,html.tab9 #dgScr.cvl>.dhead>b{padding-left:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+/* Måla i liggande läge (mll): bilden till höger över hela höjden; rubrik, zoomrad och färgknappar i en spalt till vänster */
+html.tab9 #s-kids.mll{max-width:none;position:relative;padding-right:calc(14px + var(--mlw) + 16px)}
+html.tab9 #s-kids.mll .ml-wrap{position:absolute;right:14px;top:10px;width:var(--mlw);max-width:none;margin:0}
+html.tab9 #s-kids.mll .ml-zb{max-width:none}
+html.tab9 #s-kids.mll .ml-pal{gap:8px}
+html.tab9 #s-kids.mll .ml-pal.many button{width:52px;height:52px;font-size:21px}
+html.tab9 #s-kids.mll .ml-hint{font-size:18px}
+
 </style>
 </head>
 <body>
@@ -3554,7 +3713,7 @@ const KGAMES=[
 function memCard(){const d=memDay(),n=d.done.length,slot=d.done.includes(0)?(d.done.includes(1)?0:1):0;
   return "<button data-mem='"+slot+"' class='kd-memc'><span class='e'>🧠</span><span><b>Lär dig versen</b><small>"+(n>=2?"Klart idag ✓ · i morgon kommer två nya":"Dagens vers: "+esc(kRef(memRef(slot)))+" · "+n+" av 2 klara")+"</small><small>Du har lärt dig "+memLearned()+" "+(memLearned()===1?"vers":"verser")+"</small></span><span class='age'>Alla åldrar</span></button>";}
 function renderKids(){
-  const el=$("kidsBody");
+  const el=$("kidsBody");$("s-kids").dataset.kv=KIDS.view||""; // vyn som attribut: surfplattans layout (tab.css) väljer bredd och spalter efter den
   if(MALA8){const ml=KIDS.view==="mala"||KIDS.view==="mal";$("s-kids").classList.toggle("wide",ml||KIDS.view==="mem6");const h=document.querySelector("#s-kids h1");if(h)h.textContent=ml&&KIDS.home?"Måla efter siffror":"Versjakten för barn";}
   if(KIDSPAGE)$("kidsBack").style.visibility=KIDS.view==="menu"?"hidden":"";
   if(KID9&&KIDS.view==="menu"){el.innerHTML=k9Menu();k9Mount(el);return;}
@@ -4000,7 +4159,7 @@ function drawRender(full){if(DRAW&&DRAW.lvlOn===undefined){DRAW.lvlOn=false;rpc(
     else if(ph==="draw")top=me?"<div class='dtask'>Rita: <b>"+esc(P?P[0]:"")+"</b>"+lvlTag(drawLvl(s.prompt))+(PW&&s.prompt>=2000?"<small><b class='dkind'>"+kindTag(s.prompt-2000)+"</b> – det ser de andra. De skriver och väljer bland förslag.</small>":"")+"<small>Inga bokstäver eller siffror 😉</small></div>":"<div class='dtask'>"+(lt&&lt.word?"Vad ritar "+esc(pName(s.drawer))+"?"+(guessed?"":"<br><span class='drk' id='drK1'></span>"):"Vilken bok? "+esc(pName(s.drawer))+" ritar…")+"</div>";
     else top=PW?"<div class='dtask'>Det var <b>"+esc(s.prompt>=2000?rsRev(s.prompt-2000):PW[5]?PW[5]:PW[0])+"</b>"+lvlTag(drawLvl(s.prompt))+(s.prompt>=2000?"<small>"+kindTag(s.prompt-2000)+"</small>":"")+"<small>✏️ Ritad av "+esc(pName(s.drawer))+"</small></div>":"<div class='dtask'>Det var <b>"+esc(P?P[0]:"?")+"</b> → "+esc((s.books||[]).map(b=>BOOKS[b]).join(" / "))+"</div>";
     el.innerHTML="<div class='dhead'><button class='dx' id='drX'>✕</button><b>Runda "+s.round+" av "+s.rounds+"</b><span class='dtime' id='drTime'></span></div>"+players+top+
-      "<div class='dcanvas'><canvas id='drCanvas' width='1200' height='1200'></canvas><button id='drZoom' class='dzoom' style='display:none'>⤢ Visa allt</button></div>"+
+      "<div class='dcanvas'><canvas id='drCanvas' width='"+cvRes(1200)+"' height='"+cvRes(1200)+"'></canvas><button id='drZoom' class='dzoom' style='display:none'>⤢ Visa allt</button></div>"+
       (me&&ph==="draw"?"<div class='dtools'>"+["#111","#8a5a3c","#e0a854","#f08a24","#d9534f","#4caf50","#3f7fd0"].map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===DRAW.color?"on":"")+"'></button>").join("")+
         "<button data-w='4' class='w"+(DRAW.width===4?" on":"")+"'>•</button><button data-w='12' class='w"+(DRAW.width===12?" on":"")+"'>●</button><button id='drUndo' class='w'>↶</button><button id='drClear' class='w'>🗑</button><button id='drSkip' class='w' style='width:auto;padding:0 10px;font-size:13px'>🙅 Vill inte rita</button></div>":"")+
       (!me&&ph==="draw"&&lt&&lt.word?(guessed?"<div class='skhint'><b class='skok'>✓ Du gissade rätt!</b></div>":"<form class='drtype' id='drType' autocomplete='off'><span class='drk' id='drK2'></span><input id='drIn' type='text' inputmode='text' autocapitalize='characters' autocorrect='off' spellcheck='false' placeholder='Skriv något du ser…' maxlength='30'><button class='btn' type='submit'>Gissa</button></form><div class='drsugs' id='drSugs'></div><div class='skhint' id='drHint'></div>"):"")+
@@ -4137,9 +4296,10 @@ function drKb(){const el=$("drawScr");if(!el)return;const vv=window.visualViewpo
   const cvb=el.querySelector(".dcanvas");
   if(!kb){if(el.classList.contains("kb")){el.classList.remove("kb");el.style.top=el.style.height="";if(cvb)cvb.style.width="";}return;}
   el.classList.add("kb");el.style.top=Math.round(vv?vv.offsetTop:0)+"px";el.style.height=Math.round(H)+"px";el.scrollTop=0;
+  if(cvb&&TAB9&&tabLand()){cvb.style.width="";tabCvFit();return;}   // surfplatta i liggande läge: ritytan bredvid gissningen (tab.js)
   if(cvb){cvb.style.width="0px";const cs=getComputedStyle(el);let used=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),n=0;
     for(const c of el.children){if(c===cvb||getComputedStyle(c).display==="none")continue;used+=c.offsetHeight;n++;}
-    cvb.style.width=Math.round(Math.max(120,Math.min(el.clientWidth-24,520,H-used-6*n-2)))+"px";}}
+    cvb.style.width=Math.round(Math.max(120,Math.min(el.clientWidth-24,TAB9?1e4:520,H-used-6*n-2)))+"px";}}
 function drKbSoon(){cancelAnimationFrame(DRKB_RAF);DRKB_RAF=requestAnimationFrame(drKb);}
 if(window.visualViewport){visualViewport.addEventListener("resize",drKbSoon);visualViewport.addEventListener("scroll",drKbSoon);}
 document.addEventListener("focusin",()=>{drKbSoon();setTimeout(drKb,350);});document.addEventListener("focusout",()=>setTimeout(drKb,60));
@@ -4240,7 +4400,7 @@ async function drawBookPicker(){
 }
 
 /* ===== Ny version: fråga om omstart (viktigast i installerade appen som sällan laddas om) ===== */
-const APP_VER="20270101142705";
+const APP_VER="20270101162814";
 async function checkNewVer(){try{if(location.protocol==="file:"||$("verBar"))return;const t=await (await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})).text();
   const m=t.match(/const APP_VER="(\d+)"/);if(!m||m[1]===APP_VER||m[1]<=APP_VER)return;
   let tried=null;try{tried=sessionStorage.getItem("vjb_rl");}catch(_){}
@@ -4431,7 +4591,7 @@ function skPlay(i){
   const s=list[i],dur=skDur(s.data);skStop();
   const P=SK.play={i,s,word:[...s.word],typed:[],wrong:0,t0:0,done:false,quit:0,scale:dur>SK_REPLAY?SK_REPLAY/dur:1,tiles:skTiles(s.word,s.id)};
   skShow(skHead("Skiss "+(i+1)+" av "+list.length,"0,0 s")+
-    "<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas><div class='skready' id='skReady'><small>Gör dig redo</small><b id='skCnt'>3</b></div></div>"+
+    "<div class='dcanvas skc'><canvas id='skCv' width='"+cvRes(900)+"' height='"+cvRes(900)+"'></canvas><div class='skready' id='skReady'><small>Gör dig redo</small><b id='skCnt'>3</b></div></div>"+
     "<div class='skbar'><i id='skBar'></i></div><div class='skby'>✏️ Ritad av <b>"+esc(s.author_name||pName(s.author))+"</b></div>"+
     "<div class='skboxes' id='skBoxes'></div><div class='skhint' id='skHint'>Tryck på bokstäverna och stava det som ritas.</div><div id='skFoot'><div class='sktiles' id='skTiles'></div></div>");
   skPaint($("skCv"),[],0,1);skKeys();
@@ -4473,7 +4633,7 @@ function skPick(){skStop();const idx=[...SKWORDS.keys()].sort(()=>Math.random()-
   $("skX").onclick=skHome;$("skOther").onclick=skPick;document.querySelectorAll(".dchoose [data-w]").forEach(b=>b.onclick=()=>skDraw(+b.dataset.w));}
 function skDraw(i,redo){ // redo = {id,word}: rita om en egen teckning (sketch_redo)
   const w=SKWORDS[i]||[redo.word],D=SK.dr={i,word:w[0],redo:redo||null,strokes:[],cur:null,color:SKCOL[0],width:4,t0:0,over:false};
-  skShow(skHead((redo?"Rita om: ":"Rita: ")+w[0],"60 s")+"<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas><button id='skZoom' class='dzoom' style='display:none'>⤢ Visa allt</button><div class='skready' id='skReady'><small>Rita</small><b>"+w[0]+"</b><small>Klockan startar när du börjar rita"+(redo?"<br>Den gamla teckningen byts ut först när du sparar":"")+"</small></div></div>"+
+  skShow(skHead((redo?"Rita om: ":"Rita: ")+w[0],"60 s")+"<div class='dcanvas skc'><canvas id='skCv' width='"+cvRes(900)+"' height='"+cvRes(900)+"'></canvas><button id='skZoom' class='dzoom' style='display:none'>⤢ Visa allt</button><div class='skready' id='skReady'><small>Rita</small><b>"+w[0]+"</b><small>Klockan startar när du börjar rita"+(redo?"<br>Den gamla teckningen byts ut först när du sparar":"")+"</small></div></div>"+
     "<div class='dtools'>"+SKCOL.map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===D.color?"on":"")+"'></button>").join("")+
     "<button data-w='4' class='w on'>•</button><button data-w='12' class='w'>●</button><button id='skUndo' class='w'>↶</button><button id='skClr' class='w'>🗑</button></div>"+
     "<button class='btn' id='skDone'>✓ Klar – spara</button>");
@@ -4513,7 +4673,7 @@ async function skSave(){const D=SK&&SK.dr;if(!D||D.over)return;
   try{const r=D.redo?await rpc("sketch_redo",{p_code:ME.code,p_id:D.redo.id,p_data:{s:S},p_dur:last}):await rpc("sketch_save",{p_code:ME.code,p_word:D.word,p_prompt:D.i,p_data:{s:S},p_dur:last});
     if(!SK||SK.dr!==D)return;
     skShow(skHead("✏️ Sparad")+"<div class='over' style='margin-top:10px'><div class='big'>🎉</div><h2>Tack!</h2><div class='died'>"+(D.redo?"Din nya teckning av <b>"+esc(D.word)+"</b> har ersatt den gamla. Alla får gissa på den igen.":r.status==="ok"?"Din teckning av <b>"+esc(D.word)+"</b> är med bland skisserna nu.":"Din teckning av <b>"+esc(D.word)+"</b> visas för andra när den är godkänd.")+"</div></div>"+
-      "<div class='dcanvas skc'><canvas id='skCv' width='900' height='900'></canvas></div>"+(GROW8&&(D.redo||r.status==="ok")?"<button class='btn' id='sk8Send'>📨 Skicka till en vän – kan de gissa?</button>":"")+"<button class='btn"+(GROW8?" ghost":"")+"' id='skMore'>✏️ Rita en till</button><button class='btn ghost' id='skBack'>Tillbaka</button>");
+      "<div class='dcanvas skc'><canvas id='skCv' width='"+cvRes(900)+"' height='"+cvRes(900)+"'></canvas></div>"+(GROW8&&(D.redo||r.status==="ok")?"<button class='btn' id='sk8Send'>📨 Skicka till en vän – kan de gissa?</button>":"")+"<button class='btn"+(GROW8?" ghost":"")+"' id='skMore'>✏️ Rita en till</button><button class='btn ghost' id='skBack'>Tillbaka</button>");
     skReplayIn($("skCv"),{s:S});$("skX").onclick=skHome;$("skBack").onclick=skHome;$("skMore").onclick=skPick;if($("sk8Send"))$("sk8Send").onclick=()=>sk8Send(D.redo?D.redo.id:r.id,D.word);
   }catch(e){toast(e.message,3000);D.over=false;$("skDone").disabled=false;$("skDone").textContent="✓ Klar – spara";}
 }
@@ -5714,7 +5874,7 @@ function femRita(){
     $("frSkip").onclick=()=>{dgNext({w:"",ok:false,na:1,pts:50});dgRound();};return;}
   const word=[...s.word],dur=skDur(s.data),sc=dur>SK_REPLAY?SK_REPLAY/dur:1;if(!c.tiles)c.tiles=skTiles(s.word,s.id);
   let lock=false,over=false;
-  dgShow(dgHead(dgPos(),"0,0 s")+"<div class='dcanvas skc frc'><canvas id='frCv' width='900' height='900'></canvas>"+(c.t0?"":"<div class='skready' id='frReady'><small>Gör dig redo</small><b id='frCnt'>3</b></div>")+"</div>"+
+  dgShow(dgHead(dgPos(),"0,0 s")+"<div class='dcanvas skc frc'><canvas id='frCv' width='"+cvRes(900)+"' height='"+cvRes(900)+"'></canvas>"+(c.t0?"":"<div class='skready' id='frReady'><small>Gör dig redo</small><b id='frCnt'>3</b></div>")+"</div>"+
     "<div class='skbar'><i id='frBar'></i></div><div class='skby'>✏️ Ritad av <b>"+esc(s.author_name||pName(s.author))+"</b></div>"+
     "<div class='skboxes' id='frBoxes'></div><div class='skhint' id='frHint'>Stava det som ritas – ju snabbare, desto fler poäng. Fel = +3 s.</div><div id='frFoot'><div class='sktiles' id='frTiles'></div></div>");
   const cv=$("frCv");skPaint(cv,[],0,1);
@@ -7172,7 +7332,7 @@ return {T,C,M,B,shade,SPH,limb,glow,canvasTex,mergeGeos,MX,mulberry,mkPerson,pos
 /* ===== 3D v2: studion (rund scen, publik runt om, kubskärm, tunnel med dörr) ===== */
 function q3dInit(){const T=THREE,Z=Q3D;if(!Z.F)Z.F=vjFig();const F=Z.F,C=F.C;
   const el=document.createElement("div");el.className="q3dbox";Z.el=el;
-  const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.35));R.physicallyCorrectLights=true;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;el.appendChild(R.domElement);Z.R=R;
+  const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.35)*tabS());R.physicallyCorrectLights=true;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;el.appendChild(R.domElement);Z.R=R;
   Z.capEl=document.createElement("div");Z.capEl.className="q3dcap";el.appendChild(Z.capEl);
   Z.nameEl=document.createElement("div");Z.nameEl.className="q3dname";Z.nameEl.innerHTML="Anton Fust<br>▼";el.appendChild(Z.nameEl);
   Z.meEl=document.createElement("div");Z.meEl.className="q3dme";Z.meEl.innerHTML="DU<br>▼";el.appendChild(Z.meEl);
@@ -7775,7 +7935,7 @@ function avDefault(id){const h=q3dHash(id),pk=(a,k)=>a[(h>>k)%a.length];
   return ({s:pk(AVP.skin,0),h:pk(AVP.hair,3),st:pk(["k","h","l","c","p","k","u"],6),tp:pk(["t","h","s","t","j","f","h"],9),sh:pk(AVP.col,12),pa:pk([0x34507e,0x2a2a34,0x3b4a2a,0x5a4a3a],16),e:pk(AVP.eye,18)});}
 const SMK={};
 function smkInit(){if(SMK.R)return;const T=THREE,Z=Q3D;if(!Z.F)Z.F=vjFig();const F=Z.F,C=F.C,M=F.M,B=F.B,glow=F.glow,ct=F.canvasTex,MX0=-.9,WZ=-1.0;
-  const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.physicallyCorrectLights=true;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75)*tabS());R.physicallyCorrectLights=true;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   const el=document.createElement("div");el.className="smkbox";el.appendChild(R.domElement);const S=new T.Scene();S.background=C(0x1a0e18);
   const paper=ct(512,512,(g,w)=>{g.fillStyle="#4a2347";g.fillRect(0,0,w,w);for(let x=0;x<w;x+=64){g.fillStyle="rgba(255,255,255,.035)";g.fillRect(x,0,30,w);}g.fillStyle="rgba(255,215,160,.10)";
     for(let y=0;y<2;y++)for(let x=0;x<4;x++){const cx=x*128+(y%2)*64+32,cy=y*256+128;g.save();g.translate(cx,cy);g.beginPath();g.moveTo(0,-70);g.bezierCurveTo(26,-40,26,-10,0,0);g.bezierCurveTo(-26,-10,-26,-40,0,-70);g.fill();
@@ -8608,7 +8768,7 @@ const KM6=[["🕊️","Duvan"],["🌈","Regnbågen"],["🐟","Fisken"],["🦁","
   ["🐍","Ormen"],["🍎","Frukten"],["🌳","Trädet"],["🔥","Elden"],["🐪","Kamelen"],["🕯️","Ljuset"],["🔑","Nyckeln"],["✝️","Korset"],["📖","Bibeln"],["🏺","Krukan"],["⚓","Ankaret"],["🌾","Vetet"],
   ["🐦","Sparven"],["🐓","Tuppen"],["⛵","Båten"],["🌙","Månen"],["☀️","Solen"],["🐸","Grodan"],["🍯","Honungen"],["👼","Ängeln"],["🧺","Korgen"],["🏠","Huset"],["⛰️","Berget"],["🌿","Olivkvisten"],["🛡️","Skölden"],["🐎","Hästen"],["🐐","Geten"],["💧","Vattnet"]];
 let M6=null;
-function m6Start(){const np=MALA8&&innerWidth>=700?10:6,p=kPick(KM6,np),R=(a)=>(Math.random()*2-1)*a;M6={c:qShuffle(p.concat(p)),open:[],ok:[],n:0,lock:0,paid:0};
+function m6Start(){const np=MALA8&&innerWidth>=(TAB_T.matches?600:700)?10:6,p=kPick(KM6,np),R=(a)=>(Math.random()*2-1)*a;M6={c:qShuffle(p.concat(p)),open:[],ok:[],n:0,lock:0,paid:0};
   if(MALA8)M6.j=M6.c.map(()=>[R(9).toFixed(1),R(5).toFixed(1),R(6).toFixed(1),(0.9+Math.random()*.12).toFixed(2)]);/* rörigt lagda kort: vridning, förskjutning, storlek */KIDS.view="mem6";if(SCREEN==="kids")renderKids();else go("kids");$("kidsBody").scrollTop=0;}
 function m6HTML(){const M=M6,done=M.ok.length===M.c.length;
   if(done){const np=M.c.length/2,st=M.n<=np+4?3:M.n<=np+8?2:1;if(!M.paid){M.paid=1;kAddStars(st);}
@@ -9019,7 +9179,7 @@ function r1R(){const R=R1;if(!R)return;r1Stop();const c=R.cfg;
       "<button class='btn' id='r1Ok' style='font-size:18px;padding:15px'>Jag är "+esc(r1Name(g))+" – jag är redo!</button></div>");
     $("r1X").onclick=()=>r1Close();$("r1Ok").onclick=()=>{R.phase="guess";r1Guess();};return;}
   if(R.phase==="sum"){const x=skWord(R.cur.word),last=R.ti+1>=r1Turns();
-    r1Show(r1Head("Det var "+esc(R.cur.word))+"<div class='dcanvas skc'><canvas id='r1Cv' width='900' height='900'></canvas></div>"+
+    r1Show(r1Head("Det var "+esc(R.cur.word))+"<div class='dcanvas skc'><canvas id='r1Cv' width='"+cvRes(900)+"' height='"+cvRes(900)+"'></canvas></div>"+
       "<div class='skby'>✏️ Ritad av <b>"+esc(r1Name(r1Drawer()))+"</b></div>"+
       "<div class='r1res'>"+R.cur.res.map(r=>"<div><b>"+esc(r1Name(r.p))+"</b><i class='"+(r.ok?"skok":"skmiss")+"'>"+(r.ok?"✓ "+skSec(r.ms):"✗ missade")+"</i></div>").join("")+"</div>"+
       skVerseBox(x)+r1Board()+"<button class='btn' id='r1Nx' style='font-size:17px'>"+(last?"🏆 Se vem som vann":"Nästa tur →")+"</button>");
@@ -9033,7 +9193,7 @@ function r1R(){const R=R1;if(!R)return;r1Stop();const c=R.cfg;
 }
 function r1Opts(){const all=[...SKWORDS.keys()],fresh=all.filter(i=>!R1.used.includes(SKWORDS[i][0])),pool=fresh.length>=3?fresh:all;return pool.sort(()=>Math.random()-.5).slice(0,3);}
 function r1Draw(){const R=R1,D=R.cur;D.color=SKCOL[0];D.width=4;D.t0=0;D.over=false;
-  r1Show(r1Head("Rita: "+D.word,"60 s")+"<div class='dcanvas skc'><canvas id='r1Cv' width='900' height='900'></canvas><div class='skready' id='r1Ready'><small>Rita</small><b>"+D.word+"</b><small>Klockan startar när du börjar rita</small></div></div>"+
+  r1Show(r1Head("Rita: "+D.word,"60 s")+"<div class='dcanvas skc'><canvas id='r1Cv' width='"+cvRes(900)+"' height='"+cvRes(900)+"'></canvas><div class='skready' id='r1Ready'><small>Rita</small><b>"+D.word+"</b><small>Klockan startar när du börjar rita</small></div></div>"+
     "<div class='dtools'>"+SKCOL.map(c=>"<button data-c='"+c+"' style='background:"+c+"' class='"+(c===D.color?"on":"")+"'></button>").join("")+
     "<button data-w='4' class='w on'>•</button><button data-w='12' class='w'>●</button><button id='r1Undo' class='w'>↶</button><button id='r1Clr' class='w'>🗑</button></div>"+
     "<button class='btn' id='r1Done'>✓ Klar – lämna mobilen</button>");
@@ -9056,7 +9216,7 @@ function r1DrawEnd(){const R=R1,D=R&&R.cur;if(!D||D.over)return;if(!D.strokes.so
 function r1Guess(){const R=R1,D=R.cur,g=R.gq[0];
   const P=R.play={g,word:[...D.word],typed:[],wrong:0,t0:0,done:false,scale:D.dur>SK_REPLAY?SK_REPLAY/D.dur:1,tiles:skTiles(D.word,Date.now()%9973)};
   r1Show(r1Head(esc(r1Name(g))+" gissar","0,0 s")+
-    "<div class='dcanvas skc'><canvas id='r1Cv' width='900' height='900'></canvas><div class='skready' id='r1Ready'><small>Gör dig redo</small><b id='r1Cnt'>3</b></div></div>"+
+    "<div class='dcanvas skc'><canvas id='r1Cv' width='"+cvRes(900)+"' height='"+cvRes(900)+"'></canvas><div class='skready' id='r1Ready'><small>Gör dig redo</small><b id='r1Cnt'>3</b></div></div>"+
     "<div class='skbar'><i id='r1Bar'></i></div><div class='skby'>✏️ Ritad av <b>"+esc(r1Name(r1Drawer()))+"</b></div>"+
     "<div class='skboxes' id='r1Boxes'></div><div class='skhint' id='r1Hint'>Tryck på bokstäverna och stava det som ritas.</div><div id='r1Foot'><div class='sktiles' id='r1Tiles'></div></div>");
   skPaint($("r1Cv"),[],0,1);r1Keys();
@@ -10049,7 +10209,7 @@ function build(){if(el)return;const s=h("style");s.textContent=CSS;document.head
   window.addEventListener("resize",fit);window.addEventListener("orientationchange",()=>setTimeout(fit,200));
   document.addEventListener("visibilitychange",()=>{if(!el.classList.contains("on"))return;if(document.hidden&&S.mode==="play"&&S.G&&!S.G.over)pause(1);S.last=0;});}
 function muBtn(){$$("tnMu").textContent=st.get(MUTE)?"🔇":"🔊";}
-function fit(){if(!el||!el.classList.contains("on"))return;const col=$$("tnCol"),c=$$("tnCv"),w=col.clientWidth,hh=col.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2.5);
+function fit(){if(!el||!el.classList.contains("on"))return;const col=$$("tnCol"),c=$$("tnCv"),w=col.clientWidth,hh=col.clientHeight,dpr=Math.min((window.devicePixelRatio||1)*((window.VJTAB&&VJTAB.on&&VJTAB.s)||1),3);   // surfplatta: sidan är uppskalad (tab_head.js) – rita med fler punkter så det blir skarpt
   c.width=Math.round(w*dpr);c.height=Math.round(hh*dpr);S.sc=w/390;S.dpr=dpr;S.LH=hh/S.sc;S.ty=Math.max(330,Math.min(600,S.LH-250));} // S.ty = tornets topp på skärmen (logiska px): ca 5 våningar syns under toppen, blocket svänger HC ovanför
 function hud(){const G=S.G;if(!G)return;const n=$$("tnN");if(n.textContent!==String(G.fl)){n.textContent=G.fl;n.classList.add("pop");setTimeout(()=>n.classList.remove("pop"),130);}
   const lv=G.lives;if(S.hl!==lv){S.hl=lv;$$("tnLv").innerHTML=[0,1,2].map(i=>"<i class='"+(i<lv?"":"off")+"'></i>").join("");}
@@ -10154,6 +10314,76 @@ function open(){build();el.classList.add("on");document.body.classList.add("draw
 function close(){if(!el)return;el.classList.remove("on");document.body.classList.remove("drawing");S.mode="title";S.G=null;ovOff();}
 window.tornOpen=open;window.TORN={L,NAME,get S(){return S;},LB,start,title,finish,pause,tap,snd,lbLoad,close};
 })();
+
+/* ===== SURFPLATTA / iPad (2027-01-01, flaggan TAB9 – BARA BETAN) – läggs in av build_beta.py på platsen __TABJS__ =====
+   Skalningen av hela sidan sköts i <head> (tab_head.js), layouten i tab.css. Här: det som måste räknas ut –
+   ritytan i Rita & gissa (#drawScr/#dgScr) och bilden i Måla ska bli så stora som får plats.
+   BRED = fönstret minst 600 px brett och skärmens kortsida minst 600 px (TAB_T, mobiler är aldrig med).
+   LIGGANDE = BRED + minst 800 px brett och tydligt bredare än högt (tabLand). */
+const TAB9=!!(window.VJTAB&&VJTAB.flag);
+const TAB_T=TAB9&&window.matchMedia?matchMedia("(min-width:600px) and (min-device-width:600px) and (min-device-height:600px)"):{matches:false};   // samma villkor som BRED i tab.css
+const tabPf=v=>parseFloat(v)||0;
+// sidan är uppskalad på surfplatta: rita med fler punkter så att streck och 3D blir lika skarpa som förut
+function tabS(){const T=window.VJTAB;return T&&T.on?T.s:1}
+function cvRes(n){const T=window.VJTAB;return T&&T.on?1600:n}   // ritytans upplösning (annars 900 i skisserna, 1200 i live)
+function tabLand(){if(!TAB_T.matches)return false;const d=$("drawScr"),kb=!!d&&d.classList.contains("kb");   // med tangentbordet uppe gäller höjden utan tangentbord
+  const w=innerWidth,h=Math.max(innerHeight,document.documentElement.clientHeight,kb&&typeof DRKB_FULL==="number"?DRKB_FULL:0);return w>=800&&w>=h*1.15;}
+// sätter läge (""/"cvp"/"cvl") och storlek på en rit-skärm; små ändringar (< 8 px) hoppas över så ytan inte rycker medan man ritar eller skriver
+function tabCvSet(el,mode,s,x0,y0){const o=el._tab||{mode:"",s:0},W=innerWidth,H=el.clientHeight;
+  if(o.mode===mode&&o.W===W&&o.H===H&&Math.abs(o.s-s)<8)return;
+  el._tab={mode,s,W,H};el.classList.toggle("cvp",mode==="cvp");el.classList.toggle("cvl",mode==="cvl");
+  if(mode){el.style.setProperty("--cv",s+"px");el.style.setProperty("--cvx",x0+"px");el.style.setProperty("--cvy",y0+"px");}
+  else{el.style.removeProperty("--cv");el.style.removeProperty("--cvx");el.style.removeProperty("--cvy");}}
+/* Ritytan (.dcanvas direkt i #drawScr/#dgScr):
+   stående  → "cvp": så bred som får plats sedan allt annat på skärmen fått sin höjd (förslagsraden och gissningsflödet får reserverad plats)
+   liggande → "cvl": ritytan till höger över hela höjden, allt annat i en spalt till vänster (minst 300 px) – gäller även med tangentbordet uppe */
+function tabCvFit(){if(!TAB9)return;
+  for(const id of ["drawScr","dgScr"]){const el=$(id);if(!el)continue;
+    const cv=el.classList.contains("on")?[...el.children].find(c=>c.classList.contains("dcanvas")):null;
+    if(!cv||!TAB_T.matches){tabCvSet(el,"",0);continue;}
+    const kb=el.classList.contains("kb"),cs=getComputedStyle(el),padL=tabPf(cs.paddingLeft),padT=tabPf(cs.paddingTop),padB=tabPf(cs.paddingBottom);
+    const H=el.clientHeight,cw=el.clientWidth-2*padL,gap=tabPf(cs.rowGap);
+    if(tabLand()&&cw-316>=240){tabCvSet(el,"cvl",Math.floor(Math.min(H-padT-padB,cw-316)),padL,padT);continue;}
+    if(kb){tabCvSet(el,"",0);continue;}            // stående med tangentbord: drKb bestämmer storleken
+    let used=padT+padB,n=0;
+    for(const c of el.children){if(c===cv)continue;const d=getComputedStyle(c);if(d.display==="none"||d.position==="absolute"||d.position==="fixed")continue;
+      let h=(tabPf(d.flexGrow)>0?0:c.offsetHeight)+tabPf(d.marginTop)+tabPf(d.marginBottom);
+      if(c.id==="drSugs")h=Math.max(h,88);else if(c.id==="drHint")h=Math.max(h,18);else if(c.classList.contains("dfeed"))h=Math.max(h,$("drIn")?22:40);
+      used+=h;n++;}
+    used+=gap*n;
+    const base=Math.min(cw,520,cv.classList.contains("skc")?innerHeight*.48:1e9);
+    tabCvSet(el,"cvp",Math.floor(Math.min(cw,Math.max(H-used,Math.min(base,300)))),padL,padT);}}
+/* Måla (#s-kids > #kidsBody > .ml-wrap): bilden så stor som får plats.
+   stående  → "mlp": bredden --mlw = det som blir över när zoomraden och färgknapparna fått sin höjd
+   liggande → "mll": bilden till höger över hela höjden, rubrik, zoomrad och färger i en spalt till vänster */
+function tabMlSet(sc,mode,s){const o=sc._tab||{mode:"",s:0},W=innerWidth,H=innerHeight;
+  if(o.mode===mode&&o.W===W&&o.H===H&&Math.abs(o.s-s)<8)return false;
+  sc._tab={mode,s,W,H};sc.classList.toggle("mlp",mode==="mlp");sc.classList.toggle("mll",mode==="mll");
+  if(mode)sc.style.setProperty("--mlw",s+"px");else sc.style.removeProperty("--mlw");return o.mode!==mode;}
+function tabMlFit(){if(!TAB9)return false;const sc=$("s-kids"),body=$("kidsBody");if(!sc||!body)return false;
+  const wrap=sc.classList.contains("on")?[...body.children].find(c=>c.classList.contains("ml-wrap")):null;
+  if(!wrap||!TAB_T.matches)return tabMlSet(sc,"",0);
+  const cs=getComputedStyle(sc),padL=tabPf(cs.paddingLeft),padB=tabPf(cs.paddingBottom),H=sc.clientHeight;
+  if(tabLand()&&innerWidth-2*padL-316>=240)return tabMlSet(sc,"mll",Math.floor(Math.min(H-10-padB,innerWidth-2*padL-316)));
+  if(sc.classList.contains("mll"))return tabMlSet(sc,"mlp",Math.floor(Math.min(innerWidth,620)-2*padL));   // nyss vänt från liggande: mät om nästa varv
+  const cw=body.clientWidth;let used=tabPf(getComputedStyle(body).paddingBottom);
+  for(const c of body.children){if(c===wrap)continue;const d=getComputedStyle(c);if(d.display==="none")continue;used+=c.offsetHeight+tabPf(d.marginTop)+tabPf(d.marginBottom);}
+  // minst 45 % av höjden; när bilden är klar 62 % (då får knapparna under den rullas fram i stället för att bilden krymper)
+  return tabMlSet(sc,"mlp",Math.floor(Math.min(cw,Math.max(body.clientHeight-used-2,Math.min(cw,H*(typeof ML!=="undefined"&&ML&&ML.done?.62:.45))))));}
+let TAB_RAF=0;
+function tabFitAll(){try{tabCvFit();}catch(e){}try{if(tabMlFit())tabMlFit();}catch(e){}}
+function tabSoon(){if(!TAB9||TAB_RAF)return;TAB_RAF=requestAnimationFrame(()=>{TAB_RAF=0;tabFitAll();});}
+if(TAB9){try{
+  const mo=new MutationObserver(tabSoon),ro=window.ResizeObserver?new ResizeObserver(tabSoon):null;
+  for(const id of ["drawScr","dgScr","kidsBody"]){const e=$(id);if(!e)continue;mo.observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});if(ro)ro.observe(e);}
+  addEventListener("resize",tabSoon);if(window.visualViewport)visualViewport.addEventListener("resize",tabSoon);
+}catch(e){}}
+// felsökning på en riktig platta: lägg till ?tabinfo i adressen så visas måtten i en ruta längst ner (skicka en skärmbild)
+if(TAB9&&/[?&]tabinfo\b/.test(location.search)){const b=document.createElement("div");b.style.cssText="position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;background:rgba(0,0,0,.85);color:#9f9;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap;word-break:break-all";
+  const upd=()=>{const v=window.visualViewport,T=VJTAB,m=document.querySelector('meta[name="viewport"]');b.textContent="skärm "+screen.width+"×"+screen.height+" · fönster "+innerWidth+"×"+innerHeight+" · yttre "+outerWidth+"×"+outerHeight+" · html "+document.documentElement.clientWidth+
+    "\nvv "+(v?Math.round(v.width)+"×"+Math.round(v.height)+" skala "+(+v.scale).toFixed(3):"saknas")+" · dpr "+devicePixelRatio+" · pek "+navigator.maxTouchPoints+" · BRED "+TAB_T.matches+" · LIGG "+tabLand()+
+    "\nVJTAB på="+T.on+" s="+T.s+" w="+T.w+" rw="+Math.round(T.rw)+" fel="+T.fail+" · "+(m?m.content:"")+"\n"+navigator.userAgent.slice(0,150);};
+  const add=()=>{document.body.appendChild(b);upd();setInterval(upd,700);};if(document.body)add();else document.addEventListener("DOMContentLoaded",add);}
 
 
 (async()=>{

@@ -1,0 +1,69 @@
+/* ===== SURFPLATTA / iPad (2027-01-01, flaggan TAB9 – BARA BETAN) =====
+   Läggs in sist i stilmallen av build_beta.py. Allt här kräver html.tab9 (sätts av tab_head.js när flaggan är på).
+   Två lägen, räknade i sidans egna mått (på iPad är sidan 640 px bred i stående läge, se tab_head.js):
+   BRED     = fönstret minst 600 px brett OCH skärmens kortsida minst 600 px (device-width/-height) → bredare spalt, större rityta.
+              Skärmvillkoret håller mobiler utanför även när de ligger på sidan, och ändras inte när tangentbordet kommer upp.
+   LIGGANDE = BRED + minst 800 px brett och tydligt bredare än högt (23/20) → två–tre spalter, rityta och målarbild bredvid resten.
+   Klasserna cvp/cvl (rit-skärmen) och mlp/mll (Måla) sätts av tab.js som också räknar ut storlekarna --cv och --mlw. */
+@media (min-width:600px) and (min-device-width:600px) and (min-device-height:600px){
+  html.tab9 .screen{max-width:620px}
+  html.tab9 #nav .in{max-width:620px}
+  /* Lätt läge: bredare spalt */
+  html.tab9 #ezScr{padding-left:max(12px,calc(50% - 300px));padding-right:max(12px,calc(50% - 300px))}
+  /* Rita & gissa: ritytan får inte tryckas ihop och fyller det som blir över */
+  html.tab9 .dcanvas{flex:none}
+  html.tab9 #drawScr.cvp>.dcanvas,html.tab9 #dgScr.cvp>.dcanvas{width:var(--cv);max-width:none}
+  html.tab9 #drawScr.cvp>.skbar,html.tab9 #dgScr.cvp>.skbar{max-width:var(--cv)}
+  /* skärmar utan rityta (lobby, val, resultat): en spalt på högst 620 px mitt på, men huvudraden (✕, tid) över hela bredden */
+  html.tab9 #drawScr:not(.cvp):not(.cvl),html.tab9 #dgScr:not(.cvp):not(.cvl){padding-left:max(12px,calc(50% - 310px));padding-right:max(12px,calc(50% - 310px))}
+  html.tab9 #drawScr:not(.cvp):not(.cvl)>.dhead,html.tab9 #dgScr:not(.cvp):not(.cvl)>.dhead{margin-left:calc(12px - max(12px,50vw - 310px));margin-right:calc(12px - max(12px,50vw - 310px))}
+  /* Måla: bilden fyller, listan i tre spalter */
+  html.tab9 #s-kids.mlp .ml-wrap,html.tab9 #s-kids.mlp .ml-zb{max-width:var(--mlw)}
+  html.tab9 #s-kids.wide .ml-list{grid-template-columns:repeat(3,1fr);gap:12px}
+  /* Barnläget: menyn och berättelselistan i två spalter, memory med fler kort i bredd */
+  html.tab9 #s-kids .kd-menu.k9{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.tab9 #s-kids .kd-menu.k9 .k9t b{font-size:19px}
+  html.tab9 #s-kids.wide .m6g{grid-template-columns:repeat(4,1fr);gap:12px}
+  html.tab9 #s-kids.wide .m6g.w5{grid-template-columns:repeat(5,1fr)}
+  html.tab9 #s-kids.wide .m6g .e{font-size:48px}
+  /* Startsidan: spelraderna som rutor i två spalter. Allt okänt spänner över hela bredden, så nya rader hamnar rätt av sig själva. */
+  html.tab9 #s-home .scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-content:start;grid-auto-flow:row dense}
+  html.tab9 #s-home .scroll>*{grid-column:1/-1;min-width:0}
+  html.tab9 #s-home .scroll>.mrow:not(.mbig):not(.invrow):not(.cheer){grid-column:auto}
+  /* Babels torn: spelplanen ska vara hög och smal (annars syns bara ett par våningar) – i liggande läge begränsas bredden av höjden */
+  html.tab9 #tnCol{max-width:min(520px,62vh);max-width:min(520px,62dvh)}
+}
+@media (min-width:800px) and (min-device-width:600px) and (min-device-height:600px) and (min-aspect-ratio:23/20){
+  /* Startsidan: tre spalter – dagens vers till vänster, Rita & gissa i mitten, spelrutorna fyller resten */
+  html.tab9 #s-home{max-width:960px}
+  html.tab9 #s-home .scroll{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+  html.tab9 #s-home .scroll>#playCard{grid-column:1;grid-row:span 4}
+  html.tab9 #s-home .scroll>#life8,html.tab9 #s-home .scroll>#ezAlt5{grid-column:1}
+  html.tab9 #s-home .scroll>#rita6{grid-column:2;grid-row:span 3}
+  /* Alla lekar: två spalter, det stora Sist kvar-kortet tar tre rader */
+  html.tab9 #s-games{max-width:960px}
+  html.tab9 #gamesBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-content:start;grid-auto-flow:row dense}
+  html.tab9 #gamesBody>*{min-width:0}
+  html.tab9 #gamesBody>.g5f{grid-column:1/-1}
+  html.tab9 #gamesBody>.qzfeat{grid-row:span 3}
+  /* Barnläget: tre spalter i menyerna, fler i Måla-listan och memory, berättelsetavlan till vänster med texten bredvid */
+  html.tab9 #s-kids[data-kv="menu"],html.tab9 #s-kids[data-kv="flanlist"],html.tab9 #s-kids[data-kv="flan"]{max-width:960px}
+  html.tab9 #s-kids .kd-menu.k9{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.tab9 #s-kids.wide .ml-list{grid-template-columns:repeat(5,1fr)}
+  html.tab9 #s-kids.wide .m6g{grid-template-columns:repeat(6,1fr);max-width:none}
+  html.tab9 #s-kids.wide .m6g.w5{grid-template-columns:repeat(7,1fr)}
+  html.tab9 #s-kids .fl-board{float:left;width:min(calc(100% - 330px),calc((100vh - 96px)*1.5));width:min(calc(100% - 330px),calc((100dvh - 96px)*1.5));margin:10px 20px 10px 8px}
+  html.tab9 #s-kids .fl-cap{margin-top:14px;font-size:18px}
+}
+/* Rita & gissa i liggande läge (cvl): ritytan till höger över hela höjden, allt annat i en spalt till vänster.
+   ✕ och 🎙️ Prata tar plats i huvudraden, så rubriken flyttas åt höger. */
+html.tab9 #drawScr.cvl,html.tab9 #dgScr.cvl{padding-right:calc(var(--cvx,12px) + var(--cv) + 16px)}
+html.tab9 #drawScr.cvl>.dcanvas,html.tab9 #dgScr.cvl>.dcanvas{position:absolute;right:var(--cvx,12px);top:var(--cvy,8px);width:var(--cv);max-width:none;margin:0}
+html.tab9 #drawScr.cvl>.dhead>b,html.tab9 #dgScr.cvl>.dhead>b{padding-left:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+/* Måla i liggande läge (mll): bilden till höger över hela höjden; rubrik, zoomrad och färgknappar i en spalt till vänster */
+html.tab9 #s-kids.mll{max-width:none;position:relative;padding-right:calc(14px + var(--mlw) + 16px)}
+html.tab9 #s-kids.mll .ml-wrap{position:absolute;right:14px;top:10px;width:var(--mlw);max-width:none;margin:0}
+html.tab9 #s-kids.mll .ml-zb{max-width:none}
+html.tab9 #s-kids.mll .ml-pal{gap:8px}
+html.tab9 #s-kids.mll .ml-pal.many button{width:52px;height:52px;font-size:21px}
+html.tab9 #s-kids.mll .ml-hint{font-size:18px}

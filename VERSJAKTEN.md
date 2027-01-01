@@ -20,6 +20,7 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
   - `admin_template.html` – adminsidan
   - `tk.js` – ⚔️ Tidernas krig (eget actionspel, läggs in i mallen på platsen `__TK__` av `build_beta.py`)
   - `torn.js` – 🧱 Babels torn (eget actionspel, läggs in på raden `__TORN__` direkt efter `__TK__`; topplistan i `torn.sql`)
+  - `tab_head.js` / `tab.css` / `tab.js` – 📱 surfplatta/iPad (2027-01-01): skalningen i `<head>` (`__TABHEAD__`), layouten sist i stilmallen (`/*__TABCSS__*/`), rityta och Måla-bild i skriptet (`__TABJS__`). Flaggan `TAB9` står överst i `tab_head.js`.
   - `build_beta.py` – bygger `main_index.html` (`IS_BETA` false), `beta_index.html` (`IS_BETA` true, sedan 2026-12-15) och `admin_index.html`
   - `data.json` – 66 böcker, verser per kapitel (`counts`), 426 verser (Svenska Folkbibeln 2015, SFB15) + `notes` (kort rad per vers)
   - `pwa/` – manifest, service worker, ikoner (kopieras till `beta/` och roten; roten får `manifest_main.json` som `manifest.json`)
@@ -972,6 +973,58 @@ Kan man kopiera det nästan likt utan att det blir problem juridiskt?" Hans svar
   ras från 68 våningar, ljud på. Inga JS-fel; vanliga, betan och barnsidan laddar.
   **Inte provat: riktig telefon (känslan, ljudet, prestanda på äldre mobiler), riktig databas.**
 - `beta/index.html` och `barn/index.html` är fortfarande inte uppdaterade (byggda i `src/`).
+
+## 2027-01-01 kväll – 📱 Surfplatta/iPad: hela Versjakten i iPad-storlek (BARA BETAN, flaggan `TAB9`, ingen SQL)
+Henrik: "gör nu hela Versjakten till storleken av en iPad om man har det, speciellt rita gissa-läget och när man fyller i färger, och hemsidan är dålig."
+("Hemsidan" tolkades som startsidan i appen.) Före: på iPad låg allt i en 440 px bred mobilspalt mitt på skärmen, ritytan var högst 520 px och i liggande läge
+hamnade Måla-färgerna under skärmkanten. Byggt i betan först (stor ändring, går inte att prova på riktig iPad härifrån).
+- **Tre egna filer** som `build_beta.py` lägger in i mallen: `src/tab_head.js` (i `<head>` direkt efter viewport-taggen, platsen `__TABHEAD__`),
+  `src/tab.css` (sist i stilmallen, `/*__TABCSS__*/`) och `src/tab.js` (i skriptet, raden `__TABJS__` efter `__TORN__`).
+  Flaggan står överst i tab_head.js: `var TAB9=__IS_BETA__;` → sätter klassen `tab9` på `<html>` (ALL css i tab.css kräver `html.tab9`) och `VJTAB.flag`
+  (`const TAB9` i skriptet). **Lansera i vanliga = byt `__IS_BETA__` mot `true` på den raden**, bygg och kopiera ut. Med flaggan av är vanliga bygget
+  bild för bild identiskt med det som låg ute (jämfört på 15 skärmar i mobil-, iPad- och datorstorlek).
+- **Skalningen (tab_head.js) – det som gör HELA appen större:** på pekskärmar med kortsida ≥ 704 px sätts viewport-taggen till `width=<fönsterbredd/skala>`
+  så att sidan ritas 640 px bred i stående läge och webbläsaren förstorar den till hela skärmen. Skalan = kortsidan/640, högst 1,5
+  (iPad 10,9": 1,28 → sidan är 640×864 stående och 921×583 liggande i Safari · iPad mini 1,16 · iPad Pro 12,9" 1,5). Sidan själv märker bara att skärmen är
+  "640 bred": `innerWidth`, `100dvh`, pekpunkter och mediafrågor räknas i de nya måtten, så alla skärmar följer med utan egna ändringar.
+  `window.VJTAB = {flag,on,s,w,rw,fail}`. Mobiler (även liggande), små plattor (< 704), smala delade fönster (< 600) och datorer skalas inte.
+  - Fönstrets verkliga bredd mäts oskalat vid start; därefter räknas den ur `visualViewport` (bredd × skala). Räknar en webbläsare skalan från 1 mäts det om
+    när plattan vrids (`remeasure`: vanlig storlek en kort stund, mät, skala igen).
+  - **Skydd:** blir layoutbredden inte den vi bad om (`check`, 0,7 s efter varje ändring; två försök) eller ändras taggen fler än 8 gånger på 4 s → vanlig storlek,
+    och felet minns i `vjb_tabfail` (användaragent|tid) i 14 dagar. Känt fall: **iPadOS 16.4–16.7 har ett WebKit-fel (bugg 258663) som struntar i en bredd som är
+    smalare än skärmen** – där blir det alltså vanlig storlek, men den breda layouten nedan gäller ändå. Adressen `?noscale` stänger av, `?scale` provar igen,
+    **`?tabinfo` visar en ruta med alla mått längst ner (be om en skärmbild av den om något ser fel ut på en riktig platta).**
+  - Eftersom sidan är förstorad ritas ritytorna med fler punkter: `cvRes()` ger 1600 i stället för 900/1200 (`<canvas width=…>` i skisserna och live),
+    `tabS()` multiplicerar 3D-vyns `setPixelRatio` i Sist kvar, och `torn.js` räknar `dpr × VJTAB.s`.
+- **Layouten (tab.css)** har två lägen i sidans egna mått: **BRED** = fönstret ≥ 600 px och skärmens kortsida ≥ 600 px (`min-device-width/-height`, så mobiler
+  aldrig kommer med och tangentbordet inte ändrar något) och **LIGGANDE** = BRED + ≥ 800 px och bredare än högt (23/20). Gäller även datorer och plattor där
+  skalningen inte går (då i vanlig storlek). `.screen` och nedre menyn är 620 px i stället för 440, Lätt läge 600.
+- 🎨 **Rita & gissa (alla skärmar med `.dcanvas` direkt i `#drawScr`/`#dgScr`: live, skisser, Rita en mobil, Femkampen):** `tabCvFit()` i tab.js räknar ut ritytan
+  och sätter klass + `--cv`. **Stående (`cvp`):** så bred som får plats när allt annat fått sin höjd (förslagsraden 2 rader och gissningsflödet har reserverad
+  plats så ytan inte hoppar; ändringar < 8 px hoppas över) – tecknaren får ca 590–616 av 640 px. **Liggande (`cvl`):** ritytan till höger över hela höjden
+  (563 px av 583), allt annat i en spalt på minst 300 px till vänster; gäller även med tangentbordet uppe (`drKb` lämnar över till `tabCvFit`).
+  `.dcanvas{flex:none}` så ytan aldrig trycks ihop till en rektangel (det hände förut på låga skärmar). Skärmar utan rityta (lobby, val) ligger i en 620-spalt.
+- 🖍️ **Måla (`tabMlFit()`):** **stående (`mlp`)** – bilden tar det som blir över när zoomraden och färgknapparna fått sin höjd, så allt syns utan att rulla
+  (klar bild: minst 62 % av höjden). **Liggande (`mll`)** – bilden till höger över hela höjden, rubrik, zoomrad och färger (52 px, fem i bredd) i en spalt till
+  vänster. Listan: 3 bilder i bredd stående, 5 liggande.
+- 🏠 **Startsidan:** `#s-home .scroll` är ett rutnät. Stående: dagens vers och Rita & gissa över hela bredden, spelraderna (`.mrow`) som rutor i två spalter.
+  Liggande: tre spalter – dagens vers till vänster, Rita & gissa i mitten, rutorna fyller resten (`grid-auto-flow:dense`). Allt okänt spänner över hela bredden.
+  Alla lekar (`#gamesBody`) i två spalter i liggande läge.
+- 🧸 **Barnläget:** `renderKids` sätter `data-kv` (vyn) på `#s-kids`. Menyn och berättelselistan 2 spalter (3 liggande), memory 10 par med 5 kort i bredd
+  (7 liggande; gränsen i `m6Start` är 600 px på platta), berättelsetavlan till vänster med texten bredvid i liggande läge.
+- 🧱 **Babels torn:** spelplanen hålls hög och smal (`#tnCol{max-width:min(520px,62dvh)}`) – annars syns bara ett par våningar i liggande läge.
+- **Testat** i headless Chrome med iPad-mått (pekskärm, skärm 820×1180, fönster 820×1106/1180×746 = Safari, 820×1180/1180×820 = hemskärmsapp; även iPad mini
+  och Pro 12,9"): skärmbilder av startsidan, Lekar, Jag, spelvyn, Lätt läge, inloggningen, profil, alla barnvyer, Måla (lista, bild, klar bild), Rita live alla
+  faser (lobby, välj, rita, gissa, rätt, visning), Rita en mobil (rita + brickor), Lekar-rummen, Med andra ord, Babels torn, Tidernas krig. Streck ritade med
+  pekaren hamnar exakt rätt (0,1–0,9 av ytan) i båda riktningarna, fält målas med tryck, zoom fungerar, tangentbordsläget (iPad-modell: bara synliga ytan
+  krymper) i båda riktningarna, vridning fram och tillbaka, delat fönster 400/694 px, webbläsare som struntar i bredden (→ vanlig storlek, minns det),
+  webbläsare som räknar skalan från 1 (→ mäter om vid vridning), dator 1366×768. Alla tidigare tester går igenom på båda byggena, och betan är bild för bild
+  oförändrad i mobilstorlek (390×844, 360×640, 430×932 och liggande 844×390).
+  **INTE testat: riktig iPad/Safari** – skalningen bygger på hur Safari tolkar viewport-taggen och på `visualViewport`; skydden ovan ska ta hand om det om det
+  inte stämmer, men känsla, skärpa, tangentbord och vridning på riktig platta är oprovat. Inte heller Android-platta.
+- Inte gjort: Lekar-rummen och Med andra ord sträcks bara ut i liggande läge (ingen egen layout), Babels torn har mörka kanter vid sidorna.
+- `beta/index.html` är uppdaterad (och har därmed allt som lanserats i vanliga sedan 30 dec). **`index.html` (vanliga) och `barn/index.html` är INTE rörda** –
+  barnsidan länkas från vanliga startsidan och räknas som skarp; den saknar fortfarande Babel-bilden, zooma ut-knappen och surfplatteläget.
 
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.

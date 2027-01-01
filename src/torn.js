@@ -209,7 +209,7 @@ function build(){if(el)return;const s=h("style");s.textContent=CSS;document.head
   window.addEventListener("resize",fit);window.addEventListener("orientationchange",()=>setTimeout(fit,200));
   document.addEventListener("visibilitychange",()=>{if(!el.classList.contains("on"))return;if(document.hidden&&S.mode==="play"&&S.G&&!S.G.over)pause(1);S.last=0;});}
 function muBtn(){$$("tnMu").textContent=st.get(MUTE)?"🔇":"🔊";}
-function fit(){if(!el||!el.classList.contains("on"))return;const col=$$("tnCol"),c=$$("tnCv"),w=col.clientWidth,hh=col.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2.5);
+function fit(){if(!el||!el.classList.contains("on"))return;const col=$$("tnCol"),c=$$("tnCv"),w=col.clientWidth,hh=col.clientHeight,dpr=Math.min((window.devicePixelRatio||1)*((window.VJTAB&&VJTAB.on&&VJTAB.s)||1),3);   // surfplatta: sidan är uppskalad (tab_head.js) – rita med fler punkter så det blir skarpt
   c.width=Math.round(w*dpr);c.height=Math.round(hh*dpr);S.sc=w/390;S.dpr=dpr;S.LH=hh/S.sc;S.ty=Math.max(330,Math.min(600,S.LH-250));} // S.ty = tornets topp på skärmen (logiska px): ca 5 våningar syns under toppen, blocket svänger HC ovanför
 function hud(){const G=S.G;if(!G)return;const n=$$("tnN");if(n.textContent!==String(G.fl)){n.textContent=G.fl;n.classList.add("pop");setTimeout(()=>n.classList.remove("pop"),130);}
   const lv=G.lives;if(S.hl!==lv){S.hl=lv;$$("tnLv").innerHTML=[0,1,2].map(i=>"<i class='"+(i<lv?"":"off")+"'></i>").join("");}
