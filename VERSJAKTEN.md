@@ -19,6 +19,7 @@ Mål: öka ungas intresse för hela Bibeln. Ev. intäkter ska gå till mission (
   - `beta_template.html` – EN mall för både vanlig och beta. Flaggan `IS_BETA` styr skillnader.
   - `admin_template.html` – adminsidan
   - `tk.js` – ⚔️ Tidernas krig (eget actionspel, läggs in i mallen på platsen `__TK__` av `build_beta.py`)
+  - `torn.js` – 🧱 Babels torn (eget actionspel, läggs in på raden `__TORN__` direkt efter `__TK__`; topplistan i `torn.sql`)
   - `build_beta.py` – bygger `main_index.html` (`IS_BETA` false), `beta_index.html` (`IS_BETA` true, sedan 2026-12-15) och `admin_index.html`
   - `data.json` – 66 böcker, verser per kapitel (`counts`), 426 verser (Svenska Folkbibeln 2015, SFB15) + `notes` (kort rad per vers)
   - `pwa/` – manifest, service worker, ikoner (kopieras till `beta/` och roten; roten får `manifest_main.json` som `manifest.json`)
@@ -794,7 +795,7 @@ All skrivning sker via RPC-funktioner (security definer) som kontrollerar person
 `duel_progress`, `duel_board`, `fem_sketch`, `admin_*`.
 Interna: `duel_me`, `duel_clone`, `notify_push`, `push_now_sthlm`, `draw_next`, `draw_tick`, `sketch_json`, `vj_admin_id`, trigger `duels_notify`.
 Extensions: pg_net, pg_cron. Kolla notisanrop: `select * from net._http_response order by id desc`.
-SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`), `namn_login.sql` (login_name – logga in med namn, körd 2026-12-10), `tusen.sql` (my_duel_invites + verse, körd 2026-12-10), `lek3.sql` (leken 'fem' = Femkampen live, körd 2026-12-10), `rita11.sql` (svårighet + draw_offer, 2026-12-14)
+SQL-filer i körordning: `beta_schema.sql`, `beta_maraton.sql`, `beta_kyrkor.sql`, `admin.sql`, `beta_grupp.sql`, `maraton_live.sql`, `en_dagsvers.sql`, `poang_80.sql`, `poang_dagsvers.sql`, `duell.sql`, `push.sql` (hemligheten är bortplockad i repot), `push_tid.sql`, `duell2.sql`, `duell3.sql`, `rita.sql`, `rita2.sql`, `skiss.sql`, `rita4.sql` (innehåller `rita3.sql`), `rita5.sql` (används inte), `rita6.sql`, `rita7.sql`, `lek.sql`, `lek2.sql`, `avatar.sql`, `rita8.sql`, `duell4.sql`, `duell5.sql` (körd 2026-12-09), `duell6.sql` (körd 2026-12-09), `duell7.sql` (Live bäst av N, körd 2026-12-09), `skiss2.sql` (körd 2026-12-09), `oppna.sql` (körd 2026-12-09), `rita10.sql` (draw_skip), `femkamp.sql` (EJ KÖRD än 2026-12-09 – Femkampen + Vem är jag? v4; innehåller duell5:s `duel_submit`), `namn_login.sql` (login_name – logga in med namn, körd 2026-12-10), `tusen.sql` (my_duel_invites + verse, körd 2026-12-10), `lek3.sql` (leken 'fem' = Femkampen live, körd 2026-12-10), `rita11.sql` (svårighet + draw_offer, 2026-12-14), `torn.sql` (🧱 Babels torn: tabellen tower_scores + tower_submit/tower_top, 2027-01-01 – skickad till Henrik som förifyllda länkar, EJ bekräftat körd när detta skrevs)
 (+ två små: grant select (is_admin) och is_tester-kolumnen för Valter och Johan).
 
 ## Personer
@@ -936,6 +937,40 @@ Henriks anteckning "Versjakten 2027" (skärmbild). Han gick iväg och lät Claud
   Måla (knappen, mjuk utzoomning, ingen knapp i barnbilderna); Rita live tre rundor (berättelse/person/sak, fel förslag, lås, Enter, visning), tangentbordsläget, ledtrådarna vid 30/55 s, utan rita12.sql, bok-läget,
   okänt slag. Alla 192 motiv går att hitta på huvudord, namn, titel och tre första bokstäverna (`node`). Vanliga, betan och barnsidan laddar utan JS-fel.
   **Inte provat: riktig databas, riktig telefon (tangentbordet, att fokus ligger kvar när man trycker på ett förslag), äldre appversion i samma rum.**
+- `beta/index.html` och `barn/index.html` är fortfarande inte uppdaterade (byggda i `src/`).
+
+## 2027-01-01 – 🧱 Babels torn: nytt spelläge, stapla våning på våning (LANSERAT i VANLIGA, flaggan `NEWTORN`, `torn.sql` för topplistan)
+Henriks anteckning: "Nytt läge: låda på låda, kanske Babels torn-inspo … ett spel jag körde när jag var liten (Tower Bloxx) där man sätter block på block och till slut kan hela alltet välta.
+Kan man kopiera det nästan likt utan att det blir problem juridiskt?" Hans svar på frågorna: **ren action med Babel-tema** (inga frågor) och **topplista ja**.
+- **Juridiken (Claude är inte jurist):** spelidén/mekaniken – ett block i ett rep som man släpper på ett torn som gungar – är fri att använda. Det som är skyddat är ett annat spels namn, grafik, ljud,
+  musik, figurer, texter och kod samt ett utseende som går att förväxla med originalet. Därför är ALLT här eget: namnet, Babel-temat, grafiken (ritas i canvas), ljuden (syntas), poängsystemet
+  (lutning/tyngdpunkt) och koden. Använd aldrig namnet Tower Bloxx i texter eller marknadsföring. Inför Google Play/App Store kan det vara värt en kort kontroll med en jurist.
+- **Egen fil `src/torn.js`** – `build_beta.py` lägger in den på raden `__TORN__` (direkt efter `__TK__`). Öppnas med `tornOpen()`. Ligger först på Lekar-sidan (`g5List`, id `torn`), som rad på startsidan
+  under Med andra ord (`#torn12` i `home7`, "NYTT SPEL") och nås med länken `?torn` (`TORN_LINK`, används av "📤 Utmana en vän"). Android-bakåt: `#tnScr.on` i `bkHandle` (spel → paus → menyn → stängd).
+  Stående läge, en kolumn på högst 520 px (datorn: mellanslag/Enter släpper). `window.TORN` = {L (logiken), S (läget), LB …} för test.
+- **Spelet:** ett block svänger i ett rep (`hangPos`, svängtid `swingT` 2,6 s → 1,2 s vid 44 våningar). Tryck = släpp (`drop`; blocket tar med sig 15 % av farten i sidled, `INERT`).
+  Landar det inom 47 % av bredden (`LAND`; 70 % på grunden) ligger det kvar, annars miss = ett av tre tegel (liv) bort. Inom 7,5 % (`PERF`) = PERFEKT: blocket rättas in, +10 p × sviten (högst 5),
+  och **5 perfekta i rad ger ett tegel tillbaka**. Poäng: 10 per våning, +5 för "bra" (inom 20 %). Tornet gungar mer ju högre det är och ju mer det lutar (`swayA`) och får en knuff av sneda träffar (`q`/`qv`).
+  - **Lutning** (`lean`): för varje fog räknas om tyngdpunkten för allt ovanför ligger inom stödet (`SUP` = 57,5 % av bredden). `G.L` = värsta fogen (mätaren LUTNING uppe i mitten, varning från 0,72:
+    "⚠️ TORNET LUTAR – lägg nästa åt andra hållet"). `L ≥ 1` → **tornet välter**: först tippar allt ovanför fogen som inte håller, sen följer resten av tornet med och rasar ihop (`G.col`, två steg),
+    kameran åker ner till marken och visar högen. Tre missar → "BYGGET STANNADE".
+  - Våningarna byter utseende var tionde: soltorkat lertegel → bränt tegel → blå glasyr → vit kalksten → guld (`TIERS`, `spr`). Himlen går från dag till skymning (ca 40) och natt med stjärnor (ca 60).
+    Streckade linjer i luften visar eget rekord och de närmaste på topplistan ovanför ("Valter · 41").
+  - Startskärmen visar en förevisning (en bot bygger i bakgrunden), regler och topplistan. Slutrutan: våningar, poäng, rekord, topplista, "📤 Utmana en vän" (delar resultatet + länken `?torn`)
+    och en ruta om berättelsen (1 Mos 11 med egna ord, `VS`, länk till kapitlet i Bibeln).
+  - Ljud syntas med Web Audio (`snd`: drop, land, perf (stiger med sviten), bad, miss, warn, tip, crash, thud, mile, life); 🔊/🔇 uppe till höger (`vjb_torn_mute`). **Ingen har lyssnat på ljuden.**
+  - Lokalt: rekord `vjb_torn_rec` {f,p}, antal spel `vjb_torn_n` (tipset "Tryck för att släppa blocket" de tre första gångerna).
+- **Topplista (`torn.sql`)**: tabellen `tower_scores` (ett bästa resultat per profil: flest våningar, vid lika flest poäng) + RPC `tower_submit(p_code, p_floors, p_points)` och
+  `tower_top(p_code, p_limit)` → `{rows:[{id,f,p}], n, me:{rank,f,p}}`. Dolda profiler (`__…`) visas inte. Rimlighetskontroll: 1–400 våningar, högst 60 p per våning. Resultatet är spelarens eget ord (går att fuska med, som allt annat här).
+  **Utan SQL:en** fungerar spelet ändå: "Topplistan är inte igång än – ditt rekord sparas i mobilen så länge", och rekordet skickas upp automatiskt första gången topplistan finns (`lbLoad`).
+  Körs i två delar, del 1 först (tabell + tower_submit), sen del 2 (tower_top). Provkörd i lokal Postgres 16 (rekord, lika våningar, lägre resultat, dold profil, ogiltiga värden, okänd kod, anon får inte läsa tabellen, går att köra flera gånger).
+- **Balans** (simulerat i `node` med `require('./torn.js')`: `newGame/step/drop/botWant`, spelare som trycker ±20–120 ms fel): slarvig ca 7–15 våningar, vanlig 15–30, duktig 35–55, mycket duktig 50–90.
+  Nästan alla spel slutar med att tornet välter om man inte lägger emot; med motvikt tar teglet slut ungefär lika ofta. **Inte provspelat av en människa** – lättast att skruva på: `swingT` (farten),
+  `swayA` (gungningen), `LAND`/`PERF` (hur snett som går), `SUP` (hur lätt det välter), `INERT`.
+- Testat i headless Chrome mot låtsas-Supabase: startsidan/Lekar-sidan, förevisningen, spel med bot (12 våningar, sned → lutar → välter → resultat, tre missar, paus/fortsätt/avsluta, ✕ och Android-bakåt),
+  topplistan (rekord skickas, "Du" på rätt plats, utan SQL → med SQL), `?torn` som ny besökare (gäst), riktigt tryck på skärmen, liten mobil 360×640, dator 1280×800, alla fem utseenden + natt (8–68 våningar),
+  ras från 68 våningar, ljud på. Inga JS-fel; vanliga, betan och barnsidan laddar.
+  **Inte provat: riktig telefon (känslan, ljudet, prestanda på äldre mobiler), riktig databas.**
 - `beta/index.html` och `barn/index.html` är fortfarande inte uppdaterade (byggda i `src/`).
 
 ## Önskemål om arbetssätt

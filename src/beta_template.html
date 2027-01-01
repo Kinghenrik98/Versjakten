@@ -1661,7 +1661,7 @@ function bkHandle(){
   add(".bpk",el=>{const x=el.querySelector("#bpkX");if(x)x.click();else el.remove();return true;});
   add("#vcSheet",el=>{vcSheet(false);return true;});
   add(".modal.on",el=>{const x=el.querySelector("[data-close]");if(x)x.click();else el.classList.remove("on");return true;});
-  add("#avScr,#dgScr.on,#lekScr.on,#drawScr.on,#ezScr.on,#maoScr.on,#tkScr.on",el=>{const x=el.querySelector(".dhead .dx");if(x){x.click();return true;}return false;});
+  add("#avScr,#dgScr.on,#lekScr.on,#drawScr.on,#ezScr.on,#maoScr.on,#tkScr.on,#tnScr.on",el=>{const x=el.querySelector(".dhead .dx");if(x){x.click();return true;}return false;});
   L.sort((a,b)=>b.z-a.z);
   for(const o of L){if(o.fn(o.el))return true;}
   const lg=document.querySelector("#s-play.on .legend .lx");if(lg&&bkShown(lg)){lg.click();return true;}
@@ -8594,6 +8594,8 @@ function home7(){if(!CORE7||!ME)return;
   d.style.display=NEWDUEL&&DB_ON?"":"none";($("rita6")||$("playCard")).after(d);
   {let w=$("mao11");if(!w){w=document.createElement("button");w.id="mao11";w.className="mrow";w.onclick=()=>{const g=g5List().find(x=>x.id==="mao");if(g)g5Go(g);};} // 2026-12-31: Med andra ord direkt under Rita & gissa
     w.innerHTML="<span class='ic'>🗣️</span><span><b style='color:var(--text)'>Med andra ord</b><br><small class='mut'>Förklara bibliska ord utan att säga dem – en mobil räcker</small></span><span class='arr'>›</span>";w.style.display=NEW5?"":"none";($("rita6")||$("playCard")).after(w);}
+  {let b=$("torn12");if(!b){b=document.createElement("button");b.id="torn12";b.className="mrow";b.onclick=()=>{if(window.tornOpen)tornOpen();};} // 2027-01-01: 🧱 Babels torn (nytt spelläge) under Med andra ord
+    b.innerHTML="<span class='ic'>🧱</span><span><b style='color:var(--text)'>Babels torn <span class='newtag8'>NYTT SPEL</span></b><br><small class='mut'>Stapla våning på våning – hur högt hinner du innan allt välter?</small></span><span class='arr'>›</span>";b.style.display=NEWTORN&&window.tornOpen?"":"none";($("mao11")||$("rita6")||$("playCard")).after(b);}
   if(MALA8){let m=$("mala8");if(!m){m=document.createElement("button");m.id="mala8";m.className="mrow";m.onclick=()=>{KIDS.view="mala";KIDS.home=1;go("kids");};}
     m.innerHTML="<span class='ic'>🖍️</span><span><b style='color:var(--text)'>Måla efter siffror <span class='newtag8'>NY</span></b><br><small class='mut'>Bibelmotiv att färglägga – svårare bilder att zooma in på, enkla för barn</small></span><span class='arr'>›</span>";d.after(m);}
   {let k=$("barn10");if(!k){k=document.createElement("a");k.id="barn10";k.className="mrow";k.href=siteBase()+"barn/";k.style.textDecoration="none";} // 2026-12-30: länk till barnsidan (…/barn/)
@@ -8922,8 +8924,10 @@ function g5Lek(k){if(LEK){lekRender();return;}if(k==="rita")drawNew();else lekNe
 function g5Mara(){NEWHOME?openMaraLobby():go("mara");}
 // s = ensam, d = utmana en vän (var och en spelar när den vill), l = samtidigt (rum/live), tv = går att köra på TV:n
 const NEWTK=true; // ⚔️ Tidernas krig (src/tk.js), i båda sedan 2026-12-17
+const NEWTORN=true; // 🧱 Babels torn (src/torn.js, läggs in av build_beta.py), i båda sedan 2027-01-01
 function g5List(){const dk=(k,x)=>DKIND[k]?Object.assign({id:k,ic:DKIND[k].ic,n:DKIND[k].name,t:M5_SUB[k],d:()=>g5Duel(k)},x||{}):null;
   return [
+    NEWTORN&&window.tornOpen?{id:"torn",ic:"🧱",n:"Babels torn",nw:1,t:"Stapla våning på våning – hur högt kan du bygga innan allt välter? Med topplista.",s:()=>tornOpen()}:null, // 2027-01-01
     NEWTK&&window.tkOpen?{id:"tk",ic:"⚔️",n:"Tidernas krig",nw:1,t:"Action i liggande läge – från Sets släkt till Babylon. Skicka ut soldater och riv fiendens bas!",s:()=>tkOpen()}:null, // lanserat i båda 2026-12-17
     dk("tusen"),
     LEKON&&LEKAR.qz&&lekOk("qz")?{id:"qz",ic:"👑",n:"Sist kvar",t:LEKAR.qz.sub,l:()=>g5Lek("qz"),tv:1,feat:1}:null,
@@ -9248,6 +9252,7 @@ function vcSheetDraw(){const B=$("vcBox");if(!B)return;if(!VC.on){vcSheet(false)
 /* Samtalslobby utan spel: kort på Lekar-sidan + länken ?samtal=KOD */
 function vcLobbyOpen(){if(!ME)return;if(VC.on){vcSheet(true);return;}VC.wantSheet=1;vcJoin().then(()=>{if(VC.on&&VC.wantSheet){VC.wantSheet=0;vcSheet(true);}});}
 const TK_LINK=(()=>{try{return new URLSearchParams(location.search).has("krig");}catch(e){return false;}})(); // ?krig öppnar ⚔️ Tidernas krig direkt (2026-12-19)
+const TORN_LINK=(()=>{try{return new URLSearchParams(location.search).has("torn");}catch(e){return false;}})(); // ?torn öppnar 🧱 Babels torn direkt (2027-01-01, länken i "Utmana en vän")
 const VC_LINK=(()=>{try{const v=(new URLSearchParams(location.search).get("samtal")||"").trim().toUpperCase();return /^[A-Z0-9]{8,16}$/.test(v)?v:null;}catch(e){return null;}})();
 function vcLinkOpen(){if(!VC_LINK||!ME||VC.off||VC.linkDone)return;VC.linkDone=1;try{const q=new URLSearchParams(location.search);q.delete("samtal");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}catch(e){}
   store.set("vjb_vc_p",{p:"p:"+VC_LINK,t:Date.now()});VC.party="p:"+VC_LINK;VC.hide=null;
@@ -9329,6 +9334,7 @@ function home8(){if(!GROW8||!ME)return;
   if(g8AskDue()&&!home8.w){home8.w=1;let k=0;const f=()=>{if(SCREEN!=="home"||!g8AskDue()||k++>10){home8.w=0;return;}if(document.querySelector(".modal.on")){setTimeout(f,1500);return;}home8.w=0;g8Ask();};setTimeout(f,700);}}
 
 __TK__
+__TORN__
 
 (async()=>{
   if(TVMODE){await tvBoot();return;}
@@ -9361,6 +9367,7 @@ __TK__
   loadDuelInv();loadMyDuels();
   if(ME&&VC_LINK)setTimeout(vcLinkOpen,600);
   if(TK_LINK&&window.tkOpen){try{const q=new URLSearchParams(location.search);q.delete("krig");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}catch(e){}setTimeout(()=>window.tkOpen(),400);}
+  if(TORN_LINK&&window.tornOpen){try{const q=new URLSearchParams(location.search);q.delete("torn");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():""));}catch(e){}setTimeout(()=>window.tornOpen(),400);}
   if(!ME&&(new URLSearchParams(location.search).get("grupp")||new URLSearchParams(location.search).get("spela")))$("obIntro").textContent="Du har blivit inbjuden till en grupp! Skapa din profil så går du med direkt.";
   if(!ME&&SCREEN==="onboard")renderOnboard();
   document.fonts&&document.fonts.ready.then(()=>{if(SCREEN==="play")fitVerse()});
