@@ -907,6 +907,37 @@ Henrik 2026-12-30 (skärmbild av Skapelsen): "Gillar denna, gör en svårare med
 - Sett men inte ändrat (gäller alla bilder): har man målat klart en bild en gång och målar om den, sparas inte det halvfärdiga – `done` ligger kvar i `vjb_kids_mala` och `mlOpen` börjar från tomt.
 - `beta/index.html` och `barn/index.html` är fortfarande INTE uppdaterade (byggda i `src/`).
 
+## 2027-01-01 – 🗣️ Med andra ord: tryck på namnet + 1 s paus · 🖍️ Måla: zooma ut vid färgerna · 🎨 Rita live: brickorna bort, förslag + sak/person/berättelse (i VANLIGA, ingen SQL)
+Henriks anteckning "Versjakten 2027" (skärmbild). Han gick iväg och lät Claude gissa; tre frågor hann besvaras (Rita live: "Både 1 o 3" = förslag medan man skriver + visa sak/person/berättelse).
+- 🗣️ **Med andra ord – ett tryck på vem som sa ordet** (Claudes tolkning av "flera enkelt trycka på vem som sa ordet"):
+  - 📱 En mobil, 🙋 Alla mot alla: "✓ Rätt!" + rutan "Vem sa rätt?" är borta. Namnknapparna ligger direkt under ordkortet (`.maopick`/`.maonm`, 2 kolumner, 3 från sju namn) – ett tryck = rätt.
+    Sen **1 s paus** (`MAO_HOLD`, `M.hold` i `maoAct`): grön bekräftelse "✓ Valter sa rätt! +2 p var …" ligger ovanpå ordkortet (`.maoswap`/`.maoyes`, samma storlek så knapparna inte flyttar sig),
+    klockan står still och "↩ Ångra" (`maoUndo`) tar tillbaka poängen och ordet. Två lag har kvar "✓ Rätt!" utan paus.
+  - ⚡ Alla har egen mobil: den som förklarar har namnknapparna direkt ("Sa någon ordet högt? Tryck på namnet") i stället för "✓ Någon sa rätt" → välj vem. Bekräftelsen visas direkt i `#maoW` och nästa ord
+    kommer tidigast efter pausen (`LEK.hold`); värden förlänger turen med 1 s när draget har `by` (`maoHost`). Skrivna gissningar rättas som förut, utan paus.
+- 🖍️ **Måla – zooma ut-knapp vid färgerna** (`#mlZa`, `mlZoomOut`): rund 🔍−-knapp först bland färgknapparna i bilderna som går att zooma (lvl 3). Ett tryck zoomar mjukt ut till hela bilden (0,28 s);
+  nedtonad när man redan ser allt. Första gångerna man zoomar in (3 ggr, `vjb_mala_zh`) blinkar knappen + toast. Babels torn-bilden fanns redan (2026-12-31) – anteckningens "Rita Babels torn" tolkades som den.
+- 🎨 **Rita & gissa live – brickorna borta, skriva med förslag** (ersätter 2026-12-30 "Brickor / Skriva / Bok"):
+  - Lobbyn: värden väljer ⌨️ Skriva / 📖 Bok (`DR_GM`). Rum som står på `gm='tiles'` räknas som skriva (`drRoomGm`), och värdens app sätter om dem till `type` så gamla appar inte får brickor.
+    **Nya rum börjar i ⌨️ Skriva** (`drawNew` anropar `draw_set_mode` 'type', utan rita12.sql 'ord' – servern har 'bok' som standard). Brickorna finns kvar i skisserna, Femkampens rita och Rita en mobil.
+  - **Slag:** `RS_KIND` (en bokstav per `RSTORY`-index: b berättelse, p person, s sak – FYLL PÅ SIST), `KIND_TXT`, `rsKind`, `rsLabel` (knapptext: titel / kort namn ur `RS_NAME` / ordet), `rsRev`.
+    29 nya **saker** sist i `RSTORY`/`RSTORY_BOOK`/`RS_LVL` (index 163–191, alla lätta: Båt, Krona, Sparv, Lamm, Fisk, Lejon, Kamel, Sköld, Hjälm, Träd, Ljus, Pärla, Varg, Kruka, Slunga, Tron, Kedjor, Staty,
+    Nyckel, Ankare, Basun, Bokrulle, Tält, Hjärta, Skor, Fackla, Spjut, Måne, Bord – referenser kontrollerade mot `counts`, inga dubbla huvudord). Saker föreslås inte i bok-läget (`rsPick(...,noS)`).
+    Tecknaren ser slaget på valknapparna och under "Rita: …".
+  - **Gissarna ser slaget från start** (📖 BERÄTTELSE / 👤 PERSON / 🏺 SAK under "Vad ritar …?", bredvid skrivrutan när tangentbordet är uppe). Ingen SQL: tecknarens app skickar små "meta-drag"
+    `{m:{k,h,h2}}` i `draw_stroke` (`drMetaSend`; gamla appar hoppar över drag utan punkter) som gissarna läser i `drMetaIn` → `DRAW.meta`. k = slag direkt (+ en gång till efter 8 s),
+    **h = första bokstaven efter 30 s, h2 = mönster "J····  g··  p·  v······" efter 55 s** (`rsPattern`) – ersätter "Ordet har N bokstäver" (`drHelp`).
+  - **Förslag medan man skriver** (`rsSuggest`/`rsIdx`, `drSugUpd`, raden `#drSugs`): upp till 8 knappar ur HELA listan inom slaget (inte ur svaret) som passar det man skrivit – huvudord, andra svar och ord i titeln;
+    rätt bokstäver före ljudlikt, början av titeln ("d", "den f") räknas, ungefärliga träffar visas bara när inga rätt stavade finns, "+N till – skriv mer". **Ett tryck = en gissning** (`drGuessSg` skickar motivets huvudord).
+    Fel: förslaget försvinner, "❌ Inte X" och 2,5 s paus (`DR_LOCK`); texten står kvar. Enter gissar bara om det finns ett enda förslag eller exakt det man skrivit, annars "👆 Tryck på rätt förslag".
+    "båt" ger alltså Jesus går på vattnet / Fiskafänget / Stormen / Skeppsbrottet att välja mellan i stället för att räknas som rätt direkt. Tangentbordet uppe: förslagen i en rad som går att svepa, Gissa-knappen dold.
+  - Är slaget okänt (tecknaren har en äldre app) visas förslag ur alla slag med ikon och Enter fungerar som förut (`drawCands`, allt som passar provas).
+- Testat i headless Chrome mot låtsas-Supabase (tre mobiler): Med andra ord en mobil (tryck, paus, klockan still, ångra, tid ute under paus, lag-läget) och rum (namnknappar, bekräftelse, förlängd tur, skriven gissning);
+  Måla (knappen, mjuk utzoomning, ingen knapp i barnbilderna); Rita live tre rundor (berättelse/person/sak, fel förslag, lås, Enter, visning), tangentbordsläget, ledtrådarna vid 30/55 s, utan rita12.sql, bok-läget,
+  okänt slag. Alla 192 motiv går att hitta på huvudord, namn, titel och tre första bokstäverna (`node`). Vanliga, betan och barnsidan laddar utan JS-fel.
+  **Inte provat: riktig databas, riktig telefon (tangentbordet, att fokus ligger kvar när man trycker på ett förslag), äldre appversion i samma rum.**
+- `beta/index.html` och `barn/index.html` är fortfarande inte uppdaterade (byggda i `src/`).
+
 ## Önskemål om arbetssätt
 - Svenska, korta och raka svar. Rätta mig när jag har fel. Gissa inte om knappar/menyer.
 - Bolla idéer och visa skisser/skärmbilder innan större ändringar.
